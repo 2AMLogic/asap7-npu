@@ -2,6 +2,10 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-11-28
+
+- **PR #99**: chore: resync installed Loom surfaces
+
 ### 2026-11-24
 
 - **PR #94**: chore: drop dangling worktree:return script from package.json
