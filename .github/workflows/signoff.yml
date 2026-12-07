@@ -14,12 +14,18 @@
 # gate is the diff, not the exit code: exit 0 (T1 reached) and 3 (not yet)
 # both proceed to the diff; any other exit fails.
 #
-# klt is pinned to a full upstream commit SHA (v0.8.0, the first release with
-# `klt signoff --attest`; the one place it is recorded;
+# klt is pinned to a full upstream commit SHA (the one place it is recorded;
 # manifests/README.md points here). Its bundled copy of
 # docs/design-evidence-tiers.md fixes the T1 item skeleton the report carries,
 # so a floating install would churn the committed report. Bump the SHA
 # deliberately, in the same change as a regenerated report.
+#
+# ce6583fe (0.8.1.dev70) is the first commit with `klt signoff --attest 2
+# --input`, which v0.8.0 lacks and T1 item 2 is minted with. It is not a
+# release tag on purpose: every tag from v0.9.0 on grades the item-1 envelope
+# `unmet` (it was minted before 0.9.0 bound the inventory's members), so that
+# bump needs an item-1 re-attest first -- manifests/README.md, "Item 1
+# evidence".
 
 name: signoff
 
@@ -43,7 +49,7 @@ jobs:
 
       - name: Install the pinned klt (klayout-tools)
         run: |
-          uv tool install "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@c572046be644e0407f693f2410f3abb799d68a3a"
+          uv tool install "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@ce6583fe1e8ffc01c8e47731a19f5e8abc217f15"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Re-run klt signoff and diff against the committed report

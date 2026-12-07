@@ -10,13 +10,13 @@
   "source_doc": "docs/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:a26b90262320d0fbd32b3f549a02b6300832706041797a559d8bf6bdb62efdc7",
   "build": {
-    "version": "0.8.0",
-    "package_version": "0.8.0",
-    "git_commit": "c572046be644e0407f693f2410f3abb799d68a3a",
-    "git_tag": "v0.8.0",
+    "version": "0.8.1.dev70+gce6583fe1e8f",
+    "package_version": "0.8.1.dev70+gce6583fe1e8f",
+    "git_commit": "ce6583fe1e8ffc01c8e47731a19f5e8abc217f15",
+    "git_tag": null,
     "dirty": false,
-    "is_release": true,
-    "grading_ruleset_id": "sha256:46c446d84423b7399ee1cf957b3d49801ae4f42a0bda53da92f435776cf977c4"
+    "is_release": false,
+    "grading_ruleset_id": "sha256:f037335b6097bc130c7509b7f3a4e68b1ac59e1e422f361294cb8e4eb626b01e"
   },
   "items": [
     {
