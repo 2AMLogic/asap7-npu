@@ -1,27 +1,19 @@
-*.raw
 *.log
 *.vcd
 *.vvp
 __pycache__/
 .DS_Store
 
-# sim/ harness: per-corner ngspice logs under corners/ are committed evidence
-# (append-only record trail), so they escape the *.log rule.
-!sim/*/corners/**/*.log
-sim/build/
-# flow/ synthesis: per-record Yosys logs are committed evidence (the same
-# append-only rationale as sim/*/corners above), so they escape *.log too.
-!flow/*/reports/**/*.log
-# sim/harness scratch: generated ngspice decks, disposable (sim/harness/README.md)
-sim/.work/
-# machine-local PDK override (sim/harness/pdk.py); never committed
-sim/pdk.local.json
-# synthesis / P&R scratch
-flow/build/
 # cocotb/Icarus build + result artifacts (verification/)
 sim_build/
 results.xml
-# local klt install, created by the setup script
+# klt synthesis run directory (rtl/synth/synth.sh); scratch, not committed
+rtl/synth/.klt/
+# place-and-route run directory (layout/flow/run.sh); scratch, not committed
+layout/flow/work/
+# pre-route STA run directory (layout/flow/sta-preroute.sh); scratch, not committed
+layout/flow/sta-work/
+# local klt install; never committed
 .venv/
 # >>> loom-managed (do not edit) >>>
 # Loom runtime state (don't commit these)
@@ -51,7 +43,6 @@ results.xml
 .loom/claims/
 .loom/locks/
 .loom/signals/
-.loom/sweep-dispatch-tap/
 .loom/status/
 .loom/retry-state/
 .loom/exit-codes/
@@ -88,6 +79,7 @@ results.xml
 .loom/api-keys-*/
 .loom/account-health.json
 .loom/account-health.lock
+.loom/account-ranking.codex
 .loom/CANARY
 .loom/*.log
 .loom/*.sock
@@ -96,14 +88,20 @@ results.xml
 .loom/.install.lock
 .loom/logs/
 .loom/.resync-in-progress
+.loom/.*-*-started
 .loom/gh-config/
 .loom/gh-config.*/
 .loom/gh-config-*/
 .loom/gh-config-by-owner/
 .loom/gh-config-by-owner.*/
 .loom/gh-config-by-owner-*/
-.loom-local/
+/.loom-local/
+/node_modules/
+/pnpm-lock.yaml
 # <<< loom-managed <<<
 
 # Repo Skills machine-local install metadata (absolute source path + timestamp)
 .claude/skills/repo/.install-local.json
+
+# Repo Skills Codex-side machine-local install metadata (never committed)
+.agents/skills/repo/.install-local.json
