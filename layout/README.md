@@ -13,12 +13,13 @@ a result, and no timing figure is stated.
 | `flow/run.sh` | The one command: item 1's gate-level netlist -> routed GDS, via one `klt place-and-route` job. |
 | `flow/make-pdk-root.sh` | Builds the throwaway ASAP7 PDK root (Liberty root of `rtl/synth/make-pdk-root.sh`, plus the cell LEF, tech LEF and GDS; asap7sc7p5t_28 @ `f970bd3`, decision 0001 pin). |
 | `flow/prep-netlist.sh`, `flow/prep-netlist.py` | Derive the netlist OpenROAD reads from item 1's attested netlist, which is **not** modified: Yosys `hilomap` onto TIEHIx1/TIELOx1 tie cells, then the macro parameter blocks and escaped names. |
-| `flow/make-request.py` | Writes the `klt place-and-route` request. The array size enters only through the synthesis record given to `run.sh`. |
+| `flow/make-request.py` | Writes the `klt place-and-route` request. The array size enters only through the synthesis record given to `run.sh`. Macro origins sit on a grid the placement site, the row and the track pitches of the macro's pin layers all divide, so every macro pin is on a routing track (`tests/test-make-request.py`). |
 | `flow/gen-macro-lef.py` | Deterministic generator for `macros/npu_sram_bank.lef`. Writes to stdout; parses no arguments. |
 | `flow/write-record.py` | Writes the run record: outcome, wall time, peak memory, host and load. A run that does **not** finish is recorded too, and `finished` requires klt exit 0, `status: ok` and all three artifacts copied into the record. |
+| `flow/sample-peak-rss.py` | Samples the peak resident set of the run's process tree (`VmHWM`) beside `/usr/bin/time -v`, which cannot see a process the timeout killed. |
 | `flow/bin/openroad` | PATH shim that caps `openroad` at `OPENROAD_THREADS` (this host is shared). Mode `755`; inert without `+x`. |
 | `flow/batch-route.sh`, `flow/batch-bin/uvx` | Run the same flow as a `repo-script` batch-fleet job, where one long P&R unit fits. |
-| `flow/tests/` | Regression tests for the two steps that used to fail silently: the netlist prep post-conditions and the record written when `/usr/bin/time` left no output. Plain `python3 -I`, standard library only; run by `.github/workflows/flow-tests.yml`. |
+| `flow/tests/` | Regression tests for the steps that used to fail silently or misreport: the netlist prep post-conditions, the record written when `/usr/bin/time` left no output, the macro pins' track alignment and the memory sampler. Plain `python3 -I`, standard library only; run by `.github/workflows/flow-tests.yml`. |
 | `macros/npu_sram_bank.lef` | Abstract macro view (`MACRO`/`PIN`/`OBS`) for the memory bank: no internal layout and no bitcell, per decision 0002. **Generated; do not hand-edit.** |
 
 ## Run it
@@ -57,8 +58,11 @@ Records are written to `layout/records/<RECORD_DATE>-asap7-n<N>/` and are
 versions, `/usr/bin/time -v` output, the OpenROAD transcripts and per-stage
 records `klt` left (`openroad-logs/`, `stages/`) and `run.json`, whose
 `outcome` is `finished` only when the routed GDS, DEF and post-route netlist
-are all in the record. A batch job's record also carries the image's identity
-(`batch-image.json`) and, in `run.json`, the source commit it ran.
+are all in the record. `peak_rss_kib` is the larger of `/usr/bin/time -v`'s
+figure and the process-tree sample, because `/usr/bin/time` cannot account the
+engine process a timeout kills; `peak_rss_source` says which it took. A batch
+job's record also carries the image's identity (`batch-image.json`) and, in
+`run.json`, the source commit it ran.
 `layout/records/` is committed evidence, like `rtl/synth/records/`; the flow's
 scratch directory `layout/flow/work/` is not committed.
 

@@ -3,10 +3,12 @@
 
 Called by run.sh: copies the routed GDS, DEF and post-route netlist that the klt
 report names into OUT, rewrites the report without host paths, and writes
-OUT/run.json (outcome, wall time and peak memory from `/usr/bin/time -v`, host
-and load). A run that did not finish still gets run.json with the elapsed time
-and last peak memory -- or with null timings, if /usr/bin/time was itself
-killed and never wrote time-v.txt.
+OUT/run.json (outcome, wall time and peak memory, host and load). A run that
+did not finish still gets run.json with the elapsed time and last peak memory
+-- or with null timings, if /usr/bin/time was itself killed and never wrote
+time-v.txt. The peak memory is the larger of `/usr/bin/time -v`'s figure and the
+process-tree sample of peak-rss.txt (sample-peak-rss.py), because `/usr/bin/time`
+never accounts a process the timeout killed; `peak_rss_source` names which.
 
 `outcome` is `finished` only when klt exited 0 with `status: ok` and all three
 artifacts (GDS, DEF, post-route netlist) were copied into OUT; anything else,
@@ -45,7 +47,19 @@ wall = tv_get(r"Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): (\S+)")
 secs = None
 if wall:
     secs = sum(float(v) * 60 ** i for i, v in enumerate(reversed(wall.split(":"))))
-peak = tv_get(r"Maximum resident set size \(kbytes\): (\d+)")
+peak = int(tv_get(r"Maximum resident set size \(kbytes\): (\d+)") or 0)
+# /usr/bin/time never accounts a process the timeout killed without a reap, so
+# take the larger of its figure and the tree's sampled VmHWM (sample-peak-rss.py).
+try:
+    sampled = int(open(os.path.join(out, "peak-rss.txt")).read().strip() or 0)
+except (OSError, ValueError):
+    sampled = 0
+if sampled > peak:
+    peak, peak_source = sampled, "process-tree VmHWM sampler (layout/flow/sample-peak-rss.py)"
+elif peak:
+    peak_source = "/usr/bin/time -v"
+else:
+    peak_source = None
 
 
 def as_path(v):
@@ -93,7 +107,8 @@ meta = {
     "openroad_version": rep.get("engine_version"),
     "openroad_threads": int(threads),
     "wall_seconds": secs,
-    "peak_rss_kib": int(peak) if peak else None,
+    "peak_rss_kib": peak or None,
+    "peak_rss_source": peak_source,
     "started_utc": start,
     "ended_utc": end,
     "host": {

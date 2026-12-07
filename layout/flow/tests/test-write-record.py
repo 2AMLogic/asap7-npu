@@ -96,7 +96,7 @@ def write_record(report, out, rc):
         capture_output=True, text=True, timeout=120)
 
 
-def make_work(d, with_time_v):
+def make_work(d, with_time_v, sampled_peak=None):
     """A scratch WORK directory as run.sh leaves it before step 5."""
     work = os.path.join(d, "work")
     os.makedirs(work)
@@ -106,6 +106,9 @@ def make_work(d, with_time_v):
     if with_time_v:
         with open(os.path.join(work, "time-v.txt"), "w", encoding="utf-8") as fh:
             fh.write(TIME_V)
+    if sampled_peak is not None:
+        with open(os.path.join(work, "peak-rss.txt"), "w", encoding="utf-8") as fh:
+            fh.write(f"{sampled_peak}\n")
     return work
 
 
@@ -134,6 +137,9 @@ with tempfile.TemporaryDirectory() as d:
         check("peak_rss_kib is null", rec["peak_rss_kib"] is None, repr(rec["peak_rss_kib"]))
         check("klt_exit_code is recorded", rec["klt_exit_code"] == 137, repr(rec["klt_exit_code"]))
         check("the record is labelled predicted", rec.get("predicted") is True)
+        check("with neither source the peak memory is null and unsourced",
+              rec["peak_rss_kib"] is None and rec["peak_rss_source"] is None,
+              f"{rec['peak_rss_kib']!r} {rec['peak_rss_source']!r}")
         check("no engine logs or stage records are invented when klt left none",
               not os.path.exists(os.path.join(out, "openroad-logs"))
               and not os.path.exists(os.path.join(out, "stages")))
@@ -154,6 +160,34 @@ with tempfile.TemporaryDirectory() as d:
                 "stages/npu_top_cts.commit.json", "stages/npu_top_cts_metrics.json"):
         check(f"step 5 keeps {rel}", os.path.isfile(os.path.join(out, rel)))
     check("step 5 does not keep the stage ODB", not os.path.exists(os.path.join(out, "stages", "npu_top_cts.odb")))
+
+# --- the killed engine's memory: the sample outruns /usr/bin/time's figure ---
+with tempfile.TemporaryDirectory() as d:
+    work = make_work(d, with_time_v=True, sampled_peak=12130950)
+    out = os.path.join(d, "records", "2026-11-14-asap7-n8")
+    p = run_step5(work, out, block)
+    check("step 5 copies peak-rss.txt when it exists", p.returncode == 0
+          and os.path.isfile(os.path.join(out, "peak-rss.txt")), f"rc={p.returncode} {p.stderr.strip()}")
+    p = write_record(os.path.join(work, "report.json"), out, "124")
+    check("write-record.py exits 0 with a sampled peak", p.returncode == 0,
+          f"rc={p.returncode} {p.stderr.strip()}")
+    rec = json.load(open(os.path.join(out, "run.json")))
+    check("the larger sampled peak is recorded over /usr/bin/time's",
+          rec["peak_rss_kib"] == 12130950, repr(rec["peak_rss_kib"]))
+    check("peak_rss_source names the sampler", rec["peak_rss_source"].startswith("process-tree VmHWM sampler"),
+          repr(rec["peak_rss_source"]))
+    check("outcome is did_not_finish for the timed-out run", rec["outcome"] == "did_not_finish", rec["outcome"])
+
+# --- a sample smaller than /usr/bin/time's figure does not lower it ---
+with tempfile.TemporaryDirectory() as d:
+    work = make_work(d, with_time_v=True, sampled_peak=4096)
+    out = os.path.join(d, "records", "2026-11-14-asap7-n8")
+    p = run_step5(work, out, block)
+    p = write_record(os.path.join(work, "report.json"), out, "137")
+    rec = json.load(open(os.path.join(out, "run.json")))
+    check("the larger /usr/bin/time figure is kept", rec["peak_rss_kib"] == 123456, repr(rec["peak_rss_kib"]))
+    check("peak_rss_source names /usr/bin/time", rec["peak_rss_source"] == "/usr/bin/time -v",
+          repr(rec["peak_rss_source"]))
 
 # --- the ordinary path: a successful tool result with all three artifacts on disk ---
 GDS, DEF, V = b"GDS-bytes\x00\x01", b"DEF-bytes\n", b"module npu_top (); endmodule\n"
@@ -199,6 +233,8 @@ for portable in (False, True):
               repr(rec["wall_seconds"]))
         check("peak_rss_kib parsed from time-v.txt", rec["peak_rss_kib"] == 123456,
               repr(rec["peak_rss_kib"]))
+        check("peak_rss_source names /usr/bin/time when no sample is larger",
+              rec["peak_rss_source"] == "/usr/bin/time -v", repr(rec["peak_rss_source"]))
         check("all three artifacts are hashed",
               rec["artifact_sha256"] == {"npu_top.gds": sha(GDS), "npu_top.def": sha(DEF),
                                          "npu_top_postroute.v": sha(V)},

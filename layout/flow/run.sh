@@ -82,10 +82,15 @@ stop_containers() {
   done
 }
 trap stop_containers INT TERM
+# /usr/bin/time -v misses the peak memory of a process the timeout kills (it is
+# never reaped), so sample the tree's VmHWM beside it; see sample-peak-rss.py.
+python3 -I "${HERE}/sample-peak-rss.py" $$ "${WORK}/peak-rss.txt" 2 & SAMPLER=$!
 RC=0
 /usr/bin/time -v -o "${WORK}/time-v.txt" timeout --kill-after=60 "${FLOW_TIMEOUT_S:-7200}" \
   "${CMD[@]}" >"${WORK}/report.json" 2>"${WORK}/klt.stderr" || RC=$?
 [[ "${RC}" -eq 0 ]] || stop_containers
+kill "${SAMPLER}" 2>/dev/null || true
+wait "${SAMPLER}" 2>/dev/null || true
 END="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 LOAD_AFTER="$(cut -d' ' -f1-3 /proc/loadavg)"
 
@@ -98,6 +103,7 @@ cp "${WORK}/request.json" "${WORK}/renames.json" "${WORK}/tie.ys" "${OUT}/"
 # exists to write, and leaving ${OUT} half-written -- which the append-only
 # guard above then refuses to overwrite on a retry at the same RECORD_DATE.
 if [[ -f "${WORK}/time-v.txt" ]]; then cp "${WORK}/time-v.txt" "${OUT}/"; fi
+if [[ -f "${WORK}/peak-rss.txt" ]]; then cp "${WORK}/peak-rss.txt" "${OUT}/"; fi
 cp "${WORK}/npu_top_pnr.v" "${OUT}/npu_top_pnr_in.v"
 cp "${WORK}/klt.stderr" "${OUT}/klt.stderr.txt"
 # klt keeps the OpenROAD transcripts, written live, and one commit/metrics pair

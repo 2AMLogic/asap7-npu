@@ -8,7 +8,8 @@ instances (RENAMES, from prep-netlist.py). Everything else is a fixed flow input
 Floorplan rule: core area = std-cell area / STD_UTIL + the macro slots (macro
 footprint plus HALO on each side); the core is a square of whole rows, the die
 adds a margin of whole rows. Macros are packed left to right, wrapping, in a band
-centred vertically in the core. These are flow inputs, not results.
+centred vertically in the core to the macro grid. These are flow inputs, not
+results.
 """
 import json
 import math
@@ -24,6 +25,27 @@ ROW = 0.27               # um, one ASAP7 7.5-track row
 SITE = 0.054             # um, one placement site
 MARGIN = 8 * ROW         # die margin around the core
 CLOCK_PERIOD_NS = 2.0    # the 500 MHz fallback target; a flow input, not a claim
+TRACK = {  # um: explicit tracks, because the tech LEF's M2 OFFSET -0.27 aborts a bare make_tracks
+    "M1": (0.0, 0.036, 0.0, 0.036), "M2": (0.0, 0.036, 0.0, 0.036), "M3": (0.0, 0.036, 0.0, 0.036),
+    "M4": (0.003, 0.048, 0.003, 0.048), "M5": (0.0, 0.048, 0.0, 0.048),
+    "M6": (0.0, 0.064, 0.0, 0.064), "M7": (0.0, 0.064, 0.0, 0.064),
+}
+
+
+def lcm_um(*pitches):
+    out = 1
+    for p in pitches:
+        out = math.lcm(out, round(p * 1000))
+    return out / 1000
+
+
+# A macro origin is a multiple of a grid that the site (or the row) and the track
+# pitches of the macro's pin layers both divide, so every pin, an integer number
+# of pitches from the origin, is on a track. On the site grid alone a macro lands
+# half an M3 track off and the router reports each of its pins as off the routing
+# grid (DRT-0418): record 2026-12-07-asap7-n8.
+GRID_X = lcm_um(SITE, TRACK["M3"][1], TRACK["M5"][1])
+GRID_Y = lcm_um(ROW, TRACK["M3"][3], TRACK["M5"][3])
 
 env = json.loads((record / "envelope.json").read_text())
 std_area = env["area_um2"]
@@ -32,38 +54,38 @@ mw, mh = float(size.group(1)), float(size.group(2))
 macros = json.loads(renames.read_text())
 n = len(macros)
 slot_w, slot_h = mw + 2 * HALO, mh + 2 * HALO
+x0, y0 = math.ceil(HALO / GRID_X) * GRID_X, math.ceil(HALO / GRID_Y) * GRID_Y
+step_w, step_h = (math.ceil((x0 + mw + HALO) / GRID_X) * GRID_X,
+                  math.ceil((y0 + mh + HALO) / GRID_Y) * GRID_Y)
 
 core_area = std_area / STD_UTIL + n * slot_w * slot_h
 side = math.ceil(math.sqrt(core_area) / ROW) * ROW
 while True:
-    per_row = int(side // slot_w)
-    rows_needed = math.ceil(n / per_row) if per_row else 10**9
-    if rows_needed * slot_h <= side:
+    per_row = max(1, int(side // slot_w))
+    rows_needed = math.ceil(n / per_row)
+    if rows_needed * step_h <= side and x0 + (min(n, per_row) - 1) * step_w + mw + HALO <= side:
         break
     side += ROW
 r3 = lambda v: round(v, 3)
 die = [0, 0, r3(side + 2 * MARGIN), r3(side + 2 * MARGIN)]
 core = [r3(MARGIN), r3(MARGIN), r3(MARGIN + side), r3(MARGIN + side)]
 
-band_y = MARGIN + (side - rows_needed * slot_h) / 2
+band_y = round((side - rows_needed * step_h) / 2 / GRID_Y) * GRID_Y
 placed = []
 for i, m in enumerate(macros):
     r, c = divmod(i, per_row)
     placed.append({
         "instance": "u_banks/" + m["to"],  # flattened path: instance of npu_banks u_banks
         "lef": "../../macros/" + lef.name,
-        "x_um": r3(round((MARGIN + c * slot_w + HALO) / SITE) * SITE),
-        "y_um": r3(round((band_y + r * slot_h + HALO) / ROW) * ROW),
+        "x_um": r3(MARGIN + x0 + c * step_w),
+        "y_um": r3(MARGIN + band_y + y0 + r * step_h),
         "orientation": "R0",
         "halo": HALO,
     })
 
-tracks = [  # explicit tracks: the tech LEF's M2 OFFSET -0.27 aborts a bare make_tracks
-    {"layer": layer, "x_offset_um": xo, "x_pitch_um": p, "y_offset_um": yo, "y_pitch_um": p}
-    for layer, xo, yo, p in (
-        ("M1", 0.0, 0.0, 0.036), ("M2", 0.0, 0.0, 0.036), ("M3", 0.0, 0.0, 0.036),
-        ("M4", 0.003, 0.003, 0.048), ("M5", 0.0, 0.0, 0.048),
-        ("M6", 0.0, 0.0, 0.064), ("M7", 0.0, 0.0, 0.064))
+tracks = [
+    {"layer": layer, "x_offset_um": xo, "x_pitch_um": xp, "y_offset_um": yo, "y_pitch_um": yp}
+    for layer, (xo, xp, yo, yp) in TRACK.items()
 ]
 req = {
     "schema": "klt.place_and_route.request/1",
