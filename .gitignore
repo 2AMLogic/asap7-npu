@@ -13,6 +13,9 @@ rtl/synth/.klt/
 layout/flow/work/
 # pre-route STA run directory (layout/flow/sta-preroute.sh); scratch, not committed
 layout/flow/sta-work/
+# evidence records keep the logs their READMEs cite (OpenROAD transcripts,
+# the batch harness log); `*.log` above otherwise drops them at `git add`
+!layout/records/**/*.log
 # local klt install; never committed
 .venv/
 # >>> loom-managed (do not edit) >>>

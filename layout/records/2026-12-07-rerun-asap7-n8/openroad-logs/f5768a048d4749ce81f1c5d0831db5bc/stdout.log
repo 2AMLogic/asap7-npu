@@ -1,0 +1,182 @@
+OpenROAD 26Q4-1310-g98c6045c72 
+Features included (+) or not (-): -GPU +GUI -Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 16 thread(s).
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-c09a442fc3ed9efb5fb27be9.lib line 903582, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-c09a442fc3ed9efb5fb27be9.lib line 903615, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-c09a442fc3ed9efb5fb27be9.lib line 903648, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-c09a442fc3ed9efb5fb27be9.lib line 903681, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-c09a442fc3ed9efb5fb27be9.lib line 903714, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-c09a442fc3ed9efb5fb27be9.lib line 903747, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-c09a442fc3ed9efb5fb27be9.lib line 903780, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-c09a442fc3ed9efb5fb27be9.lib line 905176, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-c09a442fc3ed9efb5fb27be9.lib line 905209, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-c09a442fc3ed9efb5fb27be9.lib line 905242, timing group from output port.
+[WARNING CTS-0128] -obstruction_aware is obsolete.
+[INFO CTS-0050] Root buffer is BUFx4_ASAP7_75t_R.
+[INFO CTS-0051] Sink buffer is BUFx4_ASAP7_75t_R.
+[INFO CTS-0052] The following clock buffers will be used for CTS:
+                    BUFx4_ASAP7_75t_R
+[INFO CTS-0049] Characterization buffer is BUFx4_ASAP7_75t_R.
+[INFO CTS-0007] Net "clk" found for clock "clk".
+[INFO CTS-0011]  Clock net "clk" for macros has 4 sinks.
+[INFO CTS-0011]  Clock net "clk_regs" for registers has 4585 sinks.
+[INFO CTS-0008] TritonCTS found 2 clock nets.
+[INFO CTS-0097] Characterization used 1 buffer(s) types.
+[INFO CTS-0201] 1 blockages from hard placement blockages and placed macros will be used.
+[INFO CTS-0027] Generating H-Tree topology for net clk.
+[INFO CTS-0028]  Total number of sinks: 4.
+[INFO CTS-0029]  Macro  sinks will be clustered in groups of up to 4 and with maximum cluster diameter of 99.9 um.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 1350  dbu (1 um).
+[INFO CTS-0023]  Original sink region: [(5310, 54828), (107208, 54828)].
+[INFO CTS-0024]  Normalized sink region: [(3.93333, 40.6133), (79.4133, 40.6133)].
+[INFO CTS-0025]     Width:  75.4800.
+[INFO CTS-0026]     Height: 0.0000.
+ Level 1
+    Direction: Horizontal
+    Sinks per sub-region: 2
+    Sub-region size: 37.7400 X 0.0000
+[INFO CTS-0034]     Segment length (rounded): 19.
+[INFO CTS-0038]  Stop criterion found. Sink region hpwl is smaller than max wirelength (194.243 um) and max number of sinks is 15.
+[INFO CTS-0035]  Number of sinks covered: 4.
+[INFO CTS-0201] 1 blockages from hard placement blockages and placed macros will be used.
+[INFO CTS-0027] Generating H-Tree topology for net clk_regs.
+[INFO CTS-0028]  Total number of sinks: 4585.
+[INFO CTS-0090]  Sinks will be clustered based on buffer max cap.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 1350  dbu (1 um).
+[INFO CTS-0206] Best clustering solution was found from max clustering size of 8 and max clustering diameter of 14.
+[INFO CTS-0019]  Total number of sinks after clustering: 853.
+[INFO CTS-0024]  Normalized sink region: [(2.76185, 1.83333), (115.392, 115.729)].
+[INFO CTS-0025]     Width:  112.6300.
+[INFO CTS-0026]     Height: 113.8952.
+ Level 1
+    Direction: Vertical
+    Sinks per sub-region: 427
+    Sub-region size: 112.6300 X 56.9476
+[INFO CTS-0034]     Segment length (rounded): 28.
+ Level 2
+    Direction: Horizontal
+    Sinks per sub-region: 214
+    Sub-region size: 56.3150 X 56.9476
+[INFO CTS-0034]     Segment length (rounded): 28.
+ Level 3
+    Direction: Vertical
+    Sinks per sub-region: 107
+    Sub-region size: 56.3150 X 28.4738
+[INFO CTS-0034]     Segment length (rounded): 14.
+ Level 4
+    Direction: Horizontal
+    Sinks per sub-region: 54
+    Sub-region size: 28.1575 X 28.4738
+[INFO CTS-0034]     Segment length (rounded): 14.
+ Level 5
+    Direction: Vertical
+    Sinks per sub-region: 27
+    Sub-region size: 28.1575 X 14.2369
+[INFO CTS-0034]     Segment length (rounded): 8.
+ Level 6
+    Direction: Horizontal
+    Sinks per sub-region: 14
+    Sub-region size: 14.0788 X 14.2369
+[INFO CTS-0034]     Segment length (rounded): 8.
+[INFO CTS-0038]  Stop criterion found. Sink region hpwl is smaller than max wirelength (194.243 um) and max number of sinks is 15.
+[INFO CTS-0035]  Number of sinks covered: 853.
+[INFO CTS-0018]     Created 3 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 2.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 2.
+[INFO CTS-0015]     Created 3 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 2:2..
+[INFO CTS-0017]     Max level of the clock tree: 1.
+[INFO CTS-0018]     Created 940 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 6.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 6.
+[INFO CTS-0015]     Created 940 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 2:4, 3:33, 4:151, 5:273, 6:242, 7:147, 8:10, 9:2, 10:7, 11:6, 12:7, 13:6, 14:4, 15:7, 16:6, 17:4, 18:2, 19:2, 21:3, 23:1..
+[INFO CTS-0017]     Max level of the clock tree: 6.
+[INFO CTS-0098] Clock net "clk"
+[INFO CTS-0099]  Sinks 4
+[INFO CTS-0100]  Leaf buffers 0
+[INFO CTS-0101]  Average sink wire length 127.70 um
+[INFO CTS-0102]  Path depth 2 - 2
+[INFO CTS-0207]  Dummy loads inserted 0
+[INFO CTS-0098] Clock net "clk_regs"
+[INFO CTS-0099]  Sinks 5314
+[INFO CTS-0100]  Leaf buffers 853
+[INFO CTS-0101]  Average sink wire length 192.46 um
+[INFO CTS-0102]  Path depth 5 - 6
+[INFO CTS-0207]  Dummy loads inserted 729
+[INFO CTS-0033] Balancing latency for clock clk
+[INFO CTS-0036]  inserted 11 delay buffers
+[INFO CTS-0037] Total number of delay buffers: 11
+[INFO CTS-0500] Runtime: 1.69s
+[INFO RSZ-0046] Found 531 endpoints with hold violations.
+Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | Endpoint
+--------------------------------------------------------------------------------------
+        0 |       0 |       0 |            0 |    +0.0% |  -0.295 | -117.612 | u_host/_3806_/D
+    final |      10 |     355 |            0 |    +0.3% |   0.000 |   0.000 | u_host/_3376_/D
+--------------------------------------------------------------------------------------
+[INFO RSZ-0132] Resized 10 instances.
+[INFO RSZ-0032] Inserted 355 hold buffers.
+[INFO RSZ-0506] Runtime: 4.25s
+[INFO DPL-0006] Core area: 23935.18 um^2
+[INFO DPL-0007] Movable instances area: 8033.51 um^2
+[INFO DPL-0008] Fixed instances area within core: 6054.32 um^2
+[INFO DPL-0009] Utilization: 58.9%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-500 sites, +/-100 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (2 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 83020 cells
+[INFO DPL-0393]   height 185 row(s): 4 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |       2861 |       657 |      2201
+        1 |         26 |         8 |        18
+        2 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 2.
+[INFO DPL-0500] Runtime: 1.38s
+Detailed Placement Analysis
+---------------------------------
+legalizer            negotiation
+total moves               39385
+total displacement        980.1 u
+average displacement        0.0 u
+max displacement           27.4 u
+original HPWL          264164.8 u
+legalized HPWL         264471.2 u
+delta HPWL                    0 %
+
+[WARNING STA-2402] power activity propagation through registers did not converge after 50 passes.
+===KLT_SETUP_VIOLATIONS_BEGIN===
+max_delay/setup group clk
+
+                                     Required  Actual
+Endpoint                               Delay   Delay   Slack
+------------------------------------------------------------
+u_rq/_28973_/D (DFFHQNx1_ASAP7_75t_R)    2.29    2.30   -0.01 (VIOLATED)
+u_rq/_28976_/D (DFFHQNx1_ASAP7_75t_R)    2.29    2.30   -0.01 (VIOLATED)
+u_rq/_28946_/D (DFFHQNx1_ASAP7_75t_R)    2.29    2.30   -0.01 (VIOLATED)
+u_rq/_28971_/D (DFFHQNx1_ASAP7_75t_R)    2.29    2.30   -0.01 (VIOLATED)
+u_rq/_28972_/D (DFFHQNx1_ASAP7_75t_R)    2.29    2.30   -0.01 (VIOLATED)
+u_rq/_28974_/D (DFFHQNx1_ASAP7_75t_R)    2.29    2.30   -0.01 (VIOLATED)
+u_rq/_28970_/D (DFFHQNx1_ASAP7_75t_R)    2.29    2.30    0.00 (VIOLATED)
+u_rq/_28975_/D (DFFHQNx1_ASAP7_75t_R)    2.29    2.30    0.00 (VIOLATED)
+u_rq/_28950_/D (DFFHQNx1_ASAP7_75t_R)    2.29    2.29    0.00 (VIOLATED)
+u_rq/_28949_/D (DFFHQNx1_ASAP7_75t_R)    2.29    2.29    0.00 (VIOLATED)
+u_rq/_28947_/D (DFFHQNx1_ASAP7_75t_R)    2.29    2.29    0.00 (VIOLATED)
+u_rq/_28951_/D (DFFHQNx1_ASAP7_75t_R)    2.29    2.29    0.00 (VIOLATED)
+u_rq/_28945_/D (DFFHQNx1_ASAP7_75t_R)    2.30    2.30    0.00 (VIOLATED)
+u_rq/_28948_/D (DFFHQNx1_ASAP7_75t_R)    2.29    2.29    0.00 (VIOLATED)
+
+===KLT_SETUP_VIOLATIONS_END===
+===KLT_HOLD_VIOLATIONS_BEGIN===
+No paths found.
+
+===KLT_HOLD_VIOLATIONS_END===
