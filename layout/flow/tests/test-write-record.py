@@ -19,6 +19,18 @@ obvious:
    RECORD_DATE.
 2. write-record.py read OUT/time-v.txt unguarded and raised.
 
+Also pinned, because a record must not claim more than it holds:
+
+3. `outcome: finished` needs klt's exit 0, `status: ok` and all three artifacts
+   (GDS, DEF, post-route netlist) copied into the record. The outcome used to be
+   decided before the copy loop, which silently skipped an absent file, so a
+   record could say `finished` with an empty hash map.
+4. In the saved report.json the three paths name the copies in the record
+   directory (`npu_top.gds`, ...), not the basenames of klt's own files, which
+   resolved nowhere once the record was moved.
+5. Step 5 keeps the OpenROAD transcripts and the per-stage commit/metrics
+   records klt writes beside the request, when they exist.
+
 The step-5 `cp` block is extracted from run.sh itself and executed, so this test
 cannot pass against a run.sh that reintroduces the unguarded copy.
 
@@ -122,26 +134,140 @@ with tempfile.TemporaryDirectory() as d:
         check("peak_rss_kib is null", rec["peak_rss_kib"] is None, repr(rec["peak_rss_kib"]))
         check("klt_exit_code is recorded", rec["klt_exit_code"] == 137, repr(rec["klt_exit_code"]))
         check("the record is labelled predicted", rec.get("predicted") is True)
+        check("no engine logs or stage records are invented when klt left none",
+              not os.path.exists(os.path.join(out, "openroad-logs"))
+              and not os.path.exists(os.path.join(out, "stages")))
 
-# --- the ordinary path still reads the timings (the guard must not swallow them) ---
+# --- step 5 keeps the OpenROAD transcripts and stage records klt left behind ---
+with tempfile.TemporaryDirectory() as d:
+    work = make_work(d, with_time_v=True)
+    pnr = os.path.join(work, ".klt", "place-and-route")
+    os.makedirs(os.path.join(pnr, "openroad-logs", "id-1"))
+    for rel in ("openroad-logs/id-1/stdout.log", "openroad-logs/id-1/invocation.json",
+                "npu_top_cts.commit.json", "npu_top_cts_metrics.json", "npu_top_cts.odb"):
+        with open(os.path.join(pnr, rel), "w", encoding="utf-8") as fh:
+            fh.write("{}\n")
+    out = os.path.join(d, "records", "2026-11-14-asap7-n8")
+    p = run_step5(work, out, block)
+    check("step 5 runs with engine logs present", p.returncode == 0, f"rc={p.returncode} {p.stderr.strip()}")
+    for rel in ("openroad-logs/id-1/stdout.log", "openroad-logs/id-1/invocation.json",
+                "stages/npu_top_cts.commit.json", "stages/npu_top_cts_metrics.json"):
+        check(f"step 5 keeps {rel}", os.path.isfile(os.path.join(out, rel)))
+    check("step 5 does not keep the stage ODB", not os.path.exists(os.path.join(out, "stages", "npu_top_cts.odb")))
+
+# --- the ordinary path: a successful tool result with all three artifacts on disk ---
+GDS, DEF, V = b"GDS-bytes\x00\x01", b"DEF-bytes\n", b"module npu_top (); endmodule\n"
+
+
+def make_artifacts(work):
+    for name, data in (("routed.gds", GDS), ("routed.def", DEF), ("routed.v", V)):
+        with open(os.path.join(work, name), "wb") as fh:
+            fh.write(data)
+
+
+def ok_report(work, portable):
+    def path(key_name, file):
+        p = os.path.join(work, file)
+        return {"path": p, "scope": "repo"} if portable else p
+    return {"status": "ok", "gds_path": path("gds_path", "routed.gds"),
+            "def_path": path("def_path", "routed.def"), "verilog_path": path("verilog_path", "routed.v")}
+
+
+def sha(data):
+    import hashlib
+    return hashlib.sha256(data).hexdigest()
+
+
+for portable in (False, True):
+    label = "portable {path,scope} paths" if portable else "plain string paths"
+    with tempfile.TemporaryDirectory() as d:
+        work = make_work(d, with_time_v=True)
+        out = os.path.join(d, "records", "2026-11-14-asap7-n8")
+        make_artifacts(work)
+        p = run_step5(work, out, block)
+        check(f"step 5 copies time-v.txt when it exists ({label})", p.returncode == 0,
+              f"rc={p.returncode} {p.stderr.strip()}")
+        check("time-v.txt reached the record", os.path.isfile(os.path.join(out, "time-v.txt")))
+        with open(os.path.join(work, "report.json"), "w", encoding="utf-8") as fh:
+            json.dump(ok_report(work, portable), fh)
+        p = write_record(os.path.join(work, "report.json"), out, "0")
+        check(f"write-record.py exits 0 on the ordinary path ({label})", p.returncode == 0,
+              f"rc={p.returncode} {p.stderr.strip()}")
+        rec = json.load(open(os.path.join(out, "run.json")))
+        check("outcome is finished", rec["outcome"] == "finished", rec["outcome"])
+        check("wall_seconds parsed from time-v.txt", rec["wall_seconds"] == 83.45,
+              repr(rec["wall_seconds"]))
+        check("peak_rss_kib parsed from time-v.txt", rec["peak_rss_kib"] == 123456,
+              repr(rec["peak_rss_kib"]))
+        check("all three artifacts are hashed",
+              rec["artifact_sha256"] == {"npu_top.gds": sha(GDS), "npu_top.def": sha(DEF),
+                                         "npu_top_postroute.v": sha(V)},
+              rec["artifact_sha256"])
+        saved = json.load(open(os.path.join(out, "report.json")))
+        for key, name in (("gds_path", "npu_top.gds"), ("def_path", "npu_top.def"),
+                          ("verilog_path", "npu_top_postroute.v")):
+            check(f"saved report {key} names the copy in the record ({label})", saved[key] == name,
+                  repr(saved[key]))
+            resolved = os.path.join(out, saved[key]) if isinstance(saved[key], str) else None
+            check(f"saved report {key} resolves in the record directory ({label})",
+                  bool(resolved) and os.path.isfile(resolved), repr(saved[key]))
+            digest = sha(open(resolved, "rb").read()) if resolved and os.path.isfile(resolved) else None
+            check(f"saved report {key} digests to its hash-map entry ({label})",
+                  digest == rec["artifact_sha256"].get(name), f"{digest} vs {rec['artifact_sha256'].get(name)}")
+        check("a shared-worker run says so in its host note",
+              rec["host"]["note"].startswith("shared dispatch host"), rec["host"]["note"])
+        check("a shared-worker run carries no batch source", "source" not in rec)
+
+# --- a successful tool result whose artifacts are not all on disk is not a finished run ---
 with tempfile.TemporaryDirectory() as d:
     work = make_work(d, with_time_v=True)
     out = os.path.join(d, "records", "2026-11-14-asap7-n8")
-    p = run_step5(work, out, block)
-    check("step 5 copies time-v.txt when it exists", p.returncode == 0,
-          f"rc={p.returncode} {p.stderr.strip()}")
-    check("time-v.txt reached the record", os.path.isfile(os.path.join(out, "time-v.txt")))
+    with open(os.path.join(work, "routed.def"), "wb") as fh:
+        fh.write(DEF)
     with open(os.path.join(work, "report.json"), "w", encoding="utf-8") as fh:
-        json.dump({"status": "ok"}, fh)
+        json.dump(ok_report(work, portable=False), fh)
+    p = run_step5(work, out, block)
+    check("step 5 runs with only the DEF on disk", p.returncode == 0, f"rc={p.returncode} {p.stderr.strip()}")
     p = write_record(os.path.join(work, "report.json"), out, "0")
-    check("write-record.py exits 0 on the ordinary path", p.returncode == 0,
+    check("write-record.py exits 0 when only the DEF exists", p.returncode == 0,
           f"rc={p.returncode} {p.stderr.strip()}")
     rec = json.load(open(os.path.join(out, "run.json")))
-    check("outcome is finished", rec["outcome"] == "finished", rec["outcome"])
-    check("wall_seconds parsed from time-v.txt", rec["wall_seconds"] == 83.45,
-          repr(rec["wall_seconds"]))
-    check("peak_rss_kib parsed from time-v.txt", rec["peak_rss_kib"] == 123456,
-          repr(rec["peak_rss_kib"]))
+    check("outcome is did_not_finish without the GDS and the netlist",
+          rec["outcome"] == "did_not_finish", rec["outcome"])
+    check("the record keeps the tool's exit code", rec["klt_exit_code"] == 0, repr(rec["klt_exit_code"]))
+    check("only the recovered DEF is hashed", rec["artifact_sha256"] == {"npu_top.def": sha(DEF)},
+          rec["artifact_sha256"])
+    saved = json.load(open(os.path.join(out, "report.json")))
+    check("the saved report keeps the copied DEF", saved["def_path"] == "npu_top.def", repr(saved["def_path"]))
+    check("the saved report nulls the two paths that name no file",
+          saved["gds_path"] is None and saved["verilog_path"] is None,
+          f"{saved['gds_path']!r} {saved['verilog_path']!r}")
+    check("nothing was copied under the absent names",
+          not os.path.exists(os.path.join(out, "npu_top.gds"))
+          and not os.path.exists(os.path.join(out, "npu_top_postroute.v")))
+
+# --- a batch-fleet job names its source and its dedicated instance ---
+with tempfile.TemporaryDirectory() as d:
+    work = make_work(d, with_time_v=True)
+    out = os.path.join(d, "records", "2026-11-14-asap7-n8")
+    make_artifacts(work)
+    with open(os.path.join(work, "report.json"), "w", encoding="utf-8") as fh:
+        json.dump(ok_report(work, portable=True), fh)
+    env = {**os.environ, "RS_SYNTHETIC_HEAD": "1", "RS_COMMIT": "0123abcd",
+           "RS_SRC_SHA256": "f" * 64}
+    p = run_step5(work, out, block)
+    check("step 5 runs for a batch job's scratch", p.returncode == 0, f"rc={p.returncode} {p.stderr.strip()}")
+    p = subprocess.run(
+        [sys.executable, "-I", WRITE_RECORD, os.path.join(work, "report.json"), out, "0",
+         "2026-11-14T00:00:00Z", "2026-11-14T00:30:00Z", "1.00 2.00 3.00", "4.00 5.00 6.00",
+         "rtl/synth/records/2026-10-27-asap7-n8", "true", "16"],
+        env=env, capture_output=True, text=True, timeout=120)
+    check("write-record.py exits 0 on a batch job", p.returncode == 0, f"rc={p.returncode} {p.stderr.strip()}")
+    rec = json.load(open(os.path.join(out, "run.json")))
+    check("a batch job says so in its host note", rec["host"]["note"].startswith("batch fleet"),
+          rec["host"]["note"])
+    check("a batch job records its source commit and tarball hash",
+          rec["source"] == {"commit": "0123abcd", "tarball_sha256": "f" * 64}, rec.get("source"))
 
 print()
 if failures:

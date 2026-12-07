@@ -7,6 +7,12 @@ OUT/run.json (outcome, wall time and peak memory from `/usr/bin/time -v`, host
 and load). A run that did not finish still gets run.json with the elapsed time
 and last peak memory -- or with null timings, if /usr/bin/time was itself
 killed and never wrote time-v.txt.
+
+`outcome` is `finished` only when klt exited 0 with `status: ok` and all three
+artifacts (GDS, DEF, post-route netlist) were copied into OUT; anything else,
+including a report that names a file that is not on disk, is `did_not_finish`.
+In the saved report.json each of the three paths names the copy in OUT, so a
+path that resolves there means the artifact is in the record.
 """
 import hashlib
 import json
@@ -21,7 +27,6 @@ try:
     rep = json.load(open(report_p))
 except Exception:
     rep = {}
-status = "finished" if rc == "0" and rep.get("status") == "ok" else "did_not_finish"
 
 # Absent when /usr/bin/time was killed before writing it: a run that did not
 # finish still gets run.json, with null timings.
@@ -47,16 +52,28 @@ def as_path(v):
     return v.get("path") if isinstance(v, dict) else v
 
 
+ARTIFACTS = (("gds_path", "npu_top.gds"), ("def_path", "npu_top.def"),
+             ("verilog_path", "npu_top_postroute.v"))
 copied = {}
-for key, name in (("gds_path", "npu_top.gds"), ("def_path", "npu_top.def"), ("verilog_path", "npu_top_postroute.v")):
+for key, name in ARTIFACTS:
     p = as_path(rep.get(key))
+    dest = None
     if p and os.path.isfile(p):
         shutil.copyfile(p, os.path.join(out, name))
-        copied[name] = hashlib.sha256(open(os.path.join(out, name), "rb").read()).hexdigest()
-for key in ("gds_path", "def_path", "verilog_path"):
+        with open(os.path.join(out, name), "rb") as fh:
+            copied[name] = hashlib.sha256(fh.read()).hexdigest()
+        dest = name
     if key in rep:
-        rep[key] = os.path.basename(as_path(rep[key])) if as_path(rep[key]) else None
+        rep[key] = dest
+status = "finished" if rc == "0" and rep.get("status") == "ok" and len(copied) == len(ARTIFACTS) \
+    else "did_not_finish"
 json.dump(rep, open(os.path.join(out, "report.json"), "w"), indent=2, sort_keys=True)
+
+# A batch-fleet `repo-script` job (layout/flow/batch-route.sh) exports these;
+# its instance runs one job, unlike a shared dispatch worker.
+batch = os.environ.get("RS_SYNTHETIC_HEAD") == "1"
+note = ("batch fleet repo-script job; this instance runs no other job"
+        if batch else "shared dispatch host; other jobs run concurrently")
 
 
 def first_line(*cmd):
@@ -84,10 +101,13 @@ meta = {
         "cpu_cores": os.cpu_count(),
         "load_avg_before": load_before,
         "load_avg_after": load_after,
-        "note": "shared dispatch host; other jobs run concurrently",
+        "note": note,
     },
     "artifact_sha256": copied,
     "predicted": True,
 }
+if batch:
+    meta["source"] = {"commit": os.environ.get("RS_COMMIT") or None,
+                      "tarball_sha256": os.environ.get("RS_SRC_SHA256")}
 json.dump(meta, open(os.path.join(out, "run.json"), "w"), indent=2)
 print(json.dumps({k: meta[k] for k in ("outcome", "wall_seconds", "peak_rss_kib")}))

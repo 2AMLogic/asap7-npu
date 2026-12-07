@@ -100,6 +100,16 @@ cp "${WORK}/request.json" "${WORK}/renames.json" "${WORK}/tie.ys" "${OUT}/"
 if [[ -f "${WORK}/time-v.txt" ]]; then cp "${WORK}/time-v.txt" "${OUT}/"; fi
 cp "${WORK}/npu_top_pnr.v" "${OUT}/npu_top_pnr_in.v"
 cp "${WORK}/klt.stderr" "${OUT}/klt.stderr.txt"
+# klt keeps the OpenROAD transcripts, written live, and one commit/metrics pair
+# per finished stage beside the request. They are the only evidence of which
+# stage and step a run that did not finish was in, so both outcomes keep them.
+PNR="${WORK}/.klt/place-and-route"
+if [[ -d "${PNR}/openroad-logs" ]]; then cp -r "${PNR}/openroad-logs" "${OUT}/"; fi
+for f in "${PNR}"/*.commit.json "${PNR}"/*_metrics.json; do
+  if [[ -f "${f}" ]]; then mkdir -p "${OUT}/stages"; cp "${f}" "${OUT}/stages/"; fi
+done
+# A batch-fleet job carries its image's identity (tool pins, pin digest).
+if [[ -f /etc/eda-batch-image.json ]]; then cp /etc/eda-batch-image.json "${OUT}/batch-image.json"; fi
 python3 -I "${HERE}/write-record.py" "${WORK}/report.json" "${OUT}" "${RC}" "${START}" "${END}" \
   "${LOAD_BEFORE}" "${LOAD_AFTER}" "${REC_IN}" "${KLT[*]}" "${OPENROAD_THREADS}"
 ( cd "${OUT}" && sha256sum request.json npu_top_pnr_in.v renames.json ../../macros/npu_sram_bank.lef \

@@ -15,7 +15,7 @@ a result, and no timing figure is stated.
 | `flow/prep-netlist.sh`, `flow/prep-netlist.py` | Derive the netlist OpenROAD reads from item 1's attested netlist, which is **not** modified: Yosys `hilomap` onto TIEHIx1/TIELOx1 tie cells, then the macro parameter blocks and escaped names. |
 | `flow/make-request.py` | Writes the `klt place-and-route` request. The array size enters only through the synthesis record given to `run.sh`. |
 | `flow/gen-macro-lef.py` | Deterministic generator for `macros/npu_sram_bank.lef`. Writes to stdout; parses no arguments. |
-| `flow/write-record.py` | Writes the run record: outcome, wall time, peak memory, host and load. A run that does **not** finish is recorded too. |
+| `flow/write-record.py` | Writes the run record: outcome, wall time, peak memory, host and load. A run that does **not** finish is recorded too, and `finished` requires klt exit 0, `status: ok` and all three artifacts copied into the record. |
 | `flow/bin/openroad` | PATH shim that caps `openroad` at `OPENROAD_THREADS` (this host is shared). Mode `755`; inert without `+x`. |
 | `flow/batch-route.sh`, `flow/batch-bin/uvx` | Run the same flow as a `repo-script` batch-fleet job, where one long P&R unit fits. |
 | `flow/tests/` | Regression tests for the two steps that used to fail silently: the netlist prep post-conditions and the record written when `/usr/bin/time` left no output. Plain `python3 -I`, standard library only; run by `.github/workflows/flow-tests.yml`. |
@@ -54,9 +54,13 @@ Do not run it on a shared dispatch worker: a full route is a batch-fleet job
 Records are written to `layout/records/<RECORD_DATE>-asap7-n<N>/` and are
 **append-only**: `run.sh` refuses an existing directory and asks for a new
 `RECORD_DATE`. Each record carries the request, the input hashes, the tool
-versions, `/usr/bin/time -v` output and `run.json`. `layout/records/` is
-committed evidence, like `rtl/synth/records/`; the flow's scratch directory
-`layout/flow/work/` is not committed.
+versions, `/usr/bin/time -v` output, the OpenROAD transcripts and per-stage
+records `klt` left (`openroad-logs/`, `stages/`) and `run.json`, whose
+`outcome` is `finished` only when the routed GDS, DEF and post-route netlist
+are all in the record. A batch job's record also carries the image's identity
+(`batch-image.json`) and, in `run.json`, the source commit it ran.
+`layout/records/` is committed evidence, like `rtl/synth/records/`; the flow's
+scratch directory `layout/flow/work/` is not committed.
 
 ## Regenerate the macro LEF
 
