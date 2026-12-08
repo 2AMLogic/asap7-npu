@@ -4,6 +4,8 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-08
 
+- **PR #106**: feat(layout): route the n8 NPU with klt's asap7 PDN preset, record the stream and attest T1 item 2
+- **Issue #23** (closed): T1 item 2 (layout): routed NPU GDS on ASAP7 from a committed OpenROAD flow with abstract memory macros
 - **PR #104**: fix(layout): put macro pins on the routing grid, sample a killed engine's memory, record the n8 routes that did not finish
 
 ### 2026-11-28
