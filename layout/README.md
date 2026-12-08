@@ -48,7 +48,7 @@ Do not run it on a shared dispatch worker: a full route is a batch-fleet job
 
 | Variable | Default | What |
 |---|---|---|
-| `PDK_ROOT` | `${TMPDIR:-/tmp}/asap7-npu-pdkroot` | Throwaway ASAP7 PDK root; built by `make-pdk-root.sh` if it has no physical views. |
+| `PDK_ROOT` | `${TMPDIR:-/tmp}/asap7-npu-pdkroot` | Throwaway ASAP7 PDK root; built by `make-pdk-root.sh` if it has no physical views or no layer map (`asap7/klayout/tech/asap7.map`). |
 | `KLT_CACHE_DIR` | `${TMPDIR:-/tmp}/asap7-npu-klt-cache` | Where `klt` writes the merged Liberty. Must be under a path the `openroad` wrapper mounts (`$PWD`, `$PDK_ROOT`, `$TMPDIR`). |
 | `KLT` | `klt` | The `klt` command (word-split, so it may carry arguments). |
 | `RECORD_DATE` | today, UTC | Record date label. |
