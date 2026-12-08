@@ -2,11 +2,13 @@
 
 Predicted results against ASAP7, a predictive PDK. This block is never fabricated.
 
-**No routed record exists yet.** This directory holds the place-and-route flow
-and the abstract memory macro view only. Running the route, and attesting its
-result for T1 item 2, is [#23](https://github.com/2AMLogic/asap7-npu/issues/23),
-which is parked on batch-fleet capacity — not on a flow defect. Nothing here is
-a result, and no timing figure is stated.
+**No routed record exists yet.** This directory holds the place-and-route flow,
+the abstract memory macro view and `records/`, the records of the `n8` route
+runs, all of which stopped in the detailed router before producing a stream.
+Producing the routed stream and attesting it for T1 item 2 is
+[#23](https://github.com/2AMLogic/asap7-npu/issues/23). Each record is a result
+in its own right (a run that does not finish is recorded, not omitted); the
+flow is not a result, and no timing figure is claimed.
 
 | Path | What |
 |---|---|
@@ -65,6 +67,18 @@ job's record also carries the image's identity (`batch-image.json`) and, in
 `run.json`, the source commit it ran.
 `layout/records/` is committed evidence, like `rtl/synth/records/`; the flow's
 scratch directory `layout/flow/work/` is not committed.
+
+### The records so far
+
+All three are `did_not_finish`: each stopped at its own flow timeout inside the
+detailed router, which runs up to 64 optimization iterations. Each README has
+the iteration table, the peak memory and the batch job's identity.
+
+| Record | Flow | Lane | Flow timeout | Router stopped at |
+|---|---|---|---|---|
+| `records/2026-12-07-asap7-n8` | `e3828f9b` | on-demand `m6i.4xlarge`, 16 threads | 6600 s | iteration 44, 395 violations; 246 macro pin terms off the routing grid |
+| `records/2026-12-07-rerun-asap7-n8` | `e3828f9b` | a second shard of the same tarball | 6600 s | iteration 43, 396; the first run's count at every iteration both reach |
+| `records/2026-12-07-r2-od-asap7-n8` | `50c469cf` | on-demand `m6i.4xlarge`, 16 threads | 6840 s | iteration 47, 110; no pin term off the grid, the floor still falling |
 
 ## Regenerate the macro LEF
 
