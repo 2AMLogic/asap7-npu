@@ -2,6 +2,10 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-12-08
+
+- **PR #104**: fix(layout): put macro pins on the routing grid, sample a killed engine's memory, record the n8 routes that did not finish
+
 ### 2026-11-28
 
 - **PR #99**: chore: resync installed Loom surfaces
