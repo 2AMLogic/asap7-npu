@@ -10,12 +10,20 @@ time-v.txt. The peak memory is the larger of `/usr/bin/time -v`'s figure and the
 process-tree sample of peak-rss.txt (sample-peak-rss.py), because `/usr/bin/time`
 never accounts a process the timeout killed; `peak_rss_source` names which.
 
+The GDS and the DEF are stored gzip-compressed, as npu_top.gds.gz and
+npu_top.def.gz: the n8 stream is over GitHub's 100 MB per-file limit raw, and
+KLayout reads a compressed stream by content. The compression is deterministic
+(no mtime, no file name in the header), so two records of one stream hold
+byte-identical files, and artifact_sha256 is the sha256 of the file in the
+record.
+
 `outcome` is `finished` only when klt exited 0 with `status: ok` and all three
 artifacts (GDS, DEF, post-route netlist) were copied into OUT; anything else,
 including a report that names a file that is not on disk, is `did_not_finish`.
 In the saved report.json each of the three paths names the copy in OUT, so a
 path that resolves there means the artifact is in the record.
 """
+import gzip
 import hashlib
 import json
 import os
@@ -66,16 +74,26 @@ def as_path(v):
     return v.get("path") if isinstance(v, dict) else v
 
 
-ARTIFACTS = (("gds_path", "npu_top.gds"), ("def_path", "npu_top.def"),
-             ("verilog_path", "npu_top_postroute.v"))
+ARTIFACTS = (("gds_path", "npu_top.gds.gz", True), ("def_path", "npu_top.def.gz", True),
+             ("verilog_path", "npu_top_postroute.v", False))
 copied = {}
-for key, name in ARTIFACTS:
+for key, name, gz in ARTIFACTS:
     p = as_path(rep.get(key))
     dest = None
     if p and os.path.isfile(p):
-        shutil.copyfile(p, os.path.join(out, name))
+        with open(p, "rb") as src, open(os.path.join(out, name), "wb") as dst:
+            if gz:
+                # filename="": GzipFile would otherwise take the name from the
+                # open file and embed it in the header.
+                with gzip.GzipFile(filename="", fileobj=dst, mode="wb", mtime=0) as z:
+                    shutil.copyfileobj(src, z)
+            else:
+                shutil.copyfileobj(src, dst)
+        h = hashlib.sha256()
         with open(os.path.join(out, name), "rb") as fh:
-            copied[name] = hashlib.sha256(fh.read()).hexdigest()
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+        copied[name] = h.hexdigest()
         dest = name
     if key in rep:
         rep[key] = dest

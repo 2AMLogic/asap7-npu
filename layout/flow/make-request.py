@@ -92,19 +92,25 @@ req = {
     "engine": "openroad",
     "netlist": "npu_top_pnr.v",
     "hdl_toplevel": "npu_top",
-    "pdk": {"cell_library": "asap7sc7p5t_28", "corner": "RVT_TT"},
+    # sweep_corners: [] skips klt's post-route corner sweep. The batch image's
+    # klt 0.9.0 crashes in it (signal 11 in report_check_types -max_slew
+    # -violators) after a route has converged: klayout-tools#6934, fixed in
+    # 0.10.0, which the image does not carry. Drop the key once it does.
+    "pdk": {"cell_library": "asap7sc7p5t_28", "corner": "RVT_TT", "sweep_corners": []},
     "floorplan": {"method": "explicit", "die_area_um": die, "core_area_um": core,
                   "site": "asap7sc7p5t", "tracks": tracks},
     "io": {"layer_h": "M4", "layer_v": "M5"},
     "macros": placed,
     "power": {
         "power_net": "VDD", "ground_net": "VSS",
-        "straps": [
-            {"layer": "M1", "width_um": 0.018, "pitch_um": 0.54, "followpins": True},
-            {"layer": "M2", "width_um": 0.018, "pitch_um": 0.54, "followpins": True},
-            {"layer": "M5", "width_um": 0.12, "spacing_um": 0.072, "pitch_um": 0.56, "offset_um": 0.3},
-            {"layer": "M6", "width_um": 0.288, "spacing_um": 0.096, "pitch_um": 0.96, "offset_um": 0.3},
-        ],
+        # klt's transcription of ORFS's asap7 PDN: M5 and M6 straps about
+        # 5.4 um apart, with the via stacks between the layers. The straps
+        # written out here before (M5 every 0.56 um, M6 every 0.96 um) left
+        # those layers one 0.248 um and one 0.288 um gap per pitch for
+        # signals, and none of the three 2026-12-07 records finished the
+        # route. With the preset it converges in a few iterations (the
+        # 2026-12-08 records).
+        "preset": "asap7sc7p5t",
     },
     "library": {
         "cts_buffer": "BUFx4_ASAP7_75t_R",

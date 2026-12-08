@@ -17,6 +17,17 @@ here.
 No tool, PDK or batch-fleet job is involved: the inputs are the committed n8
 synthesis record and macro LEF. ASAP7 is a predictive PDK and this block is
 never fabricated.
+
+Also pinned, because each is a choice a reader would otherwise undo:
+
+1. The PDN is `request.power.preset`, klt's transcription of the ORFS asap7
+   recipe, and not hand-written `straps` (the two are mutually exclusive in
+   klt). The straps this file used to write out put M5 and M6 at 0.56 um and
+   0.96 um pitch, which left too little of either layer for signals: three
+   n8 runs did not finish the route (layout/records/2026-12-07-*). With the
+   preset the route converges (layout/records/2026-12-08-asap7-n8).
+2. `pdk.sweep_corners` is `[]`: klt 0.9.0, the batch image's, crashes in its
+   post-route corner sweep (klayout-tools#6934). It is not left unset.
 """
 import json
 import os
@@ -84,6 +95,11 @@ check("every pin layer has an explicit track", {p[1] for p in pins} <= set(track
       str({p[1] for p in pins} - set(tracks)))
 
 macros = req["macros"]
+power = req["power"]
+check("the PDN is klt's asap7 preset, with no hand-written straps beside it",
+      power.get("preset") == "asap7sc7p5t" and "straps" not in power, power)
+check("the post-route corner sweep is explicitly off", req["pdk"].get("sweep_corners") == [],
+      req["pdk"])
 check("all four macro instances are placed", len(macros) == 4, [m["instance"] for m in macros])
 off_grid = []
 for m in macros:

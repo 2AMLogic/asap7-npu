@@ -26,10 +26,15 @@ Also pinned, because a record must not claim more than it holds:
    decided before the copy loop, which silently skipped an absent file, so a
    record could say `finished` with an empty hash map.
 4. In the saved report.json the three paths name the copies in the record
-   directory (`npu_top.gds`, ...), not the basenames of klt's own files, which
-   resolved nowhere once the record was moved.
+   directory (`npu_top.gds.gz`, ...), not the basenames of klt's own files,
+   which resolved nowhere once the record was moved.
 5. Step 5 keeps the OpenROAD transcripts and the per-stage commit/metrics
    records klt writes beside the request, when they exist.
+6. The GDS and the DEF are stored gzip-compressed (the n8 stream is over
+   GitHub's 100 MB per-file limit raw), the copy decompresses to klt's file,
+   and the compression is deterministic: a rerun that reproduces the stream
+   must reproduce the committed file byte for byte, which is what the
+   attestation's regeneration claim compares.
 
 The step-5 `cp` block is extracted from run.sh itself and executed, so this test
 cannot pass against a run.sh that reintroduces the unguarded copy.
@@ -41,6 +46,7 @@ block is never fabricated.
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -212,6 +218,17 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def gunzip(data):
+    import gzip
+    import io
+    with gzip.GzipFile(fileobj=io.BytesIO(data)) as z:
+        return z.read()
+
+
+COPIES = (("gds_path", "npu_top.gds.gz", GDS), ("def_path", "npu_top.def.gz", DEF),
+          ("verilog_path", "npu_top_postroute.v", V))
+
+
 for portable in (False, True):
     label = "portable {path,scope} paths" if portable else "plain string paths"
     with tempfile.TemporaryDirectory() as d:
@@ -236,23 +253,41 @@ for portable in (False, True):
         check("peak_rss_source names /usr/bin/time when no sample is larger",
               rec["peak_rss_source"] == "/usr/bin/time -v", repr(rec["peak_rss_source"]))
         check("all three artifacts are hashed",
-              rec["artifact_sha256"] == {"npu_top.gds": sha(GDS), "npu_top.def": sha(DEF),
-                                         "npu_top_postroute.v": sha(V)},
+              list(rec["artifact_sha256"]) == [name for _, name, _ in COPIES]
+              and rec["artifact_sha256"]["npu_top_postroute.v"] == sha(V),
               rec["artifact_sha256"])
         saved = json.load(open(os.path.join(out, "report.json")))
-        for key, name in (("gds_path", "npu_top.gds"), ("def_path", "npu_top.def"),
-                          ("verilog_path", "npu_top_postroute.v")):
+        for key, name, raw in COPIES:
             check(f"saved report {key} names the copy in the record ({label})", saved[key] == name,
                   repr(saved[key]))
             resolved = os.path.join(out, saved[key]) if isinstance(saved[key], str) else None
             check(f"saved report {key} resolves in the record directory ({label})",
                   bool(resolved) and os.path.isfile(resolved), repr(saved[key]))
-            digest = sha(open(resolved, "rb").read()) if resolved and os.path.isfile(resolved) else None
+            stored = open(resolved, "rb").read() if resolved and os.path.isfile(resolved) else None
+            digest = sha(stored) if stored is not None else None
             check(f"saved report {key} digests to its hash-map entry ({label})",
                   digest == rec["artifact_sha256"].get(name), f"{digest} vs {rec['artifact_sha256'].get(name)}")
+            if name.endswith(".gz"):
+                check(f"the copy {name} holds klt's file ({label})",
+                      stored is not None and gunzip(stored) == raw)
+                check(f"the gzip header of {name} has no mtime and no file name ({label})",
+                      stored is not None and stored[:2] == b"\x1f\x8b" and not stored[3] & 0x08
+                      and stored[4:8] == b"\0\0\0\0")
+            else:
+                check(f"the copy {name} is klt's file, stored as written ({label})", stored == raw)
         check("a shared-worker run says so in its host note",
               rec["host"]["note"].startswith("shared dispatch host"), rec["host"]["note"])
         check("a shared-worker run carries no batch source", "source" not in rec)
+        # a rerun of the same stream, written into a second record
+        out2 = os.path.join(d, "records", "2026-11-15-asap7-n8")
+        os.makedirs(out2)
+        shutil.copy(os.path.join(work, "time-v.txt"), out2)
+        p = write_record(os.path.join(work, "report.json"), out2, "0")
+        check(f"a second record of one stream holds byte-identical files ({label})",
+              p.returncode == 0 and all(open(os.path.join(out2, name), "rb").read()
+                                        == open(os.path.join(out, name), "rb").read()
+                                        for _, name, _ in COPIES),
+              f"rc={p.returncode} {p.stderr.strip()}")
 
 # --- a successful tool result whose artifacts are not all on disk is not a finished run ---
 with tempfile.TemporaryDirectory() as d:
@@ -271,15 +306,19 @@ with tempfile.TemporaryDirectory() as d:
     check("outcome is did_not_finish without the GDS and the netlist",
           rec["outcome"] == "did_not_finish", rec["outcome"])
     check("the record keeps the tool's exit code", rec["klt_exit_code"] == 0, repr(rec["klt_exit_code"]))
-    check("only the recovered DEF is hashed", rec["artifact_sha256"] == {"npu_top.def": sha(DEF)},
+    check("only the recovered DEF is hashed",
+          list(rec["artifact_sha256"]) == ["npu_top.def.gz"]
+          and rec["artifact_sha256"]["npu_top.def.gz"] == sha(open(os.path.join(out, "npu_top.def.gz"), "rb").read()),
           rec["artifact_sha256"])
+    check("the recovered DEF decompresses to klt's file",
+          gunzip(open(os.path.join(out, "npu_top.def.gz"), "rb").read()) == DEF)
     saved = json.load(open(os.path.join(out, "report.json")))
-    check("the saved report keeps the copied DEF", saved["def_path"] == "npu_top.def", repr(saved["def_path"]))
+    check("the saved report keeps the copied DEF", saved["def_path"] == "npu_top.def.gz", repr(saved["def_path"]))
     check("the saved report nulls the two paths that name no file",
           saved["gds_path"] is None and saved["verilog_path"] is None,
           f"{saved['gds_path']!r} {saved['verilog_path']!r}")
     check("nothing was copied under the absent names",
-          not os.path.exists(os.path.join(out, "npu_top.gds"))
+          not os.path.exists(os.path.join(out, "npu_top.gds.gz"))
           and not os.path.exists(os.path.join(out, "npu_top_postroute.v")))
 
 # --- a batch-fleet job names its source and its dedicated instance ---

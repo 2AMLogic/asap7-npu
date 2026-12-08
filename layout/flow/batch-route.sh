@@ -14,9 +14,11 @@
 # collection inside the submitter's --timeout (the image profile's cap: 7200 s
 # on heavy, 28800 s on heavylong). The default, 6600 s, is heavy's.
 #
-# The route stage alone ran past 105 minutes on 16 vCPU for the n8 netlist
-# (layout/records/2026-12-07-asap7-n8), so heavy's cap did not hold it; run it
-# on heavylong with a flow timeout near its cap.
+# With hand-written PDN straps the route stage alone ran past 105 minutes on
+# 16 vCPU for the n8 netlist (layout/records/2026-12-07-asap7-n8), more than
+# heavy's cap holds. The request now takes klt's asap7 PDN preset
+# (make-request.py), the route converges, and the flow finishes well inside
+# the cap; the measured wall time is in layout/records/2026-12-08-asap7-n8.
 #
 # The instance's tools are the batch image's; the first lines of the log say
 # which are missing if the image cannot run the flow. OpenROAD threads default
