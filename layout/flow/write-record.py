@@ -3,10 +3,18 @@
 
 Called by run.sh: copies the routed GDS, DEF and post-route netlist that the klt
 report names into OUT, rewrites the report without host paths, and writes
-OUT/run.json (outcome, wall time and peak memory from `/usr/bin/time -v`, host
-and load). A run that did not finish still gets run.json with the elapsed time
-and last peak memory -- or with null timings, if /usr/bin/time was itself
-killed and never wrote time-v.txt.
+OUT/run.json (outcome, wall time and peak memory, host and load). A run that
+did not finish still gets run.json with the elapsed time and last peak memory
+-- or with null timings, if /usr/bin/time was itself killed and never wrote
+time-v.txt. The peak memory is the larger of `/usr/bin/time -v`'s figure and the
+process-tree sample of peak-rss.txt (sample-peak-rss.py), because `/usr/bin/time`
+never accounts a process the timeout killed; `peak_rss_source` names which.
+
+`outcome` is `finished` only when klt exited 0 with `status: ok` and all three
+artifacts (GDS, DEF, post-route netlist) were copied into OUT; anything else,
+including a report that names a file that is not on disk, is `did_not_finish`.
+In the saved report.json each of the three paths names the copy in OUT, so a
+path that resolves there means the artifact is in the record.
 """
 import hashlib
 import json
@@ -21,7 +29,6 @@ try:
     rep = json.load(open(report_p))
 except Exception:
     rep = {}
-status = "finished" if rc == "0" and rep.get("status") == "ok" else "did_not_finish"
 
 # Absent when /usr/bin/time was killed before writing it: a run that did not
 # finish still gets run.json, with null timings.
@@ -40,23 +47,47 @@ wall = tv_get(r"Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): (\S+)")
 secs = None
 if wall:
     secs = sum(float(v) * 60 ** i for i, v in enumerate(reversed(wall.split(":"))))
-peak = tv_get(r"Maximum resident set size \(kbytes\): (\d+)")
+peak = int(tv_get(r"Maximum resident set size \(kbytes\): (\d+)") or 0)
+# /usr/bin/time never accounts a process the timeout killed without a reap, so
+# take the larger of its figure and the tree's sampled VmHWM (sample-peak-rss.py).
+try:
+    sampled = int(open(os.path.join(out, "peak-rss.txt")).read().strip() or 0)
+except (OSError, ValueError):
+    sampled = 0
+if sampled > peak:
+    peak, peak_source = sampled, "process-tree VmHWM sampler (layout/flow/sample-peak-rss.py)"
+elif peak:
+    peak_source = "/usr/bin/time -v"
+else:
+    peak_source = None
 
 
 def as_path(v):
     return v.get("path") if isinstance(v, dict) else v
 
 
+ARTIFACTS = (("gds_path", "npu_top.gds"), ("def_path", "npu_top.def"),
+             ("verilog_path", "npu_top_postroute.v"))
 copied = {}
-for key, name in (("gds_path", "npu_top.gds"), ("def_path", "npu_top.def"), ("verilog_path", "npu_top_postroute.v")):
+for key, name in ARTIFACTS:
     p = as_path(rep.get(key))
+    dest = None
     if p and os.path.isfile(p):
         shutil.copyfile(p, os.path.join(out, name))
-        copied[name] = hashlib.sha256(open(os.path.join(out, name), "rb").read()).hexdigest()
-for key in ("gds_path", "def_path", "verilog_path"):
+        with open(os.path.join(out, name), "rb") as fh:
+            copied[name] = hashlib.sha256(fh.read()).hexdigest()
+        dest = name
     if key in rep:
-        rep[key] = os.path.basename(as_path(rep[key])) if as_path(rep[key]) else None
+        rep[key] = dest
+status = "finished" if rc == "0" and rep.get("status") == "ok" and len(copied) == len(ARTIFACTS) \
+    else "did_not_finish"
 json.dump(rep, open(os.path.join(out, "report.json"), "w"), indent=2, sort_keys=True)
+
+# A batch-fleet `repo-script` job (layout/flow/batch-route.sh) exports these;
+# its instance runs one job, unlike a shared dispatch worker.
+batch = os.environ.get("RS_SYNTHETIC_HEAD") == "1"
+note = ("batch fleet repo-script job; this instance runs no other job"
+        if batch else "shared dispatch host; other jobs run concurrently")
 
 
 def first_line(*cmd):
@@ -76,7 +107,8 @@ meta = {
     "openroad_version": rep.get("engine_version"),
     "openroad_threads": int(threads),
     "wall_seconds": secs,
-    "peak_rss_kib": int(peak) if peak else None,
+    "peak_rss_kib": peak or None,
+    "peak_rss_source": peak_source,
     "started_utc": start,
     "ended_utc": end,
     "host": {
@@ -84,10 +116,13 @@ meta = {
         "cpu_cores": os.cpu_count(),
         "load_avg_before": load_before,
         "load_avg_after": load_after,
-        "note": "shared dispatch host; other jobs run concurrently",
+        "note": note,
     },
     "artifact_sha256": copied,
     "predicted": True,
 }
+if batch:
+    meta["source"] = {"commit": os.environ.get("RS_COMMIT") or None,
+                      "tarball_sha256": os.environ.get("RS_SRC_SHA256")}
 json.dump(meta, open(os.path.join(out, "run.json"), "w"), indent=2)
 print(json.dumps({k: meta[k] for k in ("outcome", "wall_seconds", "peak_rss_kib")}))

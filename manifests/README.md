@@ -11,9 +11,12 @@ manifest against the T1 evidence tiers; CI re-grades it on every PR and push.
 | `item6-na-statement.json` | Hand-edited: one `{id, class, reason}` per spec row, same id set as `spec-rows.json`, saying why the row is not statistical. Both item 6 files are hash-cited from the manifest. |
 | `inventories/item-10.json` | Hand-edited attestation inventory for T1 item 10 (repo hygiene). Its hash is the one the manifest cites for item 10. |
 | `attestations/item-10.json` | The `klt signoff --attest 10` envelope. **Generated; do not hand-edit.** It is the file the manifest cites for item 10 — under the inventory's hash, not its own. |
+| `attestations/item-2.json` | The `klt signoff --attest 2 --input` envelope for T1 item 2 (layout), bound to the committed routed GDS. **Generated; do not hand-edit.** |
 
 The `klt` pin is a full commit SHA recorded in one place:
-[`.github/workflows/signoff.yml`](../.github/workflows/signoff.yml).
+[`.github/workflows/signoff.yml`](../.github/workflows/signoff.yml). It is
+`ce6583fe` (0.8.1.dev70), the first commit whose `klt signoff` accepts
+`--attest 2 --input`; v0.8.0 refuses it.
 
 ## What `content_hash` cites
 
@@ -24,13 +27,16 @@ named at `provenance.input.path` inside the envelope — **not** of
 into the envelope it writes; the grader re-reads the inventory, compares, and
 records the match as `citation.input_verified` in the report. An entry that
 cites a plain hand-edited file (item 6's `spec-rows.json` and
-`item6-na-statement.json`) carries the hash of that file.
+`item6-na-statement.json`) carries the hash of that file. Item 2 binds one
+artifact, the routed GDS, so its `content_hash` is the stream's own sha256
+(see "Item 2 evidence" below).
 
 The consequence for maintenance: **re-attesting never changes the value the
 manifest cites — only editing an inventory does.** Replacing a cited inventory
 hash with the envelope's own `sha256` grades the item `unmet` with
 `reason: "stale_evidence"`, which drops `t1_met_count` and fails the CI diff
-gate.
+gate. That holds for items 1 and 10; for item 2, whose pin *is* the artifact's
+hash, replacing the stream means re-attesting and re-pinning together.
 
 ## Regenerate
 
@@ -96,6 +102,52 @@ report changes.
 **`item-1.inventory.json` itself changed** (a source added or removed, the
 `derived` entry repointed): re-attest, put the inventory's new `sha256sum` in
 the manifest, then regenerate the report last.
+
+**The pin cannot move to a release tag until item 1 is re-attested.** Every
+tag from v0.9.0 on applies an item-1 coverage floor (klayout-tools#5640):
+`evidence/item1.json` was minted by `0.8.1.dev55`, before 0.9.0 bound the
+inventory's members, and those graders read it as
+`unmet`/`provenance_narrower_than_attested` (`missing:
+["provenance.input.paths"]`, 11 members attested, 0 bound — measured by
+grading this manifest with v0.10.0 on 2026-12-07). The remedy is one re-attest
+with klt ≥ 0.9.0 plus the manifest re-pin, and it has a precondition the
+inventory itself sets: `rtl/synth/check-fresh.sh` compares the `klt` on `PATH`
+with the record's `klt-version.txt`. Re-attesting with v0.10.0 on `PATH` fails
+that check (`stale: klt version is not klt 0.8.1.dev55+g879d39bad82b`), and the
+synthesis-time build is reproduced by `uvx --from "klayout-tools @
+git+https://github.com/2AMLogic/klayout-tools@879d39bad82b67abbcc02e482a2c05f17140d18e"`.
+Minting with a newer klt while that one is first on `PATH` is the untested
+path; until it is run, the pin stays at the pre-0.9.0 commit above.
+
+## Item 2 evidence (layout)
+
+`attestations/item-2.json` is the `klt signoff --attest 2 --input` envelope
+for the routed GDS of the newest `layout/records/<date>-asap7-n8/` record; the
+flow and its records are described in
+[`layout/README.md`](../layout/README.md). Mint it from the repo root with the
+pinned `klt`:
+
+```
+klt signoff --attest 2 --input layout/records/<date>-asap7-n8/npu_top.gds \
+  [--generator "layout/flow/run.sh" --regenerated-hash sha256:<hex>] \
+  -o manifests/attestations/item-2.json
+```
+
+`--generator` and `--regenerated-hash` go together or not at all. They claim
+that a clean-clone rerun of the flow reproduced the committed stream, and the
+grader renders a `regenerated_hash` that differs from the committed stream's
+own sha256 as `unmet`/`stale_artifact`; leave both out when no rerun
+reproduced the stream byte for byte. Either way, item 2's `content_hash` in
+`asap7-npu.json` is the stream's sha256, and the report is regenerated last.
+
+A `--check` of an envelope that carries the claim must repeat the two flags:
+at this pin a flag-less `--check` reads the absent claim as drift.
+
+```
+klt signoff --attest 2 --input layout/records/<date>-asap7-n8/npu_top.gds \
+  --generator "layout/flow/run.sh" --regenerated-hash sha256:<hex> \
+  --check manifests/attestations/item-2.json
+```
 
 ## Item 6 evidence (`not_applicable`)
 
