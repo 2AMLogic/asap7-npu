@@ -2,22 +2,25 @@
 
 Predicted results against ASAP7, a predictive PDK. This block is never fabricated.
 
-**No routed record exists yet.** This directory holds the place-and-route flow,
-the abstract memory macro view and `records/`, the records of the `n8` route
-runs, all of which stopped in the detailed router before producing a stream.
-Producing the routed stream and attesting it for T1 item 2 is
-[#23](https://github.com/2AMLogic/asap7-npu/issues/23). Each record is a result
-in its own right (a run that does not finish is recorded, not omitted); the
-flow is not a result, and no timing figure is claimed.
+**The routed `n8` stream exists.** `records/2026-12-08-asap7-n8` holds the
+routed GDS, DEF and post-route netlist of the first run that finished, and
+`records/2026-12-08-rerun-asap7-n8` is a rerun of the same flow on its own
+instance whose three files are byte for byte the same. The GDS is attested
+for T1 item 2 (`manifests/attestations/item-2.json`). The three
+`records/2026-12-07-*` records did not finish and are kept as results in
+their own right (a run that does not finish is recorded, not omitted). The
+flow is not a result, and no timing figure is claimed: the predicted slacks
+in each record's `stages/` are tool results at one corner with estimated
+parasitics.
 
 | Path | What |
 |---|---|
 | `flow/run.sh` | The one command: item 1's gate-level netlist -> routed GDS, via one `klt place-and-route` job. |
 | `flow/make-pdk-root.sh` | Builds the throwaway ASAP7 PDK root (Liberty root of `rtl/synth/make-pdk-root.sh`, plus the cell LEF, tech LEF and GDS; asap7sc7p5t_28 @ `f970bd3`, decision 0001 pin). |
 | `flow/prep-netlist.sh`, `flow/prep-netlist.py` | Derive the netlist OpenROAD reads from item 1's attested netlist, which is **not** modified: Yosys `hilomap` onto TIEHIx1/TIELOx1 tie cells, then the macro parameter blocks and escaped names. |
-| `flow/make-request.py` | Writes the `klt place-and-route` request. The array size enters only through the synthesis record given to `run.sh`. Macro origins sit on a grid the placement site, the row and the track pitches of the macro's pin layers all divide, so every macro pin is on a routing track (`tests/test-make-request.py`). |
+| `flow/make-request.py` | Writes the `klt place-and-route` request. The array size enters only through the synthesis record given to `run.sh`; the PDN is klt's `asap7sc7p5t` preset; the post-route corner sweep is off (`sweep_corners: []`, a klt 0.9.0 crash). Macro origins sit on a grid the placement site, the row and the track pitches of the macro's pin layers all divide, so every macro pin is on a routing track (`tests/test-make-request.py`). |
 | `flow/gen-macro-lef.py` | Deterministic generator for `macros/npu_sram_bank.lef`. Writes to stdout; parses no arguments. |
-| `flow/write-record.py` | Writes the run record: outcome, wall time, peak memory, host and load. A run that does **not** finish is recorded too, and `finished` requires klt exit 0, `status: ok` and all three artifacts copied into the record. |
+| `flow/write-record.py` | Writes the run record: outcome, wall time, peak memory, host and load, and copies the stream in (the GDS and the DEF gzip-compressed, as `npu_top.gds.gz` and `npu_top.def.gz`). A run that does **not** finish is recorded too, and `finished` requires klt exit 0, `status: ok` and all three artifacts copied into the record. |
 | `flow/sample-peak-rss.py` | Samples the peak resident set of the run's process tree (`VmHWM`) beside `/usr/bin/time -v`, which cannot see a process the timeout killed. |
 | `flow/bin/openroad` | PATH shim that caps `openroad` at `OPENROAD_THREADS` (this host is shared). Mode `755`; inert without `+x`. |
 | `flow/batch-route.sh`, `flow/batch-bin/uvx` | Run the same flow as a `repo-script` batch-fleet job, where one long P&R unit fits. |
@@ -60,25 +63,38 @@ Records are written to `layout/records/<RECORD_DATE>-asap7-n<N>/` and are
 versions, `/usr/bin/time -v` output, the OpenROAD transcripts and per-stage
 records `klt` left (`openroad-logs/`, `stages/`) and `run.json`, whose
 `outcome` is `finished` only when the routed GDS, DEF and post-route netlist
-are all in the record. `peak_rss_kib` is the larger of `/usr/bin/time -v`'s
-figure and the process-tree sample, because `/usr/bin/time` cannot account the
-engine process a timeout kills; `peak_rss_source` says which it took. A batch
-job's record also carries the image's identity (`batch-image.json`) and, in
-`run.json`, the source commit it ran.
-`layout/records/` is committed evidence, like `rtl/synth/records/`; the flow's
-scratch directory `layout/flow/work/` is not committed.
+are all in the record (`artifact_sha256` is their sha256). A finished record
+holds them as `npu_top.gds.gz`, `npu_top.def.gz` and `npu_top_postroute.v`:
+the n8 GDS and DEF are over GitHub's 100 MB per-file limit raw, and KLayout
+reads a gzip-compressed stream by content. `peak_rss_kib` is the larger of
+`/usr/bin/time -v`'s figure and the process-tree sample, because
+`/usr/bin/time` cannot account the engine process a timeout kills;
+`peak_rss_source` says which it took. A batch job's record also carries the
+image's identity (`batch-image.json`) and, in `run.json`, the source commit
+it ran. `layout/records/` is committed evidence, like
+`rtl/synth/records/`; the flow's scratch directory `layout/flow/work/` is
+not committed.
 
 ### The records so far
 
-All three are `did_not_finish`: each stopped at its own flow timeout inside the
-detailed router, which runs up to 64 optimization iterations. Each README has
-the iteration table, the peak memory and the batch job's identity.
+| Record | Flow | PDN | Lane | Flow timeout | Outcome |
+|---|---|---|---|---|---|
+| `records/2026-12-07-asap7-n8` | `e3828f9b` | hand-written straps | on-demand `m6i.4xlarge`, 16 threads | 6600 s | did not finish: iteration 44, 395 violations; 246 macro pin terms off the routing grid |
+| `records/2026-12-07-rerun-asap7-n8` | `e3828f9b` | hand-written straps | a second shard of the same tarball | 6600 s | did not finish: iteration 43, 396; the first run's count at every iteration both reach |
+| `records/2026-12-07-r2-od-asap7-n8` | `50c469cf` | hand-written straps | on-demand `m6i.4xlarge`, 16 threads | 6840 s | did not finish: iteration 47, 110; no pin term off the grid, the floor still falling |
+| `records/2026-12-08-asap7-n8` | `f05774c8` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads | 6840 s | **finished**: 16:08 wall, 9.8 GiB peak; the detailed router converged in 5 iterations |
+| `records/2026-12-08-rerun-asap7-n8` | `f05774c8` | klt's `asap7sc7p5t` preset | a second shard of the same tarball, on-demand `m6i.4xlarge` | 6840 s | **finished**: 15:55 wall, 9.9 GiB peak; GDS, DEF and netlist byte-identical to the record above |
 
-| Record | Flow | Lane | Flow timeout | Router stopped at |
-|---|---|---|---|---|
-| `records/2026-12-07-asap7-n8` | `e3828f9b` | on-demand `m6i.4xlarge`, 16 threads | 6600 s | iteration 44, 395 violations; 246 macro pin terms off the routing grid |
-| `records/2026-12-07-rerun-asap7-n8` | `e3828f9b` | a second shard of the same tarball | 6600 s | iteration 43, 396; the first run's count at every iteration both reach |
-| `records/2026-12-07-r2-od-asap7-n8` | `50c469cf` | on-demand `m6i.4xlarge`, 16 threads | 6840 s | iteration 47, 110; no pin term off the grid, the floor still falling |
+The three 2026-12-07 runs each stopped at its own flow timeout inside the
+detailed router, which runs up to 64 optimization iterations; each README has
+the iteration table, the peak memory and the batch job's identity. What
+turned the route is the PDN: the hand-written straps left M5 and M6 one
+0.248 um and one 0.288 um gap per pitch for signals, and klt's preset
+leaves 4.66 um and 4.70 um. `records/2026-12-08-asap7-n8/README.md` has the
+comparison and lists the limits of the committed stream -- no LEF/DEF layer
+map in the PDK root (so a DRC run on this GDS is unreliable until there is
+one and the flow is re-run), no post-route corner sweep, and no timing path
+through the memory banks.
 
 ## Regenerate the macro LEF
 
