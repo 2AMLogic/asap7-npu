@@ -6,6 +6,10 @@
       "file": "manifests/evidence/item1.json",
       "content_hash": "sha256:727fa9858cd0b7af9e0a0cc99c89d0a52d0e826cfcbc15e84f7665d6a82c090d"
     },
+    "2": {
+      "file": "manifests/attestations/item-2.json",
+      "content_hash": "sha256:4e88946304e7d4d3ace33149dd044273c83ee1fca7c85e33cce098059072aaa6"
+    },
     "6": {
       "not_applicable": {
         "spec": {

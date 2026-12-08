@@ -122,13 +122,16 @@ path; until it is run, the pin stays at the pre-0.9.0 commit above.
 ## Item 2 evidence (layout)
 
 `attestations/item-2.json` is the `klt signoff --attest 2 --input` envelope
-for the routed GDS of the newest `layout/records/<date>-asap7-n8/` record; the
-flow and its records are described in
-[`layout/README.md`](../layout/README.md). Mint it from the repo root with the
-pinned `klt`:
+for the routed GDS of the newest `layout/records/<date>-asap7-n8/` record,
+`2026-12-08-asap7-n8` as of 2026-12-08; the flow and its records are
+described in [`layout/README.md`](../layout/README.md). Records keep the GDS
+gzip-compressed (`npu_top.gds.gz`; the n8 stream is over GitHub's per-file
+limit raw), and the envelope pins that committed file's sha256 -- KLayout
+reads the compressed stream, so the input is the `.gz` path. Mint it from the
+repo root with the pinned `klt`:
 
 ```
-klt signoff --attest 2 --input layout/records/<date>-asap7-n8/npu_top.gds \
+klt signoff --attest 2 --input layout/records/<date>-asap7-n8/npu_top.gds.gz \
   [--generator "layout/flow/run.sh" --regenerated-hash sha256:<hex>] \
   -o manifests/attestations/item-2.json
 ```
@@ -137,14 +140,18 @@ klt signoff --attest 2 --input layout/records/<date>-asap7-n8/npu_top.gds \
 that a clean-clone rerun of the flow reproduced the committed stream, and the
 grader renders a `regenerated_hash` that differs from the committed stream's
 own sha256 as `unmet`/`stale_artifact`; leave both out when no rerun
-reproduced the stream byte for byte. Either way, item 2's `content_hash` in
-`asap7-npu.json` is the stream's sha256, and the report is regenerated last.
+reproduced the stream byte for byte. The committed envelope carries the claim:
+`layout/records/2026-12-08-rerun-asap7-n8` is a second run of the same flow
+on its own instance whose GDS, DEF and post-route netlist are byte for byte
+the first record's (`klt diff`: `equivalent`, `stream_identical`). Either
+way, item 2's `content_hash` in `asap7-npu.json` is the stream's sha256, and
+the report is regenerated last.
 
 A `--check` of an envelope that carries the claim must repeat the two flags:
 at this pin a flag-less `--check` reads the absent claim as drift.
 
 ```
-klt signoff --attest 2 --input layout/records/<date>-asap7-n8/npu_top.gds \
+klt signoff --attest 2 --input layout/records/<date>-asap7-n8/npu_top.gds.gz \
   --generator "layout/flow/run.sh" --regenerated-hash sha256:<hex> \
   --check manifests/attestations/item-2.json
 ```
