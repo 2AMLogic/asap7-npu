@@ -1,0 +1,25 @@
+[harness 2026-12-08T03:32:39Z] watchdog armed: unconditional poweroff in 90m
+[harness 2026-12-08T03:32:39Z] instance=i-00c870f4d70a0eeb9 type=m6i.4xlarge az=us-east-1c ami=ami-08688417b66e0c74d lifecycle=on-demand
+[harness 2026-12-08T03:32:39Z] job=rs-20261208T033150Z-f05774c8-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2026-12-08T03:32:40Z] watchdog armed: unconditional poweroff in 126m
+[harness 2026-12-08T03:32:40Z] aws CLI already on the image
+[harness 2026-12-08T03:32:40Z] cpu: vcpus=16 physical_cores=8
+[harness 2026-12-08T03:32:49Z] concurrency: 8 (cores_per_job=1, physical_cores=8, vcpus=16)
+[harness 2026-12-08T03:32:49Z] status=running (fetching inputs)
+[harness 2026-12-08T03:32:50Z] inputs: 3 listed object(s) present (aws s3 cp exit 0)
+[harness 2026-12-08T03:32:51Z] WARNING: PDK_ROOT unresolved (see eda-runner-env.sh's four layers)
+[harness 2026-12-08T03:32:51Z] status=running (executing)
+[harness 2026-12-08T03:32:51Z] running (timeout 7200s): RS_SRC_SHA256=e69ce3008302e40f7fb67df7417cacae8f0922355c8d68242c59d0e06763c005 bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2026-12-08T03:33:01Z] running layout/flow/batch-route.sh (2 args)
+batch-route: klt -> /usr/local/bin/klt
+batch-route: openroad -> /usr/local/bin/openroad
+batch-route: yosys -> /usr/local/bin/yosys
+batch-route: python3 -> /var/tmp/eda-job-rs-20261208T033150Z-f05774c8-s00/venv/bin/python3
+batch-route: git -> /usr/bin/git
+batch-route: /usr/bin/time -> /usr/bin/time
+PDK root ready: /tmp/asap7-npu-pdkroot (pass --pdk asap7 --pdk-root /tmp/asap7-npu-pdkroot)
+physical views mapped in /tmp/asap7-npu-pdkroot/asap7/klt-pdk.json
+core 154.71 um square, die 159.03 um, 4 macros in 1 row(s)
+{"outcome": "finished", "wall_seconds": 967.67, "peak_rss_kib": 10299208}
+run.sh: record layout/records/2026-12-08-asap7-n8 (klt exit 0)
+[repo-script-run 2026-12-08T03:50:30Z] complete: all 1 declared output(s) present

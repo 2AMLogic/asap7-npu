@@ -1,0 +1,32 @@
+{
+  "invocation_id": "10698bd60d7c4cc3ba92a739b6fe5869",
+  "script_name": "pnr_npu_top_floorplan.tcl",
+  "script_path": {
+    "path": "layout/flow/work/.klt/place-and-route/pnr_npu_top_floorplan.tcl",
+    "scope": "repo"
+  },
+  "script_sha256": "86ca79d9adde3b67350dc33534b2468f35c0ce68adc5c58d39ecfbe561c12fe1",
+  "metrics_path": {
+    "path": "layout/flow/work/.klt/place-and-route/npu_top_floorplan_metrics.json",
+    "scope": "repo"
+  },
+  "outcome": "exited",
+  "returncode": 0,
+  "directory": {
+    "path": "layout/flow/work/.klt/place-and-route/openroad-logs/10698bd60d7c4cc3ba92a739b6fe5869",
+    "scope": "repo"
+  },
+  "stdout_path": {
+    "path": "layout/flow/work/.klt/place-and-route/openroad-logs/10698bd60d7c4cc3ba92a739b6fe5869/stdout.log",
+    "scope": "repo"
+  },
+  "stderr_path": {
+    "path": "layout/flow/work/.klt/place-and-route/openroad-logs/10698bd60d7c4cc3ba92a739b6fe5869/stderr.log",
+    "scope": "repo"
+  },
+  "metadata_path": {
+    "path": "layout/flow/work/.klt/place-and-route/openroad-logs/10698bd60d7c4cc3ba92a739b6fe5869/invocation.json",
+    "scope": "repo"
+  },
+  "retention_errors": []
+}
