@@ -85,7 +85,7 @@ not committed.
 | `records/2026-12-07-r2-od-asap7-n8` | `50c469cf` | hand-written straps | on-demand `m6i.4xlarge`, 16 threads | 6840 s | did not finish: iteration 47, 110; no pin term off the grid, the floor still falling |
 | `records/2026-12-08-asap7-n8` | `f05774c8` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads | 6840 s | **finished**: 16:08 wall, 9.8 GiB peak; the detailed router converged in 5 iterations |
 | `records/2026-12-08-rerun-asap7-n8` | `f05774c8` | klt's `asap7sc7p5t` preset | a second shard of the same tarball, on-demand `m6i.4xlarge` | 6840 s | **finished**: 15:55 wall, 9.9 GiB peak; GDS, DEF and netlist byte-identical to the record above |
-| `records/2026-12-08-r3-asap7-n8` | `17ebb8a0` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads | 7200 s | did not finish: klt exited 0 with `{}` and no DEF/GDS after the route stage committed (0 route DRC violations); 49:44 wall, 10.0 GiB peak |
+| `records/2026-12-08-r3-asap7-n8` | `17ebb8a0` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads | 6600 s | did not finish: klt exited 0 with `{}` and no DEF/GDS after the route stage committed (0 route DRC violations); 49:44 wall, 10.0 GiB peak |
 
 The three 2026-12-07 runs each stopped at its own flow timeout inside the
 detailed router, which runs up to 64 optimization iterations; each README has
