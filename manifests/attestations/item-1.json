@@ -4,7 +4,7 @@
   "status": "pass",
   "t1_item": 1,
   "summary": "T1 item 1 (Design sources): 12/12 attestation checks passed (klt signoff --attest)",
-  "source": "manifests/item-1.inventory.json",
+  "source": "manifests/inventories/item-1.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
@@ -110,7 +110,7 @@
     "deck": null,
     "input": {
       "path": {
-        "path": "manifests/item-1.inventory.json",
+        "path": "manifests/inventories/item-1.json",
         "scope": "repo"
       },
       "content_hash": "sha256:727fa9858cd0b7af9e0a0cc99c89d0a52d0e826cfcbc15e84f7665d6a82c090d"

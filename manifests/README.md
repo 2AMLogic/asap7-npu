@@ -11,6 +11,8 @@ manifest against the T1 evidence tiers; CI re-grades it on every PR and push.
 | `item6-na-statement.json` | Hand-edited: one `{id, class, reason}` per spec row, same id set as `spec-rows.json`, saying why the row is not statistical. Both item 6 files are hash-cited from the manifest. |
 | `inventories/item-10.json` | Hand-edited attestation inventory for T1 item 10 (repo hygiene). Its hash is the one the manifest cites for item 10. |
 | `attestations/item-10.json` | The `klt signoff --attest 10` envelope. **Generated; do not hand-edit.** It is the file the manifest cites for item 10 — under the inventory's hash, not its own. |
+| `inventories/item-1.json` | Hand-edited attestation inventory for T1 item 1 (design sources); see "Item 1 evidence". Its hash is the one the manifest cites for item 1. |
+| `attestations/item-1.json` | The `klt signoff --attest 1` envelope. **Generated; do not hand-edit.** Cited for item 1 under the inventory's hash, not its own. |
 | `attestations/item-2.json` | The `klt signoff --attest 2 --input` envelope for T1 item 2 (layout), bound to the committed routed GDS. **Generated; do not hand-edit.** |
 
 The `klt` pin is a full commit SHA recorded in one place:
@@ -85,32 +87,32 @@ changed.
 
 ## Item 1 evidence
 
-`item-1.inventory.json` is the `klt signoff --attest 1` inventory;
-`evidence/item1.json` is its envelope, cited from `asap7-npu.json`. The attested
+`inventories/item-1.json` is the `klt signoff --attest 1` inventory;
+`attestations/item-1.json` is its envelope, cited from `asap7-npu.json`. The attested
 netlist is **`ARRAY_N = 8`** (interim; decision 0004). The same two cases apply,
 both starting from a re-attest:
 
 ```
-klt signoff --attest 1 --inventory manifests/item-1.inventory.json \
-  -o manifests/evidence/item1.json
+klt signoff --attest 1 --inventory manifests/inventories/item-1.json \
+  -o manifests/attestations/item-1.json
 ```
 
 **A file the inventory lists changed** (an RTL source, the synthesized
 netlist): re-attest, and stop — the cited `content_hash` is
-`item-1.inventory.json`'s and does not move, so neither the manifest nor the
+`inventories/item-1.json`'s and does not move, so neither the manifest nor the
 report changes. The re-attest is still required: the grader re-hashes the
 inventory, not each listed source, so a stale envelope keeps grading `met` on
 an unchanged report. CI re-attests item 1 and `--check`s the committed
 envelope ([`signoff.yml`](../.github/workflows/signoff.yml)), so the stale
 envelope fails the build.
 
-**`item-1.inventory.json` itself changed** (a source added or removed, the
+**`inventories/item-1.json` itself changed** (a source added or removed, the
 `derived` entry repointed): re-attest, put the inventory's new `sha256sum` in
 the manifest, then regenerate the report last.
 
 **The pin cannot move to a release tag until item 1 is re-attested.** Every
 tag from v0.9.0 on applies an item-1 coverage floor (klayout-tools#5640):
-`evidence/item1.json` is minted at the pin above (`0.8.1.dev70`), before 0.9.0
+`attestations/item-1.json` is minted at the pin above (`0.8.1.dev70`), before 0.9.0
 bound the inventory's members, and those graders read it as
 `unmet`/`provenance_narrower_than_attested` (`missing:
 ["provenance.input.paths"]`, 11 members attested, 0 bound — measured by

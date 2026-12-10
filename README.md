@@ -96,7 +96,7 @@ CI runs these commands on every PR and push.
 | Result | Command | Expected |
 |---|---|---|
 | Gap-to-T1 report, `manifests/asap7-npu.signoff.json` | `klt signoff --manifest manifests/asap7-npu.json --format json > manifests/asap7-npu.signoff.json` | exit 3 ("not yet T1") until every item is met; the output must equal the committed report |
-| T1 item 1 (design sources) attestation, `manifests/evidence/item1.json` | `klt signoff --attest 1 --inventory manifests/item-1.inventory.json --check manifests/evidence/item1.json` | exit 0 (no drift); regenerate with `-o manifests/evidence/item1.json` in place of `--check` |
+| T1 item 1 (design sources) attestation, `manifests/attestations/item-1.json` | `klt signoff --attest 1 --inventory manifests/inventories/item-1.json --check manifests/attestations/item-1.json` | exit 0 (no drift); regenerate with `-o manifests/attestations/item-1.json` in place of `--check` |
 | T1 item 10 (repo hygiene) attestation, `manifests/attestations/item-10.json` | `klt signoff --attest 10 --inventory manifests/inventories/item-10.json --check manifests/attestations/item-10.json` | exit 0 (no drift); regenerate with `-o manifests/attestations/item-10.json` in place of `--check` |
 
 Exit 3 from the first command means "not yet T1" and is expected today. See
