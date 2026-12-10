@@ -7,8 +7,9 @@ routed GDS, DEF and post-route netlist of the first run that finished, and
 `records/2026-12-08-rerun-asap7-n8` is a rerun of the same flow on its own
 instance whose three files are byte for byte the same. The GDS is attested
 for T1 item 2 (`manifests/attestations/item-2.json`). The three
-`records/2026-12-07-*` records did not finish and are kept as results in
-their own right (a run that does not finish is recorded, not omitted). The
+`records/2026-12-07-*` records and `records/2026-12-08-r3-asap7-n8` did not
+finish and are kept as results in their own right (a run that does not
+finish is recorded, not omitted). The
 flow is not a result, and no timing figure is claimed: the predicted slacks
 in each record's `stages/` are tool results at one corner with estimated
 parasitics.
@@ -48,7 +49,7 @@ Do not run it on a shared dispatch worker: a full route is a batch-fleet job
 
 | Variable | Default | What |
 |---|---|---|
-| `PDK_ROOT` | `${TMPDIR:-/tmp}/asap7-npu-pdkroot` | Throwaway ASAP7 PDK root; built by `make-pdk-root.sh` if it has no physical views. |
+| `PDK_ROOT` | `${TMPDIR:-/tmp}/asap7-npu-pdkroot` | Throwaway ASAP7 PDK root; built by `make-pdk-root.sh` if it has no physical views or no layer map (`asap7/klayout/tech/asap7.map`). |
 | `KLT_CACHE_DIR` | `${TMPDIR:-/tmp}/asap7-npu-klt-cache` | Where `klt` writes the merged Liberty. Must be under a path the `openroad` wrapper mounts (`$PWD`, `$PDK_ROOT`, `$TMPDIR`). |
 | `KLT` | `klt` | The `klt` command (word-split, so it may carry arguments). |
 | `RECORD_DATE` | today, UTC | Record date label. |
@@ -84,6 +85,7 @@ not committed.
 | `records/2026-12-07-r2-od-asap7-n8` | `50c469cf` | hand-written straps | on-demand `m6i.4xlarge`, 16 threads | 6840 s | did not finish: iteration 47, 110; no pin term off the grid, the floor still falling |
 | `records/2026-12-08-asap7-n8` | `f05774c8` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads | 6840 s | **finished**: 16:08 wall, 9.8 GiB peak; the detailed router converged in 5 iterations |
 | `records/2026-12-08-rerun-asap7-n8` | `f05774c8` | klt's `asap7sc7p5t` preset | a second shard of the same tarball, on-demand `m6i.4xlarge` | 6840 s | **finished**: 15:55 wall, 9.9 GiB peak; GDS, DEF and netlist byte-identical to the record above |
+| `records/2026-12-08-r3-asap7-n8` | `17ebb8a0` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads | 6600 s | did not finish: klt exited 0 with `{}` and no DEF/GDS after the route stage committed (0 route DRC violations); 49:44 wall, 10.0 GiB peak |
 
 The three 2026-12-07 runs each stopped at its own flow timeout inside the
 detailed router, which runs up to 64 optimization iterations; each README has

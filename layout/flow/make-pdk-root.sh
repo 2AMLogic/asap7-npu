@@ -11,6 +11,10 @@
 #   tech_lef  techlef_misc/asap7_tech_1x_201209.lef  (unmodified; its M2 OFFSET
 #             -0.27 is handled by floorplan.tracks in the request)
 #   gds       GDS/asap7sc7p5t_28_R_220121a.gds
+# and installs layout/flow/asap7.map (the cells tree ships no KLayout LEF/DEF
+# layer map; the source of each number is in its header) at
+# asap7/klayout/tech/asap7.map, mapped as assets.klayout, so klt resolves the
+# map as `exact` for variant asap7 (pdk.resolve_klayout_layer_map).
 # The hashes of these files are recorded by run.sh in each record.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,10 +26,13 @@ mkdir -p "${V}"
 cp "${SRC}/LEF/asap7sc7p5t_28_R_1x_220121a.lef" "${V}/asap7sc7p5t_28_R.lef"
 cp "${SRC}/techlef_misc/asap7_tech_1x_201209.lef" "${V}/asap7_tech_1x.lef"
 cp "${SRC}/GDS/asap7sc7p5t_28_R_220121a.gds" "${V}/asap7sc7p5t_28_R.gds"
+mkdir -p "${DEST}/asap7/klayout/tech"
+cp "${HERE}/asap7.map" "${DEST}/asap7/klayout/tech/asap7.map"
 python3 -I - "${DEST}/asap7/klt-pdk.json" <<'PY'
 import json, sys
 p = sys.argv[1]
 d = json.load(open(p))
+d["assets"]["klayout"] = "klayout"
 d["views"] = {"asap7sc7p5t_28": {
     "cell_lef": "asap7sc7p5t_28/views/asap7sc7p5t_28_R.lef",
     "tech_lef": {"nom": "asap7sc7p5t_28/views/asap7_tech_1x.lef"},

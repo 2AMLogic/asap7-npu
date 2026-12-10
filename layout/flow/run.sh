@@ -56,7 +56,8 @@ rm -rf "${WORK}"
 mkdir -p "${WORK}"
 
 # 1. PDK root with the physical views (idempotent)
-grep -q '"views"' "${PDK_ROOT}/asap7/klt-pdk.json" 2>/dev/null || "${HERE}/make-pdk-root.sh" "${PDK_ROOT}"
+{ grep -q '"views"' "${PDK_ROOT}/asap7/klt-pdk.json" 2>/dev/null \
+    && [ -f "${PDK_ROOT}/asap7/klayout/tech/asap7.map" ]; } || "${HERE}/make-pdk-root.sh" "${PDK_ROOT}"
 
 # 2. macro LEF: regenerate and require it to match the committed one
 python3 -I "${HERE}/gen-macro-lef.py" >"${WORK}/npu_sram_bank.lef"
@@ -125,6 +126,7 @@ python3 -I "${HERE}/write-record.py" "${WORK}/report.json" "${OUT}" "${RC}" "${S
   echo "openroad: $(openroad -version 2>&1 | head -1)"
   echo "yosys: $(yosys -V 2>&1 | head -1)"
   for f in "${PDK_ROOT}"/asap7/asap7sc7p5t_28/views/*; do echo "pdk-view: $(sha256sum "${f}" | cut -d' ' -f1)  $(basename "${f}")"; done
+  echo "pdk-map: $(sha256sum "${PDK_ROOT}/asap7/klayout/tech/asap7.map" | cut -d' ' -f1)  asap7.map"
 } >"${OUT}/tool-versions.txt"
 echo "run.sh: record ${OUT} (klt exit ${RC})" >&2
 exit "${RC}"

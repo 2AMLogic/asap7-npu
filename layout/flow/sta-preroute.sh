@@ -61,7 +61,8 @@ mkdir -p "${WORK}/sta-inputs" "${WORK}/gen-libs"
 
 # 1. PDK root: TT Liberty + physical views (layout flow's script, which builds
 #    on rtl/synth/make-pdk-root.sh), then the SS/FF corner groups
-grep -q '"views"' "${PDK_ROOT}/asap7/klt-pdk.json" 2>/dev/null || "${HERE}/make-pdk-root.sh" "${PDK_ROOT}"
+{ grep -q '"views"' "${PDK_ROOT}/asap7/klt-pdk.json" 2>/dev/null \
+    && [ -f "${PDK_ROOT}/asap7/klayout/tech/asap7.map" ]; } || "${HERE}/make-pdk-root.sh" "${PDK_ROOT}"
 "${HERE}/sta-add-corners.sh" "${PDK_ROOT}"
 
 # 2. macro views: regenerate LEF and the three Liberty views, and require them
