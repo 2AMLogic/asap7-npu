@@ -79,8 +79,9 @@ then regenerate the report last.
 its output differs from the committed report, or if `klt` exits with anything
 but 0 or 3. A manifest edit therefore lands together with a regenerated report,
 and **a `klt` pin bump lands with a regenerated report**. It then re-attests
-item 10 and `--check`s the committed envelope, so an envelope left stale by a
-change to an inventoried file fails the build even though no report changed.
+items 10 and 1 and `--check`s each committed envelope, so an envelope left
+stale by a change to an inventoried file fails the build even though no report
+changed.
 
 ## Item 1 evidence
 
@@ -97,7 +98,11 @@ klt signoff --attest 1 --inventory manifests/item-1.inventory.json \
 **A file the inventory lists changed** (an RTL source, the synthesized
 netlist): re-attest, and stop — the cited `content_hash` is
 `item-1.inventory.json`'s and does not move, so neither the manifest nor the
-report changes.
+report changes. The re-attest is still required: the grader re-hashes the
+inventory, not each listed source, so a stale envelope keeps grading `met` on
+an unchanged report. CI re-attests item 1 and `--check`s the committed
+envelope ([`signoff.yml`](../.github/workflows/signoff.yml)), so the stale
+envelope fails the build.
 
 **`item-1.inventory.json` itself changed** (a source added or removed, the
 `derived` entry repointed): re-attest, put the inventory's new `sha256sum` in
