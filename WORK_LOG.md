@@ -2,6 +2,16 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+## Entries
+
+### 2026-12-10
+
+- **PR #111**: ci(signoff): re-attest T1 item 1 in CI and fail on a stale envelope
+- **PR #110**: fix(signoff): drop the klt-version clause from item 1 freshness
+- **PR #109**: feat(layout): asap7 LEF/DEF layer map in the PDK root; r3 batch re-run did not finish
+- **Issue #71** (closed): No CI leg re-attests T1 item 1: its evidence can go stale with the report unchanged and CI green
+- **Issue #54** (closed): Remove the klt-version clause from rtl/synth/check-fresh.sh: item 1 freshness fails under the pinned klt
+
 ### 2026-12-08
 
 - **PR #106**: feat(layout): route the n8 NPU with klt's asap7 PDN preset, record the stream and attest T1 item 2
