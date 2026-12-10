@@ -1,0 +1,7 @@
+# klt pin for the batch route (issue #105): the merge commit of
+# 2AMLogic/klayout-tools#9498 (named post-route errors; a missing GDS or a
+# status-less report is rejected). The image's own klt is 0.9.0 and predates it.
+# Submit with `repo-script-submit.py --requirements layout/flow/batch-requirements.txt`;
+# the job installs this into its venv and batch-route.sh refuses to run
+# against any other klt.
+klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@93d2168f5af6d625f405874bfa6d69b51dc568fe

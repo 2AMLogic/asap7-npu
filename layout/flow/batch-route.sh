@@ -7,7 +7,8 @@
 #   <2am>/infra/aws/repo-script-submit.py --source-dir . --script layout/flow/batch-route.sh \
 #       --shard "<RECORD_DATE> <FLOW_TIMEOUT_S>" \
 #       --shard-output 0:layout/records/<RECORD_DATE>-asap7-n8 \
-#       --output layout/records/<RECORD_DATE>-asap7-n8 --issue 23 --capacity on-demand --pip py7zr
+#       --output layout/records/<RECORD_DATE>-asap7-n8 --issue 105 --capacity on-demand --pip py7zr \
+#       --requirements layout/flow/batch-requirements.txt --wait-for-capacity 600
 #
 # Argument 1 is the record date label (run.sh's RECORD_DATE); argument 2, if
 # given, is run.sh's FLOW_TIMEOUT_S and must leave the job's boot, setup and
@@ -31,6 +32,23 @@ for t in klt openroad yosys python3 git /usr/bin/time; do
   if command -v "$t" >/dev/null 2>&1; then echo "batch-route: $t -> $(command -v "$t")"
   else echo "batch-route: MISSING tool: $t" >&2; fi
 done
+# The pinned klt (layout/flow/batch-requirements.txt) is installed into the job
+# venv, which is first on PATH. Refuse to route with any other build: the image's
+# klt predates the post-route diagnostics this record depends on (#105).
+PIN="$(sed -n 's/^klayout-tools @ .*@\([0-9a-f]\{40\}\)$/\1/p' layout/flow/batch-requirements.txt)"
+if [[ "${KLT_PIN_CHECK:-1}" == 1 ]]; then
+  [[ -n "${PIN}" ]] || { echo "batch-route: no klt pin in batch-requirements.txt" >&2; exit 2; }
+  DU="$(python3 -m pip show -f klayout-tools 2>/dev/null | sed -n 's/^Location: //p')"
+  CK="$(python3 - <<'PY'
+import importlib.metadata as m, json
+d = m.distribution("klayout-tools")
+t = d.read_text("direct_url.json")
+print(json.loads(t).get("vcs_info", {}).get("commit_id", "") if t else "")
+PY
+)"
+  [[ "${CK}" == "${PIN}" ]] || { echo "batch-route: klt is not the pinned build (have '${CK}', want ${PIN}); klt -> $(command -v klt)" >&2; exit 2; }
+  echo "batch-route: klt pin ${CK} (${DU:-unknown location}); $(klt --version)"
+fi
 export PATH="$(pwd)/layout/flow/batch-bin:${PATH}"   # uvx stand-in (the image has no uv)
 export OPENROAD_THREADS="${OPENROAD_THREADS:-$(nproc)}"
 export FLOW_TIMEOUT_S="${2:-${FLOW_TIMEOUT_S:-6600}}"
