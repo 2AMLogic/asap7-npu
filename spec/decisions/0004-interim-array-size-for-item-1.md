@@ -3,6 +3,7 @@
 - Status: proposed
 - Date: 2026-10-27
 - Issue: #22
+- Amended: 2026-12-10 (the re-attest rule; see the last section)
 
 ASAP7 is a predictive PDK. This block is never fabricated; every figure below is
 a tool result against a predictive model.
@@ -53,7 +54,8 @@ can be built by changing only the array parameter.
   the repo's pinned bring-up (decision 0003). The attestation was graded with the
   CI pin in `.github/workflows/signoff.yml`. Moving the pin is #21.
 - Item 1 grades `met` from the committed `--attest 1` envelope. Re-attest after
-  any change to a source, the request, `make-pdk-root.sh`, or the `klt` version.
+  any change to a source, the request, `make-pdk-root.sh`, or the `klt` version
+  (the `klt` version left this rule on 2026-12-10; see the last section).
 
 ## Not established here
 
@@ -62,3 +64,21 @@ can be built by changing only the array parameter.
 - Whether the black-boxed bank matches the eventual abstract macro views
   (decision 0002 is proposed).
 - Any timing or area at 16 x 16, 32 x 32 or 64 x 64.
+
+## Amended 2026-12-10: the re-attest rule
+
+The rule in the last Consequences bullet no longer includes the `klt` version.
+Freshness of the synthesis record means its inputs and its netlist are
+unchanged: re-attest after any change to a source, the request,
+`make-pdk-root.sh`, or the committed netlist. The `klt` build that ran the
+synthesis is provenance, not an input: it stays in the record's
+`klt-version.txt` and `envelope.json`, and a `klt` change alone does not make
+the record stale. A new `klt` may produce a different netlist if synthesis is
+re-run; that is a new dated record, not staleness of this one.
+
+This reverses the rule as written above, on the operator's ruling of 2026-11-23
+on #54 (option `remove-clause`: freshness means inputs and netlist unchanged).
+`rtl/synth/check-fresh.sh` enforces it. Item 1 was re-attested with the pinned
+`klt` (`ce6583fe`, `0.8.1.dev70+gce6583fe1e8f`) on 2026-12-10: 12/12 checks,
+and `--check` against the committed envelope reports no drift. The synthesis
+record's own files are unchanged.

@@ -105,19 +105,21 @@ the manifest, then regenerate the report last.
 
 **The pin cannot move to a release tag until item 1 is re-attested.** Every
 tag from v0.9.0 on applies an item-1 coverage floor (klayout-tools#5640):
-`evidence/item1.json` was minted by `0.8.1.dev55`, before 0.9.0 bound the
-inventory's members, and those graders read it as
+`evidence/item1.json` is minted at the pin above (`0.8.1.dev70`), before 0.9.0
+bound the inventory's members, and those graders read it as
 `unmet`/`provenance_narrower_than_attested` (`missing:
 ["provenance.input.paths"]`, 11 members attested, 0 bound — measured by
-grading this manifest with v0.10.0 on 2026-12-07). The remedy is one re-attest
-with klt ≥ 0.9.0 plus the manifest re-pin, and it has a precondition the
-inventory itself sets: `rtl/synth/check-fresh.sh` compares the `klt` on `PATH`
-with the record's `klt-version.txt`. Re-attesting with v0.10.0 on `PATH` fails
-that check (`stale: klt version is not klt 0.8.1.dev55+g879d39bad82b`), and the
-synthesis-time build is reproduced by `uvx --from "klayout-tools @
+grading this manifest with v0.10.0 on 2026-12-07, and again on 2026-12-10
+after the re-attest at the pin). The remedy is one re-attest with klt ≥ 0.9.0
+plus the manifest re-pin. The freshness check no longer depends on which `klt`
+is on `PATH`: until #54 (operator ruling of 2026-11-23; the dated note in
+decision 0004) `rtl/synth/check-fresh.sh` compared it with the record's
+`klt-version.txt` and a newer klt failed that check. It now compares inputs
+and netlist only. The synthesis-time build (`0.8.1.dev55+g879d39bad82b`) is
+provenance, reproduced by `uvx --from "klayout-tools @
 git+https://github.com/2AMLogic/klayout-tools@879d39bad82b67abbcc02e482a2c05f17140d18e"`.
-Minting with a newer klt while that one is first on `PATH` is the untested
-path; until it is run, the pin stays at the pre-0.9.0 commit above.
+Minting with a newer klt is still the untested path; until it is run, the pin
+stays at the pre-0.9.0 commit above.
 
 ## Item 2 evidence (layout)
 
