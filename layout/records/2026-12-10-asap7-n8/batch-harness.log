@@ -1,0 +1,26 @@
+[harness 2026-12-10T23:27:22Z] watchdog armed: unconditional poweroff in 90m
+[harness 2026-12-10T23:27:22Z] instance=i-09e0231aaa71d6aff type=m6i.4xlarge az=us-east-1c ami=ami-08688417b66e0c74d lifecycle=on-demand
+[harness 2026-12-10T23:27:22Z] job=rs-20261210T232634Z-4aecabc7-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2026-12-10T23:27:22Z] watchdog armed: unconditional poweroff in 126m
+[harness 2026-12-10T23:27:23Z] aws CLI already on the image
+[harness 2026-12-10T23:27:23Z] cpu: vcpus=16 physical_cores=8
+[harness 2026-12-10T23:27:33Z] concurrency: 8 (cores_per_job=1, physical_cores=8, vcpus=16)
+[harness 2026-12-10T23:27:33Z] status=running (fetching inputs)
+[harness 2026-12-10T23:27:34Z] inputs: 3 listed object(s) present (aws s3 cp exit 0)
+[harness 2026-12-10T23:27:35Z] WARNING: PDK_ROOT unresolved (see eda-runner-env.sh's four layers)
+[harness 2026-12-10T23:27:35Z] status=running (executing)
+[harness 2026-12-10T23:27:35Z] running (timeout 7200s): RS_SRC_SHA256=e0a857f4df8195d9d66856bd5dcefa9d0704a7258ac74211471b361c40fc2c0a bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2026-12-10T23:28:03Z] running layout/flow/batch-route.sh (2 args)
+batch-route: klt -> /var/tmp/eda-job-rs-20261210T232634Z-4aecabc7-s00/venv/bin/klt
+batch-route: openroad -> /usr/local/bin/openroad
+batch-route: yosys -> /usr/local/bin/yosys
+batch-route: python3 -> /var/tmp/eda-job-rs-20261210T232634Z-4aecabc7-s00/venv/bin/python3
+batch-route: git -> /usr/bin/git
+batch-route: /usr/bin/time -> /usr/bin/time
+batch-route: klt pin 93d2168f5af6d625f405874bfa6d69b51dc568fe (/var/tmp/eda-job-rs-20261210T232634Z-4aecabc7-s00/venv/lib/python3.12/site-packages); klt 0.10.1.dev1301+g93d2168f5af6
+PDK root ready: /tmp/asap7-npu-pdkroot (pass --pdk asap7 --pdk-root /tmp/asap7-npu-pdkroot)
+physical views mapped in /tmp/asap7-npu-pdkroot/asap7/klt-pdk.json
+core 154.71 um square, die 159.03 um, 4 macros in 1 row(s)
+{"outcome": "did_not_finish", "wall_seconds": 22.1, "peak_rss_kib": 362724}
+run.sh: record layout/records/2026-12-10-asap7-n8 (klt exit 1)
+[repo-script-run 2026-12-10T23:29:33Z] script exited 1

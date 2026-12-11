@@ -115,13 +115,14 @@ def first_line(*cmd):
         return None
 
 
+klt_args = [klt] if os.path.isabs(klt) and os.path.isfile(klt) else klt.split()
 meta = {
     "schema": "layout-pnr-record/1",
     "record_id": os.path.basename(out),
     "synth_record": rec_in,
     "outcome": status,
     "klt_exit_code": int(rc),
-    "klt_version": first_line(*klt.split(), "--version"),
+    "klt_version": first_line(*klt_args, "--version"),
     "openroad_version": rep.get("engine_version"),
     "openroad_threads": int(threads),
     "wall_seconds": secs,
