@@ -38,16 +38,24 @@ done
 PIN="$(sed -n 's/^klayout-tools @ .*@\([0-9a-f]\{40\}\)$/\1/p' layout/flow/batch-requirements.txt)"
 if [[ "${KLT_PIN_CHECK:-1}" == 1 ]]; then
   [[ -n "${PIN}" ]] || { echo "batch-route: no klt pin in batch-requirements.txt" >&2; exit 2; }
-  DU="$(python3 -m pip show -f klayout-tools 2>/dev/null | sed -n 's/^Location: //p')"
-  CK="$(python3 - <<'PY'
-import importlib.metadata as m, json
-d = m.distribution("klayout-tools")
-t = d.read_text("direct_url.json")
-print(json.loads(t).get("vcs_info", {}).get("commit_id", "") if t else "")
+  KLT_METADATA="$(python3 - <<'PY'
+import json
+from importlib.metadata import PackageNotFoundError, distribution
+
+try:
+    dist = distribution("klayout-tools")
+except PackageNotFoundError:
+    raise SystemExit(0)
+
+direct_url = json.loads(dist.read_text("direct_url.json") or "{}")
+print(direct_url.get("vcs_info", {}).get("commit_id", ""))
+print(dist.locate_file(""))
 PY
 )"
-  [[ "${CK}" == "${PIN}" ]] || { echo "batch-route: klt is not the pinned build (have '${CK}', want ${PIN}); klt -> $(command -v klt)" >&2; exit 2; }
-  echo "batch-route: klt pin ${CK} (${DU:-unknown location}); $(klt --version)"
+  KLT_COMMIT="${KLT_METADATA%%$'\n'*}"
+  KLT_LOCATION="${KLT_METADATA#*$'\n'}"
+  [[ "${KLT_COMMIT}" == "${PIN}" ]] || { echo "batch-route: klt is not the pinned build (have '${KLT_COMMIT}', want ${PIN}); klt -> $(command -v klt)" >&2; exit 2; }
+  echo "batch-route: klt pin ${KLT_COMMIT} (${KLT_LOCATION:-unknown location}); $(klt --version)"
 fi
 export PATH="$(pwd)/layout/flow/batch-bin:${PATH}"   # uvx stand-in (the image has no uv)
 export OPENROAD_THREADS="${OPENROAD_THREADS:-$(nproc)}"
