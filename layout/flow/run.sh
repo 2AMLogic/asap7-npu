@@ -50,7 +50,12 @@ export PDK_ROOT="${PDK_ROOT:-${TMP}/asap7-npu-pdkroot}"
 export KLT_CACHE_DIR="${KLT_CACHE_DIR:-${TMP}/asap7-npu-klt-cache}"
 export OPENROAD_THREADS="${OPENROAD_THREADS:-2}"
 export PATH="${HERE}/bin:${PATH}"
-read -r -a KLT <<<"${KLT:-klt}"
+# Batch passes a literal executable path. Keep arguments in local overrides.
+if [[ "${KLT:-}" == /* && -f "${KLT}" ]]; then
+  KLT=("${KLT}")
+else
+  read -r -a KLT <<<"${KLT:-klt}"
+fi
 WORK="${HERE}/work"
 rm -rf "${WORK}"
 mkdir -p "${WORK}"

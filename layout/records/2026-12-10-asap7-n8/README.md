@@ -11,8 +11,8 @@ the venv's `klt`.
 
 klt exited 1 after 22 s in the **floorplan** stage, before routing.
 `klt.stderr.txt` carries the error message beginning with
-`openroad 'floorplan' stage exited with code 1`. klt's stdout (`report.json`)
-contains `{}`, as in the r3 run. `openroad-logs/*/stdout.log` ends with usage
+`openroad 'floorplan' stage exited with code 1`. The saved `report.json`
+contains `{}`, as in the r3 record. `openroad-logs/*/stdout.log` ends with usage
 text after the OpenROAD `26Q4-1310-g98c6045c72` banner and 16-thread startup
 message. The run produced no DEF, GDS or post-route netlist. The record leaves
 #105's acceptance criteria open and item 2 still cites the original GDS.

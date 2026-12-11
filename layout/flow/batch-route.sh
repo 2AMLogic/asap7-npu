@@ -28,35 +28,44 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 export RECORD_DATE="${1:?usage: batch-route.sh RECORD_DATE [FLOW_TIMEOUT_S]}"
-for t in klt openroad yosys python3 git /usr/bin/time; do
+for t in openroad yosys python3 git /usr/bin/time; do
   if command -v "$t" >/dev/null 2>&1; then echo "batch-route: $t -> $(command -v "$t")"
   else echo "batch-route: MISSING tool: $t" >&2; fi
 done
-# The pinned klt (layout/flow/batch-requirements.txt) is installed into the job
-# venv, which is first on PATH. Refuse to route with any other build: the image's
-# klt predates the post-route diagnostics this record depends on (#105).
+# The job venv is first on PATH. Use the CLI installed by the verified
+# distribution for both the version log and the route.
 PIN="$(sed -n 's/^klayout-tools @ .*@\([0-9a-f]\{40\}\)$/\1/p' layout/flow/batch-requirements.txt)"
-if [[ "${KLT_PIN_CHECK:-1}" == 1 ]]; then
-  [[ -n "${PIN}" ]] || { echo "batch-route: no klt pin in batch-requirements.txt" >&2; exit 2; }
-  KLT_METADATA="$(python3 - <<'PY'
+[[ -n "${PIN}" ]] || { echo "batch-route: no klt pin in batch-requirements.txt" >&2; exit 2; }
+KLT="$(python3 -I - "$PIN" <<'PY'
 import json
+import os
+import sys
+import sysconfig
 from importlib.metadata import PackageNotFoundError, distribution
+from pathlib import Path
 
 try:
     dist = distribution("klayout-tools")
 except PackageNotFoundError:
-    raise SystemExit(0)
+    sys.exit("batch-route: klayout-tools is missing from the job's Python environment")
 
 direct_url = json.loads(dist.read_text("direct_url.json") or "{}")
-print(direct_url.get("vcs_info", {}).get("commit_id", ""))
-print(dist.locate_file(""))
+commit = direct_url.get("vcs_info", {}).get("commit_id", "")
+pin = sys.argv[1]
+if commit != pin:
+    sys.exit(f"batch-route: klt is not the pinned build (have {commit!r}, want {pin})")
+
+cli = Path(sysconfig.get_path("scripts")) / "klt"
+if not any(os.path.abspath(dist.locate_file(file)) == str(cli) for file in dist.files or ()):
+    sys.exit(f"batch-route: pinned distribution has no installed klt executable at {cli}")
+if cli.is_symlink() or not cli.is_file() or not os.access(cli, os.X_OK):
+    sys.exit(f"batch-route: pinned klt is not an executable file at {cli}")
+print(cli)
 PY
-)"
-  KLT_COMMIT="${KLT_METADATA%%$'\n'*}"
-  KLT_LOCATION="${KLT_METADATA#*$'\n'}"
-  [[ "${KLT_COMMIT}" == "${PIN}" ]] || { echo "batch-route: klt is not the pinned build (have '${KLT_COMMIT}', want ${PIN}); klt -> $(command -v klt)" >&2; exit 2; }
-  echo "batch-route: klt pin ${KLT_COMMIT} (${KLT_LOCATION:-unknown location}); $(klt --version)"
-fi
+)" || exit 2
+KLT_VERSION="$("$KLT" --version)"
+echo "batch-route: klt pin ${PIN} (${KLT}); ${KLT_VERSION}"
+export KLT
 export PATH="$(pwd)/layout/flow/batch-bin:${PATH}"   # uvx stand-in (the image has no uv)
 export OPENROAD_THREADS="${OPENROAD_THREADS:-$(nproc)}"
 export FLOW_TIMEOUT_S="${2:-${FLOW_TIMEOUT_S:-6600}}"
