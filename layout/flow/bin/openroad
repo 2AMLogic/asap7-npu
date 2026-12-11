@@ -5,4 +5,18 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REAL="$(PATH="$(printf '%s' "$PATH" | tr ':' '\n' | grep -vxF "$HERE" | paste -sd:)" command -v openroad)"
-exec "$REAL" -threads "${OPENROAD_THREADS:-2}" "$@"
+# klt can supply its own -threads pair. OpenROAD accepts the option only once.
+args=(-threads "${OPENROAD_THREADS:-2}")
+while (( $# )); do
+  if [[ "$1" == -threads ]]; then
+    if [[ "${2:-}" != max && ! "${2:-}" =~ ^[+-]?[0-9]+$ ]]; then
+      echo "openroad shim: -threads requires a count or max" >&2
+      exit 2
+    fi
+    shift 2
+  else
+    args+=("$1")
+    shift
+  fi
+done
+exec "$REAL" "${args[@]}"

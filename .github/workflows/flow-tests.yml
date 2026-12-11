@@ -54,3 +54,6 @@ jobs:
 
       - name: batch-route.sh uses the pinned klt executable
         run: python3 -I layout/flow/tests/test-batch-route.py
+
+      - name: OpenROAD receives the configured thread count once
+        run: python3 -I layout/flow/tests/test-openroad-shim.py
