@@ -90,5 +90,5 @@ jobs:
       - name: Re-attest T1 item 1 and diff against the committed envelope
         run: |
           klt signoff --attest 1 \
-            --inventory manifests/item-1.inventory.json \
-            --check manifests/evidence/item1.json
+            --inventory manifests/inventories/item-1.json \
+            --check manifests/attestations/item-1.json
