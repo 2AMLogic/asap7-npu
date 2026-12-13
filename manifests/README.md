@@ -111,11 +111,13 @@ envelope fails the build.
 `derived` entry repointed): re-attest, put the inventory's new `sha256sum` in
 the manifest, then regenerate the report last.
 
-**The pin bump and the item-1 re-attest must land together.** Every tag from
-v0.9.0 on applies an item-1 coverage floor (`2AMLogic/klayout-tools#5640`):
-`attestations/item-1.json` is minted at the pin above (`0.8.1.dev70`), whose
-writer hardcodes `provenance.input` to the single inventory path, so `0.10.0`
-grades it `unmet`/`provenance_narrower_than_attested` (`missing:
+**The pin bump and the item-1 re-attest must land together.** The `klt` 0.9.0
+writer already emits all 12 `provenance.input.paths`, but the item-1 coverage
+floor (`2AMLogic/klayout-tools#5640`) is enforced by the 0.10.0 reader: the
+0.9.0, 0.9.1 and 0.9.2 readers still grade the committed single-inventory
+envelope `met`. `attestations/item-1.json` is minted at the pin above
+(`0.8.1.dev70`), whose writer hardcodes `provenance.input` to the single
+inventory path, so `0.10.0` grades it `unmet`/`provenance_narrower_than_attested` (`missing:
 ["provenance.input.paths"]`, 11 attested members, 0 bound paths). Conversely,
 re-attesting with `klt 0.10.0` emits all 12 repo-scoped paths (the 10 sources,
 1 derived netlist, and `inventories/item-1.json`) under the combined input-set

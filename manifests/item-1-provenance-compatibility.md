@@ -2,7 +2,7 @@
 
 Minimal reader/writer compatibility case for T1 item 1 (`manifests/inventories/item-1.json` and `manifests/attestations/item-1.json`), verified on a clean checkout of `asap7-npu` at `881d7b7064ccd75aff9b53cdae94c7f90831ae0b` (2026-12-13).
 
-**Outcome:** The repository's pinned `klt` writer (`0.8.1.dev70+gce6583fe1e8f`) cannot emit `provenance.input.paths`, and its `--attest 1 --check` step rejects a `0.10.0`-emitted envelope as `drifted` (exit 3). Because no supported regeneration path under the existing workflow pin binds all eleven attested members and passes both the pinned grader and the pinned `--check` gate, the existing CI evidence and workflow pin stay intact. Upstream tracking: `2AMLogic/klayout-tools#4764` (item-1 `provenance.input.paths` writer change, v0.9.0), `#5640` (item-1 `provenance_narrower_than_attested` reader floor), and `#5767` (consolidated into `#5730`, cross-version `--check` shape drift).
+**Outcome:** The repository's pinned `klt` writer (`0.8.1.dev70+gce6583fe1e8f`) cannot emit `provenance.input.paths`, and its `--attest 1 --check` step rejects a `0.10.0`-emitted envelope as `drifted` (exit 3). Because no supported regeneration path under the existing workflow pin binds all eleven attested members and passes both the pinned grader and the pinned `--check` gate, the existing CI evidence and workflow pin stay intact. Upstream tracking: `2AMLogic/klayout-tools#4764` (item-1 `provenance.input.paths` writer change, v0.9.0), `#5640` (item-1 `provenance_narrower_than_attested` reader floor, enforced by the 0.10.0 reader; the 0.9.0–0.9.2 readers still grade the committed envelope `met`), and `#5767` (consolidated into `#5730`, cross-version `--check` shape drift).
 
 ## Versions
 
