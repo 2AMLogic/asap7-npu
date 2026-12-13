@@ -13,6 +13,7 @@ manifest against the T1 evidence tiers; CI re-grades it on every PR and push.
 | `attestations/item-10.json` | The `klt signoff --attest 10` envelope. **Generated; do not hand-edit.** It is the file the manifest cites for item 10 — under the inventory's hash, not its own. |
 | `inventories/item-1.json` | Hand-edited attestation inventory for T1 item 1 (design sources); see "Item 1 evidence". Its hash is the one the manifest cites for item 1. |
 | `attestations/item-1.json` | The `klt signoff --attest 1` envelope. **Generated; do not hand-edit.** Cited for item 1 under the inventory's hash, not its own. |
+| `item-1-provenance-compatibility.md` | Minimal reader/writer compatibility reproducer for item 1 between the pinned `0.8.1.dev70` tool and `klt 0.10.0`. |
 | `attestations/item-2.json` | The `klt signoff --attest 2 --input` envelope for T1 item 2 (layout), bound to the committed routed GDS. **Generated; do not hand-edit.** |
 
 The `klt` pin is a full commit SHA recorded in one place:
@@ -110,23 +111,31 @@ envelope fails the build.
 `derived` entry repointed): re-attest, put the inventory's new `sha256sum` in
 the manifest, then regenerate the report last.
 
-**The pin cannot move to a release tag until item 1 is re-attested.** Every
-tag from v0.9.0 on applies an item-1 coverage floor (klayout-tools#5640):
-`attestations/item-1.json` is minted at the pin above (`0.8.1.dev70`), before 0.9.0
-bound the inventory's members, and those graders read it as
-`unmet`/`provenance_narrower_than_attested` (`missing:
-["provenance.input.paths"]`, 11 members attested, 0 bound — measured by
-grading this manifest with v0.10.0 on 2026-12-07, and again on 2026-12-10
-after the re-attest at the pin). The remedy is one re-attest with klt ≥ 0.9.0
-plus the manifest re-pin. The freshness check no longer depends on which `klt`
-is on `PATH`: until #54 (operator ruling of 2026-11-23; the dated note in
-decision 0004) `rtl/synth/check-fresh.sh` compared it with the record's
-`klt-version.txt` and a newer klt failed that check. It now compares inputs
-and netlist only. The synthesis-time build (`0.8.1.dev55+g879d39bad82b`) is
-provenance, reproduced by `uvx --from "klayout-tools @
+**The pin bump and the item-1 re-attest must land together.** Every tag from
+v0.9.0 on applies an item-1 coverage floor (`2AMLogic/klayout-tools#5640`):
+`attestations/item-1.json` is minted at the pin above (`0.8.1.dev70`), whose
+writer hardcodes `provenance.input` to the single inventory path, so `0.10.0`
+grades it `unmet`/`provenance_narrower_than_attested` (`missing:
+["provenance.input.paths"]`, 11 attested members, 0 bound paths). Conversely,
+re-attesting with `klt 0.10.0` emits all 12 repo-scoped paths (the 10 sources,
+1 derived netlist, and `inventories/item-1.json`) under the combined input-set
+hash, and both `0.8.1.dev70` and `0.10.0` grade a manifest citing that envelope
+`met` — **but** the pinned workflow's `--attest 1 --check` leg rejects it with
+exit 3 (`status: drifted`, `2AMLogic/klayout-tools#5767` / `#5730`) because
+`0.8.1.dev70` regenerates the single-inventory shape. There is no supported
+regeneration path under `ce6583fe` that binds all eleven members and passes
+both pinned CI legs, so the existing CI evidence stays in place until an atomic
+pin bump to `klt >= 0.9.0` re-attests items 1 and 10, re-pins item 1's
+`content_hash` to the input-set digest, and regenerates the report. The full
+version-pair trace, commands, failure outputs, and stale-evidence check are
+recorded in [`item-1-provenance-compatibility.md`](item-1-provenance-compatibility.md).
+The freshness check no longer depends on which `klt` is on `PATH`: until #54
+(operator ruling of 2026-11-23; the dated note in decision 0004)
+`rtl/synth/check-fresh.sh` compared it with the record's `klt-version.txt` and
+a newer klt failed that check. It now compares inputs and netlist only. The
+synthesis-time build (`0.8.1.dev55+g879d39bad82b`) is provenance, reproduced by
+`uvx --from "klayout-tools @
 git+https://github.com/2AMLogic/klayout-tools@879d39bad82b67abbcc02e482a2c05f17140d18e"`.
-Minting with a newer klt is still the untested path; until it is run, the pin
-stays at the pre-0.9.0 commit above.
 
 ## Item 2 evidence (layout)
 
