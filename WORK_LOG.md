@@ -4,6 +4,13 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-11
+
+- **PR #115**: fix(layout): pass the configured OpenROAD thread count once
+- **PR #114**: feat(layout): pin batch route klt and record the failed n8 attempt
+- **PR #113**: refactor(manifests): move T1 item 1 attestation onto the item-10 layout
+- **Issue #51** (closed): Consolidate T1 item 1 attestation files onto the item-10 manifests layout
+
 ### 2026-12-10
 
 - **PR #111**: ci(signoff): re-attest T1 item 1 in CI and fail on a stale envelope
