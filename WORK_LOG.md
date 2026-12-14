@@ -4,6 +4,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-13
+
+- **PR #118**: docs(manifests): record item-1 provenance compatibility reproducer
+- **Issue #116** (closed): T1 item 1 — check the eleven attested sources against the reader’s provenance requirements
+
 ### 2026-12-11
 
 - **PR #115**: fix(layout): pass the configured OpenROAD thread count once
