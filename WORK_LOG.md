@@ -4,6 +4,14 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
+### 2026-12-17
+
+- **PR #120**: Bump Repo Skills 0.26.1 -> 0.29.20
+
 ### 2026-12-13
 
 - **PR #118**: docs(manifests): record item-1 provenance compatibility reproducer
@@ -126,10 +134,3 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **Issue #5** (closed): T1 item 10: commit a klt signoff block manifest and a CI job that keeps it graded
 - **PR #11**: chore: remove always-green stub gate scripts from package.json
 - **Issue #9** (closed): Remove stub package.json gate scripts that always exit 0 (test/lint/check:*)
-
-### 2026-10-17
-
-- **Issue #3** (closed): Draft and ratify the target spec
-- **PR #6**: docs(spec): draft proposed target spec, ASAP7 pin and memory decision
-- **PR #2**: chore(loom): commit the Loom merge-driver .gitattributes
-- **PR #1**: chore(loom): Install Loom 0.19.1180
