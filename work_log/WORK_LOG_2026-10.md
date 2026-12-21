@@ -2,6 +2,16 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-21
+
+- **PR #14**: Bump Repo Skills 0.24.3 -> 0.24.7
+
+### 2026-10-20
+
+- **PR #7**: ci: grade klt signoff manifest and fail on report drift
+- **Issue #5** (closed): T1 item 10: commit a klt signoff block manifest and a CI job that keeps it graded
+- **PR #11**: chore: remove always-green stub gate scripts from package.json
+- **Issue #9** (closed): Remove stub package.json gate scripts that always exit 0 (test/lint/check:*)
 ### 2026-10-17
 
 - **Issue #3** (closed): Draft and ratify the target spec

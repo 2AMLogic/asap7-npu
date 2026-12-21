@@ -8,6 +8,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-21
+
+- **PR #122**: docs: refresh the roadmap to 2026-12-21
+
 ### 2026-12-17
 
 - **PR #120**: Bump Repo Skills 0.26.1 -> 0.29.20
@@ -124,13 +128,3 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #19**: docs: adopt asap7-riscv-core ASAP7 bring-up by reference (decision 0003)
 - **Issue #17** (closed): Adopt asap7-riscv-core's ASAP7 bring-up by pinned reference (decision 0001 re-check)
 
-### 2026-10-21
-
-- **PR #14**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-20
-
-- **PR #7**: ci: grade klt signoff manifest and fail on report drift
-- **Issue #5** (closed): T1 item 10: commit a klt signoff block manifest and a CI job that keeps it graded
-- **PR #11**: chore: remove always-green stub gate scripts from package.json
-- **Issue #9** (closed): Remove stub package.json gate scripts that always exit 0 (test/lint/check:*)
