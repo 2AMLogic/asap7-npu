@@ -76,13 +76,18 @@ between item 2 and items 3 and 4.
 ## Now
 
 1. **Finish a mapped 8 x 8 batch route and refresh item 2** (#105,
-   `loom:important`). Done when a new append-only record has outcome
-   `finished` with the GDS, DEF and post-route netlist, its `report.json`
-   shows `layer_map.resolution: exact` with `min_area_repair` and
-   `via_pad_trim` run, the record is indexed in `layout/README.md`, and
-   `manifests/attestations/item-2.json` is regenerated from that GDS. The
-   code fixes are merged; what remains is the run itself, which is a batch
-   job and not something a shared worker runs (see Blocked).
+   `loom:important`). The new append-only record must show outcome
+   `finished`, elapsed time and peak RSS, and include nonempty GDS, DEF and
+   post-route netlist files. Its `report.json` must show
+   `layer_map.resolution: exact` and that `min_area_repair` and
+   `via_pad_trim` ran. Stderr must be free of missing-layer-map warnings.
+   Once these checks pass, index the record in `layout/README.md`. Follow the
+   [item 2 recipe](manifests/README.md#item-2-evidence-layout) with the
+   signoff pin to regenerate `manifests/attestations/item-2.json` from the
+   committed `npu_top.gds.gz`. Set item 2's `content_hash` in
+   `manifests/asap7-npu.json` to that compressed file's SHA-256, then
+   regenerate `manifests/asap7-npu.signoff.json` and check that item 2
+   grades `met`.
 
 ## Next
 
@@ -111,8 +116,11 @@ between item 2 and items 3 and 4.
   verification** (#82), after the routed design and item 9: multi-corner
   `klt sta` plus the bit-exact suite, then the suite SDF-annotated on the
   post-route netlist.
-- **Item 8, characterization report** (#83), last: predicted Fmax, area and
-  power per spec row, produced with `klt signoff --attest 8`.
+- **Item 8, characterization report** (#83). Write a verdict for each spec row
+  from its cited evidence. Report predicted Fmax, area and power for each
+  corner. List the report and its evidence in the item 8 inventory, then run
+  `klt signoff --attest 8 --inventory manifests/inventories/item-8.json` to
+  generate the attestation.
 - **A larger array.** Question first: does the origin implement and ratify a
   legal `ARRAY_N` above 8? Until it does, forking `npu_banks.v` here is
   rejected (decision 0004). When it does: re-stamp, re-synthesize, re-run the
@@ -124,16 +132,19 @@ between item 2 and items 3 and 4.
 - **#105 waits on a batch submission, not on design.** The Builder session of
   2026-12-11 could not submit batch jobs and launched none; the issue body
   carries the staged invocation. The issue is `loom:blocked` with no other
-  blocker named on it. Items 3, 4, 5, 7, 8 and 11 all wait behind this one
-  (#24's and #26's bodies still describe the pre-ratification 32 x 32 draft;
-  the ratified size is 8 x 8 only, as the Curator notes on #24 record).
+  blocker named on it. Items 3 and 4 need the mapped stream. Item 8 needs
+  their DRC and LVS records, and item 11 needs item 4's power-connectivity
+  result. The ratified size for this work is 8 x 8, including in #24 and
+  #26, whose issue bodies still cite the 32 x 32 draft.
 - **PR #18 (item 9) is held for an operator ruling** (`loom:operator` since
   2026-11-01). The stamped bit-exact suite cannot pass here because
   `rtl/pdk/asap7/npu_sram_bank.v` is a black box with no behaviour, so every
   bank read is X (10 of 11 tests fail). The ranked options are on the PR: a
   simulation-only behavioural seam authored here with a decision record, a
   fix at the origin, or a recorded waiver. The PR also conflicts with `main`
-  and needs a re-stamp after the ruling. Items 5 and 7 wait on it.
+  and needs a re-stamp after the ruling. Items 5 and 7 already have the
+  routed design from #23, and #80 supplied item 5's timing inputs. Both
+  still need the harness from #16.
 
 No issue is dispatchable today: no open issue carries `loom:issue`, and
 everything on the critical path is parked on one of the two holds above.
@@ -157,9 +168,10 @@ everything on the critical path is parked on one of the two holds above.
    committed unmapped stream and be recorded as scale measurements only
    (runtime and peak memory, no `clean` or `match` claim), or do they wait
    for #105 regardless?
-3. `spec/npu.md` asks at what array size a flat DRC run stops finishing, and
-   8 x 8 is the only size the origin's RTL allows. Is the canary complete at
-   T1 on 8 x 8, or does it stay open until the origin offers a larger size?
+3. `spec/npu.md` asks at what array size a flat DRC run stops finishing.
+   The origin implements 4 x 4 and 8 x 8. Its largest size, 8 x 8, is the
+   only one ratified for this port. Is the canary complete at T1 on 8 x 8,
+   or does it stay open until the origin offers a larger size?
 4. Are decisions 0001 to 0004 to be ratified, and by which path? They are
    still `proposed`, 0005 does not cover them, and 0003 and 0002 are what
    items 3 and 4 rest on.
