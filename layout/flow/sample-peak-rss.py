@@ -14,7 +14,10 @@ figure is the largest single process, which is what `/usr/bin/time -v` reports
 too; it is not a sum over the tree.
 
 OUT holds one integer, the largest `VmHWM` seen so far in KiB, rewritten after
-every sample. Exits when ROOT_PID is gone, so it never outlives the run.
+every sample. Each rewrite replaces the file whole, through a sibling `OUT.tmp`
+in the same directory, so it is never seen empty or half-written: a reader, or
+the SIGTERM run.sh sends the sampler once the flow ends, finds the previous
+peak or the new one. Exits when ROOT_PID is gone, so it never outlives the run.
 """
 import os
 import sys
@@ -56,6 +59,14 @@ def vmhwm(pid):
     return 0
 
 
+def publish(value):
+    """Rewrite OUT with VALUE as one line, all at once."""
+    tmp = out + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(f"{value}\n")
+    os.replace(tmp, out)
+
+
 while True:
     try:
         os.kill(root, 0)
@@ -63,6 +74,5 @@ while True:
         break
     for pid in descendants():
         peak = max(peak, vmhwm(pid))
-    with open(out, "w", encoding="utf-8") as fh:
-        fh.write(f"{peak}\n")
+    publish(peak)
     time.sleep(interval)
