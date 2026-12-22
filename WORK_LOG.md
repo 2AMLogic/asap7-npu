@@ -8,6 +8,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-22
+
+- **PR #125**: fix(flow): keep peak-rss.txt whole when the sampler is killed
+- **Issue #124** (closed): test flake: test-sample-peak-rss.py reads an empty peak file in flow-tests
+
 ### 2026-12-21
 
 - **PR #122**: docs: refresh the roadmap to 2026-12-21
