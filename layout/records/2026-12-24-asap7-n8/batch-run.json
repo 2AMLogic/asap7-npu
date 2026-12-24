@@ -1,0 +1,33 @@
+{
+ "kind": "repo-script",
+ "repo": "2AMLogic/asap7-npu",
+ "commit": "f1ff4a5f87d9f807782963794703ba4b595498c2",
+ "script": "layout/flow/batch-route.sh",
+ "shard": "s00",
+ "exit_code": 124,
+ "requirements_exit_code": 0,
+ "started_at": "2026-12-24T02:05:56Z",
+ "wall_seconds": 6662,
+ "instance_type": "m6i.4xlarge",
+ "image_id": "ami-0acb2e711dd62cf72",
+ "retry_count": 0,
+ "input_sha256": {
+  "source_tarball": "1fd40f0bbe4b4da7b5be6adb035a13ceb2895d96af70f6c7886d1228ad1e0ff8",
+  "runner": "5ee4780af7ce886b1faf87b5e15d9bb95a073d186185d0f80f633e6ca84bd356"
+ },
+ "yosys": {
+  "requested": null,
+  "version": "Yosys 0.68+ (git sha1 a5af9d690, Release, GNU /usr/bin/c++ 13.3.0) [github.com/The-OpenROAD-Project/yosys at HEAD]",
+  "path": "/usr/local/bin/yosys",
+  "abc_path": "/usr/local/bin/yosys-abc",
+  "match": null
+ },
+ "outputs": {
+  "found": [
+   "layout/records/2026-12-24-asap7-n8"
+  ],
+  "missing": []
+ },
+ "expected_pin_digest": "ea0a0408bfdf2caeb40a1dfce45a1029de93710f9a3ba2f3fe8752020108dd48",
+ "image_pin_digest": "47c3d107a417beff27327346a3d85ae7d7d046ddde2a7e4672d0ab9e36259b18"
+}

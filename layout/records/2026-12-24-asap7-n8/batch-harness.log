@@ -1,0 +1,25 @@
+[harness 2026-12-24T02:05:09Z] watchdog armed: unconditional poweroff in 90m
+[harness 2026-12-24T02:05:10Z] instance=i-016277fd3fcae014b type=m6i.4xlarge az=us-east-1b ami=ami-0acb2e711dd62cf72 lifecycle=on-demand
+[harness 2026-12-24T02:05:10Z] job=rs-20261224T020403Z-f1ff4a5f-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2026-12-24T02:05:10Z] watchdog armed: unconditional poweroff in 126m
+[harness 2026-12-24T02:05:10Z] profile=heavy
+[harness 2026-12-24T02:05:10Z] aws CLI already on the image
+[harness 2026-12-24T02:05:10Z] cpu: vcpus=16 physical_cores=8
+[harness 2026-12-24T02:05:17Z] concurrency: 8 (cores_per_job=1, physical_cores=8, vcpus=16)
+[harness 2026-12-24T02:05:18Z] status=running (fetching inputs)
+[harness 2026-12-24T02:05:19Z] inputs: 3 listed object(s) present (aws s3 cp exit 0)
+[harness 2026-12-24T02:05:19Z] status=running (executing)
+[harness 2026-12-24T02:05:19Z] running (timeout 7200s): RS_SRC_SHA256=1fd40f0bbe4b4da7b5be6adb035a13ceb2895d96af70f6c7886d1228ad1e0ff8 bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2026-12-24T02:05:56Z] running layout/flow/batch-route.sh (2 args)
+batch-route: openroad -> /usr/local/bin/openroad
+batch-route: yosys -> /usr/local/bin/yosys
+batch-route: python3 -> /var/tmp/eda-job-rs-20261224T020403Z-f1ff4a5f-s00/venv/bin/python3
+batch-route: git -> /usr/bin/git
+batch-route: /usr/bin/time -> /usr/bin/time
+batch-route: klt pin 729b48415455543d2bc2fc8c4d4f29a757c20177 (/var/tmp/eda-job-rs-20261224T020403Z-f1ff4a5f-s00/venv/bin/klt); klt 0.10.2
+PDK root ready: /opt/pdk (pass --pdk asap7 --pdk-root /opt/pdk)
+physical views mapped in /opt/pdk/asap7/klt-pdk.json
+core 154.71 um square, die 159.03 um, 4 macros in 1 row(s)
+{"outcome": "did_not_finish", "wall_seconds": 6600.0, "peak_rss_kib": 10353616}
+run.sh: record layout/records/2026-12-24-asap7-n8 (klt exit 124)
+[repo-script-run 2026-12-24T03:56:58Z] script exited 124

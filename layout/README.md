@@ -6,9 +6,12 @@ Predicted results against ASAP7, a predictive PDK. This block is never fabricate
 routed GDS, DEF and post-route netlist of the first run that finished, and
 `records/2026-12-08-rerun-asap7-n8` is a rerun of the same flow on its own
 instance whose three files are byte for byte the same. The GDS is attested
-for T1 item 2 (`manifests/attestations/item-2.json`). The three
+for T1 item 2 (`manifests/attestations/item-2.json`). That GDS was written
+without the LEF/DEF layer map (`flow/asap7.map`), and no run with the map has
+finished yet. The three
 `records/2026-12-07-*` records, `records/2026-12-08-r3-asap7-n8`,
-`records/2026-12-10-asap7-n8` and `records/2026-12-23-asap7-n8` did not
+`records/2026-12-10-asap7-n8`, `records/2026-12-23-asap7-n8` and
+`records/2026-12-24-asap7-n8` did not
 finish and are kept as results in their
 own right (a run that does not finish is recorded, not omitted). The flow is
 not a result, and no timing figure is claimed: the predicted slacks in each
@@ -87,7 +90,8 @@ not committed.
 | `records/2026-12-08-rerun-asap7-n8` | `f05774c8` | klt's `asap7sc7p5t` preset | a second shard of the same tarball, on-demand `m6i.4xlarge` | 6840 s | **finished**: 15:55 wall, 9.9 GiB peak; GDS, DEF and netlist byte-identical to the record above |
 | `records/2026-12-08-r3-asap7-n8` | `17ebb8a0` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads | 6600 s | did not finish: klt exited 0 with `{}` and no DEF/GDS after the route stage committed (0 route DRC violations); 49:44 wall, 10.0 GiB peak |
 | `records/2026-12-10-asap7-n8` | `4aecabc7` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to `93d2168f` | 6600 s | did not finish: klt exited 1 in the floorplan stage and OpenROAD's log ends with usage text; 22 s wall, 0.35 GiB peak |
-| `records/2026-12-23-asap7-n8` | `3e227f88` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to `93d2168f` | 6600 s | did not finish: every OpenROAD stage exited 0 and the route committed (0 violations), then klt's own post-route step ran about 94 min single-threaded to the flow timeout; exit 124 with `{}` and no DEF/GDS. That pin predates klt's via-pad trim change (klayout-tools#9446); `flow/batch-requirements.txt` now pins v0.10.2, unrun on this block |
+| `records/2026-12-23-asap7-n8` | `3e227f88` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to `93d2168f` | 6600 s | did not finish: every OpenROAD stage exited 0 and the route committed (0 violations), then klt's own post-route step ran about 94 min single-threaded to the flow timeout; exit 124 with `{}` and no DEF/GDS. That pin predates klt's via-pad trim change (klayout-tools#9446) |
+| `records/2026-12-24-asap7-n8` | `f1ff4a5f` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to v0.10.2 (`729b4841`) | 6600 s | did not finish: every OpenROAD stage exited 0 and the route committed (0 violations), then klt's own post-route step ran about 94 min single-threaded to the flow timeout; exit 124 with `{}` and no DEF/GDS, as at the previous pin, so the via-pad trim change is not what stops this block |
 
 The three 2026-12-07 runs each stopped at its own flow timeout inside the
 detailed router, which runs up to 64 optimization iterations; each README has
@@ -96,8 +100,10 @@ turned the route is the PDN: the hand-written straps left M5 and M6 one
 0.248 um and one 0.288 um gap per pitch for signals, and klt's preset
 leaves 4.66 um and 4.70 um. `records/2026-12-08-asap7-n8/README.md` has the
 comparison and lists the limits of the committed stream -- no LEF/DEF layer
-map in the PDK root (so a DRC run on this GDS is unreliable until there is
-one and the flow is re-run), no post-route corner sweep, and no timing path
+map in the PDK root when it was written (so a DRC run on this GDS is
+unreliable until a re-run with the map finishes; the map is `flow/asap7.map`,
+and `records/2026-12-23-asap7-n8` and `records/2026-12-24-asap7-n8` are the
+re-runs that did not), no post-route corner sweep, and no timing path
 through the memory banks.
 
 ## Regenerate the macro LEF

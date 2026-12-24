@@ -1,0 +1,5 @@
+Warning: No mapping for purpose 'OUTLINE' - layer is ignored (line=6, cell=, file=npu_top.def)
+Warning: No mapping for layer 'M6', purpose 'LABEL' - layer is ignored (line=661795, cell=, file=npu_top.def)
+Warning: No mapping for layer 'M4', purpose 'LABEL' - layer is ignored (line=661831, cell=, file=npu_top.def)
+Warning: No mapping for layer 'M5', purpose 'LABEL' - layer is ignored (line=661835, cell=, file=npu_top.def)
+Warning: No mapping for purpose 'BLOCKAGE' - layer is ignored (line=662198, cell=, file=npu_top.def)
