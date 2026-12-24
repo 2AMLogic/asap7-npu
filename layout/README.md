@@ -20,6 +20,7 @@ record's `stages/` are tool results at one corner with estimated parasitics.
 | Path | What |
 |---|---|
 | `flow/run.sh` | The one command: item 1's gate-level netlist -> routed GDS, via one `klt place-and-route` job. |
+| `flow/runner-setup.sh` | Sourced by `run.sh` and `sta-preroute.sh`, never run: the synthesis-record validation, the append-only guard, the environment defaults with the `klt` command, and the PDK-root check, written once (`tests/test-runner-setup.py` runs both runners, stubbed, through the `klt` call). |
 | `flow/make-pdk-root.sh` | Builds the throwaway ASAP7 PDK root (Liberty root of `rtl/synth/make-pdk-root.sh`, plus the cell LEF, tech LEF and GDS; asap7sc7p5t_28 @ `f970bd3`, decision 0001 pin). |
 | `flow/prep-netlist.sh`, `flow/prep-netlist.py` | Derive the netlist OpenROAD reads from item 1's attested netlist, which is **not** modified: Yosys `hilomap` onto TIEHIx1/TIELOx1 tie cells, then the macro parameter blocks and escaped names. |
 | `flow/make-request.py` | Writes the `klt place-and-route` request. The array size enters only through the synthesis record given to `run.sh`; the PDN is klt's `asap7sc7p5t` preset; the post-route corner sweep is off (`sweep_corners: []`, a klt 0.9.0 crash). Macro origins sit on a grid the placement site, the row and the track pitches of the macro's pin layers all divide, so every macro pin is on a routing track (`tests/test-make-request.py`). |
@@ -54,7 +55,7 @@ Do not run it on a shared dispatch worker: a full route is a batch-fleet job
 |---|---|---|
 | `PDK_ROOT` | `${TMPDIR:-/tmp}/asap7-npu-pdkroot` | Throwaway ASAP7 PDK root; built by `make-pdk-root.sh` if it has no physical views or no layer map (`asap7/klayout/tech/asap7.map`). |
 | `KLT_CACHE_DIR` | `${TMPDIR:-/tmp}/asap7-npu-klt-cache` | Where `klt` writes the merged Liberty. Must be under a path the `openroad` wrapper mounts (`$PWD`, `$PDK_ROOT`, `$TMPDIR`). |
-| `KLT` | `klt` | The `klt` command (word-split, so it may carry arguments). |
+| `KLT` | `klt` | The `klt` command (word-split, so it may carry arguments). A literal absolute path to an existing executable is taken as the command itself and is not split, which is what `batch-route.sh` passes. |
 | `RECORD_DATE` | today, UTC | Record date label. |
 | `FLOW_TIMEOUT_S` | `7200` | Stop the run after this many seconds. |
 | `OPENROAD_THREADS` | `2` | Thread cap applied by `flow/bin/openroad`. The default is the shared-worker cap; `batch-route.sh` raises it to the instance's core count. |

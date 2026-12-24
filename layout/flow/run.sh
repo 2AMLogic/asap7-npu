@@ -34,35 +34,18 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
 cd "${REPO}"
-die() { echo "run.sh: $*" >&2; exit "${2:-2}"; }
+# The setup both runners share: die, the synthesis record (REC_IN, N),
+# RECORD_DATE, the environment defaults and the klt command.
+. "${HERE}/runner-setup.sh"
 
-REC_IN="${1:-rtl/synth/records/2026-10-27-asap7-n8}"
-REC_IN="${REC_IN%/}"
-[[ -f "${REC_IN}/npu_top_synth.v" && -f "${REC_IN}/envelope.json" ]] || die "not a synthesis record: ${REC_IN}"
-[[ "$(basename "${REC_IN}")" =~ -asap7-n([0-9]+)$ ]] || die "record name must end in -asap7-n<N>: ${REC_IN}"
-N="${BASH_REMATCH[1]}"
-DATE="${RECORD_DATE:-$(date -u +%Y-%m-%d)}"
 OUT="layout/records/${DATE}-asap7-n${N}"
-[[ ! -e "${OUT}" ]] || die "${OUT} exists; records are append-only: set RECORD_DATE to a new label"
-
-TMP="${TMPDIR:-/tmp}"
-export PDK_ROOT="${PDK_ROOT:-${TMP}/asap7-npu-pdkroot}"
-export KLT_CACHE_DIR="${KLT_CACHE_DIR:-${TMP}/asap7-npu-klt-cache}"
-export OPENROAD_THREADS="${OPENROAD_THREADS:-2}"
-export PATH="${HERE}/bin:${PATH}"
-# Batch passes a literal executable path. Keep arguments in local overrides.
-if [[ "${KLT:-}" == /* && -f "${KLT}" ]]; then
-  KLT=("${KLT}")
-else
-  read -r -a KLT <<<"${KLT:-klt}"
-fi
+refuse_existing_record
 WORK="${HERE}/work"
 rm -rf "${WORK}"
 mkdir -p "${WORK}"
 
 # 1. PDK root with the physical views (idempotent)
-{ grep -q '"views"' "${PDK_ROOT}/asap7/klt-pdk.json" 2>/dev/null \
-    && [ -f "${PDK_ROOT}/asap7/klayout/tech/asap7.map" ]; } || "${HERE}/make-pdk-root.sh" "${PDK_ROOT}"
+warm_pdk_root
 
 # 2. macro LEF: regenerate and require it to match the committed one
 python3 -I "${HERE}/gen-macro-lef.py" >"${WORK}/npu_sram_bank.lef"
