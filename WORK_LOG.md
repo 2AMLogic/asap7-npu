@@ -8,6 +8,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-24
+
+- **PR #129**: feat(layout): record the mapped n8 route timing out at klt v0.10.2
+- **PR #128**: feat(layout): record mapped n8 timeout, pin batch klt to v0.10.2
+
 ### 2026-12-22
 
 - **PR #125**: fix(flow): keep peak-rss.txt whole when the sampler is killed
