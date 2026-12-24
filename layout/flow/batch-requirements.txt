@@ -1,7 +1,14 @@
-# klt pin for the batch route (issue #105): the merge commit of
-# 2AMLogic/klayout-tools#9498 (named post-route errors; a missing GDS or a
-# status-less report is rejected). The image's own klt is 0.9.0 and predates it.
+# klt pin for the batch route (issue #105): the commit of tag v0.10.2. The
+# image's own klt is 0.10.0, and the previous pin (93d2168f, 2026-12-08) is
+# older still: neither carries klt PR #9681, the change for
+# klayout-tools#9446 (via_pad_trim tests every via placement against the
+# whole merged metal region, so a large block's DEF->GDS merge cannot
+# finish). With the layer map resolved, via-pad trim is no longer skipped,
+# and layout/records/2026-12-23-asap7-n8 stopped at the flow timeout inside
+# klt's post-route step. v0.10.2 contains that change, the ASAP7 minimum-area
+# repair (PR #9475) and the OpenROAD argv record (PR #9768). None is shown to
+# finish on this block until a batch run with this pin does.
 # Submit with `repo-script-submit.py --requirements layout/flow/batch-requirements.txt`;
 # the job installs this into its venv and batch-route.sh refuses to run
 # against any other klt.
-klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@93d2168f5af6d625f405874bfa6d69b51dc568fe
+klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@729b48415455543d2bc2fc8c4d4f29a757c20177
