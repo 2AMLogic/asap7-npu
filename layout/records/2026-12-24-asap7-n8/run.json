@@ -1,0 +1,28 @@
+{
+  "schema": "layout-pnr-record/1",
+  "record_id": "2026-12-24-asap7-n8",
+  "synth_record": "rtl/synth/records/2026-10-27-asap7-n8",
+  "outcome": "did_not_finish",
+  "klt_exit_code": 124,
+  "klt_version": "klt 0.10.2",
+  "openroad_version": null,
+  "openroad_threads": 16,
+  "wall_seconds": 6600.0,
+  "peak_rss_kib": 10353616,
+  "peak_rss_source": "process-tree VmHWM sampler (layout/flow/sample-peak-rss.py)",
+  "started_utc": "2026-12-24T02:06:56Z",
+  "ended_utc": "2026-12-24T03:56:57Z",
+  "host": {
+    "id": "ip-172-31-84-137",
+    "cpu_cores": 16,
+    "load_avg_before": "1.54 0.75 0.29",
+    "load_avg_after": "1.00 1.00 1.00",
+    "note": "batch fleet repo-script job; this instance runs no other job"
+  },
+  "artifact_sha256": {},
+  "predicted": true,
+  "source": {
+    "commit": "f1ff4a5f87d9f807782963794703ba4b595498c2",
+    "tarball_sha256": "1fd40f0bbe4b4da7b5be6adb035a13ceb2895d96af70f6c7886d1228ad1e0ff8"
+  }
+}
