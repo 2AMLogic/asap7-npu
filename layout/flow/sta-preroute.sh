@@ -38,31 +38,19 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
 cd "${REPO}"
-die() { echo "sta-preroute.sh: $*" >&2; exit "${2:-2}"; }
+# The setup both runners share: die, the synthesis record (REC_IN, N),
+# RECORD_DATE, the environment defaults and the klt command.
+. "${HERE}/runner-setup.sh"
 
-REC_IN="${1:-rtl/synth/records/2026-10-27-asap7-n8}"
-REC_IN="${REC_IN%/}"
-[[ -f "${REC_IN}/npu_top_synth.v" && -f "${REC_IN}/envelope.json" ]] || die "not a synthesis record: ${REC_IN}"
-[[ "$(basename "${REC_IN}")" =~ -asap7-n([0-9]+)$ ]] || die "record name must end in -asap7-n<N>: ${REC_IN}"
-N="${BASH_REMATCH[1]}"
-DATE="${RECORD_DATE:-$(date -u +%Y-%m-%d)}"
 OUT="rtl/synth/records/${DATE}-sta-preroute-n${N}"
-[[ ! -e "${OUT}" ]] || die "${OUT} exists; records are append-only: set RECORD_DATE to a new label"
-
-TMP="${TMPDIR:-/tmp}"
-export PDK_ROOT="${PDK_ROOT:-${TMP}/asap7-npu-pdkroot}"
-export KLT_CACHE_DIR="${KLT_CACHE_DIR:-${TMP}/asap7-npu-klt-cache}"
-export OPENROAD_THREADS="${OPENROAD_THREADS:-2}"
-export PATH="${HERE}/bin:${PATH}"
-read -r -a KLT <<<"${KLT:-klt}"
+refuse_existing_record
 WORK="${HERE}/sta-work"
 rm -rf "${WORK}"
 mkdir -p "${WORK}/sta-inputs" "${WORK}/gen-libs"
 
 # 1. PDK root: TT Liberty + physical views (layout flow's script, which builds
 #    on rtl/synth/make-pdk-root.sh), then the SS/FF corner groups
-{ grep -q '"views"' "${PDK_ROOT}/asap7/klt-pdk.json" 2>/dev/null \
-    && [ -f "${PDK_ROOT}/asap7/klayout/tech/asap7.map" ]; } || "${HERE}/make-pdk-root.sh" "${PDK_ROOT}"
+warm_pdk_root
 "${HERE}/sta-add-corners.sh" "${PDK_ROOT}"
 
 # 2. macro views: regenerate LEF and the three Liberty views, and require them
@@ -161,13 +149,16 @@ secs = None
 if wall:
     secs = sum(float(v) * 60 ** i for i, v in enumerate(reversed(wall.split(":"))))
 peak = tv_get(r"Maximum resident set size \(kbytes\): (\d+)")
+# KLT arrives joined by spaces: a literal absolute path is one command, as
+# runner-setup.sh parsed it; anything else was word-split.
+klt_args = [klt] if os.path.isabs(klt) and os.path.isfile(klt) else klt.split()
 meta = {
     "schema": "sta-preroute-record/1",
     "record_id": os.path.basename(out),
     "synth_record": rec_in,
     "outcome": status,
     "klt_exit_code": int(rc),
-    "klt_version": subprocess.run(klt.split() + ["--version"], capture_output=True, text=True).stdout.strip(),
+    "klt_version": subprocess.run(klt_args + ["--version"], capture_output=True, text=True).stdout.strip(),
     "openroad_version": rep.get("engine_version"),
     "openroad_threads": int(threads),
     "wall_seconds": secs,
