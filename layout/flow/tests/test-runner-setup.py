@@ -222,12 +222,12 @@ def main():
 
             check_reaches_klt(checkout, runner, checkout.run(
                 runner, f"{N16}/", KLT="klt --trace", PDK_ROOT=other_pdk,
-                KLT_CACHE_DIR=checkout.tmp / "cache-here", OPENROAD_THREADS=8, RECORD_DATE="2026-12-26"),
+                KLT_CACHE_DIR=checkout.tmp / "cache-here", OPENROAD_THREADS=8, RECORD_DATE="2000-01-02"),
                 checkout.path_klt, ["--trace"], other_pdk, checkout.tmp / "cache-here", 8,
-                record_fmt.format("2026-12-26", 16))
+                record_fmt.format("2000-01-02", 16))
             assert checkout.pdk_builds() == [], f"{runner} rebuilt a warm PDK root"
 
-            for date in ("2026-12-27", "2026-12-28"):
+            for date in ("2000-01-03", "2000-01-04"):
                 check_reaches_klt(checkout, runner, checkout.run(
                     runner, KLT=checkout.job_klt, PDK_ROOT=cold_pdk, RECORD_DATE=date),
                     checkout.job_klt, [], cold_pdk, default_cache, 2, record_fmt.format(date, 8))
@@ -236,12 +236,12 @@ def main():
 
             # 3 and 4: what the setup refuses, before the runner does anything
             missing = "rtl/synth/records/2026-10-27-asap7-n9"
-            existing = record_fmt.format("2026-01-01", 8)
+            existing = record_fmt.format("2000-01-05", 8)
             (checkout.repo / existing).mkdir(parents=True)
             for args, variables, message in (
                     ((missing,), {}, f"not a synthesis record: {missing}"),
                     ((misnamed,), {}, f"record name must end in -asap7-n<N>: {misnamed}"),
-                    ((), {"RECORD_DATE": "2026-01-01"},
+                    ((), {"RECORD_DATE": "2000-01-05"},
                      f"{existing} exists; records are append-only: set RECORD_DATE to a new label")):
                 checkout.reset_stubs()
                 (checkout.flow / scratch).mkdir(exist_ok=True)
