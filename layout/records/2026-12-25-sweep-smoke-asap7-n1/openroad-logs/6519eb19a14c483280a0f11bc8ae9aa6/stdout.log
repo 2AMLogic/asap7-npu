@@ -1,0 +1,23 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+[WARNING STA-1212] /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903582, timing group from output port.
+[WARNING STA-1212] /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903615, timing group from output port.
+[WARNING STA-1212] /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903648, timing group from output port.
+[WARNING STA-1212] /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903681, timing group from output port.
+[WARNING STA-1212] /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903714, timing group from output port.
+[WARNING STA-1212] /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903747, timing group from output port.
+[WARNING STA-1212] /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903780, timing group from output port.
+[WARNING STA-1212] /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905176, timing group from output port.
+[WARNING STA-1212] /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905209, timing group from output port.
+[WARNING STA-1212] /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905242, timing group from output port.
+===KLT_MAX_TRANSITION_LIBRARY_VIOLATIONS_BEGIN===
+===KLT_MAX_TRANSITION_LIBRARY_VIOLATIONS_END===
+===KLT_MAX_CAPACITANCE_LIBRARY_VIOLATIONS_BEGIN===
+===KLT_MAX_CAPACITANCE_LIBRARY_VIOLATIONS_END===
+===KLT_MAX_TRANSITION_VIOLATIONS_BEGIN===
+===KLT_MAX_TRANSITION_VIOLATIONS_END===
+===KLT_MAX_CAPACITANCE_VIOLATIONS_BEGIN===
+===KLT_MAX_CAPACITANCE_VIOLATIONS_END===

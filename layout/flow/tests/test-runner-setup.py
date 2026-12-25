@@ -100,7 +100,7 @@ class Checkout:
                    'echo y >"$3/tie.ys"\n')
         (flow / "make-request.py").write_text('import sys\nopen(sys.argv[4], "w").write("{}\\n")\n',
                                               encoding="utf-8")
-        executable(flow / "sta-add-corners.sh", "exit 0\n")
+        executable(flow / "sta-add-corners.sh", 'printf \'%s\\n\' "$1" >>"${STUB_DIR}/sta-add-corners.argv"\n')
         # The committed request names the real netlist's macro instances; the
         # stand-in netlist has none, and the runner checks the two agree.
         (flow / "sta-request.json").write_text('{"constraints": {"report_instances": []}}\n',
@@ -178,6 +178,8 @@ def check_reaches_klt(checkout, runner, result, command, klt_arguments, pdk_root
     difference = {k: (environ.get(k), want.get(k)) for k in sorted(set(environ) | set(want))
                   if environ.get(k) != want.get(k)}
     assert not difference, f"{runner}: the environment at klt differs (got, want): {difference}"
+    corners = (checkout.stub / "sta-add-corners.argv").read_text(encoding="utf-8").splitlines()
+    assert corners[-1] == str(pdk_root), f"{runner}: SS/FF corners not added to {pdk_root}: {corners}"
     run_json = checkout.repo / record / "run.json"
     assert run_json.is_file(), f"{runner}: no run.json in {record}\n{result.stderr}"
     assert json.loads(run_json.read_text(encoding="utf-8"))["klt_version"] == "stub-klt 0.0.0", run_json

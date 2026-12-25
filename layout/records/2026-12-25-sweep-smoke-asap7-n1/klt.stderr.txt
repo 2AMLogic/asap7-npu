@@ -1,0 +1,6 @@
+Warning: No mapping for purpose 'OUTLINE' - layer is ignored (line=6, cell=, file=npu_top.def)
+Warning: No mapping for layer 'M6', purpose 'LABEL' - layer is ignored (line=88558, cell=, file=npu_top.def)
+Warning: No mapping for layer 'M5', purpose 'LABEL' - layer is ignored (line=88576, cell=, file=npu_top.def)
+Warning: No mapping for layer 'M4', purpose 'LABEL' - layer is ignored (line=88580, cell=, file=npu_top.def)
+Warning: No mapping for purpose 'BLOCKAGE' - layer is ignored (line=88627, cell=, file=npu_top.def)
+klt place-and-route: warning: antenna repair did not run: the effective request.library.antenna_diode is null (the library has no antenna diode), so repair_antennas was not called; the antenna check still ran

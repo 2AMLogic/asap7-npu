@@ -2,7 +2,8 @@
 #
 # layout/flow/sta-add-corners.sh DEST -- add the SS and FF RVT Liberty corner
 # groups to a PDK root that layout/flow/make-pdk-root.sh already built, for the
-# pre-route multi-corner `klt sta` bring-up (issue #80). The extractor and the
+# pre-route multi-corner `klt sta` bring-up (issue #80) and the post-route
+# corner sweep of layout/flow/run.sh (issue #134). The extractor and the
 # asap7sc7p5t_28 pin are not duplicated and are not edited: this script never
 # fetches, and refuses a root without DEST/asap7/klt-pdk.json -- DEST.src/cells
 # is the pinned checkout (f970bd3, decision 0001) that rtl/synth/make-pdk-root.sh

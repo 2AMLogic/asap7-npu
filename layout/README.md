@@ -23,13 +23,14 @@ record's `stages/` are tool results at one corner with estimated parasitics.
 | `flow/runner-setup.sh` | Sourced by `run.sh` and `sta-preroute.sh`, never run: the synthesis-record validation, the append-only guard, the environment defaults with the `klt` command, and the PDK-root check, written once (`tests/test-runner-setup.py` runs both runners, stubbed, through the `klt` call). |
 | `flow/make-pdk-root.sh` | Builds the throwaway ASAP7 PDK root (Liberty root of `rtl/synth/make-pdk-root.sh`, plus the cell LEF, tech LEF and GDS; asap7sc7p5t_28 @ `f970bd3`, decision 0001 pin). |
 | `flow/prep-netlist.sh`, `flow/prep-netlist.py` | Derive the netlist OpenROAD reads from item 1's attested netlist, which is **not** modified: Yosys `hilomap` onto TIEHIx1/TIELOx1 tie cells, then the macro parameter blocks and escaped names. |
-| `flow/make-request.py` | Writes the `klt place-and-route` request. The array size enters only through the synthesis record given to `run.sh`; the PDN is klt's `asap7sc7p5t` preset; the post-route corner sweep is off (`sweep_corners: []`, a klt 0.9.0 crash). Macro origins sit on a grid the placement site, the row and the track pitches of the macro's pin layers all divide, so every macro pin is on a routing track (`tests/test-make-request.py`). |
+| `flow/make-request.py` | Writes the `klt place-and-route` request. The array size enters only through the synthesis record given to `run.sh`; the PDN is klt's `asap7sc7p5t` preset; the post-route corner sweep covers `RVT_SS`, `RVT_TT` and `RVT_FF` (FF provisional), each with the macro's placeholder Liberty view; the route itself is at `RVT_TT`. Macro origins sit on a grid the placement site, the row and the track pitches of the macro's pin layers all divide, so every macro pin is on a routing track (`tests/test-make-request.py`). |
 | `flow/gen-macro-lef.py` | Deterministic generator for `macros/npu_sram_bank.lef`. Writes to stdout; parses no arguments. |
 | `flow/write-record.py` | Writes the run record: outcome, wall time, peak memory, host and load, and copies the stream in (the GDS and the DEF gzip-compressed, as `npu_top.gds.gz` and `npu_top.def.gz`). A run that does **not** finish is recorded too, and `finished` requires klt exit 0, `status: ok` and all three artifacts copied into the record. |
 | `flow/sample-peak-rss.py` | Samples the peak resident set of the run's process tree (`VmHWM`) beside `/usr/bin/time -v`, which cannot see a process the timeout killed. |
 | `flow/bin/openroad` | PATH shim that caps `openroad` at `OPENROAD_THREADS` (this host is shared). Mode `755`; inert without `+x`. |
 | `flow/batch-route.sh`, `flow/batch-bin/uvx` | Run the same flow as a `repo-script` batch-fleet job, where one long P&R unit fits. |
 | `flow/tests/` | Regression tests for the steps that used to fail silently or misreport: the netlist prep post-conditions, the record written when `/usr/bin/time` left no output, the macro pins' track alignment and the memory sampler. Plain `python3 -I`, standard library only; run by `.github/workflows/flow-tests.yml`. |
+| `flow/smoke/` | Hand-written one-bank netlist for trying the flow on a small case; not a synthesis result. |
 | `macros/npu_sram_bank.lef` | Abstract macro view (`MACRO`/`PIN`/`OBS`) for the memory bank: no internal layout and no bitcell, per decision 0002. **Generated; do not hand-edit.** |
 
 ## Run it
@@ -42,7 +43,8 @@ layout/flow/run.sh [SYNTH_RECORD]
 `<date>-asap7-n<N>`; it defaults to `rtl/synth/records/2026-10-27-asap7-n8`. The
 array size `N` is parsed from that name, so the flow takes the size from the
 netlist it is given. Step 2 regenerates the macro LEF and fails the run unless
-it matches the committed `macros/npu_sram_bank.lef` byte for byte.
+it matches the committed `macros/npu_sram_bank.lef` byte for byte, and does the same
+for the three `macros/npu_sram_bank_{ss,tt,ff}.lib` views.
 
 Do not run it on a shared dispatch worker: a full route is a batch-fleet job
 (`layout/flow/batch-route.sh`).
@@ -106,6 +108,18 @@ unreliable until a re-run with the map finishes; the map is `flow/asap7.map`,
 and `records/2026-12-23-asap7-n8` and `records/2026-12-24-asap7-n8` are the
 re-runs that did not), no post-route corner sweep, and no timing path
 through the memory banks.
+
+### Corner sweep
+
+The request sweeps `RVT_SS`, `RVT_TT` and `RVT_FF` after the route.
+`records/2026-12-25-sweep-smoke-asap7-n1` shows the sweep completing at the
+pinned klt (`729b4841`) on a one-bank smoke netlist (`flow/smoke/`); it is not
+an NPU result and no n8 route has run with it. The macro views are
+placeholders, and FF is provisional. The `RVT_TT` view is also read by the
+route itself, so a new n8 route is not comparable run for run with the records
+above, and the sweep adds to its wall time. At that pin `run.sh` records
+`did_not_finish` even for a route that completes, because klt returns no
+artifact paths for its git-ignored work directory (klayout-tools#10993).
 
 ## Regenerate the macro LEF
 

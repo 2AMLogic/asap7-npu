@@ -25,6 +25,11 @@ ROW = 0.27               # um, one ASAP7 7.5-track row
 SITE = 0.054             # um, one placement site
 MARGIN = 8 * ROW         # die margin around the core
 CLOCK_PERIOD_NS = 2.0    # the 500 MHz fallback target; a flow input, not a claim
+# The post-route corner sweep: every Liberty corner the PDK root has, by its
+# klt-pdk.json name -- RVT_TT from make-pdk-root.sh, RVT_SS and RVT_FF from
+# sta-add-corners.sh, which run.sh calls. FF is provisional (the SIMPLE_RVT_FF
+# header anomaly, spec/npu.md PVT corners). The route itself is at RVT_TT.
+SWEEP_CORNERS = ("RVT_SS", "RVT_TT", "RVT_FF")
 TRACK = {  # um: explicit tracks, because the tech LEF's M2 OFFSET -0.27 aborts a bare make_tracks
     "M1": (0.0, 0.036, 0.0, 0.036), "M2": (0.0, 0.036, 0.0, 0.036), "M3": (0.0, 0.036, 0.0, 0.036),
     "M4": (0.003, 0.048, 0.003, 0.048), "M5": (0.0, 0.048, 0.0, 0.048),
@@ -77,6 +82,11 @@ for i, m in enumerate(macros):
     placed.append({
         "instance": "u_banks/" + m["to"],  # flattened path: instance of npu_banks u_banks
         "lef": "../../macros/" + lef.name,
+        # One view per swept corner, and the RVT_TT one is also read by every
+        # stage of the route. They are PLACEHOLDERS (gen-macro-lib.py): the
+        # macro was never characterised, so no slack through it is a memory
+        # timing result. Without them klt leaves the bank an untimed black box.
+        "lib": {c: f"../../macros/{lef.stem}_{c.rsplit('_', 1)[1].lower()}.lib" for c in SWEEP_CORNERS},
         "x_um": r3(MARGIN + x0 + c * step_w),
         "y_um": r3(MARGIN + band_y + y0 + r * step_h),
         "orientation": "R0",
@@ -92,11 +102,7 @@ req = {
     "engine": "openroad",
     "netlist": "npu_top_pnr.v",
     "hdl_toplevel": "npu_top",
-    # sweep_corners: [] skips klt's post-route corner sweep. The batch image's
-    # klt 0.9.0 crashes in it (signal 11 in report_check_types -max_slew
-    # -violators) after a route has converged: klayout-tools#6934, fixed in
-    # 0.10.0, which the image does not carry. Drop the key once it does.
-    "pdk": {"cell_library": "asap7sc7p5t_28", "corner": "RVT_TT", "sweep_corners": []},
+    "pdk": {"cell_library": "asap7sc7p5t_28", "corner": "RVT_TT", "sweep_corners": list(SWEEP_CORNERS)},
     "floorplan": {"method": "explicit", "die_area_um": die, "core_area_um": core,
                   "site": "asap7sc7p5t", "tracks": tracks},
     "io": {"layer_h": "M4", "layer_v": "M5"},
