@@ -1,0 +1,2432 @@
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/extract_spef_def.py", line 295 in <genexpr>
+  File "klayout_tools/extract_spef_def.py", line 313 in def_statements
+  File "klayout_tools/extract_spef_def.py", line 384 in _read_def_net_section
+  File "klayout_tools/extract_spef_def.py", line 430 in def_net_instance_pins
+  File "klayout_tools/place_and_route_single_pin_nets.py", line 192 in stamp_single_pin_def_net_names
+  File "klayout_tools/place_and_route_gds_merge.py", line 313 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_min_area.py", line 263 in _repair_one_layer
+  File "klayout_tools/place_and_route_min_area.py", line 410 in repair_min_area
+  File "klayout_tools/place_and_route_gds_merge.py", line 339 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 197 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 193 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 175 in _repair_m4_enclosure
+  File "klayout_tools/place_and_route_power_stack.py", line 466 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 414 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 139 in _others_clear
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 319 in _adds_spacing_violation
+  File "klayout_tools/place_and_route_power_stack.py", line 368 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x00007447f8bd0080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack.py", line 351 in _extend_stub
+  File "klayout_tools/place_and_route_power_stack.py", line 408 in _repair_m3_stubs
+  File "klayout_tools/place_and_route_power_stack.py", line 486 in repair_power_stack
+  File "klayout_tools/place_and_route_gds_merge.py", line 356 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_merge_only.py", line 247 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 255 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 149 in run
+  File "klayout_tools/cli/__init__.py", line 43 in main
+  File "/var/tmp/eda-job-rs-20261225T103001Z-9ef897e3-s00/venv/bin/klt", line 8 in <module>

@@ -51,7 +51,7 @@ N16 = "rtl/synth/records/2026-11-02-asap7-n16"
 # scratch tools they run.
 REAL = ("run.sh", "sta-preroute.sh", "runner-setup.sh", "gen-macro-lef.py",
         "gen-macro-lib.py", "macro-lib-params.json", "sample-peak-rss.py",
-        "write-record.py", "bin/openroad")
+        "write-record.py", "record_common.py", "bin/openroad")
 # bash sets these on the way to a command; they are not the runners' doing.
 BASH_OWN = ("SHLVL", "_", "PWD", "OLDPWD")
 # runner: its scratch directory, its record directory, the klt verb, the request

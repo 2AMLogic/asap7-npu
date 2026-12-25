@@ -13,6 +13,8 @@ rtl/synth/.klt/
 layout/flow/work/
 # pre-route STA run directory (layout/flow/sta-preroute.sh); scratch, not committed
 layout/flow/sta-work/
+# merge-only run directory (layout/flow/merge-def.sh); scratch, not committed
+layout/flow/merge-work/
 # evidence records keep the logs their READMEs cite (OpenROAD transcripts,
 # the batch harness log); `*.log` above otherwise drops them at `git add`
 !layout/records/**/*.log

@@ -23,14 +23,14 @@ including a report that names a file that is not on disk, is `did_not_finish`.
 In the saved report.json each of the three paths names the copy in OUT, so a
 path that resolves there means the artifact is in the record.
 """
-import gzip
-import hashlib
 import json
 import os
-import re
-import shutil
 import subprocess
 import sys
+
+# `python3 -I` leaves the script's directory off sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from record_common import copy_artifact, timing  # noqa: E402
 
 report_p, out, rc, start, end, load_before, load_after, rec_in, klt, threads = sys.argv[1:11]
 try:
@@ -38,36 +38,7 @@ try:
 except Exception:
     rep = {}
 
-# Absent when /usr/bin/time was killed before writing it: a run that did not
-# finish still gets run.json, with null timings.
-try:
-    tv = open(os.path.join(out, "time-v.txt")).read()
-except Exception:
-    tv = ""
-
-
-def tv_get(pattern):
-    m = re.search(pattern, tv)
-    return m.group(1) if m else None
-
-
-wall = tv_get(r"Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): (\S+)")
-secs = None
-if wall:
-    secs = sum(float(v) * 60 ** i for i, v in enumerate(reversed(wall.split(":"))))
-peak = int(tv_get(r"Maximum resident set size \(kbytes\): (\d+)") or 0)
-# /usr/bin/time never accounts a process the timeout killed without a reap, so
-# take the larger of its figure and the tree's sampled VmHWM (sample-peak-rss.py).
-try:
-    sampled = int(open(os.path.join(out, "peak-rss.txt")).read().strip() or 0)
-except (OSError, ValueError):
-    sampled = 0
-if sampled > peak:
-    peak, peak_source = sampled, "process-tree VmHWM sampler (layout/flow/sample-peak-rss.py)"
-elif peak:
-    peak_source = "/usr/bin/time -v"
-else:
-    peak_source = None
+secs, peak, peak_source = timing(out)
 
 
 def as_path(v):
@@ -81,19 +52,7 @@ for key, name, gz in ARTIFACTS:
     p = as_path(rep.get(key))
     dest = None
     if p and os.path.isfile(p):
-        with open(p, "rb") as src, open(os.path.join(out, name), "wb") as dst:
-            if gz:
-                # filename="": GzipFile would otherwise take the name from the
-                # open file and embed it in the header.
-                with gzip.GzipFile(filename="", fileobj=dst, mode="wb", mtime=0) as z:
-                    shutil.copyfileobj(src, z)
-            else:
-                shutil.copyfileobj(src, dst)
-        h = hashlib.sha256()
-        with open(os.path.join(out, name), "rb") as fh:
-            for chunk in iter(lambda: fh.read(1 << 20), b""):
-                h.update(chunk)
-        copied[name] = h.hexdigest()
+        copied[name] = copy_artifact(p, os.path.join(out, name), gz)
         dest = name
     if key in rep:
         rep[key] = dest
@@ -126,7 +85,7 @@ meta = {
     "openroad_version": rep.get("engine_version"),
     "openroad_threads": int(threads),
     "wall_seconds": secs,
-    "peak_rss_kib": peak or None,
+    "peak_rss_kib": peak,
     "peak_rss_source": peak_source,
     "started_utc": start,
     "ended_utc": end,

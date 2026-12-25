@@ -29,6 +29,7 @@ def main():
             encoding="utf-8",
         )
         executable(flow / "run.sh", '"${KLT:-klt}" place-and-route\n')
+        executable(flow / "merge-def.sh", 'echo "merge-def $* $KLT_COMMIT $FLOW_TIMEOUT_S"\n')
 
         job_venv = root / "job venv"
         venv.EnvBuilder(with_pip=False).create(job_venv)
@@ -54,12 +55,12 @@ def main():
         def set_commit(commit):
             direct_url.write_text(json.dumps({"vcs_info": {"commit_id": commit}}), encoding="utf-8")
 
-        def route(**overrides):
+        def route(*args, **overrides):
             env = {**os.environ, "PATH": f"{shadow}:{scripts}:{os.environ['PATH']}"}
             env.pop("KLT", None)
             env.pop("KLT_PIN_CHECK", None)
             return subprocess.run(
-                [batch, "fixture"], env={**env, **overrides},
+                [batch, "fixture", *args], env={**env, **overrides},
                 capture_output=True, text=True, timeout=20,
             )
 
@@ -70,6 +71,11 @@ def main():
             assert f"klt pin {pin} ({pinned}); pinned-klt --version" in result.stdout, result.stdout
             assert "pinned-klt place-and-route" in result.stdout, result.stdout
             assert "shadow-klt" not in result.stdout, result.stdout
+
+        result = route("42", "a-record", "a-sha")
+        assert result.returncode == 0, result.stderr
+        assert f"merge-def a-record a-sha {pin} 42" in result.stdout, result.stdout
+        assert "place-and-route" not in result.stdout, result.stdout
 
         set_commit(wrong_pin)
         result = route(KLT_PIN_CHECK="0")

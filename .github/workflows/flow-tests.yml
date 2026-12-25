@@ -55,6 +55,9 @@ jobs:
       - name: run.sh and sta-preroute.sh reach klt with the setup they share
         run: python3 -I layout/flow/tests/test-runner-setup.py
 
+      - name: merge-def.sh runs the DEF->GDS merge alone and records it
+        run: python3 -I layout/flow/tests/test-merge-def.py
+
       - name: batch-route.sh uses the pinned klt executable
         run: python3 -I layout/flow/tests/test-batch-route.py
 
