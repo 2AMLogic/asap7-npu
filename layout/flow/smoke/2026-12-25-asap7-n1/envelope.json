@@ -1,0 +1,4 @@
+{
+  "comment": "hand-written smoke input, not a klt synthesize envelope; area_um2 is a rough std-cell area used only to size the floorplan",
+  "area_um2": 10.0
+}

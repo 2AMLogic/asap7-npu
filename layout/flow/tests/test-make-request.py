@@ -26,9 +26,15 @@ Also pinned, because each is a choice a reader would otherwise undo:
    0.96 um pitch, which left too little of either layer for signals: three
    n8 runs did not finish the route (layout/records/2026-12-07-*). With the
    preset the route converges (layout/records/2026-12-08-asap7-n8).
-2. `pdk.sweep_corners` is `[]`: klt 0.9.0, the batch image's, crashes in its
-   post-route corner sweep (klayout-tools#6934). It is not left unset.
+2. `pdk.sweep_corners` names the corners to sweep, every name is one the PDK
+   root's `klt-pdk.json` has, and every macro instance has a Liberty view for
+   each. klt refuses a `lib` map that misses a swept corner, but accepts a
+   macro with no `lib` at all and leaves it untimed. The descriptor here is
+   built by the real sta-add-corners.sh over empty stand-in Liberty archives,
+   on the RVT_TT group rtl/synth/make-pdk-root.sh writes. Negative controls
+   show the check fails on a missing view and on an unknown corner name.
 """
+import copy
 import json
 import os
 import re
@@ -69,6 +75,56 @@ def make_request(renames, script=MAKE_REQUEST):
         return json.load(open(out))
 
 
+def descriptor_corners():
+    """The corner names in the klt-pdk.json the flow builds. No PDK: the TT name
+    is read off the script that writes the descriptor, and sta-add-corners.sh
+    runs for real with a stub `uvx` that "extracts" a cell-less Liberty file."""
+    synth_root = open(os.path.join(REPO, "rtl/synth/make-pdk-root.sh"), encoding="utf-8").read()
+    base = re.findall(r'"liberty": \{"asap7sc7p5t_28": \{"(\w+)": libs\}\}', synth_root)
+    assert len(base) == 1, "rtl/synth/make-pdk-root.sh no longer writes one corner group this test can read"
+    with tempfile.TemporaryDirectory() as d:
+        root = os.path.join(d, "root")
+        nldm = os.path.join(root + ".src", "cells", "LIB", "NLDM")
+        os.makedirs(nldm)
+        os.makedirs(os.path.join(root, "asap7", "asap7sc7p5t_28", "lib"))
+        for corner in ("SS", "FF"):
+            for group in ("AO", "SIMPLE"):
+                open(os.path.join(nldm, f"asap7sc7p5t_{group}_RVT_{corner}_x.lib.7z"), "w").close()
+        descriptor = os.path.join(root, "asap7", "klt-pdk.json")
+        with open(descriptor, "w") as f:
+            json.dump({"liberty": {"asap7sc7p5t_28": {base[0]: []}}}, f)
+        uvx = os.path.join(d, "bin", "uvx")
+        os.makedirs(os.path.dirname(uvx))
+        with open(uvx, "w") as f:
+            f.write('#!/bin/bash\nz="${@: -2:1}"; printf \'library (x) {\\n  cell (A) {}\\n}\\n\' '
+                    '>"${@: -1}/$(basename "$z" .7z)"\n')
+        os.chmod(uvx, 0o755)
+        subprocess.run(["bash", os.path.join(FLOW, "sta-add-corners.sh"), root], check=True, capture_output=True,
+                       env={**os.environ, "PATH": os.path.dirname(uvx) + os.pathsep + os.environ["PATH"]},
+                       timeout=120)
+        return set(json.load(open(descriptor))["liberty"]["asap7sc7p5t_28"])
+
+
+def sweep_problems(req, corners):
+    """What is wrong with the request's corner sweep, against the descriptor's
+    corner names. Empty when the sweep is sound."""
+    swept = req["pdk"].get("sweep_corners")
+    if not swept:
+        return ["no corner is swept"]
+    problems = [f"corner {c} is not in the descriptor"
+                for c in [req["pdk"]["corner"], *swept] if c not in corners]
+    for m in req["macros"]:
+        for c in swept:
+            view = m.get("lib", {}).get(c)
+            # relative to the request, which run.sh writes to layout/flow/work/
+            path = view and os.path.normpath(os.path.join(FLOW, "work", view))
+            if not path or not os.path.isfile(path):
+                problems.append(f"{m['instance']} has no view at {c}")
+            elif not path.endswith(f"_{c.rsplit('_', 1)[1].lower()}.lib"):
+                problems.append(f"{m['instance']} reads another corner's view at {c}: {view}")
+    return problems
+
+
 with tempfile.TemporaryDirectory() as d:
     renames = os.path.join(d, "renames.json")
     json.dump([{"module": "npu_sram_bank", "from": f"\\g_bank[{i}].u_bank", "to": f"g_bank_{i}_u_bank"}
@@ -98,8 +154,19 @@ macros = req["macros"]
 power = req["power"]
 check("the PDN is klt's asap7 preset, with no hand-written straps beside it",
       power.get("preset") == "asap7sc7p5t" and "straps" not in power, power)
-check("the post-route corner sweep is explicitly off", req["pdk"].get("sweep_corners") == [],
-      req["pdk"])
+corners = descriptor_corners()
+problems = sweep_problems(req, corners)
+check("the sweep names descriptor corners, each with a view of every macro", not problems,
+      problems or req["pdk"]["sweep_corners"])
+for corner in req["pdk"].get("sweep_corners") or []:
+    broken = copy.deepcopy(req)
+    del broken["macros"][-1]["lib"][corner]
+    check(f"negative control: a macro with no view at {corner} is caught", sweep_problems(broken, corners))
+    check(f"negative control: {corner} absent from the descriptor is caught",
+          sweep_problems(req, corners - {corner}))
+broken = copy.deepcopy(req)
+del broken["macros"][0]["lib"]
+check("negative control: a macro with no lib at all is caught", sweep_problems(broken, corners))
 check("all four macro instances are placed", len(macros) == 4, [m["instance"] for m in macros])
 off_grid = []
 for m in macros:

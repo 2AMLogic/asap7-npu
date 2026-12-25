@@ -1,0 +1,24 @@
+{
+  "schema": "layout-pnr-record/1",
+  "record_id": "2026-12-25-sweep-smoke-asap7-n1",
+  "synth_record": "layout/flow/smoke/2026-12-25-asap7-n1",
+  "outcome": "did_not_finish",
+  "klt_exit_code": 0,
+  "klt_version": "klt 0.10.2",
+  "openroad_version": null,
+  "openroad_threads": 2,
+  "wall_seconds": 233.25,
+  "peak_rss_kib": 308884,
+  "peak_rss_source": "/usr/bin/time -v",
+  "started_utc": "2026-12-25T10:09:40Z",
+  "ended_utc": "2026-12-25T10:13:33Z",
+  "host": {
+    "id": "loom-crew-3",
+    "cpu_cores": 16,
+    "load_avg_before": "54.60 38.42 29.21",
+    "load_avg_after": "18.12 32.89 29.54",
+    "note": "shared dispatch host; other jobs run concurrently"
+  },
+  "artifact_sha256": {},
+  "predicted": true
+}

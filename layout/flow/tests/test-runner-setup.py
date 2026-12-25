@@ -100,7 +100,7 @@ class Checkout:
                    'echo y >"$3/tie.ys"\n')
         (flow / "make-request.py").write_text('import sys\nopen(sys.argv[4], "w").write("{}\\n")\n',
                                               encoding="utf-8")
-        executable(flow / "sta-add-corners.sh", "exit 0\n")
+        executable(flow / "sta-add-corners.sh", 'printf \'%s\\n\' "$1" >>"${STUB_DIR}/sta-add-corners.argv"\n')
         # The committed request names the real netlist's macro instances; the
         # stand-in netlist has none, and the runner checks the two agree.
         (flow / "sta-request.json").write_text('{"constraints": {"report_instances": []}}\n',
@@ -178,6 +178,8 @@ def check_reaches_klt(checkout, runner, result, command, klt_arguments, pdk_root
     difference = {k: (environ.get(k), want.get(k)) for k in sorted(set(environ) | set(want))
                   if environ.get(k) != want.get(k)}
     assert not difference, f"{runner}: the environment at klt differs (got, want): {difference}"
+    corners = (checkout.stub / "sta-add-corners.argv").read_text(encoding="utf-8").splitlines()
+    assert corners[-1] == str(pdk_root), f"{runner}: SS/FF corners not added to {pdk_root}: {corners}"
     run_json = checkout.repo / record / "run.json"
     assert run_json.is_file(), f"{runner}: no run.json in {record}\n{result.stderr}"
     assert json.loads(run_json.read_text(encoding="utf-8"))["klt_version"] == "stub-klt 0.0.0", run_json
@@ -222,12 +224,12 @@ def main():
 
             check_reaches_klt(checkout, runner, checkout.run(
                 runner, f"{N16}/", KLT="klt --trace", PDK_ROOT=other_pdk,
-                KLT_CACHE_DIR=checkout.tmp / "cache-here", OPENROAD_THREADS=8, RECORD_DATE="2026-12-26"),
+                KLT_CACHE_DIR=checkout.tmp / "cache-here", OPENROAD_THREADS=8, RECORD_DATE="2000-01-02"),
                 checkout.path_klt, ["--trace"], other_pdk, checkout.tmp / "cache-here", 8,
-                record_fmt.format("2026-12-26", 16))
+                record_fmt.format("2000-01-02", 16))
             assert checkout.pdk_builds() == [], f"{runner} rebuilt a warm PDK root"
 
-            for date in ("2026-12-27", "2026-12-28"):
+            for date in ("2000-01-03", "2000-01-04"):
                 check_reaches_klt(checkout, runner, checkout.run(
                     runner, KLT=checkout.job_klt, PDK_ROOT=cold_pdk, RECORD_DATE=date),
                     checkout.job_klt, [], cold_pdk, default_cache, 2, record_fmt.format(date, 8))
@@ -236,12 +238,12 @@ def main():
 
             # 3 and 4: what the setup refuses, before the runner does anything
             missing = "rtl/synth/records/2026-10-27-asap7-n9"
-            existing = record_fmt.format("2026-12-25", 8)
+            existing = record_fmt.format("2000-01-05", 8)
             (checkout.repo / existing).mkdir(parents=True)
             for args, variables, message in (
                     ((missing,), {}, f"not a synthesis record: {missing}"),
                     ((misnamed,), {}, f"record name must end in -asap7-n<N>: {misnamed}"),
-                    ((), {"RECORD_DATE": "2026-12-25"},
+                    ((), {"RECORD_DATE": "2000-01-05"},
                      f"{existing} exists; records are append-only: set RECORD_DATE to a new label")):
                 checkout.reset_stubs()
                 (checkout.flow / scratch).mkdir(exist_ok=True)

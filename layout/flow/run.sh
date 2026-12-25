@@ -42,15 +42,23 @@ OUT="layout/records/${DATE}-asap7-n${N}"
 refuse_existing_record
 WORK="${HERE}/work"
 rm -rf "${WORK}"
-mkdir -p "${WORK}"
+mkdir -p "${WORK}/gen-libs"
 
-# 1. PDK root with the physical views (idempotent)
+# 1. PDK root with the physical views (idempotent), then the SS/FF corner groups
+#    the request's post-route sweep names (deterministic re-extraction)
 warm_pdk_root
+"${HERE}/sta-add-corners.sh" "${PDK_ROOT}"
 
-# 2. macro LEF: regenerate and require it to match the committed one
+# 2. macro LEF and Liberty views: regenerate and require them to match the
+#    committed ones
 python3 -I "${HERE}/gen-macro-lef.py" >"${WORK}/npu_sram_bank.lef"
 cmp -s "${WORK}/npu_sram_bank.lef" layout/macros/npu_sram_bank.lef \
   || die "layout/macros/npu_sram_bank.lef differs from gen-macro-lef.py output: regenerate and commit it" 1
+python3 -I "${HERE}/gen-macro-lib.py" "${WORK}/gen-libs" >/dev/null
+for c in ss tt ff; do
+  cmp -s "${WORK}/gen-libs/npu_sram_bank_${c}.lib" "layout/macros/npu_sram_bank_${c}.lib" \
+    || die "layout/macros/npu_sram_bank_${c}.lib differs from gen-macro-lib.py output: regenerate and commit it" 1
+done
 
 # 3. netlist OpenROAD reads, and the request
 "${HERE}/prep-netlist.sh" "${REPO}/${REC_IN}/npu_top_synth.v" "${PDK_ROOT}" "${WORK}"
@@ -108,11 +116,15 @@ if [[ -f /etc/eda-batch-image.json ]]; then cp /etc/eda-batch-image.json "${OUT}
 python3 -I "${HERE}/write-record.py" "${WORK}/report.json" "${OUT}" "${RC}" "${START}" "${END}" \
   "${LOAD_BEFORE}" "${LOAD_AFTER}" "${REC_IN}" "${KLT[*]}" "${OPENROAD_THREADS}"
 ( cd "${OUT}" && sha256sum request.json npu_top_pnr_in.v renames.json ../../macros/npu_sram_bank.lef \
+    ../../macros/npu_sram_bank_{ss,tt,ff}.lib \
     "../../../${REC_IN}/npu_top_synth.v" >inputs.sha256 )
 {
   echo "klt: $("${KLT[@]}" --version)"
   echo "openroad: $(openroad -version 2>&1 | head -1)"
   echo "yosys: $(yosys -V 2>&1 | head -1)"
+  for f in "${PDK_ROOT}"/asap7/asap7sc7p5t_28/lib/*.lib; do
+    echo "pdk-liberty: $(sha256sum "${f}" | cut -d' ' -f1)  $(basename "${f}")"
+  done
   for f in "${PDK_ROOT}"/asap7/asap7sc7p5t_28/views/*; do echo "pdk-view: $(sha256sum "${f}" | cut -d' ' -f1)  $(basename "${f}")"; done
   echo "pdk-map: $(sha256sum "${PDK_ROOT}/asap7/klayout/tech/asap7.map" | cut -d' ' -f1)  asap7.map"
 } >"${OUT}/tool-versions.txt"

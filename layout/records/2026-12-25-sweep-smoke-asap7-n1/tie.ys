@@ -1,0 +1,21 @@
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_AO_RVT_SS_nldm_211120.lib
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_INVBUF_RVT_SS_nldm_220122.lib
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_OA_RVT_SS_nldm_211120.lib
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_SEQ_RVT_SS_nldm_220123.lib
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib
+read_liberty -lib /home/ubuntu/.cache/loom/session-scratch/5985f1ff-748f-400f-aa92-cfda70d17c55/klt-pin/pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib
+read_verilog /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-134/layout/flow/../../rtl/pdk/asap7/npu_sram_bank.v
+read_verilog /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-134/layout/flow/smoke/2026-12-25-asap7-n1/npu_top_synth.v
+hierarchy -check -top npu_top
+hilomap -singleton -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L
+opt_clean
+write_verilog -noattr /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-134/layout/flow/work/npu_top_tied.v
