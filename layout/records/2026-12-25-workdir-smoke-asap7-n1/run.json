@@ -1,0 +1,28 @@
+{
+  "schema": "layout-pnr-record/1",
+  "record_id": "2026-12-25-workdir-smoke-asap7-n1",
+  "synth_record": "layout/flow/smoke/2026-12-25-asap7-n1",
+  "outcome": "finished",
+  "klt_exit_code": 0,
+  "klt_version": "klt 0.10.2",
+  "openroad_version": null,
+  "openroad_threads": 2,
+  "wall_seconds": 77.82,
+  "peak_rss_kib": 274052,
+  "peak_rss_source": "/usr/bin/time -v",
+  "started_utc": "2026-12-25T17:32:38Z",
+  "ended_utc": "2026-12-25T17:33:56Z",
+  "host": {
+    "id": "loom-crew-8",
+    "cpu_cores": 32,
+    "load_avg_before": "6.81 12.88 13.73",
+    "load_avg_after": "7.02 11.49 13.17",
+    "note": "shared dispatch host; other jobs run concurrently"
+  },
+  "artifact_sha256": {
+    "npu_top.gds.gz": "9890bdec01af8e3247cad6e1d104699e62d11fe4cf3a5e3d67e490a2f922655a",
+    "npu_top.def.gz": "c1df1f3f30e7c6d0535b80a7c19418fd73324f7905e3b0930ded8618d052c5e5",
+    "npu_top_postroute.v": "e4771f05a3bb004e7277a96ab1612bd45ed63ebee4ce21283b5ab034897a478b"
+  },
+  "predicted": true
+}

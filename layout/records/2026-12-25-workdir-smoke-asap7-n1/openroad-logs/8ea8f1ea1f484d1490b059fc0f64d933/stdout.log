@@ -1,0 +1,49 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903476, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903509, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903542, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903575, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903608, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903641, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903674, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 905068, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 905101, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 905134, timing group from output port.
+===KLT_MAX_TRANSITION_LIBRARY_VIOLATIONS_BEGIN===
+max slew
+
+Pin                                    Limit    Slew   Slack
+------------------------------------------------------------
+u_banks/ff_out0/D                       0.32    0.33   -0.01 (VIOLATED)
+u_banks/ff_out1/D                       0.32    0.33   -0.01 (VIOLATED)
+u_banks/ff_out2/D                       0.32    0.33   -0.01 (VIOLATED)
+u_banks/ff_out3/D                       0.32    0.33   -0.01 (VIOLATED)
+u_banks/ff_out4/D                       0.32    0.33   -0.01 (VIOLATED)
+u_banks/ff_out5/D                       0.32    0.33   -0.01 (VIOLATED)
+u_banks/ff_out6/D                       0.32    0.33   -0.01 (VIOLATED)
+u_banks/ff_out7/D                       0.32    0.33   -0.01 (VIOLATED)
+
+===KLT_MAX_TRANSITION_LIBRARY_VIOLATIONS_END===
+===KLT_MAX_CAPACITANCE_LIBRARY_VIOLATIONS_BEGIN===
+===KLT_MAX_CAPACITANCE_LIBRARY_VIOLATIONS_END===
+===KLT_MAX_TRANSITION_VIOLATIONS_BEGIN===
+max slew
+
+Pin                                    Limit    Slew   Slack
+------------------------------------------------------------
+u_banks/ff_out0/D                       0.32    0.33   -0.01 (VIOLATED)
+u_banks/ff_out1/D                       0.32    0.33   -0.01 (VIOLATED)
+u_banks/ff_out2/D                       0.32    0.33   -0.01 (VIOLATED)
+u_banks/ff_out3/D                       0.32    0.33   -0.01 (VIOLATED)
+u_banks/ff_out4/D                       0.32    0.33   -0.01 (VIOLATED)
+u_banks/ff_out5/D                       0.32    0.33   -0.01 (VIOLATED)
+u_banks/ff_out6/D                       0.32    0.33   -0.01 (VIOLATED)
+u_banks/ff_out7/D                       0.32    0.33   -0.01 (VIOLATED)
+
+===KLT_MAX_TRANSITION_VIOLATIONS_END===
+===KLT_MAX_CAPACITANCE_VIOLATIONS_BEGIN===
+===KLT_MAX_CAPACITANCE_VIOLATIONS_END===

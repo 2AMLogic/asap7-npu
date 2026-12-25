@@ -1,0 +1,32 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903582, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903615, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903648, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903681, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903714, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903747, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903780, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905176, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905209, timing group from output port.
+[WARNING STA-1212] /tmp/i136-run/cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905242, timing group from output port.
+[INFO ODB-0227] LEF file: /tmp/i136-run/pdk/asap7/asap7sc7p5t_28/views/asap7_tech_1x.lef, created 24 layers, 9 vias
+[INFO ODB-0227] LEF file: /tmp/i136-run/pdk/asap7/asap7sc7p5t_28/views/asap7sc7p5t_28_R.lef, created 212 library cells
+[INFO ODB-0227] LEF file: /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-136/layout/macros/npu_sram_bank.lef, created 1 library cells
+[INFO IFP-0001] Added 208 rows of 1040 site asap7sc7p5t.
+[INFO IFP-0100] Die BBox:  (  0.000  0.000 ) ( 60.480 60.480 ) um
+[INFO IFP-0101] Core BBox: (  2.160  2.160 ) ( 58.320 58.320 ) um
+[INFO IFP-0102] Core area:                         3153.946 um^2
+[INFO IFP-0103] Total instances area:              1501.113 um^2
+[INFO IFP-0104] Effective utilization:                0.476
+[INFO IFP-0105] Number of instances:                     27
+[INFO MPL-0035] Macro u_banks/g_bank_0_u_bank placed. Bounding box (4.320um, 4.320um), (34.290um, 54.270um). Orientation R0
+[INFO ODB-0303] The initial 208 rows (216320 sites) were cut with 1 shapes for a total of 208 rows (89087 sites).
+[INFO TAP-0004] Inserted 416 endcaps.
+[INFO TAP-0005] Inserted 9 tapcells.
+[INFO PDN-0001] Inserting grid: grid
+[INFO PDN-0001] Inserting grid: macro_u_banks/g_bank_0_u_bank - u_banks/g_bank_0_u_bank
+[INFO PDN-0500] Runtime: 0.02s

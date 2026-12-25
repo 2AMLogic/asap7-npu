@@ -122,9 +122,16 @@ pinned klt (`729b4841`) on a one-bank smoke netlist (`flow/smoke/`); it is not
 an NPU result and no n8 route has run with it. The macro views are
 placeholders, and FF is provisional. The `RVT_TT` view is also read by the
 route itself, so a new n8 route is not comparable run for run with the records
-above, and the sweep adds to its wall time. At that pin `run.sh` records
-`did_not_finish` even for a route that completes, because klt returns no
-artifact paths for its git-ignored work directory (klayout-tools#10993).
+above, and the sweep adds to its wall time.
+
+### Artifact paths and the scratch directory
+
+klt at the pinned build returns no artifact paths for a request in a directory
+git excludes (klayout-tools#10993), so `.gitignore` ignores the files of
+`flow/work/` and not the directory itself (`flow/tests/test-work-dir.py`).
+`records/2026-12-25-workdir-smoke-asap7-n1` shows a smoke route recorded
+`finished` with its GDS, DEF and netlist. No n8 route has run this way, and the
+batch fleet has not been tried.
 
 ## Regenerate the macro LEF
 
