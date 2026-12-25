@@ -13,14 +13,18 @@ finished yet. The three
 `records/2026-12-10-asap7-n8`, `records/2026-12-23-asap7-n8` and
 `records/2026-12-24-asap7-n8` did not
 finish and are kept as results in their
-own right (a run that does not finish is recorded, not omitted). The flow is
+own right (a run that does not finish is recorded, not omitted). So is the
+merge-only `records/2026-12-25-from-def-asap7-n8`, which stopped in klt's
+`power_stack_repair` pass. The flow is
 not a result, and no timing figure is claimed: the predicted slacks in each
 record's `stages/` are tool results at one corner with estimated parasitics.
 
 | Path | What |
 |---|---|
 | `flow/run.sh` | The one command: item 1's gate-level netlist -> routed GDS, via one `klt place-and-route` job. |
-| `flow/runner-setup.sh` | Sourced by `run.sh` and `sta-preroute.sh`, never run: the synthesis-record validation, the append-only guard, the environment defaults with the `klt` command, and the PDK-root check, written once (`tests/test-runner-setup.py` runs both runners, stubbed, through the `klt` call). |
+| `flow/merge-def.sh` | The DEF-to-GDS merge alone on a committed routed DEF (`klt place-and-route --from-def`, no OpenROAD stage), with its own record `records/<date>-from-def-asap7-n<N>`. Arguments: the DEF record and the sha256 of its committed `npu_top.def.gz`. |
+| `flow/stack-sampler/sitecustomize.py`, `flow/write-merge-record.py`, `flow/record_common.py` | `merge-def.sh`'s Python stack sampler (a `faulthandler` watchdog thread inside klt, which reports while a native call holds the interpreter lock), its record writer, and the timing and copy code shared with `write-record.py`. |
+| `flow/runner-setup.sh` | Sourced by `run.sh`, `sta-preroute.sh` and `merge-def.sh`, never run: the synthesis-record validation, the append-only guard, the environment defaults with the `klt` command, and the PDK-root check, written once (`tests/test-runner-setup.py` runs both runners, stubbed, through the `klt` call). |
 | `flow/make-pdk-root.sh` | Builds the throwaway ASAP7 PDK root (Liberty root of `rtl/synth/make-pdk-root.sh`, plus the cell LEF, tech LEF and GDS; asap7sc7p5t_28 @ `f970bd3`, decision 0001 pin). |
 | `flow/prep-netlist.sh`, `flow/prep-netlist.py` | Derive the netlist OpenROAD reads from item 1's attested netlist, which is **not** modified: Yosys `hilomap` onto TIEHIx1/TIELOx1 tie cells, then the macro parameter blocks and escaped names. |
 | `flow/make-request.py` | Writes the `klt place-and-route` request. The array size enters only through the synthesis record given to `run.sh`; the PDN is klt's `asap7sc7p5t` preset; the post-route corner sweep is off (`sweep_corners: []`, a klt 0.9.0 crash). Macro origins sit on a grid the placement site, the row and the track pitches of the macro's pin layers all divide, so every macro pin is on a routing track (`tests/test-make-request.py`). |
@@ -93,6 +97,7 @@ not committed.
 | `records/2026-12-10-asap7-n8` | `4aecabc7` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to `93d2168f` | 6600 s | did not finish: klt exited 1 in the floorplan stage and OpenROAD's log ends with usage text; 22 s wall, 0.35 GiB peak |
 | `records/2026-12-23-asap7-n8` | `3e227f88` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to `93d2168f` | 6600 s | did not finish: every OpenROAD stage exited 0 and the route committed (0 violations), then klt's own post-route step ran about 94 min single-threaded to the flow timeout; exit 124 with `{}` and no DEF/GDS. That pin predates klt's via-pad trim change (klayout-tools#9446) |
 | `records/2026-12-24-asap7-n8` | `f1ff4a5f` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to v0.10.2 (`729b4841`) | 6600 s | did not finish: every OpenROAD stage exited 0 and the route committed (0 violations), then klt's own post-route step ran about 94 min single-threaded to the flow timeout; exit 124 with `{}` and no DEF/GDS, as at the previous pin, so the via-pad trim change is not what stops this block |
+| `records/2026-12-25-from-def-asap7-n8` | `9ef897e3` | none: `flow/merge-def.sh`, the DEF-to-GDS merge alone on the DEF of `records/2026-12-08-asap7-n8` | on-demand `m6i.4xlarge`, klt v0.10.2 (`729b4841`) | 6600 s | did not finish: stopped in klt's `power_stack_repair` pass (stack samples; klayout-tools#11180); 1.47 GiB peak, no GDS |
 
 The three 2026-12-07 runs each stopped at its own flow timeout inside the
 detailed router, which runs up to 64 optimization iterations; each README has

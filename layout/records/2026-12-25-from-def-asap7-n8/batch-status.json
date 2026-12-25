@@ -1,0 +1,21 @@
+{
+"job_id": "rs-20261225T103001Z-9ef897e3-s00",
+"state": "timeout",
+"detail": "job exceeded 7200s",
+"instance_id": "i-0a027e7543befa087",
+"instance_type": "m6i.4xlarge",
+"availability_zone": "us-east-1a",
+"region": "us-east-1",
+"ami_id": "ami-0acb2e711dd62cf72",
+"lifecycle": "on-demand",
+"spot": false,
+"concurrency": "8",
+"physical_cores": "8",
+"vcpus": "16",
+"tool": "repo-script",
+"exit_code": "124",
+"cpu_busy_fraction": "0.0625",
+"started_at": "2026-12-25T10:36:21Z",
+"updated_at": "2026-12-25T12:28:07Z",
+"elapsed_seconds": 6706
+}
