@@ -17,7 +17,7 @@
         "role": "source",
         "path": "reuse.lock.json",
         "passed": true,
-        "content_hash": "sha256:b248261123be8c2391c186b1cb6f6477cb84ee719a4e8f5f2c782be5ca98fd6b"
+        "content_hash": "sha256:d9c471edb7348089056a3465fff20a88cc331cc1e922c362cec671dd305bdd6c"
       },
       {
         "check": "present",

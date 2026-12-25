@@ -1,0 +1,1 @@
+../asap7/npu_sram_bank.v
