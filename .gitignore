@@ -9,8 +9,11 @@ sim_build/
 results.xml
 # klt synthesis run directory (rtl/synth/synth.sh); scratch, not committed
 rtl/synth/.klt/
-# place-and-route run directory (layout/flow/run.sh); scratch, not committed
-layout/flow/work/
+# place-and-route run directory (layout/flow/run.sh); scratch, not committed.
+# Ignore its files, never the directory itself: klt returns no artifact paths
+# for a request in an excluded directory (tests/test-work-dir.py).
+layout/flow/work/**
+!layout/flow/work/**/
 # pre-route STA run directory (layout/flow/sta-preroute.sh); scratch, not committed
 layout/flow/sta-work/
 # merge-only run directory (layout/flow/merge-def.sh); scratch, not committed
