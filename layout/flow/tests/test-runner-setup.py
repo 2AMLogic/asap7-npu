@@ -51,7 +51,7 @@ N16 = "rtl/synth/records/2026-11-02-asap7-n16"
 # scratch tools they run.
 REAL = ("run.sh", "sta-preroute.sh", "runner-setup.sh", "gen-macro-lef.py",
         "gen-macro-lib.py", "macro-lib-params.json", "sample-peak-rss.py",
-        "write-record.py", "bin/openroad")
+        "write-record.py", "record_common.py", "bin/openroad")
 # bash sets these on the way to a command; they are not the runners' doing.
 BASH_OWN = ("SHLVL", "_", "PWD", "OLDPWD")
 # runner: its scratch directory, its record directory, the klt verb, the request
@@ -236,12 +236,12 @@ def main():
 
             # 3 and 4: what the setup refuses, before the runner does anything
             missing = "rtl/synth/records/2026-10-27-asap7-n9"
-            existing = record_fmt.format("2026-12-25", 8)
+            existing = record_fmt.format("2026-01-01", 8)
             (checkout.repo / existing).mkdir(parents=True)
             for args, variables, message in (
                     ((missing,), {}, f"not a synthesis record: {missing}"),
                     ((misnamed,), {}, f"record name must end in -asap7-n<N>: {misnamed}"),
-                    ((), {"RECORD_DATE": "2026-12-25"},
+                    ((), {"RECORD_DATE": "2026-01-01"},
                      f"{existing} exists; records are append-only: set RECORD_DATE to a new label")):
                 checkout.reset_stubs()
                 (checkout.flow / scratch).mkdir(exist_ok=True)

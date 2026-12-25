@@ -15,6 +15,10 @@
 # collection inside the submitter's --timeout (the image profile's cap: 7200 s
 # on heavy, 28800 s on heavylong). The default, 6600 s, is heavy's.
 #
+# With arguments 3 and 4 (a routed-DEF record and the sha256 of its committed
+# npu_top.def.gz) the job runs merge-def.sh, the DEF->GDS merge alone, instead
+# of run.sh; its record is layout/records/<RECORD_DATE>-from-def-asap7-n8.
+#
 # With hand-written PDN straps the route stage alone ran past 105 minutes on
 # 16 vCPU for the n8 netlist (layout/records/2026-12-07-asap7-n8), more than
 # heavy's cap holds. The request now takes klt's asap7 PDN preset
@@ -27,7 +31,7 @@
 # worker only).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
-export RECORD_DATE="${1:?usage: batch-route.sh RECORD_DATE [FLOW_TIMEOUT_S]}"
+export RECORD_DATE="${1:?usage: batch-route.sh RECORD_DATE [FLOW_TIMEOUT_S [DEF_RECORD DEF_GZ_SHA256]]}"
 for t in openroad yosys python3 git /usr/bin/time; do
   if command -v "$t" >/dev/null 2>&1; then echo "batch-route: $t -> $(command -v "$t")"
   else echo "batch-route: MISSING tool: $t" >&2; fi
@@ -66,7 +70,11 @@ PY
 KLT_VERSION="$("$KLT" --version)"
 echo "batch-route: klt pin ${PIN} (${KLT}); ${KLT_VERSION}"
 export KLT
+export KLT_COMMIT="${PIN}"
 export PATH="$(pwd)/layout/flow/batch-bin:${PATH}"   # uvx stand-in (the image has no uv)
 export OPENROAD_THREADS="${OPENROAD_THREADS:-$(nproc)}"
 export FLOW_TIMEOUT_S="${2:-${FLOW_TIMEOUT_S:-6600}}"
+if [[ -n "${3:-}" ]]; then
+  exec layout/flow/merge-def.sh "$3" "${4:?argument 4 is the sha256 of the DEF record npu_top.def.gz}"
+fi
 exec layout/flow/run.sh
