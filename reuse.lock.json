@@ -3,17 +3,70 @@
     {
       "kind": "vendored",
       "source": "2AMLogic/sky130-npu",
-      "commit": "f8e2dfe043739bf4260c2652b377ee406a81bc6f",
+      "commit": "c5a85481fe3782dcae6cd81ba225ceb131597d7c",
+      "files": [
+        {
+          "upstream": "rtl/npu_top.v",
+          "local": "rtl/common/npu_top.v",
+          "sha256": "a34f636ad59911bd1f54e5ca449118aa215f732cff1f4ec8c295cc39ebf00841"
+        },
+        {
+          "upstream": "rtl/npu_host.v",
+          "local": "rtl/common/npu_host.v",
+          "sha256": "ae5cf6522a91c1b4ec650e708570a6a1eaae083a9fdf06048856cec0f69cf24e"
+        },
+        {
+          "upstream": "rtl/npu_ctrl.v",
+          "local": "rtl/common/npu_ctrl.v",
+          "sha256": "27f7b5b92edc1c3be95c7d00e377270edc42776cb9db7852d88404bd7b984c6d"
+        },
+        {
+          "upstream": "rtl/npu_banks.v",
+          "local": "rtl/common/npu_banks.v",
+          "sha256": "aabd40e1c4974db5fc1adddedbd8710af6c78bc17119af0f690ce42a845bf864"
+        },
+        {
+          "upstream": "rtl/npu_array.v",
+          "local": "rtl/common/npu_array.v",
+          "sha256": "15c92e6fe78c8b80a59089cd2f9273207e7ee30d85461af3751ccf641875ce20"
+        },
+        {
+          "upstream": "rtl/npu_pe.v",
+          "local": "rtl/common/npu_pe.v",
+          "sha256": "1ea252c7c3060d5b2e5fecb41b5f668afc4f09982065e45e8832551276551bf5"
+        },
+        {
+          "upstream": "rtl/npu_requant.v",
+          "local": "rtl/common/npu_requant.v",
+          "sha256": "e0b0b881ce2961e6c1b53f7c59313bd25ffbd9f51b107955a0a8488a8ad393be"
+        }
+      ]
+    },
+    {
+      "kind": "vendored",
+      "source": "2AMLogic/sky130-npu",
+      "commit": "3b55bc52e0507218f247f597281d0ca8a9594f3c",
       "files": [
         {
           "upstream": ".github/workflows/verification.yml",
           "local": ".github/workflows/verification.yml",
-          "sha256": "214513a29cf8a9748c04e0dfc3dd5304f367fd337ff4ae008588b754a29885b7"
+          "sha256": "8f5aac4198e1d3d27eceb275630cc1e341005bfef5d6962ea6718ebd1ea4a3b4",
+          "diverged": "spec/decisions/0006-simulation-memory-seam.md"
+        },
+        {
+          "upstream": "rtl/check.sh",
+          "local": "rtl/check.sh",
+          "sha256": "da3151fdcbee30b65a346e83a3f933b88e5ba1675996063a3aab0e31e1bff2e0"
         },
         {
           "upstream": "verification/README.md",
           "local": "verification/README.md",
-          "sha256": "dd1de08d150e4cde8c20870e447d08518ae4cc398143d559e4890732fa9790d5"
+          "sha256": "38ce1467980cc1b41c040fcc460d3229ce38ab6bfb9b8b2820e9fe079e8cce19"
+        },
+        {
+          "upstream": "verification/check_mutation.sh",
+          "local": "verification/check_mutation.sh",
+          "sha256": "423ffe58f5eb970b29b60baa834f06f4bda366af36d08c3cefa85ff497b071f3"
         },
         {
           "upstream": "verification/golden/README.md",
@@ -31,19 +84,9 @@
           "sha256": "e2a38097bba82349c56a99cccdd7d8a2a863243bcd4ab70669f6e523f0340791"
         },
         {
-          "upstream": "verification/placeholder/README.md",
-          "local": "verification/placeholder/README.md",
-          "sha256": "193caaa89cd58452ee93a4b1a08f3ceebcea4090b1bc22bd164f53936e6e1c34"
-        },
-        {
-          "upstream": "verification/placeholder/passthru.v",
-          "local": "verification/placeholder/passthru.v",
-          "sha256": "cff909706d9c8ecc8aa82b1dd2ac987bdc42f02979466a5f3a9325905fab1d78"
-        },
-        {
           "upstream": "verification/records/README.md",
           "local": "verification/records/README.md",
-          "sha256": "cb24a5d6872f7d9da8a20f051940f28e2b5316035e933d0f17138625508167fd"
+          "sha256": "f7fd4ba3b521d1cd645cdc67a6b8ee1ed79fcc3034193f3e41e4d235d3e2dc0b"
         },
         {
           "upstream": "verification/requirements.txt",
@@ -53,17 +96,27 @@
         {
           "upstream": "verification/runner.py",
           "local": "verification/runner.py",
-          "sha256": "deff7e43c97cf7982a28dc2e2b94ea3d7263abab934898748dec0b3515b1271b"
+          "sha256": "07092fc27a6d59089371ea57e6aebb2f2d19dc0ad9ef29e4fd9c3b6b95c6d409"
+        },
+        {
+          "upstream": "verification/tests/npu_bench.py",
+          "local": "verification/tests/npu_bench.py",
+          "sha256": "05b060840692ff10d1566a40c4ad5451b125e4539eb2dc63e0d47d9b76ca0204"
+        },
+        {
+          "upstream": "verification/tests/test_bank_alias_bias.py",
+          "local": "verification/tests/test_bank_alias_bias.py",
+          "sha256": "4f0b53792d454c8aa2300c7220731626bc08464a5f16601c515d050410458a3c"
+        },
+        {
+          "upstream": "verification/tests/test_bitexact.py",
+          "local": "verification/tests/test_bitexact.py",
+          "sha256": "7e76663bfb6e3b1e95e7883f1e26b95f8d2d97361e9d2ea9f0d192a9f61baeea"
         },
         {
           "upstream": "verification/tests/test_golden.py",
           "local": "verification/tests/test_golden.py",
           "sha256": "2bf10619e9047fb969eecb0d70cf4b5ddb7711ef26349419bb9df763cab39b83"
-        },
-        {
-          "upstream": "verification/tests/test_smoke.py",
-          "local": "verification/tests/test_smoke.py",
-          "sha256": "df8b524cbf356cb2b523efa90671d8a766f283eb451e82bc061b0d8a8f8ec573"
         },
         {
           "upstream": "verification/workloads/conv-3x3-a/a.hex",

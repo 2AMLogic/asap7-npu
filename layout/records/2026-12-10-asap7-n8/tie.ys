@@ -1,0 +1,11 @@
+read_liberty -lib /tmp/asap7-npu-pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib
+read_liberty -lib /tmp/asap7-npu-pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib
+read_liberty -lib /tmp/asap7-npu-pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib
+read_liberty -lib /tmp/asap7-npu-pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib
+read_liberty -lib /tmp/asap7-npu-pdkroot/asap7/asap7sc7p5t_28/lib/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib
+read_verilog /var/tmp/eda-job-rs-20261210T232634Z-4aecabc7-s00/src/layout/flow/../../rtl/pdk/asap7/npu_sram_bank.v
+read_verilog /var/tmp/eda-job-rs-20261210T232634Z-4aecabc7-s00/src/rtl/synth/records/2026-10-27-asap7-n8/npu_top_synth.v
+hierarchy -check -top npu_top
+hilomap -singleton -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L
+opt_clean
+write_verilog -noattr /var/tmp/eda-job-rs-20261210T232634Z-4aecabc7-s00/src/layout/flow/work/npu_top_tied.v

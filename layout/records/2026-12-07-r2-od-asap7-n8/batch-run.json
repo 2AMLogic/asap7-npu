@@ -1,0 +1,24 @@
+{
+ "kind": "repo-script",
+ "repo": "2AMLogic/asap7-npu",
+ "commit": "50c469cfd3880cd0f6991dee3ef2fea6512ec533",
+ "script": "layout/flow/batch-route.sh",
+ "shard": "s00",
+ "exit_code": 124,
+ "requirements_exit_code": 0,
+ "started_at": "2026-12-07T20:14:49Z",
+ "wall_seconds": 6904,
+ "instance_type": "m6i.4xlarge",
+ "image_id": "ami-08688417b66e0c74d",
+ "retry_count": 0,
+ "input_sha256": {
+  "source_tarball": "8855da749edf3b8ef236c09eaed8adbc7c0fbbdbe5de727d24d972ee1fd71324",
+  "runner": "6649ba4d3bec681d36e9a98304171ef99f1f097772dbac54bb91949b50ca5565"
+ },
+ "outputs": {
+  "found": [
+   "layout/records/2026-12-07-r2-od-asap7-n8"
+  ],
+  "missing": []
+ }
+}

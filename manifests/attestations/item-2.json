@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "kind": "generic",
+  "status": "pass",
+  "t1_item": 2,
+  "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
+  "source": "layout/records/2026-12-08-asap7-n8/npu_top.gds.gz",
+  "attestation": {
+    "producer": "klt signoff --attest",
+    "hash_algorithm": "sha256-raw-bytes",
+    "check_count": 3,
+    "passed_count": 3,
+    "checks": [
+      {
+        "check": "stream_readable",
+        "role": "layout",
+        "passed": true,
+        "content_hash": "sha256:4e88946304e7d4d3ace33149dd044273c83ee1fca7c85e33cce098059072aaa6"
+      },
+      {
+        "check": "top_cell_non_empty",
+        "role": "layout",
+        "passed": true,
+        "top_cells": [
+          "npu_top"
+        ]
+      },
+      {
+        "check": "dbu_on_grid",
+        "role": "layout",
+        "passed": true,
+        "dbu": 0.001
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.8.1.dev70+gce6583fe1e8f",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "path": {
+        "path": "layout/records/2026-12-08-asap7-n8/npu_top.gds.gz",
+        "scope": "repo"
+      },
+      "content_hash": "sha256:4e88946304e7d4d3ace33149dd044273c83ee1fca7c85e33cce098059072aaa6"
+    },
+    "regeneration": {
+      "generator": "layout/flow/run.sh",
+      "regenerated_hash": "sha256:4e88946304e7d4d3ace33149dd044273c83ee1fca7c85e33cce098059072aaa6"
+    }
+  }
+}

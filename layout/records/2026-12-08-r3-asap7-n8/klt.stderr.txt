@@ -1,0 +1,1 @@
+klt place-and-route: warning: antenna repair did not run: request.library.antenna_diode is null (the library has no antenna diode), so repair_antennas was not called; the antenna check still ran

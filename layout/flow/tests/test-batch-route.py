@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Exercise batch klt selection without running OpenROAD or installing klt."""
+
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import venv
+
+
+def executable(path, body):
+    path.write_text("#!/bin/bash\n" + body, encoding="utf-8")
+    path.chmod(0o755)
+
+
+def main():
+    source = Path(__file__).resolve().parents[1]
+    pin, wrong_pin = "a" * 40, "b" * 40
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        flow = root / "layout" / "flow"
+        flow.mkdir(parents=True)
+        batch = flow / "batch-route.sh"
+        shutil.copy2(source / batch.name, batch)
+        (flow / "batch-requirements.txt").write_text(
+            f"klayout-tools @ git+https://example.invalid/klayout-tools@{pin}\n",
+            encoding="utf-8",
+        )
+        executable(flow / "run.sh", '"${KLT:-klt}" place-and-route\n')
+
+        job_venv = root / "job venv"
+        venv.EnvBuilder(with_pip=False).create(job_venv)
+        scripts = job_venv / "bin"
+        site = Path(subprocess.check_output(
+            [scripts / "python3", "-I", "-c", 'import sysconfig; print(sysconfig.get_path("purelib"))'],
+            text=True,
+        ).strip())
+        pinned = scripts / "klt"
+        executable(pinned, 'echo "pinned-klt $*"\n')
+        shadow = root / "shadow"
+        shadow.mkdir()
+        executable(shadow / "klt", 'echo "shadow-klt $*"\n')
+
+        dist = site / "klayout_tools-1.0.dist-info"
+        dist.mkdir()
+        (dist / "METADATA").write_text("Name: klayout-tools\nVersion: 1.0\n", encoding="utf-8")
+        record = dist / "RECORD"
+        cli_record = f"{os.path.relpath(pinned, site)},,\n"
+        record.write_text(cli_record, encoding="utf-8")
+        direct_url = dist / "direct_url.json"
+
+        def set_commit(commit):
+            direct_url.write_text(json.dumps({"vcs_info": {"commit_id": commit}}), encoding="utf-8")
+
+        def route(**overrides):
+            env = {**os.environ, "PATH": f"{shadow}:{scripts}:{os.environ['PATH']}"}
+            env.pop("KLT", None)
+            env.pop("KLT_PIN_CHECK", None)
+            return subprocess.run(
+                [batch, "fixture"], env={**env, **overrides},
+                capture_output=True, text=True, timeout=20,
+            )
+
+        set_commit(pin)
+        for overrides in ({}, {"KLT": str(shadow / "klt")}):
+            result = route(**overrides)
+            assert result.returncode == 0, result.stderr
+            assert f"klt pin {pin} ({pinned}); pinned-klt --version" in result.stdout, result.stdout
+            assert "pinned-klt place-and-route" in result.stdout, result.stdout
+            assert "shadow-klt" not in result.stdout, result.stdout
+
+        set_commit(wrong_pin)
+        result = route(KLT_PIN_CHECK="0")
+        assert result.returncode == 2 and "not the pinned build" in result.stderr, result
+        assert "place-and-route" not in result.stdout, result.stdout
+
+        set_commit(pin)
+        record.write_text("", encoding="utf-8")
+        result = route()
+        assert result.returncode == 2 and "no installed klt executable" in result.stderr, result
+        assert "place-and-route" not in result.stdout, result.stdout
+
+    print("test-batch-route: all checks passed")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,22 @@
+[
+ {
+  "module": "npu_sram_bank",
+  "from": "\\g_bank[0].u_bank",
+  "to": "g_bank_0_u_bank"
+ },
+ {
+  "module": "npu_sram_bank",
+  "from": "\\g_bank[1].u_bank",
+  "to": "g_bank_1_u_bank"
+ },
+ {
+  "module": "npu_sram_bank",
+  "from": "\\g_bank[2].u_bank",
+  "to": "g_bank_2_u_bank"
+ },
+ {
+  "module": "npu_sram_bank",
+  "from": "\\g_bank[3].u_bank",
+  "to": "g_bank_3_u_bank"
+ }
+]

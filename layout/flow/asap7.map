@@ -1,0 +1,67 @@
+# KLayout LEF/DEF layer map for asap7 (PDK variant `asap7`, cells asap7sc7p5t_28).
+# Installed by layout/flow/make-pdk-root.sh at <assets.klayout>/tech/asap7.map.
+#
+# Provenance of every number (the pinned cells tree, f970bd3, ships no map):
+#  - Routing metals M1..M9 and cuts V0..V9: the stream numbers klt's asap7 deck
+#    reads (klayout_tools/decks/asap7.drc `input(N, 0)`: M1 19, M2 20, M3 30,
+#    M4 40, M5 50, M6 60, M7 70, M8 80, M9 90; V0 18, V1 21, V2 25, V3 35,
+#    V4 45, V5 55, V6 65, V7 75, V8 85, V9 95). The cell GDS
+#    asap7sc7p5t_28_R_220121a.gds, read record by record, carries
+#    1 2 7 10 11 12 13 16 17 18 19 20 21 88 100 (datatype 0 throughout), and
+#    its 18/19/20/21 are V0/M1/M2/V1: the same numbers.
+#  - Pin text on <layer>/251: klt's asap7 deck reads pin names from
+#    (19,251) M1.pin etc. (klayout_tools/decks/asap7.py), the lambdapdk
+#    asap7.layermap's /251 pin-text purpose.
+#  - Layer names are the LEF layer names of asap7_tech_1x_201209.lef.
+#  - Pad: the deck reads PAD on 96/0 (DRM mask 96); no route uses it.
+# Format: <LEF layer> <purposes> <GDS layer> <GDS datatype>.
+
+M1 NET,SPNET,PIN,LEFPIN,VIA,LEFOBS,FILL 19 0
+M1 LABEL 19 251
+
+M2 NET,SPNET,PIN,LEFPIN,VIA,LEFOBS,FILL 20 0
+M2 LABEL 20 251
+
+M3 NET,SPNET,PIN,LEFPIN,VIA,LEFOBS,FILL 30 0
+M3 LABEL 30 251
+
+M4 NET,SPNET,PIN,LEFPIN,VIA,LEFOBS,FILL 40 0
+M4 LABEL 40 251
+
+M5 NET,SPNET,PIN,LEFPIN,VIA,LEFOBS,FILL 50 0
+M5 LABEL 50 251
+
+M6 NET,SPNET,PIN,LEFPIN,VIA,LEFOBS,FILL 60 0
+M6 LABEL 60 251
+
+M7 NET,SPNET,PIN,LEFPIN,VIA,LEFOBS,FILL 70 0
+M7 LABEL 70 251
+
+M8 NET,SPNET,PIN,LEFPIN,VIA,LEFOBS,FILL 80 0
+M8 LABEL 80 251
+
+M9 NET,SPNET,PIN,LEFPIN,VIA,LEFOBS,FILL 90 0
+M9 LABEL 90 251
+
+V0 NET,SPNET,VIA,LEFPIN,LEFOBS 18 0
+
+V1 NET,SPNET,VIA,LEFPIN,LEFOBS 21 0
+
+V2 NET,SPNET,VIA,LEFPIN,LEFOBS 25 0
+
+V3 NET,SPNET,VIA,LEFPIN,LEFOBS 35 0
+
+V4 NET,SPNET,VIA,LEFPIN,LEFOBS 45 0
+
+V5 NET,SPNET,VIA,LEFPIN,LEFOBS 55 0
+
+V6 NET,SPNET,VIA,LEFPIN,LEFOBS 65 0
+
+V7 NET,SPNET,VIA,LEFPIN,LEFOBS 75 0
+
+V8 NET,SPNET,VIA,LEFPIN,LEFOBS 85 0
+
+V9 NET,SPNET,VIA,LEFPIN,LEFOBS 95 0
+
+Pad NET,SPNET,PIN,LEFPIN,VIA,LEFOBS 96 0
+Pad LABEL 96 251

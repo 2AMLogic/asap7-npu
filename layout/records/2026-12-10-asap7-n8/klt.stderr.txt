@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "place-and-route",
+    "message": "openroad 'floorplan' stage exited with code 1:   -metrics <file_name>  write metrics in <file_name> in JSON format   -db <file_name>      open a .odb database at startup   cmd_file              source cmd_file -- openroad invocation: {\"container_id\": null, \"directory\": {\"path\": \"layout/flow/work/.klt/place-and-route/openroad-logs/0f39dc83236e413f84cceb1eb83b5725\", \"scope\": \"repo\"}, \"invocation_id\": \"0f39dc83236e413f84cceb1eb83b5725\", \"metadata_path\": {\"path\": \"layout/flow/work/.klt/place-and-route/openroad-logs/0f39dc83236e413f84cceb1eb83b5725/invocation.json\", \"scope\": \"repo\"}, \"metrics_path\": {\"path\": \"layout/flow/work/.klt/place-and-route/npu_top_floorplan_metrics.json\", \"scope\": \"repo\"}, \"outcome\": \"exited\", \"retention_errors\": [], \"returncode\": 1, \"script_name\": \"pnr_npu_top_floorplan.tcl\", \"script_path\": {\"path\": \"layout/flow/work/.klt/place-and-route/pnr_npu_top_floorplan.tcl\", \"scope\": \"repo\"}, \"script_sha256\": \"24522267619d196fe9a4379af123779c17ed1bf7cd202e236711e3c37baa52d7\", \"stderr_path\": {\"path\": \"layout/flow/work/.klt/place-and-route/openroad-logs/0f39dc83236e413f84cceb1eb83b5725/stderr.log\", \"scope\": \"repo\"}, \"stdout_path\": {\"path\": \"layout/flow/work/.klt/place-and-route/openroad-logs/0f39dc83236e413f84cceb1eb83b5725/stdout.log\", \"scope\": \"repo\"}}"
+  }
+}

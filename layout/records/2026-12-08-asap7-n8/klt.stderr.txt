@@ -1,0 +1,2 @@
+klt place-and-route: warning: antenna repair did not run: request.library.antenna_diode is null (the library has no antenna diode), so repair_antennas was not called; the antenna check still ran
+klt place-and-route: warning: no KLayout LEF/DEF layer map was resolved: routing layers and vias were written with KLayout's sequential default layer numbers and may overlap the PDK's device layers, so DRC results on the GDS are unreliable; supply one at <assets.klayout>/tech/<variant>.map (or family-level <family>.map) for the PDK's klt-pdk.json

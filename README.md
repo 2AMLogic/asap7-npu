@@ -14,7 +14,13 @@ FinFET node for research and teaching; no fab manufactures it. This block is
 this repo is a tool result against a predictive model — there is no silicon,
 no shuttle and no measurement at the end of the ladder.
 
-**Status: specification phase.** The target spec is drafted in [`spec/npu.md`](spec/npu.md) with status *proposed*; it is not yet ratified. Nothing is designed yet.
+The spec in [`spec/npu.md`](spec/npu.md) is ratified (8 x 8 array; decision
+[0005](spec/decisions/0005-ratify-npu-spec.md), `65d9e28`). This README does
+not restate repo state: the graded T1 state is
+[`manifests/asap7-npu.signoff.json`](manifests/asap7-npu.signoff.json),
+regenerated and diffed against the committed copy by the `signoff` workflow on
+every PR and push, and each decision record's status is in
+[`spec/README.md`](spec/README.md).
 
 **Built agent-native.** Every specification, decision record, testbench, and
 line of documentation here is produced by AI agents working from a ratified
@@ -49,51 +55,51 @@ take its pinned setup rather than building a second one.
   represented by abstract macro views — the choice is a decision record), and
   anything that implies manufacture.
 
-## Target specification (DRAFT — engineering to ratify; see [`spec/npu.md`](spec/npu.md), issue #3)
+## Specification (ratified — see [`spec/npu.md`](spec/npu.md), decision [0005](spec/decisions/0005-ratify-npu-spec.md), `65d9e28`)
 
 All frequencies are predicted by STA against ASAP7's predictive models.
 
-| Parameter | Target | Fallback | Stretch |
-|---|---|---|---|
-| Architecture | `sky130-npu`'s, unmodified except the array parameter | — | — |
-| MAC array | 32 x 32 (1,024 MACs), INT8 x INT8 → INT32 | 16 x 16 | 64 x 64 |
-| On-chip memory | abstract macro views, banking scaled from the origin | — | — |
-| Predicted clock (post-route STA, slow corner) | 1 GHz | 500 MHz | 1.5 GHz |
-| Numerical correctness | bit-exact against the origin's golden model | — | — |
-| DRC | clean against the pinned ASAP7 deck, full chip, flat and hierarchical | hierarchical only, recorded | — |
-| LVS | clean | — | — |
-| Tool scaling | DRC/LVS runtime and peak memory recorded per array size | — | — |
+| Parameter | Value |
+|---|---|
+| Architecture | `sky130-npu`'s, unmodified except the array parameter |
+| MAC array | 8 x 8 (`ARRAY_N = 8`, 64 MACs), INT8 x INT8 → INT32 — the interim size, attested at this size only; no larger target, fallback or stretch is set |
+| On-chip memory | abstract macro views |
+| Predicted clock | values in `spec/npu.md` (post-route STA, SS corner), not claimed at any size |
+| Numerical correctness | bit-exact against the origin's golden model |
+| DRC / LVS | clean against the pinned ASAP7 deck, as stated in `spec/npu.md` |
+| Tool scaling | DRC/LVS runtime and peak memory recorded per array size |
 
 Maturity ladder: ASAP7 brought up under `klt` → spec ratified → origin RTL
-bit-exact at the scaled size → synthesized → placed and routed → DRC/LVS
-clean → post-route multi-corner STA closed at the target. **That is the end
-of the ladder; there is no fabrication step.** **Current position:
-spec drafted (proposed), ASAP7 pinned in
-[`spec/decisions/0001-asap7-pin-and-klt-bring-up.md`](spec/decisions/0001-asap7-pin-and-klt-bring-up.md); ratification pending.**
+bit-exact at the ratified size → synthesized → placed and routed → DRC/LVS
+clean → post-route multi-corner STA closed. **That is the end of the ladder;
+there is no fabrication step.** **Decisions 0001-0004 are not ratified by
+0005** — see [`spec/README.md`](spec/README.md) for each record's status.
 
 ## Repo layout
 
 ```
 spec/          ratified spec + decision records, including the PDK bring-up
 rtl/           top-level wrapper; stamped copies from sky130-npu under rtl/common/
-verification/  stamped golden model + testbenches, run records
-layout/        GDS + DRC/LVS reports + STA reports + tool runtime records
+verification/  placeholder for the sky130-npu verification harness and golden model
+layout/        OpenROAD place-and-route flow and abstract SRAM macro LEF
 manifests/     klt signoff block manifest + its graded report (CI keeps it current)
 ```
 
 ## Reproduce
 
-The block's gap-to-T1 state is graded by `klt signoff` from a committed
-manifest, and CI re-runs it on every PR. To regenerate the report locally
-(`<sha>` is the `klt` pin in `.github/workflows/signoff.yml`):
+Every committed result and the command that reproduces it. This list grows as
+T1 items land. `<sha>` is the `klt` pin in `.github/workflows/signoff.yml`
+(v0.8.0); prefix each `klt` with
+`uvx --from "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@<sha>"`.
+CI runs these commands on every PR and push.
 
-```
-uvx --from "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@<sha>" \
-  klt signoff --manifest manifests/asap7-npu.json --format json \
-  > manifests/asap7-npu.signoff.json
-```
+| Result | Command | Expected |
+|---|---|---|
+| Gap-to-T1 report, `manifests/asap7-npu.signoff.json` | `klt signoff --manifest manifests/asap7-npu.json --format json > manifests/asap7-npu.signoff.json` | exit 3 ("not yet T1") until every item is met; the output must equal the committed report |
+| T1 item 1 (design sources) attestation, `manifests/attestations/item-1.json` | `klt signoff --attest 1 --inventory manifests/inventories/item-1.json --check manifests/attestations/item-1.json` | exit 0 (no drift); regenerate with `-o manifests/attestations/item-1.json` in place of `--check` |
+| T1 item 10 (repo hygiene) attestation, `manifests/attestations/item-10.json` | `klt signoff --attest 10 --inventory manifests/inventories/item-10.json --check manifests/attestations/item-10.json` | exit 0 (no drift); regenerate with `-o manifests/attestations/item-10.json` in place of `--check` |
 
-Exit 3 means "not yet T1" (expected today). See
+Exit 3 from the first command means "not yet T1" and is expected today. See
 [manifests/README.md](manifests/README.md).
 
 ## License
