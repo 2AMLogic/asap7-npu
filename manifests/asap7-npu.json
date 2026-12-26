@@ -4,12 +4,19 @@
   "evidence": {
     "1": {
       "file": "manifests/attestations/item-1.json",
-      "content_hash": "sha256:727fa9858cd0b7af9e0a0cc99c89d0a52d0e826cfcbc15e84f7665d6a82c090d"
+      "content_hash": "sha256:d006ba08181b807703ba1697b42a796b0aac7d6c572649209cf26c5a0e4e48ec"
     },
     "2": {
       "file": "manifests/attestations/item-2.json",
       "content_hash": "sha256:4e88946304e7d4d3ace33149dd044273c83ee1fca7c85e33cce098059072aaa6"
     },
+    "5": [
+      {
+        "file": "verification/records/20261226T130901Z-0730a2a6/fv.json",
+        "content_hash": "sha256:c5ce506d3a22c1ca6b4e4c01152559325163d370bec7996049b866381d2abcc8",
+        "request": "verification/records/20261226T130901Z-0730a2a6/fv-request.json"
+      }
+    ],
     "6": {
       "not_applicable": {
         "spec": {

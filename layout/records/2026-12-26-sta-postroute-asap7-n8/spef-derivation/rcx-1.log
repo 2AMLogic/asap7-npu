@@ -1,0 +1,37 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+[INFO ODB-0227] LEF file: /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-pdkroot/asap7/asap7sc7p5t_28/views/asap7_tech_1x.lef, created 24 layers, 9 vias
+[INFO ODB-0227] LEF file: /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-pdkroot/asap7/asap7sc7p5t_28/views/asap7sc7p5t_28_R.lef, created 212 library cells
+[INFO ODB-0227] LEF file: /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-81/layout/flow/sta-postroute-work/sta-postroute/sta-inputs/npu_sram_bank.lef, created 1 library cells
+[INFO ODB-0127] Reading DEF file: /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-81/layout/flow/sta-postroute-work/sta-postroute/sta-inputs/npu_top.def
+[INFO ODB-0128] Design: npu_top
+[INFO ODB-0094] 		Created 100000 Insts
+[INFO ODB-0094] 		Created 200000 Insts
+[INFO ODB-0094] 		Created 300000 Insts
+[INFO ODB-0094] 		Created 400000 Insts
+[INFO ODB-0094] 		Created 500000 Insts
+[INFO ODB-0094] 		Created 600000 Insts
+[INFO ODB-0130]     Created 94 pins.
+[INFO ODB-0131]     Created 660539 components and 1586516 component-terminals.
+[INFO ODB-0132]     Created 2 special nets and 1321078 connections.
+[INFO ODB-0133]     Created 80291 nets and 264733 connections.
+[INFO ODB-0134] Finished DEF file: /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-81/layout/flow/sta-postroute-work/sta-postroute/sta-inputs/npu_top.def
+[WARNING RCX-0514] The ext_model_file option is deprecated. Use set_extraction_rules_file command instead.
+[INFO RCX-0435] Reading extraction model file /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-81/layout/flow/sta-postroute-work/sta-postroute/spef-derivation/rcx_patterns.rules ...
+[INFO RCX-0434] Defined process_corner MinMax0 with ext_model_index 0 (using extRulesFile defaults)
+[INFO RCX-0436] RC segment generation npu_top (max_merge_res 50.0) ...
+[INFO RCX-0040] Final 364465 rc segments
+[INFO RCX-0439] Coupling Cap extraction npu_top ...
+[INFO RCX-0440] Coupling threshhold is 0.1000 fF, coupling capacitance less than 0.1000 fF will be grounded.
+[INFO RCX-0442] 16% of 587722 wires extracted
+[INFO RCX-0442] 28% of 587722 wires extracted
+[INFO RCX-0442] 53% of 587722 wires extracted
+[INFO RCX-0442] 61% of 587722 wires extracted
+[INFO RCX-0442] 74% of 587722 wires extracted
+[INFO RCX-0442] 86% of 587722 wires extracted
+[INFO RCX-0442] 100% of 587722 wires extracted
+[INFO RCX-0045] Extract 80291 nets, 444583 rsegs, 444583 caps, 770567 ccs
+[INFO RCX-0443] 80291 nets finished

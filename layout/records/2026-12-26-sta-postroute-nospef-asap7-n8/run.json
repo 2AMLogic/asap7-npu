@@ -1,0 +1,23 @@
+{
+  "clock_period_ns": 2.0,
+  "corners_requested": [
+    "RVT_SS",
+    "RVT_TT",
+    "RVT_FF"
+  ],
+  "def_record": "layout/records/2026-12-08-asap7-n8",
+  "ended_utc": "2026-12-26T13:11:02Z",
+  "flow_timeout_s": 600,
+  "host_peak_rss_kib": 307200,
+  "klt_exit_code": 0,
+  "loadavg_after": "81.56 51.26 32.84",
+  "loadavg_before": "52.31 31.94 24.17",
+  "outcome": "finished",
+  "peak_rss_note": "host-side klt process tree only; the engine's own figure is in openroad-logs/",
+  "record_id": "2026-12-26-sta-postroute-nospef-asap7-n8",
+  "schema": "sta-postroute-record/1",
+  "spef": "none",
+  "started_utc": "2026-12-26T13:07:54Z",
+  "synth_record": "rtl/synth/records/2026-10-27-asap7-n8",
+  "wall_seconds": 188.05
+}

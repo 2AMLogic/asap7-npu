@@ -18,8 +18,11 @@ manifest against the T1 evidence tiers; CI re-grades it on every PR and push.
 
 The `klt` pin is a full commit SHA recorded in one place:
 [`.github/workflows/signoff.yml`](../.github/workflows/signoff.yml). It is
-`ce6583fe` (0.8.1.dev70), the first commit whose `klt signoff` accepts
-`--attest 2 --input`; v0.8.0 refuses it.
+`90e4f507` (v0.10.12), the pin since issue #81: its grader verifies a pinned
+`functional-verification` citation (klayout-tools #4898, #5550) and re-hashes
+the DEF a `klt sta` report ran on (#10460), which the previous pin
+`ce6583fe` (0.8.1.dev70) did not. That bump re-attested item 1 in the same
+change, as "Item 1 evidence" records.
 
 ## What `content_hash` cites
 
@@ -108,29 +111,21 @@ envelope ([`signoff.yml`](../.github/workflows/signoff.yml)), so the stale
 envelope fails the build.
 
 **`inventories/item-1.json` itself changed** (a source added or removed, the
-`derived` entry repointed): re-attest, put the inventory's new `sha256sum` in
-the manifest, then regenerate the report last.
+`derived` entry repointed): re-attest, put the envelope's new
+`provenance.input.content_hash` in the manifest (the digest of the whole
+input set, not the inventory file's own sha256), then regenerate the report
+last.
 
-**The pin bump and the item-1 re-attest must land together.** The `klt` 0.9.0
-writer already emits all 12 `provenance.input.paths`, but the item-1 coverage
-floor (`2AMLogic/klayout-tools#5640`) is enforced by the 0.10.0 reader: the
-0.9.0, 0.9.1 and 0.9.2 readers still grade the committed single-inventory
-envelope `met`. `attestations/item-1.json` is minted at the pin above
-(`0.8.1.dev70`), whose writer hardcodes `provenance.input` to the single
-inventory path, so `0.10.0` grades it `unmet`/`provenance_narrower_than_attested` (`missing:
-["provenance.input.paths"]`, 11 attested members, 0 bound paths). Conversely,
-re-attesting with `klt 0.10.0` emits all 12 repo-scoped paths (the 10 sources,
-1 derived netlist, and `inventories/item-1.json`) under the combined input-set
-hash, and both `0.8.1.dev70` and `0.10.0` grade a manifest citing that envelope
-`met` — **but** the pinned workflow's `--attest 1 --check` leg rejects it with
-exit 3 (`status: drifted`, `2AMLogic/klayout-tools#5767` / `#5730`) because
-`0.8.1.dev70` regenerates the single-inventory shape. There is no supported
-regeneration path under `ce6583fe` that binds all eleven members and passes
-both pinned CI legs, so the existing CI evidence stays in place until an atomic
-pin bump to `klt >= 0.9.0` re-attests items 1 and 10, re-pins item 1's
-`content_hash` to the input-set digest, and regenerates the report. The full
-version-pair trace, commands, failure outputs, and stale-evidence check are
-recorded in [`item-1-provenance-compatibility.md`](item-1-provenance-compatibility.md).
+**The pin and the item-1 envelope must agree.** Since the pin is `klt` >=
+0.9.0 the writer binds all twelve inputs (the 10 sources, the derived
+netlist and the inventory itself) under `provenance.input.paths`, and the
+reader grades an envelope without them `unmet` /
+`provenance_narrower_than_attested`. So a pin bump from before 0.9.0 re-attests
+item 1 in the same change and re-pins its `content_hash` to the new input-set
+digest; that is what issue #81 did. The committed envelope is minted at
+`90e4f507`, and both pinned `--check` legs pass on it. Why the bump waited,
+with the full version-pair trace, is kept in
+[`item-1-provenance-compatibility.md`](item-1-provenance-compatibility.md).
 The freshness check no longer depends on which `klt` is on `PATH`: until #54
 (operator ruling of 2026-11-23; the dated note in decision 0004)
 `rtl/synth/check-fresh.sh` compared it with the record's `klt-version.txt` and
@@ -188,3 +183,47 @@ files, recompute both hashes **after the final edit of each file**, then
 regenerate the report last. Avoid ids that sound statistical (`klt` flags them
 as `not_applicable_statistical_row`, which is why the Monte Carlo line's id is
 `no-statistical-row`).
+
+## Item 5 evidence (corner verification)
+
+Item 5 is the one list-form entry in the manifest: on a digital block the
+grader needs a `klt sta` report **and** a `klt functional-verification`
+report, and grades `unmet` / `partial_coverage` with `detail.missing_kinds`
+while one of them is missing. Today the functional half is cited and the
+timing half is not: item 5 grades `unmet` / `partial_coverage`,
+`missing_kinds: ["sta"]`.
+
+**Functional half (cited).** `evidence["5"][0]` is the `klt
+functional-verification` report of the merged n8 suite
+(`verification/records/20261226T130901Z-0730a2a6/fv.json`, with its request
+beside it). Two things pin it:
+
+- `content_hash` is the report's own `provenance.input.content_hash`, the
+  digest of the RTL sources it simulated (role `source`), never the report
+  file's sha256: since klayout-tools #5550 a pin over a provenance-bearing
+  report's bytes grades `stale_evidence`. The grader also re-hashes every
+  `environment.sources[]` file itself, so an RTL edit is `stale_evidence`
+  whatever the pin says (#10460).
+- `request` names the request document, which the grader digests as compact
+  JSON with sorted keys and compares with `provenance.request_sha256`. Naming
+  it asks for the comparison, so the request must be committed and tracked
+  (`git add` before grading: an untracked request grades
+  `unverifiable_provenance`).
+
+The graded sources are the stamped RTL and the simulation bank view, the
+same eight files the `verification` workflow runs.
+
+**Timing half (open, issue #81).** The evidence is a `klt sta` report from
+`layout/flow/sta-postroute.sh`: one request, the three spec corners
+(`RVT_SS`, `RVT_TT`, `RVT_FF`), a propagated clock on the routed DEF and the
+SPEF that script derives from it. A passing report is cited as the second
+list member, `{"file": "<record>/sta.json", "content_hash": "<the report's
+provenance.input.content_hash>"}`; for a `def`-mode report that hash is the
+sha256 of the DEF it analysed (role `layout`), which the grader re-hashes
+from `def_path` when that path is tracked (the committed DEF is gzip-
+compressed, so a decompressed copy in the scratch directory is not, and the
+pin alone is compared). Add `"require_annotation_complete": true` to refuse
+a corner whose SPEF did not fully annotate. The committed records so far are
+under `layout/records/` and are indexed in
+[`layout/README.md`](../layout/README.md): none is a passing
+SPEF-annotated report yet, so none is cited.

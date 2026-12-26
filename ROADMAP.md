@@ -10,7 +10,7 @@ recorded as a result in its own right, including runs that do not finish.
 Nothing here is fabricated; every figure is a tool result against a predictive
 model, and timing is "predicted".
 
-Status as of 2026-12-21, `main` @ `d5a38e3`.
+Status as of 2026-12-26, `main` @ `31c2756`.
 
 The graded state of record is
 [`manifests/asap7-npu.signoff.json`](manifests/asap7-npu.signoff.json), which CI
@@ -26,8 +26,8 @@ accepts `ARRAY_N` 4 and 8 only, and the origin deferred 16 and keeps 32 outside
 its spec ([`spec/npu.md`](spec/npu.md), Open questions).
 
 T1 checklist as graded by the `klt` pin in
-[`.github/workflows/signoff.yml`](.github/workflows/signoff.yml) (`ce6583fe`,
-0.8.1.dev70): 3 met, 1 not applicable, 7 unmet of 11.
+[`.github/workflows/signoff.yml`](.github/workflows/signoff.yml) (`90e4f507`,
+v0.10.12): 3 met, 1 not applicable, 7 unmet of 11.
 
 | Item | State | Evidence or owner |
 |---|---|---|
@@ -35,7 +35,7 @@ T1 checklist as graded by the `klt` pin in
 | 2 Layout | met | `manifests/attestations/item-2.json`, bound to `layout/records/2026-12-08-asap7-n8/npu_top.gds.gz` (#23, PR #106); to be refreshed by #105 |
 | 3 DRC clean | unmet | #24, waits on #105 |
 | 4 LVS clean | unmet | #25, waits on #105 |
-| 5 Full corner verification | unmet | #81, needs the routed design and item 9 |
+| 5 Full corner verification | unmet (partial: `partial_coverage`, functional half cited and verified, `sta` missing) | `verification/records/20261226T130901Z-0730a2a6/fv.json` (11 of 11 bit-exact tests); the timing half is open in #81: the SPEF-annotated `klt sta` does not finish (klayout-tools #11351) and the no-SPEF fallback fails at 2.0 ns (`layout/records/2026-12-26-sta-postroute-*`) |
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
 | 7 Post-layout verification | unmet | #82, needs the routed design and item 9 |
 | 8 Characterization report | unmet | #83, needs items 3, 4, 5 and 7 |
@@ -113,9 +113,16 @@ between item 2 and items 3 and 4.
   the routed block, cited with the P&R `power` block and item 4's
   `power_connectivity`.
 - **Item 5, corner verification** (#81) and **item 7, post-layout
-  verification** (#82), after the routed design and item 9: multi-corner
-  `klt sta` plus the bit-exact suite, then the suite SDF-annotated on the
-  post-route netlist.
+  verification** (#82): item 5's functional half is cited (the stamped
+  bit-exact suite as a `klt functional-verification` report, 11 of 11). Its
+  timing half is open: the SPEF for the routed 8 x 8 DEF is derived and
+  committed (OpenRCX, reproducible), but `klt sta` with it does not finish
+  (klayout-tools #11351), and without it the design fails at the 2.0 ns
+  fallback (SS setup -0.63 ns; hold on the input-to-bank-macro boundary at
+  every corner under a propagated clock with 0 ns input delay). Closure
+  work: a `klt` that finishes the annotated run, then an input-delay or
+  hold-buffer decision for the bank inputs and a setup fix at SS. Item 7
+  then needs the suite SDF-annotated on the post-route netlist (#82).
 - **Item 8, characterization report** (#83). Write a verdict for each spec row
   from its cited evidence. Report predicted Fmax, area and power for each
   corner. List the report and its evidence in the item 8 inventory, then run
