@@ -93,6 +93,6 @@ echo "${DEF_GZ_SHA}  ${DEF_RECORD}/npu_top.def.gz" | sha256sum -c - >/dev/null \
   || die "${DEF_RECORD}/npu_top.def.gz does not match its record's artifact_sha256" 1
 gunzip -c "${DEF_RECORD}/npu_top.def.gz" >"${WORK}/sta-inputs/npu_top.def"
 
-# Run the engines and retain the evidence for each attempted stage.
-python3 -I "${HERE}/sta-postroute.py" "${WORK}" "${OUT}" "${DEF_RECORD}" "${REC_IN}" \
+# Transfer scratch ownership and the runner PID to the stage supervisor.
+exec python3 -I "${HERE}/sta-postroute.py" "${WORK}" "${OUT}" "${DEF_RECORD}" "${REC_IN}" \
   "${PERIOD_NS}" "${STA_SPEF}" "${KLT[@]}"

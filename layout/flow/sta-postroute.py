@@ -4,9 +4,10 @@ import json
 import math
 import os
 import shutil
+import signal
 import subprocess
 import sys
-from contextlib import ExitStack
+from contextlib import ExitStack, suppress
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -63,26 +64,67 @@ def record_inputs(work, out, def_rec, synth, pdk, klt, extracted):
         print(f"def-sha256-decompressed: {sha256(work / 'sta-inputs/npu_top.def')}  npu_top.def", file=log)
 
 
+class RunInterrupted(Exception):
+    """The runner was cancelled by its caller."""
+
+
 class Stages:
     """Keep the tool status and host timing of each command, including failed attempts."""
 
     def __init__(self, timeout):
         self.timeout = timeout
-        self.current = None
+        self.current = "inputs"
         self.results = {}
+        self.process = None
+        self.interrupted = None
+        self.in_command = False
+
+    def interrupt(self, signum, frame):
+        if self.interrupted is not None:
+            return
+        self.interrupted = signal.Signals(signum)
+        if not self.in_command:
+            self.check_interrupted()
+        if self.process is not None:
+            self.process.terminate()  # GNU timeout forwards TERM to the stage group.
+
+    def check_interrupted(self):
+        if self.interrupted is not None:
+            raise RunInterrupted(f"runner received {self.interrupted.name}")
 
     def run(self, name, command, time_log, stdout, stderr=None, env=None):
+        self.check_interrupted()
         self.current = name
-        argv = ["time", "-v", "-o", time_log, "timeout", "--kill-after=60", str(self.timeout), *command]
+        # timeout leads its own group. Keep GNU time alive to reap and measure
+        # the tool when the group receives TERM, including on an inner deadline.
+        argv = ["timeout", "--kill-after=60", str(self.timeout),
+                "env", "--ignore-signal=TERM", "time", "-v", "-o", time_log,
+                "env", "--default-signal=TERM", *command]
         # record_common parses the labels in GNU time's verbose output.
         env = {**(os.environ if env is None else env), "LC_ALL": "C"}
         with ExitStack() as streams:
             output = streams.enter_context(stdout.open("wb"))
             errors = streams.enter_context(stderr.open("wb")) if stderr else subprocess.STDOUT
-            result = subprocess.run(argv, stdout=output, stderr=errors, env=env)
+            self.in_command = True
+            try:
+                with subprocess.Popen(argv, stdout=output, stderr=errors, env=env, start_new_session=True) as process:
+                    self.process = process
+                    if self.interrupted is not None:  # signal arrived during launch
+                        process.terminate()
+                    code = process.wait()
+                    if self.interrupted is not None or code in (124, -signal.SIGKILL):
+                        # A tool can exit on TERM before all of its helpers do.
+                        with suppress(ProcessLookupError):
+                            os.killpg(process.pid, signal.SIGKILL)
+            finally:
+                self.process = None
+                self.in_command = False
         wall, peak, _ = timing(time_log.parent, time_log.name)
-        self.results[name] = {"exit_code": result.returncode, "wall_seconds": wall, "host_peak_rss_kib": peak}
-        result.check_returncode()
+        code = 128 - code if code < 0 else code
+        self.results[name] = {"exit_code": code, "wall_seconds": wall, "host_peak_rss_kib": peak}
+        self.check_interrupted()
+        if code:
+            raise subprocess.CalledProcessError(code, command)
 
 
 def normalized_sha(path):
@@ -137,8 +179,7 @@ def extract_spef(stages, work, out, pdk):
     shutil.move(archive, out / archive.name)
 
 
-def main():
-    work, out, def_rec, synth = map(Path, sys.argv[1:5])
+def run(work, out, def_rec, synth):
     period, mode, *klt = sys.argv[5:]
     timeout = int(os.environ.get("FLOW_TIMEOUT_S") or 3600)
     pdk_root = Path(os.environ["PDK_ROOT"])
@@ -153,9 +194,6 @@ def main():
     if mode == "none":
         del request["spef"]
     request_path = work / "sta-request.json"
-    request_path.write_text(json.dumps(request, indent=2) + "\n")
-    shutil.copyfile(request_path, out / request_path.name)
-    record_inputs(work, out, def_rec, synth, pdk, klt, mode == "extracted")
     meta = {
         "schema": "sta-postroute-record/1", "record_id": out.name,
         "def_record": str(def_rec), "synth_record": str(synth), "clock_period_ns": period,
@@ -165,17 +203,26 @@ def main():
     stages = Stages(timeout)
     rc = 0
     try:
-        if mode == "extracted":
-            extract_spef(stages, work, out, pdk)
+        with ExitStack() as handlers:
+            for sig in (signal.SIGTERM, signal.SIGINT):
+                handlers.callback(signal.signal, sig, signal.SIG_IGN)  # finish archiving after cancellation
+                signal.signal(sig, stages.interrupt)
+            request_path.write_text(json.dumps(request, indent=2) + "\n")
+            shutil.copyfile(request_path, out / request_path.name)
+            record_inputs(work, out, def_rec, synth, pdk, klt, mode == "extracted")
+            if mode == "extracted":
+                extract_spef(stages, work, out, pdk)
 
-        report = out / "sta.json"
-        stages.run("sta", [*klt, "sta", request_path, "--pdk", "asap7", "--pdk-root", pdk_root, "--format", "json"],
-                   out / "time-v.txt", report, out / "klt.stderr.txt")
-        response = json.loads(report.read_bytes())
-        if not isinstance(response, dict) or response.get("status") != "ok":
-            raise ValueError("klt sta returned a report without status ok")
-    except (subprocess.CalledProcessError, ValueError, OSError) as error:
+            report = out / "sta.json"
+            stages.run("sta", [*klt, "sta", request_path, "--pdk", "asap7", "--pdk-root", pdk_root, "--format", "json"],
+                       out / "time-v.txt", report, out / "klt.stderr.txt")
+            response = json.loads(report.read_bytes())
+            if not isinstance(response, dict) or response.get("status") != "ok":
+                raise ValueError("klt sta returned a report without status ok")
+    except (RunInterrupted, subprocess.CalledProcessError, ValueError, OSError) as error:
         rc = error.returncode if isinstance(error, subprocess.CalledProcessError) else 1
+        if stages.interrupted is not None:
+            rc = 128 + stages.interrupted
         meta.update(failed_stage=stages.current, failure_reason=str(error))
         print(f"{stages.current}: {error}", file=sys.stderr)
 
@@ -197,4 +244,12 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    work, out, def_rec, synth = map(Path, sys.argv[1:5])
+    if work.resolve().parent != FLOW / "sta-postroute-work" or out.resolve().parent != FLOW.parent / "records":
+        sys.exit("expected private scratch and record directories from sta-postroute.sh")
+    try:
+        sys.exit(run(work, out, def_rec, synth))
+    finally:
+        shutil.rmtree(work)
+        if not any(out.iterdir()):
+            out.rmdir()

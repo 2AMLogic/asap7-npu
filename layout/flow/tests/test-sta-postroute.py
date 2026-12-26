@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import shutil
+import signal
 import subprocess
 import tempfile
 import time
@@ -18,7 +19,7 @@ SYNTH = "rtl/synth/records/2026-10-27-asap7-n8"
 RULES = b"fixture rules\n"
 
 KLT = """#!/usr/bin/env python3
-import json, os, sys, time
+import json, os, signal, sys, time
 from pathlib import Path
 if sys.argv[1:] == ["--version"]:
     print("klt fixture")
@@ -26,16 +27,25 @@ if sys.argv[1:] == ["--version"]:
 assert sys.argv[1] == "sta"
 request = Path(sys.argv[2])
 Path(os.environ["CALLS"]).open("a").write("sta\\n")
+log = request.parent / ".klt/sta/openroad-logs/fixture/stdout.log"
+log.parent.mkdir(parents=True)
+log.write_text("STA for " + os.environ["RECORD_DATE"])
 if "PAUSE" in os.environ:
     gate = Path(os.environ["PAUSE"])
-    gate.touch()
+    def stop(signum, frame):
+        # Final shutdown output still needs the stage's scratch directory.
+        assert request.exists()
+        with log.open("a") as stream:
+            stream.write(" stopped")
+        sys.exit(0)
+
+    signal.signal(signal.SIGTERM, stop)
+    gate.with_suffix(".pid").write_text(str(os.getpid()))
+    gate.with_suffix(".pid").replace(gate)
     while not gate.with_suffix(".release").exists():
         time.sleep(0.02)
 pdk = Path(sys.argv[sys.argv.index("--pdk-root") + 1])
 assert (pdk / "corner-owner").read_text() == os.environ["RECORD_DATE"]
-log = request.parent / ".klt/sta/openroad-logs/fixture/stdout.log"
-log.parent.mkdir(parents=True)
-log.write_text("STA for " + os.environ["RECORD_DATE"])
 if os.environ.get("MODE") == "sta-fail":
     print("STA failed", file=sys.stderr)
     sys.exit(3)
@@ -128,8 +138,8 @@ class RunnerTest(unittest.TestCase):
         self.env = {"PATH": f"{bins}:{os.environ['PATH']}", "PDK_ROOT": str(pdk),
                     "DEF_RECORD": DEF_RECORD, "CALLS": str(self.calls), "FLOW_TIMEOUT_S": "15"}
 
-    def start(self, label, *args, **env):
-        return subprocess.Popen([self.flow / "sta-postroute.sh", *args], cwd=self.root,
+    def start(self, label, *args, prefix=(), **env):
+        return subprocess.Popen([*prefix, self.flow / "sta-postroute.sh", *args], cwd=self.root,
                                 env={**self.env, "RECORD_DATE": label, **env},
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
@@ -182,15 +192,19 @@ class RunnerTest(unittest.TestCase):
                     if mode == "mismatch":
                         self.assertIn("pass 2 without *DATE", (logs / "determinism.txt").read_text())
 
+    def wait_for_sta(self, proc, gate):
+        deadline = time.monotonic() + 12
+        while not gate.exists() and proc.poll() is None and time.monotonic() < deadline:
+            time.sleep(0.02)
+        self.assertTrue(gate.exists(), "STA never reached the barrier")
+        return int(gate.read_text())
+
     @contextmanager
     def paused_run(self):
         gate = self.root / "at-sta"
         first = self.start("A", PERIOD_NS="1.0", STA_SPEF="none", PAUSE=str(gate))
         try:
-            deadline = time.monotonic() + 12
-            while not gate.exists() and first.poll() is None and time.monotonic() < deadline:
-                time.sleep(0.02)
-            self.assertTrue(gate.exists(), "first STA never reached the barrier")
+            self.wait_for_sta(first, gate)
             yield
         finally:
             gate.with_suffix(".release").touch()
@@ -218,6 +232,35 @@ class RunnerTest(unittest.TestCase):
             self.assertEqual((out / "openroad-logs/fixture/stdout.log").read_text(), "STA for " + label)
         self.assertEqual(self.calls.read_text().splitlines(), ["sta", "sta"])
         self.assertFalse((self.root / "pdk/corner-owner").exists())
+
+    def test_interrupted_sta(self):
+        for label, prefix, sig, code in (
+            ("outer-timeout", ["timeout", "3"], signal.SIGTERM, 124),
+            ("interrupt", [], signal.SIGINT, 130),
+        ):
+            with self.subTest(label=label):
+                gate = self.root / label
+                proc = self.start(label, prefix=prefix, STA_SPEF="none", PAUSE=str(gate))
+                try:
+                    worker = self.wait_for_sta(proc, gate)
+                    if not prefix:
+                        proc.send_signal(sig)
+                    self.finish(proc, code)
+                    with self.assertRaises(ProcessLookupError):
+                        os.kill(worker, 0)
+                    out = self.record(label, "sta-postroute-nospef")
+                    rec = json.loads((out / "run.json").read_text())
+                    self.assertEqual((rec["outcome"], rec["failed_stage"], rec["exit_code"]),
+                                     ("did_not_finish", "sta", 128 + sig))
+                    self.assertIn(sig.name, rec["failure_reason"])
+                    self.assertIsNotNone(rec["stages"]["sta"]["wall_seconds"])
+                    self.assertEqual((out / "openroad-logs/fixture/stdout.log").read_text(),
+                                     f"STA for {label} stopped")
+                    self.assertFalse((out / "sta.json").exists())
+                    self.assertFalse(list((self.flow / "sta-postroute-work").iterdir()))
+                finally:
+                    gate.with_suffix(".release").touch()
+                    proc.communicate(timeout=20)
 
     def test_design_identity(self):
         n4 = SYNTH.replace("n8", "n4")
