@@ -1,0 +1,4 @@
+openroad: OpenROAD 26Q4-4893-gc5dfe53e3a
+pdk: The-OpenROAD-Project/asap7sc7p5t_28 @ f970bd3c3292b79ae4d022a3ec80533534614066 (rtl/synth/make-pdk-root.sh pin)
+liberty corner: RVT_SS, asap7sc7p5t_28_RVT_SS (0.63 V / 100 C), five normalised files merged into one library
+openroad_threads: 2
