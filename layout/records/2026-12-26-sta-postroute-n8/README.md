@@ -37,7 +37,7 @@ and disclosed:
   no wire capacitance, and no net has a delay. The cell delays are real SS
   arcs loaded by the routed fanout's pin capacitance. The same reading
   applied to the route stage's own TT timing (`power_basis.parasitics:
-  estimate_only` in its `report.json`). Filed as a repo issue against
+  estimate_only` in its `report.json`). Filed as #145 against
   `layout/flow/make-request.py`.
 - **No arc through a memory bank is timed.** The route gave the macros no
   Liberty (`macros[].lib: null`), and this run does the same, so the SDF

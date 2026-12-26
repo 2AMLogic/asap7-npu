@@ -62,11 +62,11 @@ option to make portable, so the record names the replacements.
    size. `options.sdf.entries: "interconnect"` is not that: every
    `INTERCONNECT` entry here is zero delay, so it would be a zero-delay run
    in substance. Verilator annotates SDF natively but klt rejects
-   `engine: verilator` with `options.sdf` (2AMLogic/klayout-tools).
+   `engine: verilator` with `options.sdf` (documented; a feature request).
 2. The bank clock skew resolved in the design or constraints (a Liberty view
    for the macro so CTS balances to it, or the banks clocked from the leaf
    network), then a new route, SDF and run.
 3. The 24 zero-delay `INTERCONNECT` entries Icarus cannot insert although
-   they carry no delay (2AMLogic/klayout-tools): klt's diagnostic gate exits
+   they carry no delay (2AMLogic/klayout-tools#11372): klt's diagnostic gate exits
    1 on them, so no response envelope is written for an otherwise annotated
    run.
