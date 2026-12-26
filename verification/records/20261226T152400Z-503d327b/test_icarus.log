@@ -1,0 +1,117 @@
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '<uv-python>/lib/libpython3.13.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '<uv-cache>/lib/python3.13/site-packages/cocotb/simulator.cpython-313-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.13.8 interpreter at <uv-cache>/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1041897654
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from <uv-cache>/lib/python3.13/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 13.0 (stable)
+NPU_SEED=1041897654
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_bitexact.test_workload_mm_smoke (1/11)
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = A, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = C, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = A, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = A, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+VPI error: Could not insert intermodpath!
+	port1 = Y, port1_has_index = 0, port1_bit_index = 0
+	port2 = D, port2_has_index = 0, port2_bit_index = 0
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:154785: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:154786: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:159513: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:159514: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:159516: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:159522: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:159523: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:159531: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:159911: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:159912: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:164641: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:165378: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:166796: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:166797: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:172279: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:174918: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:174919: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:174920: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:174922: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:175062: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:175495: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:175496: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:175497: Could not find intermodpath!
+SDF ERROR: <checkout>/verification/postroute/.klt/functional-verification/klt_sdf_safe.sdf:17550  6895.00ns WARNING  cocotb.regression                  test_bitexact.test_workload_mm_smoke failed
+                                                        Traceback (most recent call last):
+                                                          File "<checkout>/verification/tests/test_bitexact.py", line 80, in test_workload_mm_smoke
+                                                            await run_workload(dut, "mm-smoke")
+                                                          File "<checkout>/verification/tests/test_bitexact.py", line 68, in run_workload
+                                                            check(out, exp, f"{wid} vs expected_out.hex")
+                                                            ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                                          File "<checkout>/verification/tests/test_bitexact.py", line 44, in check
+                                                            assert mm is None, f"{what}: row {r} col {mm[0]} got {mm[1]} want {mm[2]}"
+                                                        AssertionError: mm-smoke vs expected_out.hex: row 0 col 0 got -128 want 19
+                                                        assert (0, -128, 19) is None
+  6895.00ns INFO     cocotb.regression                  running test_bitexact.test_workload_mm_fc (2/11)

@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "functional-verification",
+    "message": "SDF back-annotation refused before the build: 6 cell arc(s) carry a COND or CONDELSE IOPATH with delay operands but no unconditional IOPATH with delay operands on the same from/to in the same CELL -- XNOR2x2_ASAP7_75t_R A -> Y, XNOR2x2_ASAP7_75t_R B -> Y, XNOR2xp5_ASAP7_75t_R A -> Y, XNOR2xp5_ASAP7_75t_R B -> Y, XOR2xp5_ASAP7_75t_R A -> Y (+1 more). Icarus applies no COND-wrapped entry: an operator-expression COND ('Invalid/malformed COND') is removed before annotation, and a simple 'COND D' / 'COND D==1'b1' or CONDELSE entry is discarded by the simulator unannotated ('COND not supported.'). Nothing else would supply those arcs' delay: they would simulate at zero delay in a run reported as SDF-annotated. Add an unconditional IOPATH with delay operands for each listed arc to the SDF. An unconditional IOPATH with no delay operands does not count (an empty-delay entry): it is removed before annotation too. Omitted entries by class: iopath_cond_expression 39086, iopath_cond_unsupported 39086.",
+    "sdf": {
+      "dropped": {
+        "iopath_cond_expression": {
+          "count": 39086,
+          "reason": "Icarus Verilog's SDF parser accepts only a bare signal or a simple equality as a conditional-path condition; an operator expression (e.g. '(COND ~CLK&~D&SETN (IOPATH ...))', OpenSTA's write_sdf shape for state-dependent arcs) is 'Invalid/malformed COND' and aborts the whole annotation. Those COND-wrapped IOPATH entries were removed before annotation and counted here, and 'arcs' names every affected cell arc. The cell's unconditional arcs are kept, but the state-dependent delay detail of the dropped arcs is NOT represented in this run. A dropped arc with no unconditional IOPATH on the same from/to in the same cell would run with no delay, so the run is refused before the build (issue #9513) and a refusal's 'count' and 'arcs' cover only those arcs. Simple 'COND D' / 'COND D==1'b1' and CONDELSE entries stay in the SDF, counted as 'iopath_cond_unsupported'",
+          "arcs": [
+            {
+              "celltype": "XNOR2x2_ASAP7_75t_R",
+              "from": "A",
+              "to": "Y"
+            },
+            {
+              "celltype": "XNOR2x2_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "XNOR2xp5_ASAP7_75t_R",
+              "from": "A",
+              "to": "Y"
+            },
+            {
+              "celltype": "XNOR2xp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "XOR2xp5_ASAP7_75t_R",
+              "from": "A",
+              "to": "Y"
+            },
+            {
+              "celltype": "XOR2xp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            }
+          ]
+        },
+        "iopath_cond_unsupported": {
+          "count": 39086,
+          "reason": "Icarus Verilog applies no COND-wrapped IOPATH entry. A simple condition (e.g. '(COND D (IOPATH ...))' or '(COND D==1'b1 ...)') and CONDELSE parse, but the simulator discards the entry unannotated ('COND not supported.' / 'CONDELSE not supported.', printed only under 'vvp -sdf-warn', which this run passes). Those entries were left in the SDF and counted here, and 'arcs' names every affected cell arc. Each listed arc still carries the delay of the unconditional IOPATH on the same from/to in the same cell, because an arc with none is refused before the build (issue #9513); only the state-dependent delay detail of the conditional entries is not represented in this run",
+          "arcs": [
+            {
+              "celltype": "XNOR2x2_ASAP7_75t_R",
+              "from": "A",
+              "to": "Y"
+            },
+            {
+              "celltype": "XNOR2x2_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "XNOR2xp5_ASAP7_75t_R",
+              "from": "A",
+              "to": "Y"
+            },
+            {
+              "celltype": "XNOR2xp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "XOR2xp5_ASAP7_75t_R",
+              "from": "A",
+              "to": "Y"
+            },
+            {
+              "celltype": "XOR2xp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

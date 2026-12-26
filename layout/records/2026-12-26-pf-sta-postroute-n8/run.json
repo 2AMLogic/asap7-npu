@@ -1,0 +1,37 @@
+{
+  "basis": "predicted",
+  "ended_utc": "2026-12-26T16:43:34Z",
+  "inputs": {
+    "clock_period_ns": 2.0,
+    "liberty_corner": "RVT_SS",
+    "macro_liberty": null,
+    "parasitics": "OpenROAD global-route estimate (flow/postroute-sdf.tcl)",
+    "wire_rc": {
+      "capacitance_pf_per_um": 0.00016579,
+      "resistance_ohm_per_um": 0.0242
+    },
+    "wire_rc_command_units": {
+      "capacitance": "pF/um",
+      "resistance": "kohm/um"
+    }
+  },
+  "openroad_exit_code": 0,
+  "openroad_threads": 2,
+  "outcome": "finished",
+  "peak_rss_kib": 1107140,
+  "record_id": "2026-12-26-pf-sta-postroute-n8",
+  "route_record": "layout/records/2026-12-08-asap7-n8",
+  "route_record_sha256": {
+    "layout/records/2026-12-08-asap7-n8/npu_top.def.gz": "5a60d5592403033baf2d89e0c2d4016d4da9f36efb5beb88f7029c9400e9cb87",
+    "layout/records/2026-12-08-asap7-n8/npu_top_postroute.v": "a7ed2b69b8acb5197361731cad4d5522187c1921c87dc43aa925f943a2711d5e",
+    "layout/records/2026-12-08-asap7-n8/request.json": "85febea01c8021f977258104220ede938c75af0521b990add95d58a1734d6ede"
+  },
+  "schema": "sta-postroute-record/1",
+  "sdf": {
+    "file": "npu_top_RVT_SS.sdf.gz",
+    "sha256_gz": "1b80ab8cc586f019797984fb400b12ae240d2a83b4eb1d3ee440c2cd4f43aed8",
+    "sha256_stream": "c047fd71ac2451fca5e958152845a7ab63fa3716ee5628bca52684da7eb296f2"
+  },
+  "started_utc": "2026-12-26T16:43:14Z",
+  "wall_seconds": 19.82
+}
