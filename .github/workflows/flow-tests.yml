@@ -66,3 +66,9 @@ jobs:
 
       - name: OpenROAD receives the configured thread count once
         run: python3 -I layout/flow/tests/test-openroad-shim.py
+
+      - name: Post-route STA keeps each timing run and extraction failure in its own record
+        run: python3 -I layout/flow/tests/test-sta-postroute.py
+
+      - name: Post-route SDF uses the route units and verifies simulation inputs
+        run: python3 -I layout/flow/tests/test-postroute-sdf.py

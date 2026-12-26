@@ -34,10 +34,10 @@
 # (`macros[].lib: null`): no arc through a macro is timed, and the SDF
 # carries none.
 #
-# Units. The Liberty reads time in ps, capacitance in fF and resistance in
-# kohm, and `set_wire_rc` takes its values in those units, verbatim as the
-# flow passes them (klt does not convert). The command units are pinned so
-# the clock period is read in ns and the report is readable.
+# Match klt's command units before passing the request values to set_wire_rc.
+# The Liberty uses fF, but the request supplies pF/um (0.00016579 pF/um
+# equals 0.16579 fF/um). Keep the route's kohm/um resistance convention
+# despite the request field's ohm_per_um suffix.
 set tech    $::env(OPENROAD_SDF_LEF_TECH)
 set cells   $::env(OPENROAD_SDF_LEF_CELLS)
 set macro   $::env(OPENROAD_SDF_LEF_MACRO)
@@ -55,7 +55,7 @@ read_lef $macro
 read_liberty $liberty
 read_def $def
 
-set_cmd_units -time ns -capacitance fF -resistance kohm
+set_cmd_units -time ns -capacitance pF -resistance kohm
 create_clock -name clk -period $period [get_ports clk]
 set_input_delay 0.0 -clock clk [delete_from_list [all_inputs] clk]
 set_output_delay 0.0 -clock clk [all_outputs]

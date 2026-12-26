@@ -4,30 +4,37 @@ The stamped bit-exact suite (`../tests/test_bitexact.py`, unmodified) run
 against the **post-route gate-level netlist** with **SS SDF back-annotation**
 through the pinned `klt functional-verification`: T1 item 7 (issue #82).
 
-**Status: not met.** The one run recorded
-(`../records/20261226T152400Z-503d327b/`) did not finish: the first test
-failed its bit-exact compare and the annotated simulation runs at about
-1.8 s per clock cycle on Icarus 13, so the eleven tests do not complete on
-this engine. No passing SDF-annotated report exists, and
-`manifests/asap7-npu.json` cites nothing for item 7. The record says what
-was run, what came back and the probable cause; nothing in it is waived.
+**Item 7 remains unmet.** Both attempts used the December 8 post-route
+netlist. The manifest has no item 7 citation.
+
+- [Corrected export, klt 0.10.12](../records/20261226T164919Z-503d327b/).
+  The workflow pin refused the full request before compilation. Six cell arcs
+  (A and B to Y on three XOR/XNOR cell types) have only conditional delays.
+  Icarus cannot apply them, so klt rejects the request under
+  [klayout-tools#9513](https://github.com/2AMLogic/klayout-tools/issues/9513).
+  The [error](../records/20261226T164919Z-503d327b/error.json) identifies
+  the arcs and counts both classes of conditional entries. No tests started.
+- [Original export, klt ce6583fe](../records/20261226T152400Z-503d327b/).
+  The first bit-exact comparison failed and the run stopped during the
+  second test. Icarus reported 24 interconnect errors and ran at about
+  1.8 s per clock cycle. The original exporter used fF for a pF input.
+  Those observations apply to that attempt alone.
 
 | Path | Role |
 |---|---|
 | `functional-verification-request.json` | The request: the December 8 post-route netlist, the decision-0006 bank model, the five ASAP7 RVT Verilog models, the stamped `test_bitexact`, `options.sdf` at corner `max`. |
-| `run.sh` | Materializes the SDF from its layout record into `work/` and runs the request. Not a results writer. |
+| `run.sh` | Verifies the netlist, compressed SDF and decompressed stream against the layout record, then runs the request with the SDF in `work/`. |
 | `cells/` | The PDK's own Verilog cell models (`asap7sc7p5t_28` @ `f970bd3`, `Verilog/*_RVT_TT_201020/220101.v`), BSD-3, pinned by `cells/cells.sha256`. The TT tag is the file name: the models' specify paths are zero-delay placeholders the SDF overrides. |
 
 ## The two corners, recorded separately
 
 - **Library corner**: `RVT_SS`, 0.63 V / 100 °C (`spec/npu.md`). It fixes
   every delay value in the SDF
-  (`layout/records/2026-12-26-sta-postroute-n8/`, written by
-  `layout/flow/postroute-sdf.sh`).
+  ([corrected export](../../layout/records/2026-12-26-pf-sta-postroute-n8/),
+  written by `layout/flow/postroute-sdf.sh`).
 - **SDF triplet member**: `options.sdf.corner: "max"`, the slowest member of
-  each `min:typ:max` triplet of that SS library (`iverilog -T max`). It is
-  not a second corner: min and typ are the same SS library's faster
-  operating conditions.
+  each `min:typ:max` triplet of that SS library (`iverilog -T max`). All
+  three members use the same SS library.
 
 ## Memory treatment
 
@@ -35,7 +42,8 @@ The four `npu_sram_bank` instances simulate on
 `rtl/pdk/asap7-sim/npu_sram_bank.v` (decision 0006): synchronous, read data
 one clock after the address, zero delay, no `specify` block. The route timed
 no macro arc and the SDF has no entry for a macro pin, so every path through
-a bank is unannotated. See the record for the clock skew this exposes.
+a bank is unannotated. The original record describes a possible clock
+skew race. The corrected request stopped before simulation.
 
 ## Run it
 
@@ -58,15 +66,9 @@ option to make portable, so the record names the replacements.
 
 ## What would make item 7 pass
 
-1. A simulator that finishes the suite with `IOPATH` annotation at this
-   size. `options.sdf.entries: "interconnect"` is not that: every
-   `INTERCONNECT` entry here is zero delay, so it would be a zero-delay run
-   in substance. Verilator annotates SDF natively but klt rejects
-   `engine: verilator` with `options.sdf` (documented; a feature request).
-2. The bank clock skew resolved in the design or constraints (a Liberty view
-   for the macro so CTS balances to it, or the banks clocked from the leaf
-   network), then a new route, SDF and run.
-3. The 24 zero-delay `INTERCONNECT` entries Icarus cannot insert although
-   they carry no delay (2AMLogic/klayout-tools#11372): klt's diagnostic gate exits
-   1 on them, so no response envelope is written for an otherwise annotated
-   run.
+The full suite needs a simulator path that preserves the conditional
+`IOPATH` delays and finishes all 11 tests with `environment.sdf.annotated:
+true`. Selecting only interconnect would discard all cell delays. The
+corrected SDF has 848 nonzero interconnect entries, each at most 0.001 ps.
+The original [interconnect diagnostics](https://github.com/2AMLogic/klayout-tools/issues/11372)
+and the suspected bank clock race also need checking in a completed run.

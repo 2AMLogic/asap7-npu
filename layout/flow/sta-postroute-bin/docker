@@ -1,0 +1,9 @@
+#!/bin/sh
+# Label every docker run issued by a supervised tool, including nested OpenROAD wrappers.
+if [ "$1" = run ]; then
+    # A native-only stage can fail even when the Docker daemon is offline.
+    : > "$OPENROAD_RUNNER_INVOCATION/docker-used" || exit 1
+    shift
+    set -- run --label "$STA_DOCKER_LABEL" "$@"
+fi
+exec "$STA_DOCKER_CLI" "$@"

@@ -36,13 +36,13 @@ def copy_artifact(src_path, dest_path, gz):
     return sha256(dest_path)
 
 
-def timing(out):
+def timing(out, time_file="time-v.txt"):
     """(wall seconds, peak RSS KiB, which source gave the peak) from OUT;
     each is None when it was not written."""
     # Absent when /usr/bin/time was killed before writing it: a run that did
     # not finish still gets a record, with null timings.
     try:
-        tv = open(os.path.join(out, "time-v.txt")).read()
+        tv = open(os.path.join(out, time_file)).read()
     except Exception:
         tv = ""
 

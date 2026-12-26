@@ -2,6 +2,11 @@
 
 Append-only record. A tool result against a predictive model, not a measurement.
 
+**Correction.** This export used fF command units for a pF input. The
+[new export](../2026-12-26-pf-sta-postroute-n8/) uses pF and documents a
+controlled comparison. The original stream and report below describe the
+historical verification attempt.
+
 **Outcome: `finished`.** One `openroad` run of `layout/flow/postroute-sdf.sh`
 (26.5 s wall, 30.9 MiB peak, 2 threads) wrote `npu_top_RVT_SS.sdf.gz`: the
 IEEE-1497 delay file of the December 8 route at the SS library corner, for
@@ -26,19 +31,12 @@ place-and-route`'s own `post_route_sdf` uses. Header: `(VOLTAGE 0.63::0.63)`,
 `IOPATH` entries (largest 178.6 ps), 184,548 `INTERCONNECT` entries, 4,585
 `TIMINGCHECK` sections, no entry for a `npu_sram_bank` instance.
 
-Two properties of the route's own parasitic model carry into it, unchanged
-and disclosed:
-
-- **Every `INTERCONNECT` delay is zero.** The route request's
-  `library.wire_rc` is `0.0242` / `0.00016579` with the field named
-  `_pf_per_um`, but OpenSTA reads `set_wire_rc` in the first Liberty's units
-  and this Liberty's is the fF: `0.00016579 fF/um` is a thousandth of a
-  plausible wire capacitance, so the estimate carries wire resistance and
-  no wire capacitance, and no net has a delay. The cell delays are real SS
-  arcs loaded by the routed fanout's pin capacitance. The same reading
-  applied to the route stage's own TT timing (`power_basis.parasitics:
-  estimate_only` in its `report.json`). Filed as #145 against
-  `layout/flow/make-request.py`.
+- **Every `INTERCONNECT` delay is zero in this stream.** The exporter set
+  `-capacitance fF` before passing the route's `0.00016579` pF/µm value,
+  making the command input 1,000 times too small. klt sets pF in the route
+  itself ([#145](https://github.com/2AMLogic/asap7-npu/issues/145)).
+  The comparison on a later OpenROAD build found identical delays under
+  both units, so the cause of the zeros in this run remains open.
 - **No arc through a memory bank is timed.** The route gave the macros no
   Liberty (`macros[].lib: null`), and this run does the same, so the SDF
   holds no `IOPATH` for a macro and the banks simulate on the behavioural
@@ -61,14 +59,9 @@ citation (#81 owns corner verification) and the predicted clock in
 
 ## Reproduce
 
-```
-layout/flow/postroute-sdf.sh            # writes a new dated record; PDK_ROOT as in layout/README.md
-```
-
-The script builds the throwaway PDK root if it is missing, removes the DEF's
-net routing (`flow/strip-routed.py`), runs `flow/postroute-sdf.tcl` and
-copies the stream in gzip-compressed. Two runs differ in the SDF's `(DATE)`
-line only.
+Use the exporter at `e72eda19859f1dd68791220a97f5ed04dc83f4fd` with OpenROAD
+26Q3-1510 and a fresh `RECORD_DATE` for the historical attempt. The current
+`layout/flow/postroute-sdf.sh` writes a new record with the corrected units.
 
 ## Files
 

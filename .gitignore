@@ -16,6 +16,15 @@ layout/flow/work/**
 !layout/flow/work/**/
 # pre-route STA run directory (layout/flow/sta-preroute.sh); scratch, not committed
 layout/flow/sta-work/
+# post-route STA run directory (layout/flow/sta-postroute.sh); scratch, not committed
+layout/flow/sta-postroute-work/
+# SS SDF export scratch
+layout/flow/postroute-sdf-work/
+# klt functional-verification run directory; scratch, not committed
+.klt/
+verification/postroute/work/
+verification/postroute/functional-verification-request.*.json
+!verification/records/**/*.log
 # merge-only run directory (layout/flow/merge-def.sh); scratch, not committed
 layout/flow/merge-work/
 # evidence records keep the logs their READMEs cite (OpenROAD transcripts,
@@ -114,8 +123,3 @@ layout/flow/merge-work/
 
 # Repo Skills Codex-side machine-local install metadata (never committed)
 .agents/skills/repo/.install-local.json
-layout/flow/postroute-sdf-work/
-verification/postroute/work/
-verification/postroute/.klt/
-verification/postroute/functional-verification-request.*.json
-!verification/records/**/*.log

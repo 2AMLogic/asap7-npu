@@ -1,0 +1,40 @@
+{
+  "schema": "klt.sta.request/1",
+  "def": "sta-inputs/npu_top.def",
+  "hdl_toplevel": "npu_top",
+  "geometry_source": "routed",
+  "pdk": {
+    "cell_library": "asap7sc7p5t_28",
+    "corners": [
+      "RVT_SS",
+      "RVT_TT",
+      "RVT_FF"
+    ]
+  },
+  "constraints": {
+    "clock_port": "clk",
+    "clock_period_ns": 2.0,
+    "input_delay_ns": 0.0,
+    "output_delay_ns": 0.0,
+    "propagated_clock": true,
+    "report_instances": [
+      "u_banks/g_bank_0_u_bank",
+      "u_banks/g_bank_1_u_bank",
+      "u_banks/g_bank_2_u_bank",
+      "u_banks/g_bank_3_u_bank"
+    ],
+    "report_path_stages": true,
+    "max_violating_endpoints": 20
+  },
+  "macros": [
+    {
+      "cell": "npu_sram_bank",
+      "lef": "sta-inputs/npu_sram_bank.lef",
+      "lib": {
+        "RVT_SS": "sta-inputs/npu_sram_bank_ss.lib",
+        "RVT_TT": "sta-inputs/npu_sram_bank_tt.lib",
+        "RVT_FF": "sta-inputs/npu_sram_bank_ff.lib"
+      }
+    }
+  ]
+}

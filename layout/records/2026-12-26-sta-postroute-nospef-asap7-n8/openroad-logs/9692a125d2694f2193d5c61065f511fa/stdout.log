@@ -1,0 +1,491 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+[INFO ODB-0227] LEF file: /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-pdkroot/asap7/asap7sc7p5t_28/views/asap7_tech_1x.lef, created 24 layers, 9 vias
+[INFO ODB-0227] LEF file: /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-pdkroot/asap7/asap7sc7p5t_28/views/asap7sc7p5t_28_R.lef, created 212 library cells
+[INFO ODB-0227] LEF file: /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-81/layout/flow/sta-postroute-work/sta-postroute-nospef/sta-inputs/npu_sram_bank.lef, created 1 library cells
+[INFO ODB-0127] Reading DEF file: /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-81/layout/flow/sta-postroute-work/sta-postroute-nospef/sta-inputs/npu_top.def
+[INFO ODB-0128] Design: npu_top
+[INFO ODB-0094] 		Created 100000 Insts
+[INFO ODB-0094] 		Created 200000 Insts
+[INFO ODB-0094] 		Created 300000 Insts
+[INFO ODB-0094] 		Created 400000 Insts
+[INFO ODB-0094] 		Created 500000 Insts
+[INFO ODB-0094] 		Created 600000 Insts
+[INFO ODB-0130]     Created 94 pins.
+[INFO ODB-0131]     Created 660539 components and 1586516 component-terminals.
+[INFO ODB-0132]     Created 2 special nets and 1321078 connections.
+[INFO ODB-0133]     Created 80291 nets and 264733 connections.
+[INFO ODB-0134] Finished DEF file: /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-81/layout/flow/sta-postroute-work/sta-postroute-nospef/sta-inputs/npu_top.def
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903582, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903615, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903648, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903681, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903714, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903747, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903780, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905176, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905209, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905242, timing group from output port.
+===KLT_STA_PORT_CHECK_BEGIN===
+===KLT_STA_PORT_CHECK_END===
+===KLT_STA_CLOCK_LATENCY_BEGIN===
+Clock clk
+rise -> rise
+    min     max
+0.000000 0.000000 source latency
+0.165462         network latency u_array/g_row[5].g_col[7].u_pe/_1582_/CLK
+        0.280848 network latency u_banks/g_bank_0_u_bank/clk
+---------------
+0.165462 0.280848 latency
+        0.115386 skew
+
+fall -> fall
+    min     max
+0.000000 0.000000 source latency
+0.183244         network latency u_array/g_row[5].g_col[7].u_pe/_1582_/CLK
+        0.306401 network latency u_banks/g_bank_0_u_bank/clk
+---------------
+0.183244 0.306401 latency
+        0.123157 skew
+
+
+===KLT_STA_CLOCK_LATENCY_END===
+===KLT_STA_CLOCK_SINK_COUNT_BEGIN===
+KLT_STA_CLOCK_SINK_COUNT 4589
+===KLT_STA_CLOCK_SINK_COUNT_END===
+===KLT_STA_SETUP_VIOLATIONS_BEGIN===
+No paths found.
+
+===KLT_STA_SETUP_VIOLATIONS_END===
+===KLT_STA_HOLD_VIOLATIONS_BEGIN===
+min_delay/hold group clk
+
+                                     Required  Actual
+Endpoint                               Delay   Delay   Slack
+------------------------------------------------------------
+u_banks/g_bank_1_u_bank/rw_addr[0] (npu_sram_bank)    0.29    0.05   -0.24 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_we[0] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_we[1] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_we[2] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_we[3] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_we[0] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_we[1] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_we[2] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_we[3] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_we[0] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_we[1] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_we[2] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_we[3] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_we[0] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_we[1] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_we[2] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_we[3] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[4] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[4] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[0] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[10] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[11] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[12] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[13] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[14] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[15] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[16] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[17] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[18] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[19] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[1] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[20] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[21] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[22] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[23] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[24] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[25] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[26] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[27] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[28] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[29] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[2] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[30] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[31] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[3] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[4] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[5] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[6] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[7] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[8] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[9] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[0] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[10] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[11] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[12] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[13] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[14] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[15] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[16] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[17] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[18] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[19] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[1] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[20] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[21] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[22] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[23] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[24] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[25] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[26] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[27] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[28] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[29] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[2] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[30] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[31] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[3] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[4] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[5] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[6] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[7] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[8] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[9] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[0] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[10] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[11] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[12] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[13] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[14] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[15] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[16] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[17] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[18] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[19] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[1] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[20] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[21] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[22] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[23] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[24] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[25] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[26] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[27] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[28] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[29] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[2] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[30] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[31] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[3] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[4] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[5] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[6] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[7] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[8] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[9] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[0] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[10] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[11] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[12] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[13] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[14] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[15] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[16] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[17] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[18] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[19] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[1] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[20] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[21] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[22] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[23] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[24] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[25] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[26] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[27] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[28] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[29] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[2] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[30] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[31] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[3] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[4] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[5] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[6] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[7] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[8] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[9] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[5] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[6] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[5] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[7] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[8] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[7] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[9] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[6] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[9] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[1] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[3] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[1] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[3] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[5] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[7] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[8] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[9] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[5] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[7] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[9] (npu_sram_bank)    0.29    0.07   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[2] (npu_sram_bank)    0.29    0.08   -0.22 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[0] (npu_sram_bank)    0.29    0.08   -0.22 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[0] (npu_sram_bank)    0.29    0.08   -0.21 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[2] (npu_sram_bank)    0.29    0.09   -0.21 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[0] (npu_sram_bank)    0.29    0.10   -0.20 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[1] (npu_sram_bank)    0.29    0.10   -0.20 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[3] (npu_sram_bank)    0.29    0.10   -0.20 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[4] (npu_sram_bank)    0.29    0.10   -0.20 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[1] (npu_sram_bank)    0.29    0.10   -0.20 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[3] (npu_sram_bank)    0.29    0.10   -0.20 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[4] (npu_sram_bank)    0.29    0.10   -0.20 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[6] (npu_sram_bank)    0.29    0.10   -0.20 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[6] (npu_sram_bank)    0.29    0.10   -0.20 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[8] (npu_sram_bank)    0.29    0.10   -0.20 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[2] (npu_sram_bank)    0.29    0.10   -0.19 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[2] (npu_sram_bank)    0.29    0.10   -0.19 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[8] (npu_sram_bank)    0.29    0.10   -0.19 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_en (npu_sram_bank)    0.29    0.24   -0.05 (VIOLATED)
+u_host/_3415_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3411_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3443_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3571_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3479_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3379_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3475_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3507_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3539_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3404_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3436_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3532_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3564_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3372_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3468_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3500_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3603_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_host/_3596_/D (DFFHQNx1_ASAP7_75t_R)    0.18    0.16   -0.02 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_en (npu_sram_bank)    0.29    0.27   -0.02 (VIOLATED)
+u_host/_3383_/D (DFFHQNx1_ASAP7_75t_R)    0.17    0.16   -0.02 (VIOLATED)
+u_host/_3511_/D (DFFHQNx1_ASAP7_75t_R)    0.17    0.16   -0.02 (VIOLATED)
+u_host/_3447_/D (DFFHQNx1_ASAP7_75t_R)    0.17    0.16   -0.02 (VIOLATED)
+u_host/_3575_/D (DFFHQNx1_ASAP7_75t_R)    0.17    0.16   -0.02 (VIOLATED)
+u_host/_3543_/D (DFFHQNx1_ASAP7_75t_R)    0.17    0.16   -0.02 (VIOLATED)
+u_host/_3607_/D (DFFHQNx1_ASAP7_75t_R)    0.17    0.16   -0.01 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_en (npu_sram_bank)    0.29    0.28   -0.01 (VIOLATED)
+u_banks/g_bank_2_u_bank/r_addr[0] (npu_sram_bank)    0.29    0.29   -0.01 (VIOLATED)
+
+===KLT_STA_HOLD_VIOLATIONS_END===
+===KLT_STA_WORST_PATHS_BEGIN===
+PATH	max	setup	2.4533663989245724e-10	u_ctrl/_2266_/QN	u_rq/_28969_/D
+PATH	min	hold	-2.384143993339194e-10	wb_adr_i[2]	u_banks/g_bank_1_u_bank/rw_addr[0]
+===KLT_STA_WORST_PATHS_END===
+===KLT_STA_PATH_STAGES_BEGIN===
+PATH_STAGES	max	BEGIN
+Startpoint: u_ctrl/_2266_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_rq/_28969_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.176703    0.176703   clock network delay (propagated)
+   0.000000    0.176703 ^ u_ctrl/_2266_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.050550    0.227253 v u_ctrl/_2266_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.019055    0.246308 ^ u_ctrl/_1125_/Y (INVx1_ASAP7_75t_R)
+   0.035474    0.281781 ^ u_rq/place2780/Y (BUFx3_ASAP7_75t_R)
+   0.015970    0.297752 v u_rq/_16458_/Y (INVx1_ASAP7_75t_R)
+   0.029993    0.327745 v u_rq/place2489/Y (BUFx3_ASAP7_75t_R)
+   0.047050    0.374795 ^ u_rq/_27988_/Y (NOR4xp25_ASAP7_75t_R)
+   0.045738    0.420533 v u_rq/_28088_/Y (OAI211xp5_ASAP7_75t_R)
+   0.045325    0.465858 ^ u_rq/_28092_/Y (MAJIxp5_ASAP7_75t_R)
+   0.034738    0.500595 v u_rq/_28096_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.036071    0.536666 ^ u_rq/_28097_/Y (MAJIxp5_ASAP7_75t_R)
+   0.035888    0.572554 v u_rq/_28099_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.036111    0.608665 ^ u_rq/_28100_/Y (MAJIxp5_ASAP7_75t_R)
+   0.035896    0.644561 v u_rq/_28103_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.036112    0.680673 ^ u_rq/_28104_/Y (MAJIxp5_ASAP7_75t_R)
+   0.030745    0.711418 v u_rq/_28106_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.037086    0.748504 ^ u_rq/_28107_/Y (MAJIxp5_ASAP7_75t_R)
+   0.037052    0.785556 v u_rq/_28109_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.036453    0.822009 ^ u_rq/_28110_/Y (MAJIxp5_ASAP7_75t_R)
+   0.035379    0.857388 v u_rq/_28113_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.036447    0.893835 ^ u_rq/_28115_/Y (MAJIxp5_ASAP7_75t_R)
+   0.026573    0.920408 v u_rq/_28120_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.032619    0.953027 ^ u_rq/_28122_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.035611    0.988638 v u_rq/_28124_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.039766    1.028404 ^ u_rq/_28125_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.033074    1.061478 v u_rq/_28127_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.036688    1.098166 ^ u_rq/_28130_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.031208    1.129374 v u_rq/_28131_/Y (OAI21xp33_ASAP7_75t_R)
+   0.033217    1.162591 ^ u_rq/_28135_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.035662    1.198253 v u_rq/_28137_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.037724    1.235977 ^ u_rq/_28140_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.032166    1.268143 v u_rq/_28142_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.035402    1.303545 ^ u_rq/_28143_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.031108    1.334653 v u_rq/_28145_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.048951    1.383604 ^ u_rq/_28146_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.038053    1.421656 v u_rq/_28148_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.050559    1.472215 ^ u_rq/_28151_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.048398    1.520612 v u_rq/_28154_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.047097    1.567710 ^ u_rq/_28156_/Y (O2A1O1Ixp5_ASAP7_75t_R)
+   0.047663    1.615372 v u_rq/_28161_/Y (NOR3x1_ASAP7_75t_R)
+   0.043621    1.658993 ^ u_rq/_28286_/Y (AOI21xp33_ASAP7_75t_R)
+   0.031742    1.690735 v u_rq/_28489_/Y (AOI311xp33_ASAP7_75t_R)
+   0.033084    1.723819 ^ u_rq/_28490_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.033603    1.757422 ^ u_rq/_28491_/Y (AND4x1_ASAP7_75t_R)
+   0.024500    1.781922 v u_rq/_28492_/Y (NAND5xp2_ASAP7_75t_R)
+   0.040213    1.822135 v u_rq/_28534_/Y (OR4x1_ASAP7_75t_R)
+   0.054320    1.876456 ^ u_rq/_28600_/Y (OAI31xp33_ASAP7_75t_R)
+   0.042021    1.918477 ^ u_rq/_16344_/Y (OA211x2_ASAP7_75t_R)
+   0.000000    1.918477 ^ u_rq/_28969_/D (DFFHQNx1_ASAP7_75t_R)
+               1.918477   data arrival time
+
+   2.000000    2.000000   clock clk (rise edge)
+   0.168061    2.168061   clock network delay (propagated)
+   0.006018    2.174079   clock reconvergence pessimism
+               2.174079 ^ u_rq/_28969_/CLK (DFFHQNx1_ASAP7_75t_R)
+  -0.010266    2.163813   library setup time
+               2.163813   data required time
+-----------------------------------------------------------------
+               2.163813   data required time
+              -1.918477   data arrival time
+-----------------------------------------------------------------
+               0.245337   slack (MET)
+
+
+PATH_STAGES	max	END
+PATH_STAGES	min	BEGIN
+Startpoint: wb_adr_i[2] (input port clocked by clk)
+Endpoint: u_banks/g_bank_1_u_bank
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (propagated)
+   0.000000    0.000000 v input external delay
+   0.000000    0.000000 v wb_adr_i[2] (in)
+   0.013818    0.013818 ^ u_banks/_1682_/Y (OAI221xp5_ASAP7_75t_R)
+   0.040216    0.054034 v u_banks/_1683_/Y (INVx1_ASAP7_75t_R)
+   0.000000    0.054034 v u_banks/g_bank_1_u_bank/rw_addr[0] (npu_sram_bank)
+               0.054034   data arrival time
+
+   0.000000    0.000000   clock clk (rise edge)
+   0.280848    0.280848   clock network delay (propagated)
+   0.000000    0.280848   clock reconvergence pessimism
+               0.280848 ^ u_banks/g_bank_1_u_bank/clk (npu_sram_bank)
+   0.011600    0.292448   library hold time
+               0.292448   data required time
+-----------------------------------------------------------------
+               0.292448   data required time
+              -0.054034   data arrival time
+-----------------------------------------------------------------
+              -0.238414   slack (VIOLATED)
+
+
+PATH_STAGES	min	END
+===KLT_STA_PATH_STAGES_END===
+===KLT_STA_VIOLATING_ENDPOINTS_BEGIN===
+VPATH	min	hold	-2.384143993339194e-10	wb_adr_i[2]	u_banks/g_bank_1_u_bank/rw_addr[0]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[0]	u_banks/g_bank_0_u_bank/rw_we[0]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[1]	u_banks/g_bank_0_u_bank/rw_we[1]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[2]	u_banks/g_bank_0_u_bank/rw_we[2]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[3]	u_banks/g_bank_0_u_bank/rw_we[3]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[0]	u_banks/g_bank_1_u_bank/rw_we[0]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[1]	u_banks/g_bank_1_u_bank/rw_we[1]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[2]	u_banks/g_bank_1_u_bank/rw_we[2]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[3]	u_banks/g_bank_1_u_bank/rw_we[3]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[0]	u_banks/g_bank_2_u_bank/rw_we[0]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[1]	u_banks/g_bank_2_u_bank/rw_we[1]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[2]	u_banks/g_bank_2_u_bank/rw_we[2]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[3]	u_banks/g_bank_2_u_bank/rw_we[3]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[0]	u_banks/g_bank_3_u_bank/rw_we[0]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[1]	u_banks/g_bank_3_u_bank/rw_we[1]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[2]	u_banks/g_bank_3_u_bank/rw_we[2]	clk
+VPATH	min	hold	-2.2153937018210001e-10	wb_sel_i[3]	u_banks/g_bank_3_u_bank/rw_we[3]	clk
+VPATH	min	hold	-2.209662453012129e-10	wb_adr_i[6]	u_banks/g_bank_0_u_bank/rw_addr[4]	clk
+VPATH	min	hold	-2.208375149415076e-10	wb_adr_i[6]	u_banks/g_bank_2_u_bank/rw_addr[4]	clk
+VPATH	min	hold	-2.2004015276522182e-10	wb_dat_i[0]	u_banks/g_bank_0_u_bank/rw_wdata[0]	clk
+VPATH	min	hold	-2.2004015276522182e-10	wb_dat_i[10]	u_banks/g_bank_0_u_bank/rw_wdata[10]	clk
+===KLT_STA_VIOLATING_ENDPOINTS_END===
+===KLT_STA_INSTANCE_PATHS_BEGIN===
+IPATH	u_banks/g_bank_0_u_bank	into	max	setup	1.2534820958975956e-9	u_ctrl/_2308_/QN	u_banks/g_bank_0_u_bank/rw_addr[9]
+IPATH	u_banks/g_bank_0_u_bank	out_of	max	output setup	1.005086791572296e-9	u_banks/g_bank_0_u_bank/rw_rdata[12]	wb_dat_o[12]
+IPATH	u_banks/g_bank_0_u_bank	into	min	hold	-2.2153937018210001e-10	wb_sel_i[0]	u_banks/g_bank_0_u_bank/rw_we[0]
+IPATH	u_banks/g_bank_0_u_bank	out_of	min	hold	7.205023244694075e-10	u_banks/g_bank_0_u_bank/r_rdata[18]	_8325_/D
+IPATH	u_banks/g_bank_1_u_bank	into	max	setup	1.2086985856640808e-9	u_ctrl/_2308_/QN	u_banks/g_bank_1_u_bank/rw_addr[9]
+IPATH	u_banks/g_bank_1_u_bank	out_of	max	output setup	1.004393790360325e-9	u_banks/g_bank_1_u_bank/rw_rdata[12]	wb_dat_o[12]
+IPATH	u_banks/g_bank_1_u_bank	into	min	hold	-2.384143993339194e-10	wb_adr_i[2]	u_banks/g_bank_1_u_bank/rw_addr[0]
+IPATH	u_banks/g_bank_1_u_bank	out_of	min	hold	7.19869941434581e-10	u_banks/g_bank_1_u_bank/rw_rdata[14]	_8353_/D
+IPATH	u_banks/g_bank_2_u_bank	into	max	setup	1.245267777782999e-9	u_ctrl/_2308_/QN	u_banks/g_bank_2_u_bank/rw_addr[9]
+IPATH	u_banks/g_bank_2_u_bank	out_of	max	output setup	1.0038745390517079e-9	u_banks/g_bank_2_u_bank/rw_rdata[12]	wb_dat_o[12]
+IPATH	u_banks/g_bank_2_u_bank	into	min	hold	-2.2153937018210001e-10	wb_sel_i[0]	u_banks/g_bank_2_u_bank/rw_we[0]
+IPATH	u_banks/g_bank_2_u_bank	out_of	min	hold	7.206584773378211e-10	u_banks/g_bank_2_u_bank/r_rdata[23]	_8266_/D
+IPATH	u_banks/g_bank_3_u_bank	into	max	setup	1.303957830600666e-9	u_ctrl/_2308_/QN	u_banks/g_bank_3_u_bank/rw_addr[9]
+IPATH	u_banks/g_bank_3_u_bank	out_of	max	output setup	1.004393790360325e-9	u_banks/g_bank_3_u_bank/rw_rdata[15]	wb_dat_o[15]
+IPATH	u_banks/g_bank_3_u_bank	into	min	hold	-2.2153937018210001e-10	wb_sel_i[0]	u_banks/g_bank_3_u_bank/rw_we[0]
+IPATH	u_banks/g_bank_3_u_bank	out_of	min	hold	7.197029638916774e-10	u_banks/g_bank_3_u_bank/r_rdata[9]	_8252_/D
+===KLT_STA_INSTANCE_PATHS_END===
+===KLT_STA_REGISTER_NETS_BEGIN===
+NET	u_ctrl/_2266_/QN	u_ctrl/_0033_
+NET	u_rq/_28969_/D	u_rq/_00303_
+NET	u_ctrl/_2308_/QN	u_ctrl/_0058_
+NET	_8325_/D	_0115_
+NET	_8353_/D	_0017_
+NET	_8266_/D	_0057_
+NET	_8252_/D	_0043_
+===KLT_STA_REGISTER_NETS_END===
+===KLT_STA_MAX_SLEW_BEGIN===
+max slew
+
+Pin                                       Limit       Slew      Slack
+---------------------------------------------------------------------
+u_banks/_0803_/Y                        0.32000    0.33451   -0.01451 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0803_/Y u_banks/g_bank[1].r_addr[0]
+u_banks/_1648_/A                        0.32000    0.33451   -0.01451 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1648_/A u_banks/g_bank[1].r_addr[0]
+u_banks/_1649_/A                        0.32000    0.33451   -0.01451 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1649_/A u_banks/g_bank[1].r_addr[0]
+u_banks/_1675_/A1                       0.32000    0.33451   -0.01451 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1675_/A1 u_banks/g_bank[1].r_addr[0]
+u_banks/_1678_/A                        0.32000    0.33451   -0.01451 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1678_/A u_banks/g_bank[1].r_addr[0]
+u_banks/_1681_/A                        0.32000    0.33451   -0.01451 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1681_/A u_banks/g_bank[1].r_addr[0]
+u_banks/_0863_/Y                        0.32000    0.32593   -0.00593 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0863_/Y u_banks/g_bank[0].r_addr[0]
+u_banks/_1754_/C                        0.32000    0.32593   -0.00593 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1754_/C u_banks/g_bank[0].r_addr[0]
+u_banks/_1755_/D                        0.32000    0.32593   -0.00593 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1755_/D u_banks/g_bank[0].r_addr[0]
+u_banks/_1784_/A2                       0.32000    0.32593   -0.00593 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1784_/A2 u_banks/g_bank[0].r_addr[0]
+u_banks/_1788_/B                        0.32000    0.32593   -0.00593 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1788_/B u_banks/g_bank[0].r_addr[0]
+u_banks/_1792_/A                        0.32000    0.32593   -0.00593 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1792_/A u_banks/g_bank[0].r_addr[0]
+
+
+KLT_ELECTRICAL_OK
+===KLT_STA_MAX_SLEW_END===
+===KLT_STA_MAX_CAP_BEGIN===
+KLT_ELECTRICAL_OK
+===KLT_STA_MAX_CAP_END===
+===KLT_STA_MIN_PULSE_BEGIN===
+KLT_ELECTRICAL_OK
+===KLT_STA_MIN_PULSE_END===
+===KLT_STA_MIN_PERIOD_BEGIN===
+KLT_ELECTRICAL_OK
+===KLT_STA_MIN_PERIOD_END===
+===KLT_STA_CONSTRAINT_COMPLETENESS_BEGIN===
+CHECK	unconstrained_endpoints	0
+CHECK	unclocked_registers	0
+===KLT_STA_CONSTRAINT_COMPLETENESS_END===

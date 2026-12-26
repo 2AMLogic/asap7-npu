@@ -1,0 +1,83 @@
+{
+  "basis": "predicted ASAP7 timing model, simulation refused before build",
+  "environment": {
+    "env": {
+      "ARRAY_N": "8",
+      "NPU_SEED": "1041897654"
+    },
+    "icarus": "Icarus Verilog version 13.0 (stable) (v13_0)",
+    "klt": "0.10.12",
+    "klt_git_commit": "90e4f507240470a13a6659009ea7a649153c6a65",
+    "random_seed": 1041897654,
+    "sdf": {
+      "annotated": null,
+      "file": "work/npu_top_RVT_SS.sdf",
+      "library_corner": "RVT_SS (asap7sc7p5t_28_RVT_SS, 0.63 V / 100 C)",
+      "triplet_member": "max"
+    }
+  },
+  "expected_tests": [
+    "test_workload_mm_smoke",
+    "test_workload_mm_fc",
+    "test_workload_conv_3x3_a",
+    "test_workload_conv_3x3_edge",
+    "test_requant_edges",
+    "test_k_extremes",
+    "test_back_to_back",
+    "test_reset_mid_run",
+    "test_errors_write_nothing",
+    "test_constrained_random",
+    "test_bank_window_does_not_alias_bias"
+  ],
+  "files": {
+    "error.json": "91ce0994b81cdcfd0b2361aa77485ebfe9b043475d80ee1203860637462f7f03",
+    "request.json": "503d327b90c717765da7fabf720614765ce81eb40f5f18ea8cda5521cfb72867"
+  },
+  "id": "503d327b",
+  "inputs": {
+    "bank_model_sha256": "0c9f17c39e3c562acdc3512f9de2710a79d9e46942bdfa2b804134842813533b",
+    "bench_sha256": "05b060840692ff10d1566a40c4ad5451b125e4539eb2dc63e0d47d9b76ca0204",
+    "cell_models": {
+      "asap7sc7p5t_AO_RVT_TT_201020.v": "fdaceb42503410b3d329b54443c4957bc4a6cafb2f84743c53a10c2055e87515",
+      "asap7sc7p5t_INVBUF_RVT_TT_201020.v": "8804a647af1e2161c13fffcaef9ec50786494534872ec50adaae593967a3b459",
+      "asap7sc7p5t_OA_RVT_TT_201020.v": "d98d028cdc47061912c4dffe12af420b65d3ce3f89f728c5a03d9819967b77b4",
+      "asap7sc7p5t_SEQ_RVT_TT_220101.v": "6e63ff4b5587097a76bf395c6f2383035368d5c8d95dbf551ba324d3a9537fde",
+      "asap7sc7p5t_SIMPLE_RVT_TT_201020.v": "849946d9b648ef58f39a97027de5e7f24051f6ef4fded598dec861e3257ea4b6"
+    },
+    "netlist": "layout/records/2026-12-08-asap7-n8/npu_top_postroute.v",
+    "netlist_sha256": "a7ed2b69b8acb5197361731cad4d5522187c1921c87dc43aa925f943a2711d5e",
+    "request": "request.json",
+    "request_sha256": "503d327b90c717765da7fabf720614765ce81eb40f5f18ea8cda5521cfb72867",
+    "runner_sha256": "ac0a600773287b5aecda406dcfd401cc5f3bdcc50fb1d9beb8e98d7527063e39",
+    "sdf_record": "layout/records/2026-12-26-pf-sta-postroute-n8",
+    "sdf_stream_sha256": "c047fd71ac2451fca5e958152845a7ab63fa3716ee5628bca52684da7eb296f2",
+    "testbench_sha256": "7e76663bfb6e3b1e95e7883f1e26b95f8d2d97361e9d2ea9f0d192a9f61baeea"
+  },
+  "issue": 82,
+  "kind": "klt-functional-verification",
+  "memory_treatment": {
+    "model": "rtl/pdk/asap7-sim/npu_sram_bank.v (decision 0006: behavioural flop array, simulation-only)",
+    "modeled_timing": "synchronous, read data valid one clock after the address, zero delay, no specify block",
+    "sdf_entries_for_macros": 0,
+    "unannotated_memory_paths": "every path through the four npu_sram_bank instances: the route timed no macro arc (macros[].lib: null), so the SDF carries no IOPATH and no INTERCONNECT for a macro pin"
+  },
+  "outcome": "did_not_finish",
+  "peak_rss_kib": 493308,
+  "previous_attempt": "verification/records/20261226T152400Z-503d327b",
+  "schema": "verification-postroute-record/1",
+  "toplevel": "npu_top",
+  "utc": "2026-12-26T16:49:19+00:00",
+  "verdict": {
+    "error": "error.json",
+    "item_7": "unmet",
+    "klt_envelope": null,
+    "klt_exit_code": 1,
+    "note": "klt refused six conditional-only cell arcs before compilation (klayout-tools#9513). No simulator or test started.",
+    "tests_failed": 0,
+    "tests_not_started": 11,
+    "tests_passed": 0,
+    "tests_run": 0
+  },
+  "view": "post-route gate-level netlist, SS SDF requested",
+  "wall_seconds": 33.12
+}

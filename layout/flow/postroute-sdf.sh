@@ -50,9 +50,9 @@ fi
 VIEW="${PDK_ROOT}/asap7/asap7sc7p5t_28/views"
 LIB="${PDK_ROOT}/asap7/asap7sc7p5t_28/lib"
 
-WORK="${HERE}/postroute-sdf-work"
-rm -rf "${WORK}"
-mkdir -p "${WORK}"
+mkdir -p "${HERE}/postroute-sdf-work"
+WORK="$(mktemp -d "${HERE}/postroute-sdf-work/export.XXXXXXXX")"
+echo "postroute-sdf.sh: work directory ${WORK}"
 
 # 1. the routed DEF, its net routing removed (postroute-sdf.tcl says why)
 gunzip -c "${REC_IN}/npu_top.def.gz" > "${WORK}/npu_top.def"
@@ -99,7 +99,7 @@ export OPENROAD_SDF_LEF_TECH="${VIEW}/asap7_tech_1x.lef" \
        OPENROAD_POSTROUTE_WIRE_R_OHM_PER_UM="${WIRE_R}" \
        OPENROAD_POSTROUTE_WIRE_C_PF_PER_UM="${WIRE_C}"
 RC=0
-/usr/bin/time -v -o "${WORK}/time-v.txt" timeout --kill-after=60 "${FLOW_TIMEOUT_S:-1800}" \
+env time -v -o "${WORK}/time-v.txt" timeout --kill-after=60 "${FLOW_TIMEOUT_S:-1800}" \
   openroad -exit -no_init "${HERE}/postroute-sdf.tcl" > "${WORK}/openroad.log" 2>&1 || RC=$?
 END="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 if [[ "${RC}" -ne 0 || ! -s "${WORK}/npu_top_RVT_SS.sdf" ]]; then
@@ -108,13 +108,25 @@ if [[ "${RC}" -ne 0 || ! -s "${WORK}/npu_top_RVT_SS.sdf" ]]; then
 fi
 
 # 5. record
-mkdir -p "${OUT}"
-grep -v 'STA-1212' "${WORK}/openroad.log" > "${OUT}/openroad.log"
+mkdir "${OUT}"
+python3 -I - "${WORK}" "${OUT}" "${REPO}" "${PDK_ROOT}" <<'PY'
+from pathlib import Path
+import sys
+
+work, out, repo, pdk = map(Path, sys.argv[1:])
+for name in ("openroad.log", "time-v.txt"):
+    with (work / name).open() as src, (out / name).open("w") as dst:
+        for line in src:
+            if "STA-1212" in line:
+                continue
+            line = line.replace(str(pdk), "<PDK_ROOT>").replace(str(work), "<work>")
+            dst.write(line.replace(str(repo), "<checkout>"))
+PY
 gzip -n -9 -c "${WORK}/npu_top_RVT_SS.sdf" > "${OUT}/npu_top_RVT_SS.sdf.gz"
-cp "${WORK}/npu_top_ss.rpt" "${WORK}/time-v.txt" "${OUT}/"
+cp "${WORK}/npu_top_ss.rpt" "${OUT}/"
 {
   sha256sum "${REC_IN}/npu_top.def.gz" "${REC_IN}/npu_top_postroute.v" "${REC_IN}/request.json" \
-    layout/macros/npu_sram_bank.lef layout/flow/postroute-sdf.tcl layout/flow/strip-routed.py
+    layout/macros/npu_sram_bank.lef layout/flow/postroute-sdf.sh layout/flow/postroute-sdf.tcl layout/flow/strip-routed.py
   sha256sum "${VIEW}/asap7_tech_1x.lef" "${VIEW}/asap7sc7p5t_28_R.lef" "${LIB}"/*_RVT_SS_*.lib \
     | sed "s#  ${PDK_ROOT}/#  <PDK_ROOT>/#"
   echo "sha256 (merged, not committed)  $(sha256sum "${WORK}/asap7sc7p5t_RVT_SS.lib" | cut -d' ' -f1)  asap7sc7p5t_RVT_SS.lib"
@@ -122,7 +134,7 @@ cp "${WORK}/npu_top_ss.rpt" "${WORK}/time-v.txt" "${OUT}/"
   sha256sum "${OUT}/npu_top_RVT_SS.sdf.gz" | sed "s#  ${OUT}/#  #"
 } > "${OUT}/inputs.sha256"
 {
-  echo "openroad: $(openroad -version 2>&1 | head -1)"
+  echo "openroad: $(openroad -version 2>&1 | sed -n '1s/[[:space:]]*$//p')"
   echo "pdk: The-OpenROAD-Project/asap7sc7p5t_28 @ f970bd3c3292b79ae4d022a3ec80533534614066 (rtl/synth/make-pdk-root.sh pin)"
   echo "liberty corner: RVT_SS, asap7sc7p5t_28_RVT_SS (0.63 V / 100 C), five normalised files merged into one library"
   echo "openroad_threads: ${OPENROAD_THREADS:-2}"
@@ -165,6 +177,7 @@ meta = {
     "inputs": {
         "clock_period_ns": float(period),
         "wire_rc": {"resistance_ohm_per_um": float(wire_r), "capacitance_pf_per_um": float(wire_c)},
+        "wire_rc_command_units": {"resistance": "kohm/um", "capacitance": "pF/um"},
         "liberty_corner": "RVT_SS",
         "parasitics": "OpenROAD global-route estimate (flow/postroute-sdf.tcl)",
         "macro_liberty": None,

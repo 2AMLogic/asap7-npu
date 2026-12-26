@@ -1,0 +1,9 @@
+3e969ea75a69f3bff899151b4e1f7d60fdd321f3f1db9700b09d9a15c080d492  sta-request.json
+3811c99453a60853cb8e04c035d1127c34c0cc79dc9861fad35fd58a9c8ecb3f  ../../../layout/flow/sta-postroute-request.json
+a251d2b9c67c87efffc97bbbe7937c0b9abad68a7ebe235243e3716545aacf3e  ../../../layout/flow/sta-postroute-rcx.tcl
+e976057143f5c2c20b5b4f7d4262e42b2e1d057d2be9b420cd0432b1f36384cc  ../../../layout/macros/npu_sram_bank.lef
+4e81299b0fc325f0344c696aa13cec5daf407e5269887526fa1ce806e55496e1  ../../../layout/macros/npu_sram_bank_ss.lib
+88fd1aea053ace853fe09b59eda11b7c4e32804c47d784e5041b85800fd8fe05  ../../../layout/macros/npu_sram_bank_tt.lib
+6cf496a09aaf7b097dd4b077a4e78ab8ddea800a71d19bd9444c3af8457e9d3c  ../../../layout/macros/npu_sram_bank_ff.lib
+5a60d5592403033baf2d89e0c2d4016d4da9f36efb5beb88f7029c9400e9cb87  ../../../layout/records/2026-12-08-asap7-n8/npu_top.def.gz
+ec783d565f0c770890e83c698d34d9edf00ee472269ad954fd5380cf7724330c  ../../../rtl/synth/records/2026-10-27-asap7-n8/npu_top_synth.v

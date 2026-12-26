@@ -1,0 +1,40 @@
+{
+  "schema": "klt.functional_verification.request/1",
+  "engine": "icarus",
+  "sources": [
+    "rtl/common/npu_top.v",
+    "rtl/common/npu_host.v",
+    "rtl/common/npu_ctrl.v",
+    "rtl/common/npu_banks.v",
+    "rtl/common/npu_array.v",
+    "rtl/common/npu_pe.v",
+    "rtl/common/npu_requant.v",
+    "rtl/pdk/asap7-sim/npu_sram_bank.v"
+  ],
+  "hdl_toplevel": "npu_top",
+  "testbench": {
+    "module": "test_bitexact",
+    "search_path": "verification/tests",
+    "testcase": null
+  },
+  "parameters": {
+    "ARRAY_N": 8
+  },
+  "options": {
+    "coverage": false,
+    "timescale": ["1ns", "1ps"],
+    "build_args": ["-g2012"],
+    "trace": false
+  },
+  "env": {
+    "ARRAY_N": "8",
+    "NPU_SEED": "1041897654",
+    "NPU_RESULTS_FILE": "npu_results.json"
+  },
+  "requires_tools": [
+    {
+      "name": "iverilog",
+      "version": "13.0"
+    }
+  ]
+}

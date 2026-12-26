@@ -27,25 +27,53 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
 cd "${REPO}"
 
-KLT="${KLT:-uvx --from klayout-tools[functional-verification] @ git+https://github.com/2AMLogic/klayout-tools@ce6583fe1e8ffc01c8e47731a19f5e8abc217f15 klt}"
-SDF_RECORD="${SDF_RECORD:-layout/records/2026-12-26-sta-postroute-n8}"
+if [[ -n "${KLT:-}" ]]; then
+  read -r -a klt_cmd <<< "${KLT}"
+else
+  pin="$(sed -nE 's#.*klayout-tools@([a-f0-9]{40})".*#\1#p' .github/workflows/signoff.yml)"
+  [[ "${pin}" =~ ^[a-f0-9]{40}$ ]] || { echo "Expected one klt pin in signoff.yml" >&2; exit 1; }
+  klt_cmd=(uvx --from "klayout-tools[functional-verification] @ git+https://github.com/2AMLogic/klayout-tools@${pin}" klt)
+fi
+SDF_RECORD="${SDF_RECORD:-layout/records/2026-12-26-pf-sta-postroute-n8}"
 export NPU_SEED="${NPU_SEED:-1041897654}"
 export ARRAY_N="${ARRAY_N:-8}"
 
 mkdir -p "${HERE}/work"
-gunzip -c "${SDF_RECORD}/npu_top_RVT_SS.sdf.gz" > "${HERE}/work/npu_top_RVT_SS.sdf"
-echo "sdf stream sha256 $(sha256sum "${HERE}/work/npu_top_RVT_SS.sdf" | cut -d' ' -f1)"
-echo "netlist sha256   $(sha256sum layout/records/2026-12-08-asap7-n8/npu_top_postroute.v | cut -d' ' -f1)"
-
 REQ="${HERE}/functional-verification-request.json"
 if [[ -n "${TESTCASE:-}" ]]; then
-  # beside the committed request, so its relative paths still resolve
+  # Keep the probe beside the committed request so its relative paths resolve.
   REQ="${HERE}/functional-verification-request.${TESTCASE}.json"
-  python3 -I - "${HERE}/functional-verification-request.json" "${REQ}" "${TESTCASE}" <<'PY'
-import json, sys
-r = json.load(open(sys.argv[1]))
-r["testbench"]["testcase"] = sys.argv[2]
-json.dump(r, open(sys.argv[2], "w"), indent=2)
-PY
 fi
-exec ${KLT} functional-verification "${REQ}" --format json
+python3 -I - "${SDF_RECORD}" "${HERE}/functional-verification-request.json" "${REQ}" "${TESTCASE:-}" <<'PY'
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import sys
+
+record, request, output = map(Path, sys.argv[1:4])
+run = json.loads((record / "run.json").read_text())
+fv = json.loads(request.read_text())
+netlist = (request.parent / fv["sources"][0]).resolve()
+sdf = run["sdf"]
+archive = record / sdf["file"]
+stream = request.parent / fv["options"]["sdf"]["file"]
+
+def check(path, expected):
+    with path.open("rb") as source:
+        actual = hashlib.file_digest(source, "sha256").hexdigest()
+    if actual != expected:
+        sys.exit(f"SHA-256 mismatch: {path}")
+    print(f"{actual}  {path}", file=sys.stderr)
+
+check(netlist, run["route_record_sha256"][str(netlist.relative_to(Path.cwd()))])
+check(archive, sdf["sha256_gz"])
+with gzip.open(archive, "rb") as source, stream.open("wb") as dest:
+    shutil.copyfileobj(source, dest)
+check(stream, sdf["sha256_stream"])
+if sys.argv[4]:
+    fv["testbench"]["testcase"] = sys.argv[4]
+    output.write_text(json.dumps(fv, indent=2))
+PY
+exec "${klt_cmd[@]}" functional-verification "${REQ}" --format json
