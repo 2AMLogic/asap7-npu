@@ -1,0 +1,33 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+[INFO ODB-0227] LEF file: /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-pdkroot/asap7/asap7sc7p5t_28/views/asap7_tech_1x.lef, created 24 layers, 9 vias
+[INFO ODB-0227] LEF file: /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-pdkroot/asap7/asap7sc7p5t_28/views/asap7sc7p5t_28_R.lef, created 212 library cells
+[INFO ODB-0227] LEF file: /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-81/layout/flow/sta-postroute-work/sta-postroute/sta-inputs/npu_sram_bank.lef, created 1 library cells
+[INFO ODB-0127] Reading DEF file: /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-81/layout/flow/sta-postroute-work/sta-postroute/sta-inputs/npu_top.def
+[INFO ODB-0128] Design: npu_top
+[INFO ODB-0094] 		Created 100000 Insts
+[INFO ODB-0094] 		Created 200000 Insts
+[INFO ODB-0094] 		Created 300000 Insts
+[INFO ODB-0094] 		Created 400000 Insts
+[INFO ODB-0094] 		Created 500000 Insts
+[INFO ODB-0094] 		Created 600000 Insts
+[INFO ODB-0130]     Created 94 pins.
+[INFO ODB-0131]     Created 660539 components and 1586516 component-terminals.
+[INFO ODB-0132]     Created 2 special nets and 1321078 connections.
+[INFO ODB-0133]     Created 80291 nets and 264733 connections.
+[INFO ODB-0134] Finished DEF file: /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-81/layout/flow/sta-postroute-work/sta-postroute/sta-inputs/npu_top.def
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903476, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903509, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903542, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903575, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903608, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903641, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903674, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 905068, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 905101, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 905134, timing group from output port.
+===KLT_STA_PORT_CHECK_BEGIN===
+===KLT_STA_PORT_CHECK_END===

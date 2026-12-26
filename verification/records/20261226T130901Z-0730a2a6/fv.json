@@ -1,0 +1,177 @@
+{
+  "schema_version": 4,
+  "engine": "icarus",
+  "hdl_toplevel": "npu_top",
+  "testbench": "test_bitexact",
+  "status": "pass",
+  "test_count": 11,
+  "passed_count": 11,
+  "failed_count": 0,
+  "skipped_count": 0,
+  "tests": [
+    {
+      "name": "test_workload_mm_smoke",
+      "status": "passed",
+      "sim_time_ns": 6895.0,
+      "real_time_s": 0.147
+    },
+    {
+      "name": "test_workload_mm_fc",
+      "status": "passed",
+      "sim_time_ns": 960705.0,
+      "real_time_s": 17.464
+    },
+    {
+      "name": "test_workload_conv_3x3_a",
+      "status": "passed",
+      "sim_time_ns": 1061825.0,
+      "real_time_s": 19.319
+    },
+    {
+      "name": "test_workload_conv_3x3_edge",
+      "status": "passed",
+      "sim_time_ns": 347435.0,
+      "real_time_s": 5.933
+    },
+    {
+      "name": "test_requant_edges",
+      "status": "passed",
+      "sim_time_ns": 34525.0,
+      "real_time_s": 0.566
+    },
+    {
+      "name": "test_k_extremes",
+      "status": "passed",
+      "sim_time_ns": 149285.0,
+      "real_time_s": 2.533
+    },
+    {
+      "name": "test_back_to_back",
+      "status": "passed",
+      "sim_time_ns": 4805.0,
+      "real_time_s": 0.073
+    },
+    {
+      "name": "test_reset_mid_run",
+      "status": "passed",
+      "sim_time_ns": 12555.0,
+      "real_time_s": 0.197
+    },
+    {
+      "name": "test_errors_write_nothing",
+      "status": "passed",
+      "sim_time_ns": 177185.0,
+      "real_time_s": 2.738
+    },
+    {
+      "name": "test_constrained_random",
+      "status": "passed",
+      "sim_time_ns": 58045.0,
+      "real_time_s": 0.946
+    },
+    {
+      "name": "test_bank_window_does_not_alias_bias",
+      "status": "passed",
+      "sim_time_ns": 825.0,
+      "real_time_s": 0.015
+    }
+  ],
+  "coverage": null,
+  "trace": null,
+  "environment": {
+    "engine": "icarus",
+    "engine_version": "13.0",
+    "tools": [
+      {
+        "name": "iverilog",
+        "path": "/home/ubuntu/.local/bin/iverilog",
+        "version": "Icarus Verilog version 13.0 (stable) (v13_0)",
+        "sha256": "03c9f9a6311542873c9ecfa9a811a8b294552009a90983025ec5c5801d8bc119"
+      }
+    ],
+    "cocotb_version": "2.1.0",
+    "results_xml": {
+      "path": ".klt/functional-verification/results_icarus.xml",
+      "scope": "repo",
+      "sha256": "sha256:5ca5ddcf1a222fcf4b3948a919e79c29be0a8e3851597ad12d4c71b97bb35f52"
+    },
+    "test_log": {
+      "path": ".klt/functional-verification/test_icarus.log",
+      "scope": "repo",
+      "sha256": "sha256:58bf57495e6557a472d1ad42eb1ffe25b7b18479079c3cba401cccce4d41e305"
+    },
+    "build_log": {
+      "path": ".klt/functional-verification/build_icarus.log",
+      "scope": "repo",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "random_seed": 1798290685,
+    "source_defines": [],
+    "env": {
+      "ARRAY_N": "8",
+      "NPU_SEED": "1041897654",
+      "NPU_RESULTS_FILE": "npu_results.json"
+    },
+    "parameters": {
+      "ARRAY_N": 8
+    },
+    "plusargs": [],
+    "initial_state": null,
+    "sdf": null,
+    "sources": [
+      {
+        "path": "rtl/common/npu_top.v",
+        "scope": "repo",
+        "sha256": "a34f636ad59911bd1f54e5ca449118aa215f732cff1f4ec8c295cc39ebf00841"
+      },
+      {
+        "path": "rtl/common/npu_host.v",
+        "scope": "repo",
+        "sha256": "ae5cf6522a91c1b4ec650e708570a6a1eaae083a9fdf06048856cec0f69cf24e"
+      },
+      {
+        "path": "rtl/common/npu_ctrl.v",
+        "scope": "repo",
+        "sha256": "27f7b5b92edc1c3be95c7d00e377270edc42776cb9db7852d88404bd7b984c6d"
+      },
+      {
+        "path": "rtl/common/npu_banks.v",
+        "scope": "repo",
+        "sha256": "aabd40e1c4974db5fc1adddedbd8710af6c78bc17119af0f690ce42a845bf864"
+      },
+      {
+        "path": "rtl/common/npu_array.v",
+        "scope": "repo",
+        "sha256": "15c92e6fe78c8b80a59089cd2f9273207e7ee30d85461af3751ccf641875ce20"
+      },
+      {
+        "path": "rtl/common/npu_pe.v",
+        "scope": "repo",
+        "sha256": "1ea252c7c3060d5b2e5fecb41b5f668afc4f09982065e45e8832551276551bf5"
+      },
+      {
+        "path": "rtl/common/npu_requant.v",
+        "scope": "repo",
+        "sha256": "e0b0b881ce2961e6c1b53f7c59313bd25ffbd9f51b107955a0a8488a8ad393be"
+      },
+      {
+        "path": "rtl/pdk/asap7-sim/npu_sram_bank.v",
+        "scope": "repo",
+        "sha256": "0c9f17c39e3c562acdc3512f9de2710a79d9e46942bdfa2b804134842813533b"
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.10.12",
+    "klt_git_commit": "90e4f507240470a13a6659009ea7a649153c6a65",
+    "klt_reinstall_spec": "klayout-tools==0.10.12",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "role": "source",
+      "content_hash": "sha256:c5ce506d3a22c1ca6b4e4c01152559325163d370bec7996049b866381d2abcc8"
+    },
+    "request_sha256": "7d0351be6b3dd12409ba84e323f22df42f49aea4df4c07c1bd0ff7f0d42aadb8"
+  }
+}

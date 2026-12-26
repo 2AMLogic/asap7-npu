@@ -1,0 +1,104 @@
+{
+  "baseline_record": "verification/records/20261225T150604Z-11151c2a",
+  "baseline_same_results": true,
+  "baseline_same_sources": true,
+  "basis": "simulated",
+  "cocotb": "2.1.0",
+  "failures": 0,
+  "id": "0730a2a6",
+  "iverilog_sha256": "03c9f9a6311542873c9ecfa9a811a8b294552009a90983025ec5c5801d8bc119",
+  "klt": "klt 0.10.12",
+  "klt_git_commit": "90e4f507240470a13a6659009ea7a649153c6a65",
+  "klt_reinstall_spec": "klayout-tools==0.10.12",
+  "parameters": {
+    "ARRAY_N": 8
+  },
+  "passed": true,
+  "record": "20261226T130901Z-0730a2a6",
+  "report": "fv.json",
+  "report_sha256": "de946c2f346c8b68c7bd2bf7432a48ac10d711e364f550e7f1dd49a867882114",
+  "request": "fv-request.json",
+  "request_sha256": "7d0351be6b3dd12409ba84e323f22df42f49aea4df4c07c1bd0ff7f0d42aadb8",
+  "results": {
+    "random": {
+      "basis": "simulated",
+      "gemms": 8,
+      "mismatches": 0,
+      "seed": 1041897654
+    },
+    "seed": 1041897654,
+    "workload:conv-3x3-a": {
+      "K": 144,
+      "M": 256,
+      "N": 32,
+      "array_n": 8,
+      "basis": "simulated",
+      "mismatches": 0,
+      "perf_cycles": 22912,
+      "u_array": 0.8044692737430168
+    },
+    "workload:conv-3x3-edge": {
+      "K": 72,
+      "M": 196,
+      "N": 20,
+      "array_n": 8,
+      "basis": "simulated",
+      "mismatches": 0,
+      "perf_cycles": 8025,
+      "u_array": 0.5495327102803739
+    },
+    "workload:mm-fc": {
+      "K": 256,
+      "M": 64,
+      "N": 64,
+      "array_n": 8,
+      "basis": "simulated",
+      "mismatches": 0,
+      "perf_cycles": 18624,
+      "u_array": 0.8797250859106529
+    },
+    "workload:mm-smoke": {
+      "K": 64,
+      "M": 8,
+      "N": 8,
+      "array_n": 8,
+      "basis": "simulated",
+      "mismatches": 0,
+      "perf_cycles": 99,
+      "u_array": 0.6464646464646465
+    }
+  },
+  "rtl_commit": "31c2756b69e5e065611b9682ab2e821fa9b79438",
+  "rtl_digest": "sha256:c5ce506d3a22c1ca6b4e4c01152559325163d370bec7996049b866381d2abcc8",
+  "schema": "klt-functional-verification-record/1",
+  "seed": 1041897654,
+  "simulator": "Icarus Verilog version 13.0 (stable) (v13_0)",
+  "skipped": 0,
+  "sources": [
+    "rtl/common/npu_top.v",
+    "rtl/common/npu_host.v",
+    "rtl/common/npu_ctrl.v",
+    "rtl/common/npu_banks.v",
+    "rtl/common/npu_array.v",
+    "rtl/common/npu_pe.v",
+    "rtl/common/npu_requant.v",
+    "rtl/pdk/asap7-sim/npu_sram_bank.v"
+  ],
+  "test_module": "test_bitexact",
+  "test_names": [
+    "test_workload_mm_smoke",
+    "test_workload_mm_fc",
+    "test_workload_conv_3x3_a",
+    "test_workload_conv_3x3_edge",
+    "test_requant_edges",
+    "test_k_extremes",
+    "test_back_to_back",
+    "test_reset_mid_run",
+    "test_errors_write_nothing",
+    "test_constrained_random",
+    "test_bank_window_does_not_alias_bias"
+  ],
+  "tests": 11,
+  "toplevel": "npu_top",
+  "utc": "2026-12-26T13:09:01Z"
+}

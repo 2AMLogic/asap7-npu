@@ -10,7 +10,7 @@ recorded as a result in its own right, including runs that do not finish.
 Nothing here is fabricated; every figure is a tool result against a predictive
 model, and timing is "predicted".
 
-Status as of 2026-12-21, `main` @ `d5a38e3`.
+Status as of 2026-12-26, `main` @ `31c2756`.
 
 The graded state of record is
 [`manifests/asap7-npu.signoff.json`](manifests/asap7-npu.signoff.json), which CI
@@ -26,8 +26,8 @@ accepts `ARRAY_N` 4 and 8 only, and the origin deferred 16 and keeps 32 outside
 its spec ([`spec/npu.md`](spec/npu.md), Open questions).
 
 T1 checklist as graded by the `klt` pin in
-[`.github/workflows/signoff.yml`](.github/workflows/signoff.yml) (`ce6583fe`,
-0.8.1.dev70): 3 met, 1 not applicable, 7 unmet of 11.
+[`.github/workflows/signoff.yml`](.github/workflows/signoff.yml) (`90e4f507`,
+v0.10.12): 3 met, 1 not applicable, 7 unmet of 11.
 
 | Item | State | Evidence or owner |
 |---|---|---|
@@ -35,11 +35,11 @@ T1 checklist as graded by the `klt` pin in
 | 2 Layout | met | `manifests/attestations/item-2.json`, bound to `layout/records/2026-12-08-asap7-n8/npu_top.gds.gz` (#23, PR #106); to be refreshed by #105 |
 | 3 DRC clean | unmet | #24, waits on #105 |
 | 4 LVS clean | unmet | #25, waits on #105 |
-| 5 Full corner verification | unmet | #81, needs the routed design and item 9 |
+| 5 Full corner verification | unmet (partial: `partial_coverage`, functional half cited and verified, `sta` missing) | `verification/records/20261226T130901Z-0730a2a6/fv.json` (11 of 11 bit-exact tests); the timing half is open in #81: the SPEF-annotated `klt sta` does not finish (klayout-tools #11351) and the no-SPEF fallback fails at 2.0 ns (`layout/records/2026-12-26-sta-postroute-*`) |
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
-| 7 Post-layout verification | unmet | #82, needs the routed design and item 9 |
+| 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the merged suite on the routed netlist |
 | 8 Characterization report | unmet | #83, needs items 3, 4, 5 and 7 |
-| 9 Testbenches shipped | unmet | #16, PR #18 open and held (see below) |
+| 9 Testbenches shipped | unmet | #16 closed with PR #18. The harness is shipped and the item 9 attestation is outstanding. |
 | 10 Repo hygiene | met | `manifests/attestations/item-10.json` |
 | 11 Power delivery | unmet | #26, needs item 4 |
 
@@ -60,11 +60,14 @@ Landed since the previous snapshot (`af4b608`, 2026-11-14):
 - **A LEF/DEF layer map** is committed (`layout/flow/asap7.map`, PR #109), and
   the batch route is pinned to a `klt` that names post-route errors (PR #114)
   and passes the thread count once (PR #115).
+- **The stamped verification harness shipped** in PR #18 on 2026-12-25
+  (merge `f0fee90`). The n8 baseline passed all 11 tests with the
+  simulation-only bank described in proposed decision 0006.
+  [Runner record](verification/records/20261225T150604Z-11151c2a/record.json)
+  · [Memory seam](spec/decisions/0006-simulation-memory-seam.md)
 
-Not on `main`: any DRC, LVS or ERC run (`layout/tool-scaling/` does not exist
-yet; [`spec/tool-scaling-record.md`](spec/tool-scaling-record.md) is still a
-proposed format with no record), and the verification harness
-(`verification/` holds a placeholder README).
+The first DRC, LVS and ERC runs are still pending. The proposed
+[tool-scaling record format](spec/tool-scaling-record.md) has no record yet.
 
 **The limit of the committed stream.** The attested GDS was written with no
 layer map (`layer_map.resolution: none` in its `report.json`), so routing
@@ -102,10 +105,8 @@ between item 2 and items 3 and 4.
   recorded the same way. Together with item 3 this answers the spec's open
   question on whether the abstract memory views pass DRC and LVS as black
   boxes.
-- **Item 9, testbenches** (#16, PR #18). Done when the stamped harness from
-  `sky130-npu` runs from a fresh clone, every stamped file matches its
-  `reuse.lock.json` hash, and the `verification` workflow is green. Held for
-  a ruling: see Blocked.
+- **Item 9, testbenches.** Attest the shipped harness and cite the envelope
+  in the manifest. Its separate item 9 evidence entry is still missing.
 
 ## Later
 
@@ -113,9 +114,16 @@ between item 2 and items 3 and 4.
   the routed block, cited with the P&R `power` block and item 4's
   `power_connectivity`.
 - **Item 5, corner verification** (#81) and **item 7, post-layout
-  verification** (#82), after the routed design and item 9: multi-corner
-  `klt sta` plus the bit-exact suite, then the suite SDF-annotated on the
-  post-route netlist.
+  verification** (#82): item 5's functional half is cited (the stamped
+  bit-exact suite as a `klt functional-verification` report, 11 of 11). Its
+  timing half is open: the SPEF for the routed 8 x 8 DEF is derived and
+  committed (OpenRCX, reproducible), but `klt sta` with it does not finish
+  (klayout-tools #11351), and without it the design fails at the 2.0 ns
+  fallback (SS setup -0.63 ns; hold on the input-to-bank-macro boundary at
+  every corner under a propagated clock with 0 ns input delay). Annotated
+  closure at 1.0 ns and 2.0 ns is unknown. Evaluate extracted setup and
+  hold before choosing timing fixes. For item 7, run the suite with SS SDF
+  annotation on the post-route netlist (#82).
 - **Item 8, characterization report** (#83). Write a verdict for each spec row
   from its cited evidence. Report predicted Fmax, area and power for each
   corner. List the report and its evidence in the item 8 inventory, then run
@@ -136,18 +144,9 @@ between item 2 and items 3 and 4.
   their DRC and LVS records, and item 11 needs item 4's power-connectivity
   result. The ratified size for this work is 8 x 8, including in #24 and
   #26, whose issue bodies still cite the 32 x 32 draft.
-- **PR #18 (item 9) is held for an operator ruling** (`loom:operator` since
-  2026-11-01). The stamped bit-exact suite cannot pass here because
-  `rtl/pdk/asap7/npu_sram_bank.v` is a black box with no behaviour, so every
-  bank read is X (10 of 11 tests fail). The ranked options are on the PR: a
-  simulation-only behavioural seam authored here with a decision record, a
-  fix at the origin, or a recorded waiver. The PR also conflicts with `main`
-  and needs a re-stamp after the ruling. Items 5 and 7 already have the
-  routed design from #23, and #80 supplied item 5's timing inputs. Both
-  still need the harness from #16.
-
-No issue is dispatchable today: no open issue carries `loom:issue`, and
-everything on the critical path is parked on one of the two holds above.
+- **#81 waits on annotated STA.** The first SPEF-annotated corner timed
+  out. Retry the annotated run after the name-correlation fix in
+  klayout-tools #11351.
 
 ## Not planned
 
@@ -160,18 +159,14 @@ everything on the critical path is parked on one of the two holds above.
 
 ## Open direction questions
 
-1. Which memory treatment does item 9 use: a simulation-only behavioural bank
-   authored in this repo (with a decision record), a fix at the origin, or a
-   recorded waiver? PR #18 has waited on this since 2026-11-01, and items 5
-   and 7 inherit the answer.
-2. If a mapped route still does not finish, may items 3 and 4 run on the
+1. If a mapped route still does not finish, may items 3 and 4 run on the
    committed unmapped stream and be recorded as scale measurements only
    (runtime and peak memory, no `clean` or `match` claim), or do they wait
    for #105 regardless?
-3. `spec/npu.md` asks at what array size a flat DRC run stops finishing.
+2. `spec/npu.md` asks at what array size a flat DRC run stops finishing.
    The origin implements 4 x 4 and 8 x 8. Its largest size, 8 x 8, is the
    only one ratified for this port. Is the canary complete at T1 on 8 x 8,
    or does it stay open until the origin offers a larger size?
-4. Are decisions 0001 to 0004 to be ratified, and by which path? They are
+3. Are decisions 0001 to 0004 to be ratified, and by which path? They are
    still `proposed`, 0005 does not cover them, and 0003 and 0002 are what
    items 3 and 4 rest on.
