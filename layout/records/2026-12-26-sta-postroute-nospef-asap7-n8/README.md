@@ -9,16 +9,16 @@ verified against that record's `artifact_sha256`), the three spec corners
 (`RVT_SS`, `RVT_TT`, `RVT_FF`), a propagated clock, the placeholder macro
 Liberty views, and **no SPEF** (`spef_path: null`, `spef_annotation: null`,
 `power_basis.parasitics: estimate_only`): wire parasitics are what OpenSTA
-derives from the LEF and DEF alone, so every number here is optimistic
-relative to an annotated run.
+estimates from the LEF and DEF alone. Extracted parasitics can change data
+delay and the relative arrival times of the launch and capture clocks.
+Additional data delay can improve hold slack.
 
 **Why it exists.** The SPEF-annotated run of the same request
 (`../2026-12-26-sta-postroute-asap7-n8`) does not finish: `klt sta`'s own
 pre-`read_spef` name-correlation evidence loop is quadratic in the number of
 SPEF nets (klayout-tools #11351). This run has no such loop and finished in
-188 s for all three corners, so it is the routed design's only three-corner
-result today. It is the fallback bound, recorded so the failing corners and
-paths are on record while the annotated run stays open (issue #81).
+188 s for all three corners. Its failing corners and paths are recorded below.
+Issue #81 remains open for SPEF-annotated timing.
 
 ## Results (all three corners `timing_status: "constrained"`,
 `constraint_completeness: "complete"`, `clock_mode: "propagated"`, period
@@ -37,12 +37,14 @@ all three corners** on the same boundary path,
 -0.177 ns): an input with a 0.0 ns input delay through one OAI and one
 inverter (0.082 ns of data path at SS) into a bank-macro address pin, against
 a clock that the propagated tree delivers 0.22 to 0.48 ns late at the macro.
-That is the flow's stated input (`input_delay_ns: 0`) meeting a propagated
-clock: a boundary-condition result to resolve in closure work (an input
-delay or hold buffering on the bank inputs), not a wire-parasitics one.
+The input delay and propagated clock arrival explain the hold check in
+this run. An annotated run is needed to evaluate the same boundary path
+with extracted delays.
 
-The spec's 1.0 ns target is not evaluated by a separate run: SS fails at
-2.0 ns with optimistic parasitics, so 1.0 ns cannot close.
+The observed SS register-to-register setup violation at 2.0 ns also rules
+out 1.0 ns **under the same no-SPEF model and other constraints**. A
+separate 1.0 ns run was not performed. SPEF-annotated setup and hold
+closure at both 2.0 ns and 1.0 ns remain unknown.
 
 **Macro-arc treatment.** The four `npu_sram_bank` instances are timed, not
 blackboxed (`blackboxed_cells: []`), with the placeholder Liberty views
@@ -68,7 +70,10 @@ at 2.0 ns without `spef`), `sta.json` (the `klt sta` response, verbatim),
 `openroad-logs/` (the three per-corner engine transcripts klt retained),
 `inputs.sha256`, `tool-versions.txt` (klt 0.10.12 `90e4f507`, OpenROAD
 `26Q3-1510-g6cb3f2b704`, the normalised PDK Liberty and LEF hashes, the
-decompressed DEF's sha256), `time-v.txt`, `run.json`.
+decompressed DEF's sha256), `time-v.txt`, `run.json`. The runner that
+wrote this archive printed the ORFS digest and RCX rules hash
+unconditionally. This run skipped RCX. The OpenROAD version was queried
+on the host and its engine image identity was unverified.
 
 Wall time 188.05 s for the whole request; host-side klt peak RSS 307,200 KiB
 (the engine runs in the `openroad` wrapper's container and is not in that

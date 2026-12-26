@@ -20,10 +20,12 @@ the SPEF derived here.
 (`extract_parasitics`, OpenRCX) on the DEF and the LEF views alone: the
 PDK root's tech and cell LEF and the macro's abstract LEF, no GDS and no
 DEF-to-GDS merge, so it does not need a layer-mapped stream. The rules file
-is ORFS's `rcx_patterns.rules` for ASAP7, taken out of the OpenROAD image
-the `openroad` on PATH runs (`openroad/orfs@sha256:bb7f3169...`, the same
-digest the host wrapper pins) and checked against
+is ORFS's `rcx_patterns.rules` for ASAP7. Docker read it from
+`openroad/orfs@sha256:bb7f3169…` and the runner verified its SHA-256 as
 `32a117e5e866d3de1406e8f18d65b6f1857781f156638941a4769e25ef5252cc`.
+The extraction engine came from `openroad` on PATH. Its recorded version
+is `26Q3-1510-g6cb3f2b704`. The archive's `openroad-image` field was
+printed from the rules-image constant. Engine image identity is unverified.
 
 Two passes (`spef-derivation/`): 24.4 s and 23.0 s wall each, one
 interconnect corner (the rules file's defaults, `MinMax0`), 80,291 nets
