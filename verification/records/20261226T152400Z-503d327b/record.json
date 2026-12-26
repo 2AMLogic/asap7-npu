@@ -1,0 +1,126 @@
+{
+  "basis": "simulated against a predicted timing model (ASAP7); not a measurement",
+  "environment": {
+    "build_log": "build_icarus.log",
+    "build_seconds": 120,
+    "cocotb": "2.1.0 (klt's pinned extra; the stamped suite's requirements.txt pins 2.0.1)",
+    "env": {
+      "ARRAY_N": "8",
+      "NPU_SEED": "1041897654"
+    },
+    "icarus": "Icarus Verilog version 13.0 (stable) (v13_0)",
+    "klt": "0.8.1.dev70+gce6583fe1e8f (uvx, extra functional-verification; the .github/workflows/signoff.yml pin)",
+    "paths_scrubbed": "absolute checkout, uv cache and uv python paths replaced by <checkout>, <uv-cache>, <uv-python>; klt has no portable-path option for this verb",
+    "python": "3.13.8 (uvx)",
+    "random_seed": 1041897654,
+    "sdf": {
+      "annotated": null,
+      "annotated_note": "not established: klt reported no environment.sdf block. 24 of 184548 INTERCONNECT entries failed to annotate; every IOPATH that annotated did so without an SDF diagnostic.",
+      "committed_stream_sha256": "d322d584d760698771fade278c1656d5969e3612895ef7fa7d639fea91ba0f93",
+      "diagnostics": {
+        "SDF ERROR": 24,
+        "SDF WARNING": 0,
+        "classes": [
+          {
+            "count": 24,
+            "shape": "zero-delay INTERCONNECT (0.000:0.000:0.000) from NOR2xp33 / DFFHQNx1 outputs onto MAJI / AOI / DFF inputs (lines 159522..175503 of klt_sdf_safe.sdf)",
+            "text": "Could not find intermodpath!"
+          }
+        ]
+      },
+      "difference_from_committed": "(DATE ...) header line only",
+      "dropped": "unknown (no klt envelope); the annotated copies klt_sdf_safe.sdf / klt_sdf_deferred_bus_ports.sdf / klt_sdf_bus_port_source_dropped.sdf were written",
+      "file": "work/npu_top_RVT_SS.sdf (gunzipped from layout/records/2026-12-26-sta-postroute-n8/npu_top_RVT_SS.sdf.gz)",
+      "library_corner": "RVT_SS (asap7sc7p5t_28_RVT_SS, 0.63 V / 100 C)",
+      "sha256_stream_consumed": "1eab14ac5f249edbcd677639c021563788089509289cfb45c3279a22cad13e25",
+      "timingcheck": "4,585 TIMINGCHECK sections: Icarus implements no SDF timing check, so setup/hold/width are not checked in this run",
+      "triplet_member": "max"
+    },
+    "seed": 1041897654,
+    "test_log": "test_icarus.log"
+  },
+  "expected_tests": [
+    "test_workload_mm_smoke",
+    "test_workload_mm_fc",
+    "test_workload_conv_3x3_a",
+    "test_workload_conv_3x3_edge",
+    "test_requant_edges",
+    "test_k_extremes",
+    "test_back_to_back",
+    "test_reset_mid_run",
+    "test_errors_write_nothing",
+    "test_constrained_random",
+    "test_bank_window_does_not_alias_bias"
+  ],
+  "files": {
+    "build_icarus.log": "6ef9e3ba7cea405a8bfd038377f590ba2488b8f36a7facd82d6e621887d8a99a",
+    "klt_sdf_annotate.v": "65b310d15d5ef28b813b2bea7f09e6c59b11eabd2a26e05d5417dffeb508a121",
+    "klt_sdf_dut_wrapper.v": "3c73e1548c9b7a89e602604958097c1454c56a506a18e9846000ae86968ef008",
+    "request.json": "503d327b90c717765da7fabf720614765ce81eb40f5f18ea8cda5521cfb72867",
+    "test_icarus.log": "4131ddb36c4d4c52b2b5dc7aa3168ff40d36b2044d30b75f3e6640fcafa18bea"
+  },
+  "id": "503d327b",
+  "inputs": {
+    "bank_model_sha256": "0c9f17c39e3c562acdc3512f9de2710a79d9e46942bdfa2b804134842813533b",
+    "bench_sha256": "05b060840692ff10d1566a40c4ad5451b125e4539eb2dc63e0d47d9b76ca0204",
+    "cell_models": {
+      "asap7sc7p5t_AO_RVT_TT_201020.v": "fdaceb42503410b3d329b54443c4957bc4a6cafb2f84743c53a10c2055e87515",
+      "asap7sc7p5t_INVBUF_RVT_TT_201020.v": "8804a647af1e2161c13fffcaef9ec50786494534872ec50adaae593967a3b459",
+      "asap7sc7p5t_OA_RVT_TT_201020.v": "d98d028cdc47061912c4dffe12af420b65d3ce3f89f728c5a03d9819967b77b4",
+      "asap7sc7p5t_SEQ_RVT_TT_220101.v": "6e63ff4b5587097a76bf395c6f2383035368d5c8d95dbf551ba324d3a9537fde",
+      "asap7sc7p5t_SIMPLE_RVT_TT_201020.v": "849946d9b648ef58f39a97027de5e7f24051f6ef4fded598dec861e3257ea4b6"
+    },
+    "netlist": "layout/records/2026-12-08-asap7-n8/npu_top_postroute.v",
+    "netlist_sha256": "a7ed2b69b8acb5197361731cad4d5522187c1921c87dc43aa925f943a2711d5e",
+    "request": "request.json",
+    "request_sha256": "503d327b90c717765da7fabf720614765ce81eb40f5f18ea8cda5521cfb72867",
+    "sdf_record": "layout/records/2026-12-26-sta-postroute-n8",
+    "testbench_sha256": "7e76663bfb6e3b1e95e7883f1e26b95f8d2d97361e9d2ea9f0d192a9f61baeea"
+  },
+  "issue": 82,
+  "kind": "klt-functional-verification",
+  "memory_treatment": {
+    "macro_clock": "the banks' clk pins are on CTS trunk nets clknet_1_0_0_clk / clknet_1_1_0_clk (driven by clkbuf_0_clk_regs / clkbuf_1_0_0_clk, about 0.06-0.09 ns per npu_top_ss.rpt), while the leaf flops clock at 0.238-0.2705 ns: the macro clock is early by roughly 0.15-0.2 ns",
+    "model": "rtl/pdk/asap7-sim/npu_sram_bank.v (decision 0006: behavioural flop array, simulation-only)",
+    "modeled_timing": "synchronous, read data valid one clock after the address, zero delay, no specify block",
+    "probable_cause_of_failure": "with the macro clock early and the model's read data launched at that edge with zero delay, bank read data races the leaf flops that capture it. No clock period fixes a skew race, and the bench clocks at 10 ns against a 2.6 ns SS critical path. Untimed by STA because the macro has no Liberty view. Not confirmed by a waveform: the run was stopped before one could be taken.",
+    "sdf_entries_for_macros": 0,
+    "unannotated_memory_paths": "every path through the four npu_sram_bank instances: the route timed no macro arc (macros[].lib: null), so the SDF carries no IOPATH and no INTERCONNECT for a macro pin",
+    "what_passed": "the bench's first Wishbone reads (ID, CAP.ARRAY_N) succeeded before the GEMM compare failed"
+  },
+  "outcome": "did_not_finish",
+  "rtl_reference_record": "verification/records/20261225T150604Z-11151c2a/record.json",
+  "schema": "verification-postroute-record/1",
+  "throughput": {
+    "conclusion": "the full stamped suite with IOPATH-level SDF annotation does not finish on Icarus 13 at this size; options.sdf.entries=interconnect would drop every IOPATH (all INTERCONNECT entries here are zero delay), which is a zero-delay run in substance and not evidence for item 7",
+    "measured": "test 1 reached 6895 ns (689 clock cycles) in about 21 minutes of wall time",
+    "per_clock_cycle_s": 1.8,
+    "suite_estimate": "on the order of 3e5 clock cycles for the 11 tests (an estimate from the RTL record's cycle counts and the bench's Wishbone traffic), i.e. days on this engine"
+  },
+  "toplevel": "npu_top",
+  "utc": "2026-12-26T15:24:00+00:00",
+  "verdict": {
+    "item_7": "unmet: no SDF-annotated run has passed the stamped suite",
+    "klt_envelope": null,
+    "note": "klt produced no response envelope: the run was stopped before klt returned (its SDF diagnostic gate would have exited 1 on the 24 SDF ERROR lines regardless). The verdict below is read from the transcripts, not from a klt report.",
+    "status": null,
+    "tests": [
+      {
+        "error_message": "mm-smoke vs expected_out.hex: row 0 col 0 got -128 want 19",
+        "error_type": "AssertionError",
+        "name": "test_workload_mm_smoke",
+        "sim_time_ns": 6895.0,
+        "status": "failed"
+      },
+      {
+        "name": "test_workload_mm_fc",
+        "status": "stopped_while_running"
+      }
+    ],
+    "tests_failed": 1,
+    "tests_not_started": 9,
+    "tests_passed": 0,
+    "tests_run": 1
+  },
+  "view": "post-route gate-level netlist, SDF back-annotated"
+}

@@ -114,3 +114,8 @@ layout/flow/merge-work/
 
 # Repo Skills Codex-side machine-local install metadata (never committed)
 .agents/skills/repo/.install-local.json
+layout/flow/postroute-sdf-work/
+verification/postroute/work/
+verification/postroute/.klt/
+verification/postroute/functional-verification-request.*.json
+!verification/records/**/*.log
