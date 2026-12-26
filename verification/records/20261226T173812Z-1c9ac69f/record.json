@@ -1,0 +1,98 @@
+{
+  "basis": "predicted ASAP7 timing model, simulation refused before build",
+  "environment": {
+    "env": {
+      "ARRAY_N": "8",
+      "NPU_SEED": "1041897654"
+    },
+    "icarus": "Icarus Verilog version 13.0 (stable) (v13_0)",
+    "klt": "0.10.12",
+    "klt_git_commit": "90e4f507240470a13a6659009ea7a649153c6a65",
+    "random_seed": 1041897654,
+    "sdf": {
+      "annotated": null,
+      "file": "work/run.*/simulation.ns.sdf",
+      "library_corner": "RVT_SS (asap7sc7p5t_28_RVT_SS, 0.63 V / 100 C)",
+      "triplet_member": "max",
+      "timescale": "1ns",
+      "sha256_stream": "2cabf6a0a5b2fa72a060ea964d97ef8dd6c3aed7b85016748420a159424887fd"
+    }
+  },
+  "expected_tests": [
+    "test_workload_mm_smoke",
+    "test_workload_mm_fc",
+    "test_workload_conv_3x3_a",
+    "test_workload_conv_3x3_edge",
+    "test_requant_edges",
+    "test_k_extremes",
+    "test_back_to_back",
+    "test_reset_mid_run",
+    "test_errors_write_nothing",
+    "test_constrained_random",
+    "test_bank_window_does_not_alias_bias"
+  ],
+  "files": {
+    "error.json": "91ce0994b81cdcfd0b2361aa77485ebfe9b043475d80ee1203860637462f7f03",
+    "request.json": "53cedd94faee3cce99cdc42e70f9e0ea4b29a1b18903fabe84704f274478dfe9"
+  },
+  "id": "1c9ac69f",
+  "inputs": {
+    "bank_model_sha256": "0c9f17c39e3c562acdc3512f9de2710a79d9e46942bdfa2b804134842813533b",
+    "bench_sha256": "05b060840692ff10d1566a40c4ad5451b125e4539eb2dc63e0d47d9b76ca0204",
+    "cell_models": {
+      "asap7sc7p5t_AO_RVT_TT_201020.v": "fdaceb42503410b3d329b54443c4957bc4a6cafb2f84743c53a10c2055e87515",
+      "asap7sc7p5t_INVBUF_RVT_TT_201020.v": "8804a647af1e2161c13fffcaef9ec50786494534872ec50adaae593967a3b459",
+      "asap7sc7p5t_OA_RVT_TT_201020.v": "d98d028cdc47061912c4dffe12af420b65d3ce3f89f728c5a03d9819967b77b4",
+      "asap7sc7p5t_SEQ_RVT_TT_220101.v": "6e63ff4b5587097a76bf395c6f2383035368d5c8d95dbf551ba324d3a9537fde",
+      "asap7sc7p5t_SIMPLE_RVT_TT_201020.v": "849946d9b648ef58f39a97027de5e7f24051f6ef4fded598dec861e3257ea4b6"
+    },
+    "netlist": "layout/records/2026-12-08-asap7-n8/npu_top_postroute.v",
+    "netlist_sha256": "a7ed2b69b8acb5197361731cad4d5522187c1921c87dc43aa925f943a2711d5e",
+    "runner_sha256": "1ebe7a07f0b1916fb930e27085a1a409136be16fd71b4be8500b9dab8d8a8add",
+    "sdf_record": "layout/records/2026-12-26-spef-sta-postroute-n8",
+    "sdf_stream_sha256": "def5513c8fb2b10ed6644419ee64d08381ad4e606ab9e12c66426ee88d2de871",
+    "testbench_sha256": "7e76663bfb6e3b1e95e7883f1e26b95f8d2d97361e9d2ea9f0d192a9f61baeea",
+    "request_template": "verification/postroute/functional-verification-request.json",
+    "request_template_sha256": "1c9ac69f75a981b19a4851a5cc75190c1133fbacbd3347744198e5c9b508c1a4",
+    "submitted_request_sha256": "16c34f32051b87ef8118859112e9ecd11e1c75b16698288af3f4a8672bcca2de",
+    "materializer_sha256": "1f482dad0c6972d648116e996eb75a9270bcfa79708009465c259830b2b005a1",
+    "portable_request": "request.json",
+    "portable_request_note": "Copy of the submitted request with paths relative to this record. The SDF file can be regenerated with the materializer and checked against environment.sdf.sha256_stream."
+  },
+  "issue": 82,
+  "kind": "klt-functional-verification",
+  "memory_treatment": {
+    "model": "rtl/pdk/asap7-sim/npu_sram_bank.v (decision 0006: behavioural flop array, simulation-only)",
+    "modeled_timing": "synchronous, read data valid one clock after the address, zero delay, no specify block",
+    "sdf_bank_interconnect": {
+      "clock_pin_entries": 4,
+      "entries": 876,
+      "zero_delay": 0
+    },
+    "sdf_bank_iopath_entries": 0,
+    "unannotated_memory_paths": "the banks have no internal Liberty IOPATH arcs (macros[].lib: null), so no arc through a bank is timed; separately, the SDF does carry INTERCONNECT entries to and from bank pins"
+  },
+  "outcome": "did_not_finish",
+  "previous_attempt": "verification/records/20261226T171739Z-503d327b",
+  "schema": "verification-postroute-record/1",
+  "toplevel": "npu_top",
+  "utc": "2026-12-26T17:38:12+00:00",
+  "verdict": {
+    "error": "error.json",
+    "item_7": "unmet",
+    "klt_envelope": null,
+    "klt_exit_code": 1,
+    "note": "klt refused six conditional-only cell arcs before compilation (klayout-tools#9513). No simulator or test started.",
+    "tests_failed": 0,
+    "tests_not_started": 11,
+    "tests_passed": 0,
+    "tests_run": 0
+  },
+  "view": "post-route gate-level netlist, SS SDF requested",
+  "wall_seconds": 23.24,
+  "replay": "From the repository root run SDF_RECORD=layout/records/2026-12-26-spef-sta-postroute-n8 verification/postroute/run.sh using the workflow pin and the recorded seed and ARRAY_N. Compare the checksum in the run directory with environment.sdf.sha256_stream. The expected stderr JSON is error.json and the exit code is 1.",
+  "corrections": {
+    "20261226T171739Z-503d327b": "The archived request.json is the input template. Its digest identifies that template. The submitted request used per-run paths. The historical replay command is in verification/postroute/README.md.",
+    "20261226T152400Z-503d327b": "The historical 1ps SDF and the cell models used different time units in Icarus. The 10 ns bench period and predicted 2.6 ns path cannot exclude a timing failure. The GEMM mismatch is unresolved."
+  }
+}

@@ -36,7 +36,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
 cd "${REPO}"
 
-REC_IN="${1:-layout/records/2026-12-08-asap7-n8}"
+REC_IN="$(realpath --relative-to="${REPO}" -- "${1:-layout/records/2026-12-08-asap7-n8}")"
 DATE="${RECORD_DATE:-$(date -u +%F)}"
 N="$(basename "${REC_IN}" | sed -nE 's/^.*-n([0-9]+)$/\1/p')"
 [[ -n "${N}" ]] || { echo "postroute-sdf.sh: cannot parse the array size from ${REC_IN}" >&2; exit 2; }
@@ -48,7 +48,7 @@ fi
 
 # The route record pins the DEF and netlist; the SPEF record pins the SPEF
 # (without its *DATE line) and the DEF it was extracted from.
-SPEF_RECORD="${SPEF_RECORD:-layout/records/2026-12-26-sta-postroute-asap7-n8}"
+SPEF_RECORD="$(realpath --relative-to="${REPO}" -- "${SPEF_RECORD:-layout/records/2026-12-26-sta-postroute-asap7-n8}")"
 python3 -I - "${REC_IN}" "${SPEF_RECORD}" <<'PY'
 import gzip, hashlib, json, re, sys
 from pathlib import Path
@@ -179,11 +179,10 @@ secs = sum(float(v) * 60 ** i for i, v in enumerate(reversed(wall.split(":")))) 
 peak = tv_get(r"Maximum resident set size \(kbytes\): (\d+)")
 hashes = {}
 for line in open(os.path.join(out, "inputs.sha256")):
-    parts = line.split()
+    line = line.removeprefix("sha256 (gunzipped stream)  ")
+    parts = line.rstrip("\n").split(maxsplit=1)
     if len(parts) == 2 and len(parts[0]) == 64:
         hashes[parts[1]] = parts[0]
-    elif parts[:3] == ["sha256", "(gunzipped", "stream)"]:
-        hashes[parts[4]] = parts[3]
 # Annotation coverage: what OpenSTA left unannotated after read_spef, and what
 # the SDF holds, with the entries that touch a memory bank counted apart.
 log = open(os.path.join(out, "openroad.log")).read()
@@ -229,7 +228,7 @@ meta = {
     "peak_rss_note": "GNU time's maximum RSS of the host-side process it ran; with the Docker `openroad` wrapper that is the wrapper only, and the containerized engine's peak is unmeasured",
     "started_utc": start,
     "ended_utc": end,
-    "route_record_sha256": {k: v for k, v in hashes.items() if k.startswith(rec_in)},
+    "route_record_sha256": {k: v for k, v in hashes.items() if os.path.dirname(k) == rec_in},
     "sdf": {
         "file": "npu_top_RVT_SS.sdf.gz",
         "sha256_gz": hashes["npu_top_RVT_SS.sdf.gz"],

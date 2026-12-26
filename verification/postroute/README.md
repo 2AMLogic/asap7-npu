@@ -4,9 +4,12 @@ The stamped bit-exact suite (`../tests/test_bitexact.py`, unmodified) run
 against the **post-route gate-level netlist** with **SS SDF back-annotation**
 through the pinned `klt functional-verification`: T1 item 7 (issue #82).
 
-**Item 7 remains unmet.** All three attempts used the December 8 post-route
+**Item 7 remains unmet.** All four attempts used the December 8 post-route
 netlist. The manifest has no item 7 citation.
 
+- [Routed-SPEF replay with ns units, klt 0.10.12](../records/20261226T173812Z-1c9ac69f/).
+  The converted simulation SDF produced the same six-arc refusal as the
+  archived ps input. Zero of 11 tests started.
 - [Routed-SPEF export, klt 0.10.12](../records/20261226T171739Z-503d327b/). The same
   refusal as the next entry: six conditional-only arcs, no tests started.
 - [Corrected-unit estimate, klt 0.10.12](../records/20261226T164919Z-503d327b/).
@@ -24,8 +27,8 @@ netlist. The manifest has no item 7 citation.
 
 | Path | Role |
 |---|---|
-| `functional-verification-request.json` | The request: the December 8 post-route netlist, the decision-0006 bank model, the five ASAP7 RVT Verilog models, the stamped `test_bitexact`, `options.sdf` at corner `max`. |
-| `run.sh` | Verifies the netlist, compressed SDF and decompressed stream against the layout record, then runs the request with the SDF in `work/`. |
+| `functional-verification-request.json` | Request template for the bank model, five ASAP7 RVT Verilog models, stamped `test_bitexact` and SDF corner `max`. The materializer adds the netlist from the selected layout record and the simulation SDF. |
+| `run.sh` | Verifies the selected netlist, archive and decompressed stream, then runs klt with a private 1 ns SDF. |
 | `cells/` | The PDK's own Verilog cell models (`asap7sc7p5t_28` @ `f970bd3`, `Verilog/*_RVT_TT_201020/220101.v`), BSD-3, pinned by `cells/cells.sha256`. The TT tag is the file name: the models' specify paths are zero-delay placeholders the SDF overrides. |
 
 ## The two corners, recorded separately
@@ -51,8 +54,10 @@ facts about the SDF:
   touching the four bank instances, including all four clock pins. All are
   zero delay in the two estimated exports and nonzero in the routed-SPEF one.
 
-The first attempt's record describes a possible clock skew race, not
-confirmed by a waveform. No simulation has run with the routed-SPEF delays.
+The first attempt used a 10 ns bench clock and a 1 ps SDF with 1 ns cell
+models. Icarus can apply those cell delays 1,000 times too large. Both a
+timing failure and a bank-clock race remain possible causes of the GEMM
+mismatch. The full routed design has yet to start simulation.
 
 ## Run it
 
@@ -70,9 +75,33 @@ its own `work/run.*/`. The netlist has no `ARRAY_N` parameter, so the
 request carries no `parameters` (klt refuses them with `options.sdf`) and
 the stamped bench takes the size from the environment instead.
 
-A run worth keeping is copied by hand into a new `../records/` directory
-with a `record.json`; the transcripts carry absolute paths that klt has no
-option to make portable, so the record names the replacements.
+Each run directory contains the verified `export.sdf` in ps, its
+`simulation.ns.sdf` copy in the models’ ns unit, a `simulation.ns.sdf.sha256`
+checksum and the `request.json` passed to klt. The conversion divides every
+wire delay, cell delay and timing-check limit by 1,000, including signed
+values and conditional arcs. The routed clock buffer’s predicted max rising
+delay is 46.086 ps. The shipped model simulates it as 50 ps at 10 ps
+precision (`python3 -I layout/flow/tests/test-sdf-cell.py`).
+
+## Replay the archived 1 ps routed request
+
+In the [17:17 attempt](../records/20261226T171739Z-503d327b/), the archived
+`request.json` and its SHA-256 identify the template. The historical runner
+expanded its source, testbench and SDF paths in a private work directory
+before invoking klt. The following commands replay that request from a
+checkout containing PR #144.
+
+```sh
+git worktree add --detach ../asap7-npu-replay e8db08d85000e77b55548489754a1cb66a1a6222
+cd ../asap7-npu-replay
+cmp verification/records/20261226T171739Z-503d327b/request.json \
+    verification/postroute/functional-verification-request.json
+SDF_RECORD=layout/records/2026-12-26-spef-sta-postroute-n8 verification/postroute/run.sh
+```
+
+With the workflow pin the expected exit is 1. The diagnostic is recorded in
+[error.json](../records/20261226T171739Z-503d327b/error.json). Running the
+current `run.sh` on the same record selects the 1 ns simulation copy.
 
 ## What would make item 7 pass
 

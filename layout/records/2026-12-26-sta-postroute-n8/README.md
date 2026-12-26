@@ -48,18 +48,19 @@ place-and-route`'s own `post_route_sdf` uses. Header: `(VOLTAGE 0.63::0.63)`,
   hang off the CTS trunk (`clknet_1_0_0_clk`, `clknet_1_1_0_clk`, about
   0.06–0.09 ns) while the leaf flops clock at 0.238–0.2705 ns
   (`npu_top_ss.rpt`); STA never saw that skew because the macro has no
-  clock pin timing. That skew is the probable reason the annotated suite
-  returns wrong bank data (the verification record).
+  clock pin timing. A bank-clock race is one hypothesis for the GEMM mismatch.
+  The run ended before a waveform could test it.
 
 ## Predicted timing at SS (a tool result, `npu_top_ss.rpt`)
 
 At the 2.0 ns flow input, global-route estimate, propagated clock: worst
 setup slack **−0.63 ns**, TNS −23.49 ns; worst hold slack **−0.03 ns**,
 TNS −0.63 ns; clock skew 0.03 ns. The critical path is about 2.6 ns at SS.
-The bit-exact bench clocks at 10 ns, so no setup path is near its limit
-there; the failure it sees is not a period problem. This is not an item 5
-citation (#81 owns corner verification) and the predicted clock in
-`spec/npu.md` is unchanged and not claimed at any size.
+The historical simulation passed this 1 ps SDF directly to Icarus with
+1 ns cell models. Icarus can therefore apply cell delays 1,000 times too
+large. Comparing the bench’s 10 ns period with the predicted 2.6 ns path
+cannot exclude a timing failure. The cause of the GEMM mismatch remains
+open. Issue #81 tracks item 5 corner verification.
 
 ## Reproduce
 

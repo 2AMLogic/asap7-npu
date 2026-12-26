@@ -2,7 +2,6 @@
   "schema": "klt.functional_verification.request/1",
   "engine": "icarus",
   "sources": [
-    "../../layout/records/2026-12-08-asap7-n8/npu_top_postroute.v",
     "../../rtl/pdk/asap7-sim/npu_sram_bank.v",
     "cells/asap7sc7p5t_AO_RVT_TT_201020.v",
     "cells/asap7sc7p5t_INVBUF_RVT_TT_201020.v",
@@ -18,7 +17,6 @@
   "options": {
     "random_seed": 1041897654,
     "sdf": {
-      "file": "work/npu_top_RVT_SS.sdf",
       "corner": "max"
     }
   }
