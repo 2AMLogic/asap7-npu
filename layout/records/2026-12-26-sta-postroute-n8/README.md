@@ -8,7 +8,8 @@ controlled comparison. The original stream and report below describe the
 historical verification attempt.
 
 **Outcome: `finished`.** One `openroad` run of `layout/flow/postroute-sdf.sh`
-(26.5 s wall, 30.9 MiB peak, 2 threads) wrote `npu_top_RVT_SS.sdf.gz`: the
+(26.5 s wall, 2 threads; 30.9 MiB host-side RSS of the Docker wrapper,
+the containerized engine's peak unmeasured) wrote `npu_top_RVT_SS.sdf.gz`: the
 IEEE-1497 delay file of the December 8 route at the SS library corner, for
 T1 item 7's SDF-annotated re-run of the bit-exact suite (issue #82). The
 simulation record is `verification/records/20261226T152400Z-503d327b/`.
@@ -29,7 +30,7 @@ simulation record is `verification/records/20261226T152400Z-503d327b/`.
 place-and-route`'s own `post_route_sdf` uses. Header: `(VOLTAGE 0.63::0.63)`,
 `(TEMPERATURE 100.000::100.000)`, `(DIVIDER .)`, `(TIMESCALE 1ps)`. 352,421
 `IOPATH` entries (largest 178.6 ps), 184,548 `INTERCONNECT` entries, 4,585
-`TIMINGCHECK` sections, no entry for a `npu_sram_bank` instance.
+`TIMINGCHECK` sections.
 
 - **Every `INTERCONNECT` delay is zero in this stream.** The exporter set
   `-capacitance fF` before passing the route's `0.00016579` pF/µm value,
@@ -39,8 +40,11 @@ place-and-route`'s own `post_route_sdf` uses. Header: `(VOLTAGE 0.63::0.63)`,
   both units, so the cause of the zeros in this run remains open.
 - **No arc through a memory bank is timed.** The route gave the macros no
   Liberty (`macros[].lib: null`), and this run does the same, so the SDF
-  holds no `IOPATH` for a macro and the banks simulate on the behavioural
-  model's zero delay (decision 0006). In this netlist the banks' `clk` pins
+  holds no internal `IOPATH` for a bank and the banks simulate on the
+  behavioural model's zero delay (decision 0006).
+- **Bank pins are in the SDF.** 876 `INTERCONNECT` entries touch the four
+  bank instances, all zero delay, including all four clock pins (the first at
+  decompressed line 5038). In this netlist the banks' `clk` pins
   hang off the CTS trunk (`clknet_1_0_0_clk`, `clknet_1_1_0_clk`, about
   0.06–0.09 ns) while the leaf flops clock at 0.238–0.2705 ns
   (`npu_top_ss.rpt`); STA never saw that skew because the macro has no
@@ -62,6 +66,9 @@ citation (#81 owns corner verification) and the predicted clock in
 Use the exporter at `e72eda19859f1dd68791220a97f5ed04dc83f4fd` with OpenROAD
 26Q3-1510 and a fresh `RECORD_DATE` for the historical attempt. The current
 `layout/flow/postroute-sdf.sh` writes a new record with the corrected units.
+
+The committed `openroad.log` and `time-v.txt` have host paths replaced by
+`<checkout>`, `<work>` and `<PDK_ROOT>`.
 
 ## Files
 

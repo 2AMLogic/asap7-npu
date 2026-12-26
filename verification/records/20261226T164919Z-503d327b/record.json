@@ -58,8 +58,13 @@
   "memory_treatment": {
     "model": "rtl/pdk/asap7-sim/npu_sram_bank.v (decision 0006: behavioural flop array, simulation-only)",
     "modeled_timing": "synchronous, read data valid one clock after the address, zero delay, no specify block",
-    "sdf_entries_for_macros": 0,
-    "unannotated_memory_paths": "every path through the four npu_sram_bank instances: the route timed no macro arc (macros[].lib: null), so the SDF carries no IOPATH and no INTERCONNECT for a macro pin"
+    "unannotated_memory_paths": "the banks have no internal Liberty IOPATH arcs (macros[].lib: null), so no arc through a bank is timed; separately, the SDF does carry INTERCONNECT entries to and from bank pins",
+    "sdf_bank_interconnect": {
+      "entries": 876,
+      "zero_delay": 876,
+      "clock_pin_entries": 4
+    },
+    "sdf_bank_iopath_entries": 0
   },
   "outcome": "did_not_finish",
   "peak_rss_kib": 493308,
@@ -79,5 +84,8 @@
     "tests_run": 0
   },
   "view": "post-route gate-level netlist, SS SDF requested",
-  "wall_seconds": 33.12
+  "wall_seconds": 33.12,
+  "amendments": [
+    "PR #144 review, before merge: memory_treatment now reports bank IOPATH and INTERCONNECT coverage separately (the earlier text said the SDF had no INTERCONNECT for a bank pin)"
+  ]
 }

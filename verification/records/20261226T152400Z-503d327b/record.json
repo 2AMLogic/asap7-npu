@@ -84,9 +84,14 @@
     "model": "rtl/pdk/asap7-sim/npu_sram_bank.v (decision 0006: behavioural flop array, simulation-only)",
     "modeled_timing": "synchronous, read data valid one clock after the address, zero delay, no specify block",
     "probable_cause_of_failure": "with the macro clock early and the model's read data launched at that edge with zero delay, bank read data races the leaf flops that capture it. No clock period fixes a skew race, and the bench clocks at 10 ns against a 2.6 ns SS critical path. Untimed by STA because the macro has no Liberty view. Not confirmed by a waveform: the run was stopped before one could be taken.",
-    "sdf_entries_for_macros": 0,
-    "unannotated_memory_paths": "every path through the four npu_sram_bank instances: the route timed no macro arc (macros[].lib: null), so the SDF carries no IOPATH and no INTERCONNECT for a macro pin",
-    "what_passed": "the bench's first Wishbone reads (ID, CAP.ARRAY_N) succeeded before the GEMM compare failed"
+    "unannotated_memory_paths": "the banks have no internal Liberty IOPATH arcs (macros[].lib: null), so no arc through a bank is timed; separately, the SDF does carry INTERCONNECT entries to and from bank pins",
+    "what_passed": "the bench's first Wishbone reads (ID, CAP.ARRAY_N) succeeded before the GEMM compare failed",
+    "sdf_bank_interconnect": {
+      "entries": 876,
+      "zero_delay": 876,
+      "clock_pin_entries": 4
+    },
+    "sdf_bank_iopath_entries": 0
   },
   "outcome": "did_not_finish",
   "rtl_reference_record": "verification/records/20261225T150604Z-11151c2a/record.json",
@@ -122,5 +127,8 @@
     "tests_passed": 0,
     "tests_run": 1
   },
-  "view": "post-route gate-level netlist, SDF back-annotated"
+  "view": "post-route gate-level netlist, SDF back-annotated",
+  "amendments": [
+    "PR #144 review, before merge: memory_treatment now reports bank IOPATH and INTERCONNECT coverage separately (the earlier text said the SDF had no INTERCONNECT for a bank pin)"
+  ]
 }

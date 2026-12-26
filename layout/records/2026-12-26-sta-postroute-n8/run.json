@@ -15,6 +15,7 @@
   "openroad_threads": 2,
   "outcome": "finished",
   "peak_rss_kib": 31600,
+  "peak_rss_note": "GNU time's maximum RSS of the host-side process it ran; with the Docker `openroad` wrapper that is the wrapper only, and the containerized engine's peak is unmeasured",
   "record_id": "2026-12-26-sta-postroute-n8",
   "route_record": "layout/records/2026-12-08-asap7-n8",
   "route_record_sha256": {

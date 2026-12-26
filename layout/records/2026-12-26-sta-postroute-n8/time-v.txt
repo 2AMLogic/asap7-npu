@@ -1,4 +1,4 @@
-	Command being timed: "timeout --kill-after=60 1800 openroad -exit -no_init /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-82/layout/flow/postroute-sdf.tcl"
+	Command being timed: "timeout --kill-after=60 1800 openroad -exit -no_init <checkout>/layout/flow/postroute-sdf.tcl"
 	User time (seconds): 0.02
 	System time (seconds): 0.02
 	Percent of CPU this job got: 0%

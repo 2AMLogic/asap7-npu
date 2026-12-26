@@ -1,0 +1,45 @@
+{
+  "annotation": {
+    "bank_clock_interconnect_entries": 4,
+    "bank_instances": 4,
+    "bank_interconnect_entries": 876,
+    "bank_interconnect_zero": 0,
+    "bank_iopath_entries": 0,
+    "interconnect_entries": 184548,
+    "interconnect_nonzero": 184548,
+    "partially_annotated_drivers": 0,
+    "unannotated_drivers": 864
+  },
+  "basis": "predicted",
+  "ended_utc": "2026-12-26T17:17:08Z",
+  "inputs": {
+    "clock_period_ns": 2.0,
+    "liberty_corner": "RVT_SS",
+    "macro_liberty": null,
+    "parasitics": "OpenRCX SPEF of the routed DEF (read_spef)",
+    "spef": {
+      "record": "layout/records/2026-12-26-sta-postroute-asap7-n8",
+      "sha256_gz": "641fada5de66876808878c894365947a839de331d4e6e735f269a094bd911ff3"
+    }
+  },
+  "openroad_exit_code": 0,
+  "openroad_threads": 2,
+  "outcome": "finished",
+  "peak_rss_kib": 31744,
+  "peak_rss_note": "GNU time's maximum RSS of the host-side process it ran; with the Docker `openroad` wrapper that is the wrapper only, and the containerized engine's peak is unmeasured",
+  "record_id": "2026-12-26-spef-sta-postroute-n8",
+  "route_record": "layout/records/2026-12-08-asap7-n8",
+  "route_record_sha256": {
+    "layout/records/2026-12-08-asap7-n8/npu_top.def.gz": "5a60d5592403033baf2d89e0c2d4016d4da9f36efb5beb88f7029c9400e9cb87",
+    "layout/records/2026-12-08-asap7-n8/npu_top_postroute.v": "a7ed2b69b8acb5197361731cad4d5522187c1921c87dc43aa925f943a2711d5e",
+    "layout/records/2026-12-08-asap7-n8/request.json": "85febea01c8021f977258104220ede938c75af0521b990add95d58a1734d6ede"
+  },
+  "schema": "sta-postroute-record/1",
+  "sdf": {
+    "file": "npu_top_RVT_SS.sdf.gz",
+    "sha256_gz": "a40ea5edabc6cd77215d706479768c3feec9ad1836f009b8fd60d6e9ceea9eb4",
+    "sha256_stream": "def5513c8fb2b10ed6644419ee64d08381ad4e606ab9e12c66426ee88d2de871"
+  },
+  "started_utc": "2026-12-26T17:16:37Z",
+  "wall_seconds": 31.89
+}

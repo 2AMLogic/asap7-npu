@@ -9,7 +9,7 @@ export scripts. These are predicted delays for ASAP7 at 0.63 V and 100 °C.
 
 The [first export](../2026-12-26-sta-postroute-n8/) passed
 `0.00016579` pF/µm to `set_wire_rc` with fF command units. The corrected
-[script](../../flow/postroute-sdf.tcl) selects pF for both signal and clock
+script (commit `29f8b1f`) selects pF for both signal and clock
 RC, so the input represents 0.16579 fF/µm. Resistance stays at 0.0242 kΩ/µm.
 The request, DEF, netlist and library hashes match the first export.
 The route already used pF, as described in [#145](https://github.com/2AMLogic/asap7-npu/issues/145).
@@ -29,7 +29,9 @@ This comparison leaves the cause of the difference from 26Q3 unresolved.
 The 1 ps SDF contains 352,421 `IOPATH` entries, 4,585 `TIMINGCHECK`
 sections and 184,548 `INTERCONNECT` entries. Of the latter, 848 have a
 nonzero delay, with a maximum of 0.001 ps. The four banks have no Liberty
-view in this export. OpenROAD estimates parasitics from global routing
+view, so none has an internal `IOPATH`. Separately, 876 zero-delay
+`INTERCONNECT` entries touch the bank instances, including all four clock
+pins. OpenROAD estimates parasitics from global routing
 over the committed placement and clock tree. The [timing report](npu_top_ss.rpt)
 shows worst setup slack −0.6270 ns and worst hold slack −0.0292 ns with
 the propagated 2.0 ns clock and zero I/O delays. The [log](openroad.log)
@@ -38,9 +40,14 @@ records the tech LEF grid rounding warning. The memory paths remain untimed.
 The [item 7 attempt](../../../verification/records/20261226T164919Z-503d327b/)
 used this stream. klt refused conditional-only cell arcs before compilation.
 
+## Superseded
+
+This estimate is kept as a historical experiment. The
+[routed-SPEF export](../2026-12-26-spef-sta-postroute-n8/) is the current one.
+
 ## Reproduce
 
-Run `layout/flow/postroute-sdf.sh` from the repository root with GNU time
+Run `layout/flow/postroute-sdf.sh` as of commit `29f8b1f` from the repository root with GNU time
 and OpenROAD on PATH and a fresh `RECORD_DATE`. The script builds the pinned
 PDK root if needed. For the unit comparison, run the same export with
 `-capacitance fF` in place of `-capacitance pF` on a scratch copy of the Tcl.

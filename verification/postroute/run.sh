@@ -3,7 +3,9 @@
 # verification/postroute/run.sh -- the bit-exact suite on the post-route
 # gate-level netlist with SS SDF back-annotation (issue #82), through the
 # pinned `klt functional-verification`. One run of the request in this
-# directory; the tool's transcripts and response land in work/.
+# directory. Each invocation gets its own work/run.*/ holding its SDF, its
+# copy of the request and klt's output directory, so concurrent runs cannot
+# replace each other's verified inputs.
 #
 #   verification/postroute/run.sh
 #
@@ -34,16 +36,14 @@ else
   [[ "${pin}" =~ ^[a-f0-9]{40}$ ]] || { echo "Expected one klt pin in signoff.yml" >&2; exit 1; }
   klt_cmd=(uvx --from "klayout-tools[functional-verification] @ git+https://github.com/2AMLogic/klayout-tools@${pin}" klt)
 fi
-SDF_RECORD="${SDF_RECORD:-layout/records/2026-12-26-pf-sta-postroute-n8}"
+SDF_RECORD="${SDF_RECORD:-layout/records/2026-12-26-spef-sta-postroute-n8}"
 export NPU_SEED="${NPU_SEED:-1041897654}"
 export ARRAY_N="${ARRAY_N:-8}"
 
 mkdir -p "${HERE}/work"
-REQ="${HERE}/functional-verification-request.json"
-if [[ -n "${TESTCASE:-}" ]]; then
-  # Keep the probe beside the committed request so its relative paths resolve.
-  REQ="${HERE}/functional-verification-request.${TESTCASE}.json"
-fi
+RUN="$(mktemp -d "${HERE}/work/run.XXXXXXXX")"
+REQ="${RUN}/request.json"
+echo "run.sh: run directory ${RUN}" >&2
 python3 -I - "${SDF_RECORD}" "${HERE}/functional-verification-request.json" "${REQ}" "${TESTCASE:-}" <<'PY'
 import gzip
 import hashlib
@@ -58,7 +58,7 @@ fv = json.loads(request.read_text())
 netlist = (request.parent / fv["sources"][0]).resolve()
 sdf = run["sdf"]
 archive = record / sdf["file"]
-stream = request.parent / fv["options"]["sdf"]["file"]
+stream = output.parent / sdf["file"].removesuffix(".gz")
 
 def check(path, expected):
     with path.open("rb") as source:
@@ -72,8 +72,13 @@ check(archive, sdf["sha256_gz"])
 with gzip.open(archive, "rb") as source, stream.open("wb") as dest:
     shutil.copyfileobj(source, dest)
 check(stream, sdf["sha256_stream"])
+# The copy lives in the run directory, so its paths are made absolute.
+fv["sources"] = [str((request.parent / s).resolve()) for s in fv["sources"]]
+bench = fv["testbench"]
+bench["search_path"] = str((request.parent / bench["search_path"]).resolve())
+fv["options"]["sdf"]["file"] = str(stream.resolve())
 if sys.argv[4]:
-    fv["testbench"]["testcase"] = sys.argv[4]
-    output.write_text(json.dumps(fv, indent=2))
+    bench["testcase"] = sys.argv[4]
+output.write_text(json.dumps(fv, indent=2))
 PY
 exec "${klt_cmd[@]}" functional-verification "${REQ}" --format json
