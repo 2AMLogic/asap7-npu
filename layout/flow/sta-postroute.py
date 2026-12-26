@@ -19,9 +19,6 @@ from record_common import copy_artifact, sha256, timing
 RULES_IMAGE = "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b"
 RULES_PATH = "/OpenROAD-flow-scripts/flow/platforms/asap7/rcx_patterns.rules"
 RULES_SHA = "32a117e5e866d3de1406e8f18d65b6f1857781f156638941a4769e25ef5252cc"
-# Both `openroad` Docker wrappers forward OPENROAD_* into the container, so this
-# variable identifies the containers this run started, whoever stops the client.
-MARKER = "OPENROAD_RUNNER_INVOCATION"
 GROUP_GRACE_S = 10  # for a wrapper's own cleanup helpers, before SIGKILL
 CONTAINER_STOP_S = 60
 DOCKER_CALL_S = 10
@@ -35,16 +32,21 @@ def loadavg():
     return " ".join(Path("/proc/loadavg").read_text().split()[:3])
 
 
-def version(command):
+def version(stages, name, command, work):
+    output = work / f"{name}.txt"
     try:
-        result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                text=True, timeout=30, check=True)
-        return result.stdout.strip().splitlines()[0]
-    except (OSError, subprocess.SubprocessError, IndexError):
-        return "unavailable"
+        stages.run(name, command, work / f"{name}.time", output, timeout=min(stages.timeout or 30, 30))
+        with output.open(errors="replace") as stream:
+            result = next((line.strip() for line in stream if line.strip()), "unavailable")
+    except subprocess.CalledProcessError as error:
+        if stages.unstopped or error.returncode in (124, 137):
+            raise
+        result = "unavailable"  # a launcher need not implement its version option
+    stages.current = "inputs"
+    return result
 
 
-def record_inputs(work, out, def_rec, synth, pdk, klt, extracted):
+def record_inputs(stages, work, out, def_rec, synth, pdk, klt, extracted):
     macros = FLOW.parent / "macros"
     files = [out / "sta-request.json", FLOW / "sta-postroute-request.json", FLOW / "sta-postroute-rcx.tcl",
              macros / "npu_sram_bank.lef", *(macros / f"npu_sram_bank_{c}.lib" for c in ("ss", "tt", "ff")),
@@ -57,8 +59,8 @@ def record_inputs(work, out, def_rec, synth, pdk, klt, extracted):
     search = [p for p in os.get_exec_path() if p != str(FLOW / "bin")]
     launcher = shutil.which("openroad", path=os.pathsep.join(search))
     with (out / "tool-versions.txt").open("w") as log:
-        print("klt:", version([*klt, "--version"]), file=log)
-        print("openroad:", version(["openroad", "-version"]), file=log)
+        print("klt:", version(stages, "klt-version", [*klt, "--version"], work), file=log)
+        print("openroad:", version(stages, "openroad-version", ["openroad", "-version"], work), file=log)
         print("openroad-launcher:", launcher or "unavailable", file=log)
         if launcher:
             print("openroad-launcher-sha256:", sha256(launcher), file=log)
@@ -71,46 +73,36 @@ def record_inputs(work, out, def_rec, synth, pdk, klt, extracted):
         print(f"def-sha256-decompressed: {sha256(work / 'sta-inputs/npu_top.def')}  npu_top.def", file=log)
 
 
-def drain_group(pgid):
+def drain_group(pgid, deadline):
     """Let a cancelled stage's helpers finish; kill those still there after the grace."""
-    deadline = time.monotonic() + GROUP_GRACE_S
+    deadline = min(deadline, time.monotonic() + GROUP_GRACE_S)
     with suppress(ProcessLookupError):
-        while time.monotonic() < deadline:
+        while (remaining := deadline - time.monotonic()) > 0:
             os.killpg(pgid, 0)
-            time.sleep(0.1)
+            time.sleep(min(0.1, remaining))
         os.killpg(pgid, signal.SIGKILL)
 
 
-def docker(*args):
-    # A new session: a repeated Ctrl-C must not cancel the cleanup itself.
-    return subprocess.run(["docker", *args], capture_output=True, text=True, check=True,
-                          timeout=DOCKER_CALL_S, start_new_session=True).stdout
-
-
-def stop_containers(marker):
+def stop_containers(cli, label, deadline):
     """Remove this run's containers. Return None once none is left, else why that is unconfirmed."""
-    entry = f"{MARKER}={marker}"
-    deadline = time.monotonic() + CONTAINER_STOP_S
-    while True:
-        ids, found, problem = [], False, None
+    def docker(*args):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("container cleanup deadline expired")
+        return subprocess.run([cli, *args], capture_output=True, text=True, check=True,
+                              timeout=min(DOCKER_CALL_S, remaining), start_new_session=True).stdout
+
+    problem = "container cleanup deadline expired"
+    while time.monotonic() < deadline:
         try:
-            ids = docker("ps", "--all", "--quiet", "--no-trunc").split()
-        except FileNotFoundError:
-            return None  # no Docker CLI, so no container of ours
+            ids = docker("ps", "--all", "--quiet", "--no-trunc", "--filter", f"label={label}").split()
+            if not ids:
+                return None
+            docker("rm", "--force", *ids)
         except (OSError, subprocess.SubprocessError) as error:
-            problem = str(error)
-        for cid in ids:
-            try:
-                if entry in (json.loads(docker("inspect", "--format", "{{json .Config.Env}}", cid)) or []):
-                    found = True
-                    docker("rm", "--force", cid)
-            except (OSError, subprocess.SubprocessError, ValueError) as error:
-                problem = str(error)  # it may have just exited: look again
-        if not found and not problem:
-            return None
-        if time.monotonic() >= deadline:
-            return problem or "container still present"
-        time.sleep(0.5)
+            problem = str(error)  # a wrapper may have already removed it: list again
+            time.sleep(min(0.5, max(0, deadline - time.monotonic())))
+    return problem
 
 
 class RunInterrupted(Exception):
@@ -120,20 +112,28 @@ class RunInterrupted(Exception):
 class Stages:
     """Keep the tool status and host timing of each command, including failed attempts."""
 
-    def __init__(self, timeout, marker):
+    def __init__(self, timeout, work):
         self.timeout = timeout
-        self.marker = marker
+        self.docker_used = work / "docker-used"
+        self.docker = shutil.which("docker")
+        self.label = f"org.2amlogic.asap7-npu.sta-run={work}"
+        self.env = dict(os.environ, LC_ALL="C", OPENROAD_RUNNER_INVOCATION=str(work))
+        if self.docker:
+            self.env.update(PATH=f"{FLOW / 'sta-postroute-bin'}:{self.env['PATH']}",
+                            STA_DOCKER_CLI=os.path.abspath(self.docker), STA_DOCKER_LABEL=self.label)
         self.unstopped = None  # why a container may still be running
         self.current = "inputs"
         self.results = {}
         self.process = None
         self.interrupted = None
+        self.interrupted_at = None
         self.in_command = False
 
     def interrupt(self, signum, frame):
         if self.interrupted is not None:
             return
         self.interrupted = signal.Signals(signum)
+        self.interrupted_at = time.monotonic()
         if not self.in_command:
             self.check_interrupted()
         if self.process is not None:
@@ -143,33 +143,41 @@ class Stages:
         if self.interrupted is not None:
             raise RunInterrupted(f"runner received {self.interrupted.name}")
 
-    def run(self, name, command, time_log, stdout, stderr=None, env=None):
+    def run(self, name, command, time_log, stdout, stderr=None, env=None, timeout=None):
         self.check_interrupted()
         self.current = name
+        limit = self.timeout if timeout is None else timeout
         # timeout leads its own group. Keep GNU time alive to reap and measure
         # the tool when the group receives TERM, including on an inner deadline.
-        argv = ["timeout", "--kill-after=60", str(self.timeout),
+        argv = ["timeout", f"--kill-after={CONTAINER_STOP_S}", str(limit),
                 "env", "--ignore-signal=TERM", "time", "-v", "-o", time_log,
                 "env", "--default-signal=TERM", *command]
         # record_common parses the labels in GNU time's verbose output.
-        env = {**(os.environ if env is None else env), "LC_ALL": "C", MARKER: self.marker}
+        env = {**self.env, **(env or {})}
         with ExitStack() as streams:
             output = streams.enter_context(stdout.open("wb"))
             errors = streams.enter_context(stderr.open("wb")) if stderr else subprocess.STDOUT
             self.in_command = True
             try:
+                started = time.monotonic()
                 with subprocess.Popen(argv, stdout=output, stderr=errors, env=env, start_new_session=True) as process:
                     self.process = process
                     if self.interrupted is not None:  # signal arrived during launch
                         process.terminate()
                     code = process.wait()
-                    cancelled = self.interrupted is not None or code in (124, -signal.SIGKILL)
-                    if cancelled:
-                        # A tool can exit on TERM before all of its helpers do.
-                        drain_group(process.pid)
+                    cancelled = self.interrupted is not None or code in (124, 137, -signal.SIGKILL)
                     if cancelled or code:
-                        # The Docker client can be gone while its engine still runs.
-                        self.unstopped = stop_containers(self.marker)
+                        # The client may already have spent part of the stop budget exiting.
+                        stopping = self.interrupted_at or time.monotonic()
+                        if cancelled and limit and stopping - started >= limit:
+                            stopping = started + limit
+                        deadline = stopping + CONTAINER_STOP_S
+                        if cancelled:
+                            # A tool can exit on TERM before all of its helpers do.
+                            drain_group(process.pid, deadline)
+                        if self.docker_used.exists():
+                            # The client can be gone while its engine still runs.
+                            self.unstopped = stop_containers(self.docker, self.label, deadline)
             finally:
                 self.process = None
                 self.in_command = False
@@ -202,7 +210,7 @@ def extract_spef(stages, work, out, pdk):
     if actual != RULES_SHA:
         raise ValueError(f"rcx_patterns.rules sha256 {actual}, expected {RULES_SHA}")
 
-    env = dict(os.environ, OPENROAD_RCX_TECH_LEF=str(pdk / "views/asap7_tech_1x.lef"),
+    env = dict(OPENROAD_RCX_TECH_LEF=str(pdk / "views/asap7_tech_1x.lef"),
                OPENROAD_RCX_CELL_LEF=str(pdk / "views/asap7sc7p5t_28_R.lef"),
                OPENROAD_RCX_MACRO_LEF=str(inputs / "npu_sram_bank.lef"),
                OPENROAD_RCX_DEF=str(inputs / "npu_top.def"), OPENROAD_RCX_RULES=str(rules))
@@ -242,8 +250,6 @@ def run(stages, work, out, def_rec, synth):
     period = float(period)
     if not math.isfinite(period) or period <= 0:
         sys.exit("PERIOD_NS must be positive and finite")
-    if timeout < 0:
-        sys.exit("FLOW_TIMEOUT_S must be nonnegative")
     request["constraints"]["clock_period_ns"] = period
     if mode == "none":
         del request["spef"]
@@ -262,7 +268,7 @@ def run(stages, work, out, def_rec, synth):
                 signal.signal(sig, stages.interrupt)
             request_path.write_text(json.dumps(request, indent=2) + "\n")
             shutil.copyfile(request_path, out / request_path.name)
-            record_inputs(work, out, def_rec, synth, pdk, klt, mode == "extracted")
+            record_inputs(stages, work, out, def_rec, synth, pdk, klt, mode == "extracted")
             if mode == "extracted":
                 extract_spef(stages, work, out, pdk)
 
@@ -303,7 +309,7 @@ if __name__ == "__main__":
     work, out, def_rec, synth = map(Path, sys.argv[1:5])
     if work.resolve().parent != FLOW / "sta-postroute-work" or out.resolve().parent != FLOW.parent / "records":
         sys.exit("expected private scratch and record directories from sta-postroute.sh")
-    stages = Stages(int(os.environ.get("FLOW_TIMEOUT_S") or 3600), str(work))
+    stages = Stages(int(os.environ["FLOW_TIMEOUT_S"]), work)
     try:
         sys.exit(run(stages, work, out, def_rec, synth))
     finally:

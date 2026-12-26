@@ -22,6 +22,8 @@ KLT = """#!/usr/bin/env python3
 import json, os, signal, sys, time
 from pathlib import Path
 if sys.argv[1:] == ["--version"]:
+    if os.environ.get("BLOCK_STAGE") == "klt-version":
+        os.execlp("docker", "docker", "run", "klt-fixture")
     print("klt fixture")
     sys.exit()
 assert sys.argv[1] == "sta"
@@ -60,12 +62,17 @@ print(json.dumps({"status": "ok", "period": req["constraints"]["clock_period_ns"
 
 OPENROAD = """#!/bin/bash
 set -eu
-if [[ " $* " == *' -version '* ]]; then echo 'local OpenROAD'; exit 0; fi
+if [[ " $* " == *' -version '* ]]; then
+    if [[ "${BLOCK_STAGE:-}" == openroad-version ]]; then exec cleanup-wrapper; fi
+    if [[ "${MODE:-}" == no-version ]]; then exit 2; fi
+    echo 'local OpenROAD'
+    exit 0
+fi
 echo "extracting ${OPENROAD_RCX_SPEF##*/}"
 echo rcx >> "$CALLS"
 case "${ENGINE:-}" in
     wrapper) exec cleanup-wrapper ;;
-    client) exec docker run ;;
+    client) exec docker run -e OPENROAD_RUNNER_INVOCATION fixture ;;
 esac
 if [[ "$OPENROAD_RCX_SPEF" == *pass1* && "${MODE:-}" == timeout ]]; then exec sleep 20; fi
 if [[ "$OPENROAD_RCX_SPEF" == *pass2* ]]; then
@@ -84,27 +91,52 @@ import json, os, signal, subprocess, sys, time
 from pathlib import Path
 state = Path(os.environ["DOCKER_STATE"])
 verb, args = sys.argv[1], sys.argv[2:]
-if verb == "run" and args[-1:] == ["/OpenROAD-flow-scripts/flow/platforms/asap7/rcx_patterns.rules"]:
+rules = args[-1:] == ["/OpenROAD-flow-scripts/flow/platforms/asap7/rcx_patterns.rules"]
+if verb == "run" and rules and os.environ.get("BLOCK_STAGE") != "rcx-rules":
     assert any(a.startswith("openroad/orfs@sha256:") for a in args)
     print("unexpected rules" if os.environ.get("MODE") == "bad-rules" else "fixture rules")
 elif verb == "run":
     # The engine has its own session: killing the client does not stop it.
     engine = subprocess.Popen(["sleep", "60"], start_new_session=True,
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    env = [f"{k}={v}" for k, v in os.environ.items() if k.startswith("OPENROAD_")]
+    # Docker imports host variables only for explicit -e arguments.
+    env = []
+    labels = {}
+    for i, arg in enumerate(args):
+        if arg == "-e":
+            key, sep, value = args[i + 1].partition("=")
+            if sep or key in os.environ:
+                env.append(f"{key}={value if sep else os.environ[key]}")
+        if arg == "--label":
+            key, value = args[i + 1].split("=", 1)
+            labels[key] = value
     cid = f"{engine.pid:064x}"
-    owner = args[args.index("--label") + 1].split("=")[1] if "--label" in args else ""
-    (state / cid).write_text(json.dumps({"pid": engine.pid, "env": env, "owner": owner}))
     if "--cidfile" in args:
         Path(args[args.index("--cidfile") + 1]).write_text(cid)
+    if "CLIENT_TERM_DELAY" in os.environ:
+        def stop(signum, frame):
+            time.sleep(float(os.environ["CLIENT_TERM_DELAY"]))
+            sys.exit(143)
+        signal.signal(signal.SIGTERM, stop)
+    ready = state.parent / (cid + ".tmp")
+    ready.write_text(json.dumps({"pid": engine.pid, "client": os.getpid(), "env": env, "labels": labels}))
+    ready.replace(state / cid)
     engine.wait()
 elif verb == "ps":
-    print(*(p.name for p in state.iterdir()), sep="\\n")
+    if os.environ.get("MODE") == "no-version":
+        sys.exit("daemon unavailable")
+    match = args[args.index("--filter") + 1] if "--filter" in args else None
+    for path in state.iterdir():
+        labels = json.loads(path.read_text()).get("labels", {})
+        if match is None or any(match == f"label={k}={v}" for k, v in labels.items()):
+            print(path.name)
 elif verb in ("inspect", "container"):
-    time.sleep(0.3)  # slow enough that a wrapper has exited before its helper is done
     info = json.loads((state / args[-1]).read_text())
-    print(info["owner"] if "Labels" in " ".join(args) else json.dumps(info["env"]))
+    time.sleep(info.get("inspect_delay", 0.3))  # wrapper exits before its helper finishes
+    fmt = args[args.index("--format") + 1]
+    print(info["labels"].get(fmt.split('"')[1], "") if ".Config.Labels" in fmt else json.dumps(info["env"]))
 elif verb in ("kill", "rm"):
+    time.sleep(float(os.environ.get("RM_DELAY", 0)))
     if "STUCK" in os.environ:
         sys.exit("daemon refused")
     os.kill(json.loads((state / args[-1]).read_text())["pid"], signal.SIGKILL)
@@ -120,12 +152,15 @@ set -eu
 cid_file="$DOCKER_STATE.cid"
 cleanup() {
     cid=$(cat "$cid_file")
-    ( [[ $(docker container inspect --format Labels "$cid") == mine ]] && docker kill "$cid" ) >/dev/null 2>&1 &
+    (
+        owner=$(docker container inspect --format '{{ index .Config.Labels "org.klayout-tools.openroad-invocation" }}' "$cid")
+        [[ "$owner" == mine ]] && docker kill "$cid"
+    ) >/dev/null 2>&1 &
     kill "$client" 2>/dev/null || true
 }
 trap 'cleanup; exit 143' TERM
 trap 'cleanup; exit 130' INT
-docker run --label owner=mine --cidfile "$cid_file" &
+docker run --label org.klayout-tools.openroad-invocation=mine --cidfile "$cid_file" -e OPENROAD_RUNNER_INVOCATION fixture &
 client=$!
 wait "$client"
 """
@@ -153,6 +188,7 @@ class RunnerTest(unittest.TestCase):
                     "32a117e5e866d3de1406e8f18d65b6f1857781f156638941a4769e25ef5252cc",
                     hashlib.sha256(RULES).hexdigest()))
         shutil.copytree(FLOW / "bin", self.flow / "bin")
+        shutil.copytree(FLOW / "sta-postroute-bin", self.flow / "sta-postroute-bin")
         shutil.copytree(FLOW.parent / "macros", self.flow.parent / "macros")
         executable(self.flow / "sta-add-corners.sh", '#!/bin/sh\nprintf %s "$RECORD_DATE" > "$1/corner-owner"\n')
         self.routed = self.root / DEF_RECORD
@@ -284,6 +320,19 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(self.calls.read_text().splitlines(), ["sta", "sta"])
         self.assertFalse((self.root / "pdk/corner-owner").exists())
 
+    def test_invalid_timeout_allows_corrected_retry(self):
+        for value in ("2.5", "-1"):
+            with self.subTest(timeout=value):
+                self.finish(self.start("retry", FLOW_TIMEOUT_S=value), 2)
+                self.assertFalse(self.record("retry").exists())
+                self.assertFalse(list((self.flow / "sta-postroute-work").glob("*")))
+        self.finish(self.start("retry", FLOW_TIMEOUT_S="5"))
+
+    def test_native_version_option_is_optional(self):
+        self.finish(self.start("native", STA_SPEF="none", MODE="no-version"))
+        versions = self.record("native", "sta-postroute-nospef") / "tool-versions.txt"
+        self.assertIn("openroad: unavailable", versions.read_text())
+
     def test_interrupted_sta(self):
         for label, prefix, sig, code in (
             ("outer-timeout", ["timeout", "3"], signal.SIGTERM, 124),
@@ -313,24 +362,26 @@ class RunnerTest(unittest.TestCase):
                     gate.with_suffix(".release").touch()
                     proc.communicate(timeout=20)
 
-    def start_engine(self, label, engine, **env):
+    @contextmanager
+    def running_engine(self, label, engine, **env):
+        peers = set(self.containers.iterdir())
         proc = self.start(label, ENGINE=engine, **env)
-        self.addCleanup(proc.communicate, timeout=20)
-        self.addCleanup(proc.kill)
-        deadline = time.monotonic() + 12
-        while not (found := list(self.containers.iterdir())) and proc.poll() is None and time.monotonic() < deadline:
-            time.sleep(0.02)
-        self.assertEqual(len(found), 1, "extraction never started a container")
-        time.sleep(0.2)  # let the CID file follow
-        pid = int(found[0].name, 16)
-
-        def reap():
-            with suppress(ProcessLookupError):
-                os.kill(pid, signal.SIGKILL)
-            found[0].unlink(missing_ok=True)
-
-        self.addCleanup(reap)
-        return proc, pid
+        try:
+            deadline = time.monotonic() + 12
+            while not (found := set(self.containers.iterdir()) - peers):
+                if proc.poll() is not None or time.monotonic() >= deadline:
+                    self.fail("stage never started a container")
+                time.sleep(0.02)
+            self.assertEqual(len(found), 1)
+            yield proc, json.loads(found.pop().read_text())
+        finally:
+            # A failed assertion must still release the independent fixture worker.
+            for container in set(self.containers.iterdir()) - peers:
+                with suppress(ProcessLookupError):
+                    os.kill(json.loads(container.read_text())["pid"], signal.SIGKILL)
+                container.unlink(missing_ok=True)
+            proc.kill()
+            proc.communicate(timeout=20)
 
     def assert_stopped(self, pid):
         deadline = time.monotonic() + 2
@@ -351,14 +402,12 @@ class RunnerTest(unittest.TestCase):
                 label = f"{engine}-{path}"
                 with self.subTest(label=label):
                     other = self.containers / ("f" * 64)
-                    other.write_text(json.dumps({"pid": 0, "env": ["OPENROAD_RUNNER_INVOCATION=other"]}))
-                    hidden = other.rename(self.root / "other")
-                    proc, pid = self.start_engine(label, engine, FLOW_TIMEOUT_S=limit)
-                    hidden.rename(other)  # someone else's container must survive
-                    if path == "signal":
-                        proc.send_signal(signal.SIGTERM)
-                    self.finish(proc, code)
-                    self.assert_stopped(pid)
+                    other.write_text(json.dumps({"env": ["OPENROAD_RUNNER_INVOCATION=other"], "labels": {}}))
+                    with self.running_engine(label, engine, FLOW_TIMEOUT_S=limit) as (proc, container):
+                        if path == "signal":
+                            proc.send_signal(signal.SIGTERM)
+                        self.finish(proc, code)
+                        self.assert_stopped(container["pid"])
                     self.assertEqual(list(self.containers.iterdir()), [other])
                     other.unlink()
                     rec = json.loads((self.record(label) / "run.json").read_text())
@@ -366,12 +415,52 @@ class RunnerTest(unittest.TestCase):
                     self.assertNotIn("unconfirmed_container_stop", rec)
                     self.assertFalse(list((self.flow / "sta-postroute-work").iterdir()))
 
+    def test_cancelled_probes_and_rules_stop_their_containers(self):
+        for stage in ("klt-version", "openroad-version", "rcx-rules"):
+            for cause, limit, code in (("signal", "15", 143), ("deadline", "2", 124)):
+                label = f"{stage}-{cause}"
+                with self.subTest(label=label), self.running_engine(
+                    label, "", BLOCK_STAGE=stage, FLOW_TIMEOUT_S=limit
+                ) as (proc, container):
+                    if cause == "signal":
+                        proc.terminate()
+                    self.finish(proc, code)
+                    self.assert_stopped(container["pid"])
+                    self.assert_stopped(container["client"])
+                    rec = json.loads((self.record(label) / "run.json").read_text())
+                    self.assertEqual((rec["failed_stage"], rec["exit_code"]), (stage, code))
+                    self.assertNotIn("retained_scratch", rec)
+                    self.assertFalse(list((self.flow / "sta-postroute-work").iterdir()))
+
+    def test_cleanup_deadline_on_shared_daemon(self):
+        runner = self.flow / "sta-postroute.py"
+        runner.write_text(runner.read_text().replace("CONTAINER_STOP_S = 60", "CONTAINER_STOP_S = 2"))
+        for i in range(8):
+            (self.containers / f"{i:064x}").write_text(json.dumps({"labels": {}, "env": [], "inspect_delay": 1}))
+        peers = set(self.containers.iterdir())
+        for label, delay in (("responsive", "0"), ("slow-remove", "8")):
+            with self.subTest(label=label), self.running_engine(
+                label, "client", RM_DELAY=delay, CLIENT_TERM_DELAY="0.5"
+            ) as (proc, container):
+                start = time.monotonic()
+                proc.terminate()
+                self.finish(proc, 143)
+                self.assertLess(time.monotonic() - start, 4)
+                rec = json.loads((self.record(label) / "run.json").read_text())
+                self.assertTrue(peers <= set(self.containers.iterdir()))
+                if label == "responsive":
+                    self.assert_stopped(container["pid"])
+                    self.assertNotIn("retained_scratch", rec)
+                else:
+                    self.assertIn("unconfirmed_container_stop", rec)
+                    self.assertTrue(Path(rec["retained_scratch"]).is_dir())
+
     def test_unstoppable_container_keeps_scratch(self):
         runner = self.flow / "sta-postroute.py"
         runner.write_text(runner.read_text().replace("CONTAINER_STOP_S = 60", "CONTAINER_STOP_S = 2"))
-        proc, _ = self.start_engine("stuck", "client", STUCK="1")
-        proc.send_signal(signal.SIGTERM)
-        self.finish(proc, 143)
+        with self.running_engine("stuck", "client", STUCK="1") as (proc, _):
+            proc.send_signal(signal.SIGTERM)
+            self.finish(proc, 143)
         rec = json.loads((self.record("stuck") / "run.json").read_text())
         self.assertIn("unconfirmed_container_stop", rec)
         self.assertTrue((Path(rec["retained_scratch"]) / "sta-inputs/npu_top.def").is_file())

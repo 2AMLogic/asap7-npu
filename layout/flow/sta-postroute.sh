@@ -50,6 +50,12 @@ case "${STA_SPEF}" in
   *) die "STA_SPEF must be extracted or none: ${STA_SPEF}" ;;
 esac
 
+# Reject an invalid stage limit while the record label is still free. Use the
+# supervisor's integer parser, including its zero (no stage deadline) value.
+export FLOW_TIMEOUT_S="${FLOW_TIMEOUT_S:-3600}"
+python3 -I -c 'import sys; sys.exit(int(sys.argv[1]) < 0)' "${FLOW_TIMEOUT_S}" 2>/dev/null \
+  || die "FLOW_TIMEOUT_S must be a nonnegative integer"
+
 OUT="layout/records/${DATE}-${LABEL}-asap7-n${N}"
 refuse_existing_record
 mkdir -p "${HERE}/sta-postroute-work"
