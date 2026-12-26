@@ -8,6 +8,25 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-26
+
+- **PR #144**: feat(verification): post-route SS SDF flow and the item-7 SDF-annotated attempt record (item 7 still unmet)
+- **PR #143**: docs(layout): compare the released 262,144-MAC ASAP7 array with this flow (#141)
+- **PR #140**: Item 5 evidence: bit-exact functional-verification report cited; post-route STA recorded (fails / does not finish); klt pin 90e4f507
+- **Issue #141** (closed): Study the released 262,144-MAC ASAP7 array (arXiv 2612.36377) for route closure and signoff ideas
+- **Issue #145** (closed): layout/flow/make-request.py: library.wire_rc capacitance is read by OpenSTA in the Liberty's fF, so the route's wire capacitance is a thousandth of the intended value
+- **Issue #133** (closed): Add a merge-only runner that takes the committed routed n8 DEF to GDS and records which pass stalls
+
+### 2026-12-25
+
+- **PR #139**: layout/flow: completed routes get artifact paths (ignore work/ files, not the directory)
+- **PR #18**: feat(verification): stamp sky130-npu verification harness and golden model
+- **PR #138**: Add a merge-only DEF-to-GDS runner; record that it stops in klt's power_stack_repair
+- **PR #137**: Turn the post-route corner sweep back on (RVT_SS/TT/FF) at the pinned klt
+- **Issue #136** (closed): layout/flow: a completed route is recorded did_not_finish at the pinned klt (no artifact paths for a git-ignored work dir)
+- **Issue #16** (closed): T1 item 9: stamp sky130-npu's verification harness, golden model and workloads with a reuse.lock.json pin
+- **Issue #134** (closed): Turn the post-route corner sweep back on: the klt 0.9.0 crash that disabled it is fixed at the pin
+
 ### 2026-12-24
 
 - **PR #132**: refactor(flow): share one setup helper between run.sh and sta-preroute.sh
