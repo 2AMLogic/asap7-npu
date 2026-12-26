@@ -37,6 +37,7 @@ record's `stages/` are tool results at one corner with estimated parasitics.
 | `flow/tests/` | Regression tests for the steps that used to fail silently or misreport: the netlist prep post-conditions, the record written when `/usr/bin/time` left no output, the macro pins' track alignment and the memory sampler. Plain `python3 -I`, standard library only; run by `.github/workflows/flow-tests.yml`. |
 | `flow/smoke/` | Hand-written one-bank netlist for trying the flow on a small case; not a synthesis result. |
 | `macros/npu_sram_bank.lef` | Abstract macro view (`MACRO`/`PIN`/`OBS`) for the memory bank: no internal layout and no bitcell, per decision 0002. **Generated; do not hand-edit.** |
+| `studies/` | Comparison studies of outside flows. `studies/2026-12-26-arxiv-2612.36377-comparison.md` sets the released 262,144-MAC ASAP7 array (arXiv 2612.36377) against this flow, with a verdict per idea and the two silent-failure checks against `klt`. |
 
 ## Run it
 
