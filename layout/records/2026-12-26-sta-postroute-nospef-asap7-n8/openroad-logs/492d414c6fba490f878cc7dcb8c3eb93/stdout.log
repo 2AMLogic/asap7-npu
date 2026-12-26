@@ -1,0 +1,2347 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+[INFO ODB-0227] LEF file: /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-pdkroot/asap7/asap7sc7p5t_28/views/asap7_tech_1x.lef, created 24 layers, 9 vias
+[INFO ODB-0227] LEF file: /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-pdkroot/asap7/asap7sc7p5t_28/views/asap7sc7p5t_28_R.lef, created 212 library cells
+[INFO ODB-0227] LEF file: /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-81/layout/flow/sta-postroute-work/sta-postroute-nospef/sta-inputs/npu_sram_bank.lef, created 1 library cells
+[INFO ODB-0127] Reading DEF file: /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-81/layout/flow/sta-postroute-work/sta-postroute-nospef/sta-inputs/npu_top.def
+[INFO ODB-0128] Design: npu_top
+[INFO ODB-0094] 		Created 100000 Insts
+[INFO ODB-0094] 		Created 200000 Insts
+[INFO ODB-0094] 		Created 300000 Insts
+[INFO ODB-0094] 		Created 400000 Insts
+[INFO ODB-0094] 		Created 500000 Insts
+[INFO ODB-0094] 		Created 600000 Insts
+[INFO ODB-0130]     Created 94 pins.
+[INFO ODB-0131]     Created 660539 components and 1586516 component-terminals.
+[INFO ODB-0132]     Created 2 special nets and 1321078 connections.
+[INFO ODB-0133]     Created 80291 nets and 264733 connections.
+[INFO ODB-0134] Finished DEF file: /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-81/layout/flow/sta-postroute-work/sta-postroute-nospef/sta-inputs/npu_top.def
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903476, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903509, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903542, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903575, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903608, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903641, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903674, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 905068, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 905101, timing group from output port.
+[WARNING STA-1212] /tmp/loom-nt/34c6772a4b684ab4/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 905134, timing group from output port.
+===KLT_STA_PORT_CHECK_BEGIN===
+===KLT_STA_PORT_CHECK_END===
+===KLT_STA_CLOCK_LATENCY_BEGIN===
+Clock clk
+rise -> rise
+    min     max
+0.000000 0.000000 source latency
+0.238034         network latency u_array/g_row[5].g_col[7].u_pe/_1582_/CLK
+        0.411083 network latency u_banks/g_bank_0_u_bank/clk
+---------------
+0.238034 0.411083 latency
+        0.173049 skew
+
+fall -> fall
+    min     max
+0.000000 0.000000 source latency
+0.283071         network latency u_array/g_row[5].g_col[7].u_pe/_1582_/CLK
+        0.475377 network latency u_banks/g_bank_0_u_bank/clk
+---------------
+0.283071 0.475377 latency
+        0.192306 skew
+
+
+===KLT_STA_CLOCK_LATENCY_END===
+===KLT_STA_CLOCK_SINK_COUNT_BEGIN===
+KLT_STA_CLOCK_SINK_COUNT 4589
+===KLT_STA_CLOCK_SINK_COUNT_END===
+===KLT_STA_SETUP_VIOLATIONS_BEGIN===
+max_delay/setup group clk
+
+                                     Required  Actual
+Endpoint                               Delay   Delay   Slack
+------------------------------------------------------------
+u_rq/_28969_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.86   -0.63 (VIOLATED)
+u_rq/_28946_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.84   -0.62 (VIOLATED)
+u_rq/_28964_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.84   -0.62 (VIOLATED)
+u_rq/_28950_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.83   -0.61 (VIOLATED)
+u_rq/_28973_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.84   -0.61 (VIOLATED)
+u_rq/_28947_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.83   -0.61 (VIOLATED)
+u_rq/_28949_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.83   -0.61 (VIOLATED)
+u_rq/_28951_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.83   -0.61 (VIOLATED)
+u_rq/_28962_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.84   -0.61 (VIOLATED)
+u_rq/_28963_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.84   -0.61 (VIOLATED)
+u_rq/_28945_/D (DFFHQNx1_ASAP7_75t_R)    2.24    2.84   -0.61 (VIOLATED)
+u_rq/_28971_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.83   -0.61 (VIOLATED)
+u_rq/_28974_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.83   -0.61 (VIOLATED)
+u_rq/_28975_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.83   -0.61 (VIOLATED)
+u_rq/_28967_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.83   -0.61 (VIOLATED)
+u_rq/_28970_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.83   -0.61 (VIOLATED)
+u_rq/_28972_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.83   -0.61 (VIOLATED)
+u_rq/_28976_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.83   -0.61 (VIOLATED)
+u_rq/_28965_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.83   -0.61 (VIOLATED)
+u_rq/_28966_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.83   -0.61 (VIOLATED)
+u_rq/_28968_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.83   -0.61 (VIOLATED)
+u_rq/_28952_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.83   -0.61 (VIOLATED)
+u_rq/_28948_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.83   -0.61 (VIOLATED)
+u_rq/_28953_/D (DFFHQNx1_ASAP7_75t_R)    2.24    2.82   -0.59 (VIOLATED)
+u_rq/_28954_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.80   -0.58 (VIOLATED)
+u_rq/_28957_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.80   -0.57 (VIOLATED)
+u_rq/_28955_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.80   -0.57 (VIOLATED)
+u_rq/_28959_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.80   -0.57 (VIOLATED)
+u_rq/_28956_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.80   -0.57 (VIOLATED)
+u_rq/_28958_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.80   -0.57 (VIOLATED)
+u_rq/_28960_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.80   -0.57 (VIOLATED)
+u_rq/_29297_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.53   -0.31 (VIOLATED)
+u_rq/_29296_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.52   -0.29 (VIOLATED)
+u_rq/_29249_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.51   -0.29 (VIOLATED)
+u_rq/_29248_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.50   -0.28 (VIOLATED)
+u_rq/_29201_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.48   -0.25 (VIOLATED)
+u_rq/_29295_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.48   -0.25 (VIOLATED)
+u_rq/_29200_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.46   -0.23 (VIOLATED)
+u_rq/_29153_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.45   -0.22 (VIOLATED)
+u_rq/_29294_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.45   -0.22 (VIOLATED)
+u_rq/_29247_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.42   -0.20 (VIOLATED)
+u_rq/_29152_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.41   -0.18 (VIOLATED)
+u_rq/_29199_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.41   -0.17 (VIOLATED)
+u_rq/_28961_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.38   -0.16 (VIOLATED)
+u_rq/_29246_/D (DFFHQNx1_ASAP7_75t_R)    2.24    2.39   -0.16 (VIOLATED)
+u_rq/_29151_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.38   -0.15 (VIOLATED)
+u_rq/_29293_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.36   -0.14 (VIOLATED)
+u_rq/_29245_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.36   -0.14 (VIOLATED)
+u_rq/_29074_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.36   -0.14 (VIOLATED)
+u_rq/_29198_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.34   -0.11 (VIOLATED)
+u_rq/_29150_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.32   -0.09 (VIOLATED)
+u_rq/_29292_/D (DFFHQNx1_ASAP7_75t_R)    2.24    2.33   -0.09 (VIOLATED)
+u_rq/_29073_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.32   -0.09 (VIOLATED)
+u_rq/_29106_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.31   -0.09 (VIOLATED)
+u_rq/_29042_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.31   -0.08 (VIOLATED)
+u_rq/_29244_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.29   -0.07 (VIOLATED)
+u_rq/_29197_/D (DFFHQNx1_ASAP7_75t_R)    2.24    2.30   -0.06 (VIOLATED)
+u_rq/_29291_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.28   -0.06 (VIOLATED)
+u_rq/_29149_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.28   -0.05 (VIOLATED)
+u_rq/_29105_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.28   -0.05 (VIOLATED)
+u_rq/_29072_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.27   -0.04 (VIOLATED)
+u_rq/_29243_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.27   -0.04 (VIOLATED)
+u_rq/_29041_/D (DFFHQNx1_ASAP7_75t_R)    2.23    2.27   -0.04 (VIOLATED)
+u_rq/_29010_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.25   -0.03 (VIOLATED)
+u_rq/_29290_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.24   -0.02 (VIOLATED)
+u_rq/_29104_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.23   -0.01 (VIOLATED)
+u_rq/_29148_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.24   -0.01 (VIOLATED)
+u_rq/_29071_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.23   -0.01 (VIOLATED)
+u_rq/_29196_/D (DFFHQNx1_ASAP7_75t_R)    2.24    2.25   -0.01 (VIOLATED)
+u_rq/_29242_/D (DFFHQNx1_ASAP7_75t_R)    2.22    2.23    0.00 (VIOLATED)
+
+===KLT_STA_SETUP_VIOLATIONS_END===
+===KLT_STA_HOLD_VIOLATIONS_BEGIN===
+min_delay/hold group clk
+
+                                     Required  Actual
+Endpoint                               Delay   Delay   Slack
+------------------------------------------------------------
+u_banks/g_bank_1_u_bank/rw_addr[0] (npu_sram_bank)    0.43    0.08   -0.35 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_we[0] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_we[1] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_we[2] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_we[3] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_we[0] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_we[1] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_we[2] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_we[3] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_we[0] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_we[1] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_we[2] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_we[3] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_we[0] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_we[1] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_we[2] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_we[3] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[4] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[4] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[1] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[3] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[1] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[3] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[5] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[6] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[5] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[7] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[8] (npu_sram_bank)    0.43    0.11   -0.32 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[0] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[10] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[11] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[12] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[13] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[14] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[15] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[16] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[17] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[18] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[19] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[1] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[20] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[21] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[22] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[23] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[24] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[25] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[26] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[27] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[28] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[29] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[2] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[30] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[31] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[3] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[4] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[5] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[6] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[7] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[8] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[9] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[0] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[10] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[11] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[12] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[13] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[14] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[15] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[16] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[17] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[18] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[19] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[1] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[20] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[21] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[22] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[23] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[24] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[25] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[26] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[27] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[28] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[29] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[2] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[30] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[31] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[3] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[4] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[5] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[6] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[7] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[8] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[9] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[0] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[10] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[11] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[12] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[13] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[14] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[15] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[16] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[17] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[18] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[19] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[1] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[20] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[21] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[22] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[23] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[24] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[25] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[26] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[27] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[28] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[29] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[2] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[30] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[31] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[3] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[4] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[5] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[6] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[7] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[8] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[9] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[0] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[10] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[11] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[12] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[13] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[14] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[15] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[16] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[17] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[18] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[19] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[1] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[20] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[21] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[22] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[23] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[24] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[25] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[26] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[27] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[28] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[29] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[2] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[30] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[31] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[3] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[4] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[5] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[6] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[7] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[8] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[9] (npu_sram_bank)    0.43    0.11   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[5] (npu_sram_bank)    0.43    0.12   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[7] (npu_sram_bank)    0.43    0.12   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[9] (npu_sram_bank)    0.43    0.12   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[7] (npu_sram_bank)    0.43    0.12   -0.31 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[9] (npu_sram_bank)    0.43    0.12   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[6] (npu_sram_bank)    0.43    0.12   -0.31 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[9] (npu_sram_bank)    0.43    0.12   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[5] (npu_sram_bank)    0.43    0.12   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[7] (npu_sram_bank)    0.43    0.12   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[8] (npu_sram_bank)    0.43    0.12   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[9] (npu_sram_bank)    0.43    0.12   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[2] (npu_sram_bank)    0.43    0.12   -0.31 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[0] (npu_sram_bank)    0.43    0.12   -0.31 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[0] (npu_sram_bank)    0.43    0.12   -0.30 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[2] (npu_sram_bank)    0.43    0.13   -0.30 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[0] (npu_sram_bank)    0.43    0.15   -0.28 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[1] (npu_sram_bank)    0.43    0.15   -0.28 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[3] (npu_sram_bank)    0.43    0.15   -0.28 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[4] (npu_sram_bank)    0.43    0.15   -0.28 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[1] (npu_sram_bank)    0.43    0.15   -0.28 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[3] (npu_sram_bank)    0.43    0.15   -0.28 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[4] (npu_sram_bank)    0.43    0.15   -0.28 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[8] (npu_sram_bank)    0.43    0.15   -0.28 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_addr[2] (npu_sram_bank)    0.43    0.15   -0.28 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_addr[2] (npu_sram_bank)    0.43    0.15   -0.27 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_addr[6] (npu_sram_bank)    0.43    0.15   -0.27 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[6] (npu_sram_bank)    0.43    0.15   -0.27 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_addr[8] (npu_sram_bank)    0.43    0.16   -0.27 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_en (npu_sram_bank)    0.43    0.37   -0.06 (VIOLATED)
+u_host/_3411_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3443_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3571_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3479_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3379_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3475_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3507_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3539_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3415_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3404_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3436_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3532_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3564_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3372_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3468_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3500_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3603_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3596_/D (DFFHQNx1_ASAP7_75t_R)    0.26    0.23   -0.03 (VIOLATED)
+u_host/_3383_/D (DFFHQNx1_ASAP7_75t_R)    0.25    0.23   -0.02 (VIOLATED)
+u_host/_3511_/D (DFFHQNx1_ASAP7_75t_R)    0.25    0.23   -0.02 (VIOLATED)
+u_host/_3447_/D (DFFHQNx1_ASAP7_75t_R)    0.25    0.23   -0.02 (VIOLATED)
+u_host/_3575_/D (DFFHQNx1_ASAP7_75t_R)    0.25    0.23   -0.02 (VIOLATED)
+u_host/_3543_/D (DFFHQNx1_ASAP7_75t_R)    0.25    0.23   -0.02 (VIOLATED)
+u_host/_3607_/D (DFFHQNx1_ASAP7_75t_R)    0.25    0.23   -0.02 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_en (npu_sram_bank)    0.43    0.42   -0.01 (VIOLATED)
+u_banks/g_bank_2_u_bank/r_addr[0] (npu_sram_bank)    0.43    0.42   -0.01 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_en (npu_sram_bank)    0.43    0.42   -0.01 (VIOLATED)
+
+===KLT_STA_HOLD_VIOLATIONS_END===
+===KLT_STA_WORST_PATHS_BEGIN===
+PATH	max	setup	-6.270477470593505e-10	u_ctrl/_2266_/QN	u_rq/_28969_/D
+PATH	min	hold	-3.451994523562263e-10	wb_adr_i[2]	u_banks/g_bank_1_u_bank/rw_addr[0]
+===KLT_STA_WORST_PATHS_END===
+===KLT_STA_PATH_STAGES_BEGIN===
+PATH_STAGES	max	BEGIN
+Startpoint: u_ctrl/_2266_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: u_rq/_28969_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.255966    0.255966   clock network delay (propagated)
+   0.000000    0.255966 ^ u_ctrl/_2266_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.077242    0.333208 v u_ctrl/_2266_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.029230    0.362438 ^ u_ctrl/_1125_/Y (INVx1_ASAP7_75t_R)
+   0.053817    0.416255 ^ u_rq/place2780/Y (BUFx3_ASAP7_75t_R)
+   0.024446    0.440701 v u_rq/_16458_/Y (INVx1_ASAP7_75t_R)
+   0.044567    0.485268 v u_rq/place2489/Y (BUFx3_ASAP7_75t_R)
+   0.070697    0.555966 ^ u_rq/_27988_/Y (NOR4xp25_ASAP7_75t_R)
+   0.069582    0.625548 v u_rq/_28088_/Y (OAI211xp5_ASAP7_75t_R)
+   0.066128    0.691676 ^ u_rq/_28092_/Y (MAJIxp5_ASAP7_75t_R)
+   0.052369    0.744045 v u_rq/_28096_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.052934    0.796979 ^ u_rq/_28097_/Y (MAJIxp5_ASAP7_75t_R)
+   0.053510    0.850490 v u_rq/_28099_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.053041    0.903530 ^ u_rq/_28100_/Y (MAJIxp5_ASAP7_75t_R)
+   0.053530    0.957060 v u_rq/_28103_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.053043    1.010104 ^ u_rq/_28104_/Y (MAJIxp5_ASAP7_75t_R)
+   0.046055    1.056159 v u_rq/_28106_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.054534    1.110693 ^ u_rq/_28107_/Y (MAJIxp5_ASAP7_75t_R)
+   0.055543    1.166236 v u_rq/_28109_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.053501    1.219737 ^ u_rq/_28110_/Y (MAJIxp5_ASAP7_75t_R)
+   0.053536    1.273273 v u_rq/_28113_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.053652    1.326926 ^ u_rq/_28115_/Y (MAJIxp5_ASAP7_75t_R)
+   0.040595    1.367521 v u_rq/_28120_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.048015    1.415535 ^ u_rq/_28122_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.052734    1.468270 v u_rq/_28124_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.058702    1.526972 ^ u_rq/_28125_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.050373    1.577345 v u_rq/_28127_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.054152    1.631497 ^ u_rq/_28130_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.048082    1.679579 v u_rq/_28131_/Y (OAI21xp33_ASAP7_75t_R)
+   0.048697    1.728276 ^ u_rq/_28135_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.052846    1.781121 v u_rq/_28137_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.055464    1.836586 ^ u_rq/_28140_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.049161    1.885746 v u_rq/_28142_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.052231    1.937978 ^ u_rq/_28143_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.047844    1.985821 v u_rq/_28145_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.072908    2.058729 ^ u_rq/_28146_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.057274    2.116004 v u_rq/_28148_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.075430    2.191434 ^ u_rq/_28151_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.072709    2.264143 v u_rq/_28154_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.069549    2.333691 ^ u_rq/_28156_/Y (O2A1O1Ixp5_ASAP7_75t_R)
+   0.071827    2.405518 v u_rq/_28161_/Y (NOR3x1_ASAP7_75t_R)
+   0.064098    2.469616 ^ u_rq/_28286_/Y (AOI21xp33_ASAP7_75t_R)
+   0.048174    2.517791 v u_rq/_28489_/Y (AOI311xp33_ASAP7_75t_R)
+   0.048469    2.566260 ^ u_rq/_28490_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.050970    2.617230 ^ u_rq/_28491_/Y (AND4x1_ASAP7_75t_R)
+   0.036487    2.653718 v u_rq/_28492_/Y (NAND5xp2_ASAP7_75t_R)
+   0.060436    2.714154 v u_rq/_28534_/Y (OR4x1_ASAP7_75t_R)
+   0.082384    2.796537 ^ u_rq/_28600_/Y (OAI31xp33_ASAP7_75t_R)
+   0.064964    2.861501 ^ u_rq/_16344_/Y (OA211x2_ASAP7_75t_R)
+   0.000000    2.861501 ^ u_rq/_28969_/D (DFFHQNx1_ASAP7_75t_R)
+               2.861501   data arrival time
+
+   2.000000    2.000000   clock clk (rise edge)
+   0.241810    2.241809   clock network delay (propagated)
+   0.009682    2.251492   clock reconvergence pessimism
+               2.251492 ^ u_rq/_28969_/CLK (DFFHQNx1_ASAP7_75t_R)
+  -0.017038    2.234453   library setup time
+               2.234453   data required time
+-----------------------------------------------------------------
+               2.234453   data required time
+              -2.861501   data arrival time
+-----------------------------------------------------------------
+              -0.627048   slack (VIOLATED)
+
+
+PATH_STAGES	max	END
+PATH_STAGES	min	BEGIN
+Startpoint: wb_adr_i[2] (input port clocked by clk)
+Endpoint: u_banks/g_bank_1_u_bank
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock clk (rise edge)
+   0.000000    0.000000   clock network delay (propagated)
+   0.000000    0.000000 v input external delay
+   0.000000    0.000000 v wb_adr_i[2] (in)
+   0.021117    0.021117 ^ u_banks/_1682_/Y (OAI221xp5_ASAP7_75t_R)
+   0.061166    0.082284 v u_banks/_1683_/Y (INVx1_ASAP7_75t_R)
+   0.000000    0.082284 v u_banks/g_bank_1_u_bank/rw_addr[0] (npu_sram_bank)
+               0.082284   data arrival time
+
+   0.000000    0.000000   clock clk (rise edge)
+   0.411083    0.411083   clock network delay (propagated)
+   0.000000    0.411083   clock reconvergence pessimism
+               0.411083 ^ u_banks/g_bank_1_u_bank/clk (npu_sram_bank)
+   0.016400    0.427483   library hold time
+               0.427483   data required time
+-----------------------------------------------------------------
+               0.427483   data required time
+              -0.082284   data arrival time
+-----------------------------------------------------------------
+              -0.345199   slack (VIOLATED)
+
+
+PATH_STAGES	min	END
+===KLT_STA_PATH_STAGES_END===
+===KLT_STA_VIOLATING_ENDPOINTS_BEGIN===
+VPATH	max	setup	-6.270477470593505e-10	u_ctrl/_2266_/QN	u_rq/_28969_/D	clk
+VPATH	max	setup	-6.196014812331896e-10	u_ctrl/_2265_/QN	u_rq/_28946_/D	clk
+VPATH	max	setup	-6.161158250250764e-10	u_ctrl/_2265_/QN	u_rq/_28964_/D	clk
+VPATH	max	setup	-6.143570097094653e-10	u_ctrl/_2265_/QN	u_rq/_28950_/D	clk
+VPATH	max	setup	-6.131932739350532e-10	u_ctrl/_2265_/QN	u_rq/_28973_/D	clk
+VPATH	max	setup	-6.131828378386217e-10	u_ctrl/_2265_/QN	u_rq/_28947_/D	clk
+VPATH	max	setup	-6.131828378386217e-10	u_ctrl/_2265_/QN	u_rq/_28949_/D	clk
+VPATH	max	setup	-6.131828378386217e-10	u_ctrl/_2265_/QN	u_rq/_28951_/D	clk
+VPATH	max	setup	-6.126001927952984e-10	u_ctrl/_2265_/QN	u_rq/_28962_/D	clk
+VPATH	max	setup	-6.126001927952984e-10	u_ctrl/_2265_/QN	u_rq/_28963_/D	clk
+VPATH	max	setup	-6.086808834737667e-10	u_ctrl/_2266_/QN	u_rq/_28945_/D	clk
+VPATH	max	setup	-6.075973058017325e-10	u_ctrl/_2265_/QN	u_rq/_28971_/D	clk
+VPATH	max	setup	-6.075973058017325e-10	u_ctrl/_2265_/QN	u_rq/_28974_/D	clk
+VPATH	max	setup	-6.075973058017325e-10	u_ctrl/_2265_/QN	u_rq/_28975_/D	clk
+VPATH	max	setup	-6.071401159601919e-10	u_ctrl/_2265_/QN	u_rq/_28967_/D	clk
+VPATH	max	setup	-6.065188351556117e-10	u_ctrl/_2265_/QN	u_rq/_28970_/D	clk
+VPATH	max	setup	-6.065188351556117e-10	u_ctrl/_2265_/QN	u_rq/_28972_/D	clk
+VPATH	max	setup	-6.065188351556117e-10	u_ctrl/_2265_/QN	u_rq/_28976_/D	clk
+VPATH	max	setup	-6.06017236393086e-10	u_ctrl/_2265_/QN	u_rq/_28965_/D	clk
+VPATH	max	setup	-6.06017236393086e-10	u_ctrl/_2265_/QN	u_rq/_28966_/D	clk
+VPATH	max	setup	-6.06017236393086e-10	u_ctrl/_2265_/QN	u_rq/_28968_/D	clk
+VPATH	min	hold	-3.451994523562263e-10	wb_adr_i[2]	u_banks/g_bank_1_u_bank/rw_addr[0]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[0]	u_banks/g_bank_0_u_bank/rw_we[0]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[1]	u_banks/g_bank_0_u_bank/rw_we[1]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[2]	u_banks/g_bank_0_u_bank/rw_we[2]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[3]	u_banks/g_bank_0_u_bank/rw_we[3]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[0]	u_banks/g_bank_1_u_bank/rw_we[0]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[1]	u_banks/g_bank_1_u_bank/rw_we[1]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[2]	u_banks/g_bank_1_u_bank/rw_we[2]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[3]	u_banks/g_bank_1_u_bank/rw_we[3]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[0]	u_banks/g_bank_2_u_bank/rw_we[0]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[1]	u_banks/g_bank_2_u_bank/rw_we[1]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[2]	u_banks/g_bank_2_u_bank/rw_we[2]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[3]	u_banks/g_bank_2_u_bank/rw_we[3]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[0]	u_banks/g_bank_3_u_bank/rw_we[0]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[1]	u_banks/g_bank_3_u_bank/rw_we[1]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[2]	u_banks/g_bank_3_u_bank/rw_we[2]	clk
+VPATH	min	hold	-3.2005120775835394e-10	wb_sel_i[3]	u_banks/g_bank_3_u_bank/rw_we[3]	clk
+VPATH	min	hold	-3.1972535730062646e-10	wb_adr_i[6]	u_banks/g_bank_0_u_bank/rw_addr[4]	clk
+VPATH	min	hold	-3.1965163849179135e-10	wb_adr_i[6]	u_banks/g_bank_2_u_bank/rw_addr[4]	clk
+VPATH	min	hold	-3.169173812267445e-10	wb_adr_i[3]	u_banks/g_bank_2_u_bank/rw_addr[1]	clk
+VPATH	min	hold	-3.169173812267445e-10	wb_adr_i[5]	u_banks/g_bank_2_u_bank/rw_addr[3]	clk
+===KLT_STA_VIOLATING_ENDPOINTS_END===
+===KLT_STA_INSTANCE_PATHS_BEGIN===
+IPATH	u_banks/g_bank_0_u_bank	into	max	setup	8.435718790167357e-10	u_ctrl/_2308_/QN	u_banks/g_bank_0_u_bank/rw_addr[9]
+IPATH	u_banks/g_bank_0_u_bank	out_of	max	output setup	5.589749774159714e-10	u_banks/g_bank_0_u_bank/rw_rdata[12]	wb_dat_o[12]
+IPATH	u_banks/g_bank_0_u_bank	into	min	hold	-3.2005120775835394e-10	wb_sel_i[0]	u_banks/g_bank_0_u_bank/rw_we[0]
+IPATH	u_banks/g_bank_0_u_bank	out_of	min	hold	1.0244989301355645e-9	u_banks/g_bank_0_u_bank/r_rdata[18]	_8325_/D
+IPATH	u_banks/g_bank_1_u_bank	into	max	setup	7.692683157145552e-10	u_ctrl/_2308_/QN	u_banks/g_bank_1_u_bank/rw_addr[9]
+IPATH	u_banks/g_bank_1_u_bank	out_of	max	output setup	5.586723306194585e-10	u_banks/g_bank_1_u_bank/rw_rdata[12]	wb_dat_o[12]
+IPATH	u_banks/g_bank_1_u_bank	into	min	hold	-3.451994523562263e-10	wb_adr_i[2]	u_banks/g_bank_1_u_bank/rw_addr[0]
+IPATH	u_banks/g_bank_1_u_bank	out_of	min	hold	1.023413576106691e-9	u_banks/g_bank_1_u_bank/rw_rdata[14]	_8353_/D
+IPATH	u_banks/g_bank_2_u_bank	into	max	setup	8.317174726713006e-10	u_ctrl/_2308_/QN	u_banks/g_bank_2_u_bank/rw_addr[9]
+IPATH	u_banks/g_bank_2_u_bank	out_of	max	output setup	5.574511963146733e-10	u_banks/g_bank_2_u_bank/rw_rdata[12]	wb_dat_o[12]
+IPATH	u_banks/g_bank_2_u_bank	into	min	hold	-3.2005120775835394e-10	wb_sel_i[0]	u_banks/g_bank_2_u_bank/rw_we[0]
+IPATH	u_banks/g_bank_2_u_bank	out_of	min	hold	1.0246673509684001e-9	u_banks/g_bank_2_u_bank/r_rdata[23]	_8266_/D
+IPATH	u_banks/g_bank_3_u_bank	into	max	setup	9.254869093311413e-10	u_ctrl/_2308_/QN	u_banks/g_bank_3_u_bank/rw_addr[9]
+IPATH	u_banks/g_bank_3_u_bank	out_of	max	output setup	5.586723306194585e-10	u_banks/g_bank_3_u_bank/rw_rdata[15]	wb_dat_o[15]
+IPATH	u_banks/g_bank_3_u_bank	into	min	hold	-3.2005120775835394e-10	wb_sel_i[0]	u_banks/g_bank_3_u_bank/rw_we[0]
+IPATH	u_banks/g_bank_3_u_bank	out_of	min	hold	1.0233549563309907e-9	u_banks/g_bank_3_u_bank/r_rdata[9]	_8252_/D
+===KLT_STA_INSTANCE_PATHS_END===
+===KLT_STA_REGISTER_NETS_BEGIN===
+NET	u_ctrl/_2266_/QN	u_ctrl/_0033_
+NET	u_rq/_28969_/D	u_rq/_00303_
+NET	u_ctrl/_2265_/QN	u_ctrl/_0032_
+NET	u_rq/_28946_/D	u_rq/_00041_
+NET	u_rq/_28964_/D	u_rq/_00025_
+NET	u_rq/_28950_/D	u_rq/_00015_
+NET	u_rq/_28973_/D	u_rq/_00032_
+NET	u_rq/_28947_/D	u_rq/_00012_
+NET	u_rq/_28949_/D	u_rq/_00014_
+NET	u_rq/_28951_/D	u_rq/_00016_
+NET	u_rq/_28962_/D	u_rq/_00023_
+NET	u_rq/_28963_/D	u_rq/_00024_
+NET	u_rq/_28945_/D	u_rq/_00331_
+NET	u_rq/_28971_/D	u_rq/_00030_
+NET	u_rq/_28974_/D	u_rq/_00033_
+NET	u_rq/_28975_/D	u_rq/_00034_
+NET	u_rq/_28967_/D	u_rq/_00028_
+NET	u_rq/_28970_/D	u_rq/_00029_
+NET	u_rq/_28972_/D	u_rq/_00031_
+NET	u_rq/_28976_/D	u_rq/_00008_
+NET	u_rq/_28965_/D	u_rq/_00026_
+NET	u_rq/_28966_/D	u_rq/_00027_
+NET	u_rq/_28968_/D	u_rq/_00010_
+NET	u_ctrl/_2308_/QN	u_ctrl/_0058_
+NET	_8325_/D	_0115_
+NET	_8353_/D	_0017_
+NET	_8266_/D	_0057_
+NET	_8252_/D	_0043_
+===KLT_STA_REGISTER_NETS_END===
+===KLT_STA_MAX_SLEW_BEGIN===
+max slew
+
+Pin                                       Limit       Slew      Slack
+---------------------------------------------------------------------
+u_banks/_0803_/Y                        0.32000    0.54030   -0.22030 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0803_/Y u_banks/g_bank[1].r_addr[0]
+u_banks/_1648_/A                        0.32000    0.54030   -0.22030 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1648_/A u_banks/g_bank[1].r_addr[0]
+u_banks/_1649_/A                        0.32000    0.54030   -0.22030 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1649_/A u_banks/g_bank[1].r_addr[0]
+u_banks/_1675_/A1                       0.32000    0.54030   -0.22030 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1675_/A1 u_banks/g_bank[1].r_addr[0]
+u_banks/_1678_/A                        0.32000    0.54030   -0.22030 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1678_/A u_banks/g_bank[1].r_addr[0]
+u_banks/_1681_/A                        0.32000    0.54030   -0.22030 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1681_/A u_banks/g_bank[1].r_addr[0]
+u_banks/_0863_/Y                        0.32000    0.52740   -0.20740 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0863_/Y u_banks/g_bank[0].r_addr[0]
+u_banks/_1754_/C                        0.32000    0.52740   -0.20740 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1754_/C u_banks/g_bank[0].r_addr[0]
+u_banks/_1755_/D                        0.32000    0.52740   -0.20740 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1755_/D u_banks/g_bank[0].r_addr[0]
+u_banks/_1784_/A2                       0.32000    0.52740   -0.20740 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1784_/A2 u_banks/g_bank[0].r_addr[0]
+u_banks/_1788_/B                        0.32000    0.52740   -0.20740 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1788_/B u_banks/g_bank[0].r_addr[0]
+u_banks/_1792_/A                        0.32000    0.52740   -0.20740 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1792_/A u_banks/g_bank[0].r_addr[0]
+u_banks/_0812_/Y                        0.32000    0.51742   -0.19742 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0812_/Y u_banks/g_bank[1].r_addr[1]
+u_banks/_1648_/B                        0.32000    0.51742   -0.19742 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1648_/B u_banks/g_bank[1].r_addr[1]
+u_banks/_1649_/C                        0.32000    0.51742   -0.19742 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1649_/C u_banks/g_bank[1].r_addr[1]
+u_banks/_1675_/A2                       0.32000    0.51742   -0.19742 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1675_/A2 u_banks/g_bank[1].r_addr[1]
+u_banks/_1678_/B                        0.32000    0.51742   -0.19742 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1678_/B u_banks/g_bank[1].r_addr[1]
+u_banks/_0861_/Y                        0.32000    0.51623   -0.19623 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0861_/Y u_banks/g_bank[0].r_addr[1]
+u_banks/_1754_/B                        0.32000    0.51623   -0.19623 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1754_/B u_banks/g_bank[0].r_addr[1]
+u_banks/_1755_/C                        0.32000    0.51623   -0.19623 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1755_/C u_banks/g_bank[0].r_addr[1]
+u_banks/_1784_/A1                       0.32000    0.51623   -0.19623 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1784_/A1 u_banks/g_bank[0].r_addr[1]
+u_banks/_1788_/A                        0.32000    0.51623   -0.19623 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1788_/A u_banks/g_bank[0].r_addr[1]
+u_banks/_0847_/Y                        0.32000    0.50079   -0.18079 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0847_/Y u_banks/g_bank[2].r_addr[2]
+u_banks/_1535_/B                        0.32000    0.50079   -0.18079 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1535_/B u_banks/g_bank[2].r_addr[2]
+u_banks/_1536_/B                        0.32000    0.50079   -0.18079 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1536_/B u_banks/g_bank[2].r_addr[2]
+u_banks/_1537_/B                        0.32000    0.50079   -0.18079 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1537_/B u_banks/g_bank[2].r_addr[2]
+u_banks/_1566_/B                        0.32000    0.50079   -0.18079 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1566_/B u_banks/g_bank[2].r_addr[2]
+u_banks/_0796_/Y                        0.32000    0.50036   -0.18036 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0796_/Y u_banks/g_bank[0].r_addr[7]
+u_banks/_1758_/A1                       0.32000    0.50036   -0.18036 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1758_/A1 u_banks/g_bank[0].r_addr[7]
+u_banks/_1759_/A                        0.32000    0.50036   -0.18036 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1759_/A u_banks/g_bank[0].r_addr[7]
+u_banks/_1764_/A                        0.32000    0.50036   -0.18036 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1764_/A u_banks/g_bank[0].r_addr[7]
+u_banks/_1465_/Y                        0.32000    0.50024   -0.18024 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1465_/Y u_banks/g_bank[2].r_addr[5]
+u_banks/_1539_/C                        0.32000    0.50024   -0.18024 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1539_/C u_banks/g_bank[2].r_addr[5]
+u_banks/_1552_/A1                       0.32000    0.50024   -0.18024 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1552_/A1 u_banks/g_bank[2].r_addr[5]
+u_banks/_1555_/A                        0.32000    0.50024   -0.18024 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1555_/A u_banks/g_bank[2].r_addr[5]
+u_banks/_0969_/Y                        0.32000    0.49868   -0.17868 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0969_/Y u_banks/g_bank[2].r_addr[3]
+u_banks/_1536_/C                        0.32000    0.49868   -0.17868 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1536_/C u_banks/g_bank[2].r_addr[3]
+u_banks/_1537_/C                        0.32000    0.49868   -0.17868 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1537_/C u_banks/g_bank[2].r_addr[3]
+u_banks/_1562_/A                        0.32000    0.49868   -0.17868 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1562_/A u_banks/g_bank[2].r_addr[3]
+u_banks/_1463_/Y                        0.32000    0.49848   -0.17848 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1463_/Y u_banks/g_bank[2].r_addr[7]
+u_banks/_1540_/A1                       0.32000    0.49848   -0.17848 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1540_/A1 u_banks/g_bank[2].r_addr[7]
+u_banks/_1541_/B                        0.32000    0.49848   -0.17848 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1541_/B u_banks/g_bank[2].r_addr[7]
+u_banks/_1546_/A                        0.32000    0.49848   -0.17848 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1546_/A u_banks/g_bank[2].r_addr[7]
+u_banks/_1581_/Y                        0.32000    0.49847   -0.17847 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1581_/Y u_banks/g_bank[1].r_addr[7]
+u_banks/_1652_/A1                       0.32000    0.49847   -0.17847 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1652_/A1 u_banks/g_bank[1].r_addr[7]
+u_banks/_1654_/B                        0.32000    0.49847   -0.17847 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1654_/B u_banks/g_bank[1].r_addr[7]
+u_banks/_1660_/A                        0.32000    0.49847   -0.17847 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1660_/A u_banks/g_bank[1].r_addr[7]
+u_banks/_0845_/Y                        0.32000    0.48351   -0.16351 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0845_/Y u_banks/g_bank[0].r_addr[2]
+u_banks/_1754_/A                        0.32000    0.48351   -0.16351 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1754_/A u_banks/g_bank[0].r_addr[2]
+u_banks/_1755_/A                        0.32000    0.48351   -0.16351 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1755_/A u_banks/g_bank[0].r_addr[2]
+u_banks/_1784_/B                        0.32000    0.48351   -0.16351 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1784_/B u_banks/g_bank[0].r_addr[2]
+u_banks/_0865_/Y                        0.32000    0.48082   -0.16082 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0865_/Y u_banks/g_bank[1].r_addr[2]
+u_banks/_1648_/C                        0.32000    0.48082   -0.16082 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1648_/C u_banks/g_bank[1].r_addr[2]
+u_banks/_1649_/D                        0.32000    0.48082   -0.16082 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1649_/D u_banks/g_bank[1].r_addr[2]
+u_banks/_1675_/B                        0.32000    0.48082   -0.16082 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1675_/B u_banks/g_bank[1].r_addr[2]
+u_banks/_0859_/Y                        0.32000    0.47794   -0.15794 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0859_/Y u_banks/g_bank[0].r_addr[3]
+u_banks/_1755_/B                        0.32000    0.47794   -0.15794 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1755_/B u_banks/g_bank[0].r_addr[3]
+u_banks/_1780_/A                        0.32000    0.47794   -0.15794 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1780_/A u_banks/g_bank[0].r_addr[3]
+u_banks/_0810_/Y                        0.32000    0.47736   -0.15736 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0810_/Y u_banks/g_bank[1].r_addr[3]
+u_banks/_1649_/B                        0.32000    0.47736   -0.15736 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1649_/B u_banks/g_bank[1].r_addr[3]
+u_banks/_1672_/A                        0.32000    0.47736   -0.15736 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1672_/A u_banks/g_bank[1].r_addr[3]
+u_banks/_0849_/Y                        0.32000    0.46699   -0.14699 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0849_/Y u_banks/g_bank[2].r_addr[6]
+u_banks/_1539_/A                        0.32000    0.46699   -0.14699 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1539_/A u_banks/g_bank[2].r_addr[6]
+u_banks/_1552_/B                        0.32000    0.46699   -0.14699 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1552_/B u_banks/g_bank[2].r_addr[6]
+u_banks/_0832_/Y                        0.32000    0.46396   -0.14396 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0832_/Y u_banks/g_bank[1].r_addr[8]
+u_banks/_1652_/B                        0.32000    0.46396   -0.14396 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1652_/B u_banks/g_bank[1].r_addr[8]
+u_banks/_1654_/A                        0.32000    0.46396   -0.14396 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1654_/A u_banks/g_bank[1].r_addr[8]
+u_banks/_0967_/Y                        0.32000    0.46395   -0.14395 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0967_/Y u_banks/g_bank[2].r_addr[8]
+u_banks/_1540_/B                        0.32000    0.46395   -0.14395 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1540_/B u_banks/g_bank[2].r_addr[8]
+u_banks/_1541_/A                        0.32000    0.46395   -0.14395 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1541_/A u_banks/g_bank[2].r_addr[8]
+u_banks/_0826_/Y                        0.32000    0.46199   -0.14199 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0826_/Y u_banks/g_bank[0].r_addr[8]
+u_banks/_1758_/B                        0.32000    0.46199   -0.14199 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1758_/B u_banks/g_bank[0].r_addr[8]
+u_banks/_1759_/B                        0.32000    0.46199   -0.14199 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1759_/B u_banks/g_bank[0].r_addr[8]
+u_banks/_1799_/Y                        0.32000    0.46029   -0.14029 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1799_/Y u_banks/g_bank[2].r_addr[9]
+u_banks/_1815_/B                        0.32000    0.46029   -0.14029 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1815_/B u_banks/g_bank[2].r_addr[9]
+u_banks/_0808_/Y                        0.32000    0.46024   -0.14024 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0808_/Y u_banks/g_bank[1].r_addr[9]
+u_banks/_1826_/A                        0.32000    0.46024   -0.14024 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1826_/A u_banks/g_bank[1].r_addr[9]
+u_banks/_0851_/Y                        0.32000    0.46012   -0.14012 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0851_/Y u_banks/g_bank[0].r_addr[9]
+u_banks/_1839_/A                        0.32000    0.46012   -0.14012 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1839_/A u_banks/g_bank[0].r_addr[9]
+u_banks/_1690_/Y                        0.32000    0.44714   -0.12714 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1690_/Y u_banks/g_bank[0].rw_wdata[30]
+u_banks/_1692_/Y                        0.32000    0.44714   -0.12714 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1692_/Y u_banks/g_bank[0].rw_wdata[29]
+u_banks/_1694_/Y                        0.32000    0.44714   -0.12714 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1694_/Y u_banks/g_bank[0].rw_wdata[28]
+u_banks/_1696_/Y                        0.32000    0.44714   -0.12714 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1696_/Y u_banks/g_bank[0].rw_wdata[27]
+u_banks/_1698_/Y                        0.32000    0.44714   -0.12714 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1698_/Y u_banks/g_bank[0].rw_wdata[26]
+u_banks/_1700_/Y                        0.32000    0.44714   -0.12714 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1700_/Y u_banks/g_bank[0].rw_wdata[25]
+u_banks/_1702_/Y                        0.32000    0.44714   -0.12714 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1702_/Y u_banks/g_bank[0].rw_wdata[24]
+u_banks/_1740_/Y                        0.32000    0.44714   -0.12714 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1740_/Y u_banks/g_bank[0].rw_wdata[5]
+u_banks/_1742_/Y                        0.32000    0.44714   -0.12714 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1742_/Y u_banks/g_bank[0].rw_wdata[4]
+u_banks/_1794_/Y                        0.32000    0.44714   -0.12714 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1794_/Y u_banks/g_bank[0].rw_addr[0]
+u_banks/_1837_/Y                        0.32000    0.44714   -0.12714 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1837_/Y u_banks/g_bank[0].rw_wdata[31]
+u_banks/_1585_/Y                        0.32000    0.44552   -0.12552 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1585_/Y u_banks/g_bank[1].rw_wdata[30]
+u_banks/_1587_/Y                        0.32000    0.44552   -0.12552 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1587_/Y u_banks/g_bank[1].rw_wdata[29]
+u_banks/_1589_/Y                        0.32000    0.44552   -0.12552 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1589_/Y u_banks/g_bank[1].rw_wdata[28]
+u_banks/_1591_/Y                        0.32000    0.44552   -0.12552 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1591_/Y u_banks/g_bank[1].rw_wdata[27]
+u_banks/_1593_/Y                        0.32000    0.44552   -0.12552 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1593_/Y u_banks/g_bank[1].rw_wdata[26]
+u_banks/_1595_/Y                        0.32000    0.44552   -0.12552 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1595_/Y u_banks/g_bank[1].rw_wdata[25]
+u_banks/_1597_/Y                        0.32000    0.44552   -0.12552 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1597_/Y u_banks/g_bank[1].rw_wdata[24]
+u_banks/_1825_/Y                        0.32000    0.44552   -0.12552 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1825_/Y u_banks/g_bank[1].rw_wdata[31]
+u_banks/_1376_/Y                        0.32000    0.43923   -0.11923 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1376_/Y u_banks/g_bank[3].rw_wdata[22]
+u_banks/_1388_/Y                        0.32000    0.43923   -0.11923 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1388_/Y u_banks/g_bank[3].rw_wdata[16]
+u_banks/_1400_/Y                        0.32000    0.43923   -0.11923 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1400_/Y u_banks/g_bank[3].rw_wdata[10]
+u_banks/_1406_/Y                        0.32000    0.43923   -0.11923 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1406_/Y u_banks/g_bank[3].rw_wdata[7]
+u_banks/_1408_/Y                        0.32000    0.43923   -0.11923 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1408_/Y u_banks/g_bank[3].rw_wdata[6]
+u_banks/_1410_/Y                        0.32000    0.43923   -0.11923 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1410_/Y u_banks/g_bank[3].rw_wdata[5]
+u_banks/_1808_/Y                        0.32000    0.43893   -0.11893 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1808_/Y u_banks/g_bank[3].rw_en
+u_banks/_1458_/Y                        0.32000    0.43603   -0.11603 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1458_/Y u_banks/g_bank[3].rw_addr[0]
+u_banks/_1677_/Y                        0.32000    0.43549   -0.11549 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1677_/Y u_banks/g_bank[1].rw_addr[2]
+u_banks/_1843_/Y                        0.32000    0.43452   -0.11452 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1843_/Y u_banks/g_bank[0].rw_en
+u_banks/_1659_/Y                        0.32000    0.43280   -0.11280 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1659_/Y u_banks/g_bank[1].rw_addr[8]
+u_banks/_1445_/Y                        0.32000    0.43028   -0.11028 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1445_/Y u_banks/g_bank[3].rw_addr[4]
+u_banks/_1449_/Y                        0.32000    0.43028   -0.11028 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1449_/Y u_banks/g_bank[3].rw_addr[3]
+u_banks/_1452_/Y                        0.32000    0.43028   -0.11028 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1452_/Y u_banks/g_bank[3].rw_addr[2]
+u_banks/_1456_/Y                        0.32000    0.43028   -0.11028 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1456_/Y u_banks/g_bank[3].rw_addr[1]
+u_banks/_1671_/Y                        0.32000    0.42980   -0.10980 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1671_/Y u_banks/g_bank[1].rw_addr[4]
+u_banks/_1674_/Y                        0.32000    0.42980   -0.10980 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1674_/Y u_banks/g_bank[1].rw_addr[3]
+u_banks/_1680_/Y                        0.32000    0.42980   -0.10980 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1680_/Y u_banks/g_bank[1].rw_addr[1]
+u_banks/_1433_/Y                        0.32000    0.42928   -0.10928 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1433_/Y u_banks/g_bank[3].rw_addr[8]
+u_banks/_1436_/Y                        0.32000    0.42928   -0.10928 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1436_/Y u_banks/g_bank[3].rw_addr[7]
+u_banks/_1442_/Y                        0.32000    0.42928   -0.10928 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1442_/Y u_banks/g_bank[3].rw_addr[5]
+u_banks/_1665_/Y                        0.32000    0.42836   -0.10836 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1665_/Y u_banks/g_bank[1].rw_addr[6]
+u_banks/_1668_/Y                        0.32000    0.42836   -0.10836 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1668_/Y u_banks/g_bank[1].rw_addr[5]
+u_banks/_1439_/Y                        0.32000    0.42658   -0.10658 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1439_/Y u_banks/g_bank[3].rw_addr[6]
+u_banks/_1802_/Y                        0.32000    0.42658   -0.10658 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1802_/Y u_banks/g_bank[3].rw_addr[9]
+u_banks/_1662_/Y                        0.32000    0.42571   -0.10571 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1662_/Y u_banks/g_bank[1].rw_addr[7]
+u_banks/_1828_/Y                        0.32000    0.42571   -0.10571 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1828_/Y u_banks/g_bank[1].rw_addr[9]
+u_banks/_1830_/Y                        0.32000    0.42514   -0.10514 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1830_/Y u_banks/g_bank[1].rw_en
+u_banks/_1569_/Y                        0.32000    0.42426   -0.10426 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1569_/Y u_banks/g_bank[2].rw_addr[2]
+u_banks/_1704_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1704_/Y u_banks/g_bank[0].rw_wdata[23]
+u_banks/_1706_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1706_/Y u_banks/g_bank[0].rw_wdata[22]
+u_banks/_1708_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1708_/Y u_banks/g_bank[0].rw_wdata[21]
+u_banks/_1710_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1710_/Y u_banks/g_bank[0].rw_wdata[20]
+u_banks/_1712_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1712_/Y u_banks/g_bank[0].rw_wdata[19]
+u_banks/_1714_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1714_/Y u_banks/g_bank[0].rw_wdata[18]
+u_banks/_1716_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1716_/Y u_banks/g_bank[0].rw_wdata[17]
+u_banks/_1718_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1718_/Y u_banks/g_bank[0].rw_wdata[16]
+u_banks/_1720_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1720_/Y u_banks/g_bank[0].rw_wdata[15]
+u_banks/_1722_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1722_/Y u_banks/g_bank[0].rw_wdata[14]
+u_banks/_1724_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1724_/Y u_banks/g_bank[0].rw_wdata[13]
+u_banks/_1726_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1726_/Y u_banks/g_bank[0].rw_wdata[12]
+u_banks/_1728_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1728_/Y u_banks/g_bank[0].rw_wdata[11]
+u_banks/_1730_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1730_/Y u_banks/g_bank[0].rw_wdata[10]
+u_banks/_1732_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1732_/Y u_banks/g_bank[0].rw_wdata[9]
+u_banks/_1734_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1734_/Y u_banks/g_bank[0].rw_wdata[8]
+u_banks/_1736_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1736_/Y u_banks/g_bank[0].rw_wdata[7]
+u_banks/_1738_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1738_/Y u_banks/g_bank[0].rw_wdata[6]
+u_banks/_1744_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1744_/Y u_banks/g_bank[0].rw_wdata[3]
+u_banks/_1746_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1746_/Y u_banks/g_bank[0].rw_wdata[2]
+u_banks/_1748_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1748_/Y u_banks/g_bank[0].rw_wdata[1]
+u_banks/_1750_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1750_/Y u_banks/g_bank[0].rw_wdata[0]
+u_banks/_1787_/Y                        0.32000    0.42299   -0.10299 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1787_/Y u_banks/g_bank[0].rw_addr[2]
+u_banks/_1599_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1599_/Y u_banks/g_bank[1].rw_wdata[23]
+u_banks/_1601_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1601_/Y u_banks/g_bank[1].rw_wdata[22]
+u_banks/_1603_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1603_/Y u_banks/g_bank[1].rw_wdata[21]
+u_banks/_1605_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1605_/Y u_banks/g_bank[1].rw_wdata[20]
+u_banks/_1607_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1607_/Y u_banks/g_bank[1].rw_wdata[19]
+u_banks/_1609_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1609_/Y u_banks/g_bank[1].rw_wdata[18]
+u_banks/_1611_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1611_/Y u_banks/g_bank[1].rw_wdata[17]
+u_banks/_1613_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1613_/Y u_banks/g_bank[1].rw_wdata[16]
+u_banks/_1615_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1615_/Y u_banks/g_bank[1].rw_wdata[15]
+u_banks/_1617_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1617_/Y u_banks/g_bank[1].rw_wdata[14]
+u_banks/_1619_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1619_/Y u_banks/g_bank[1].rw_wdata[13]
+u_banks/_1621_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1621_/Y u_banks/g_bank[1].rw_wdata[12]
+u_banks/_1623_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1623_/Y u_banks/g_bank[1].rw_wdata[11]
+u_banks/_1625_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1625_/Y u_banks/g_bank[1].rw_wdata[10]
+u_banks/_1627_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1627_/Y u_banks/g_bank[1].rw_wdata[9]
+u_banks/_1629_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1629_/Y u_banks/g_bank[1].rw_wdata[8]
+u_banks/_1631_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1631_/Y u_banks/g_bank[1].rw_wdata[7]
+u_banks/_1633_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1633_/Y u_banks/g_bank[1].rw_wdata[6]
+u_banks/_1635_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1635_/Y u_banks/g_bank[1].rw_wdata[5]
+u_banks/_1637_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1637_/Y u_banks/g_bank[1].rw_wdata[4]
+u_banks/_1639_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1639_/Y u_banks/g_bank[1].rw_wdata[3]
+u_banks/_1641_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1641_/Y u_banks/g_bank[1].rw_wdata[2]
+u_banks/_1643_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1643_/Y u_banks/g_bank[1].rw_wdata[1]
+u_banks/_1645_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1645_/Y u_banks/g_bank[1].rw_wdata[0]
+u_banks/_1360_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1360_/Y u_banks/g_bank[3].rw_wdata[30]
+u_banks/_1362_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1362_/Y u_banks/g_bank[3].rw_wdata[29]
+u_banks/_1364_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1364_/Y u_banks/g_bank[3].rw_wdata[28]
+u_banks/_1366_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1366_/Y u_banks/g_bank[3].rw_wdata[27]
+u_banks/_1368_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1368_/Y u_banks/g_bank[3].rw_wdata[26]
+u_banks/_1370_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1370_/Y u_banks/g_bank[3].rw_wdata[25]
+u_banks/_1372_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1372_/Y u_banks/g_bank[3].rw_wdata[24]
+u_banks/_1374_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1374_/Y u_banks/g_bank[3].rw_wdata[23]
+u_banks/_1378_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1378_/Y u_banks/g_bank[3].rw_wdata[21]
+u_banks/_1380_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1380_/Y u_banks/g_bank[3].rw_wdata[20]
+u_banks/_1382_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1382_/Y u_banks/g_bank[3].rw_wdata[19]
+u_banks/_1384_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1384_/Y u_banks/g_bank[3].rw_wdata[18]
+u_banks/_1386_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1386_/Y u_banks/g_bank[3].rw_wdata[17]
+u_banks/_1390_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1390_/Y u_banks/g_bank[3].rw_wdata[15]
+u_banks/_1392_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1392_/Y u_banks/g_bank[3].rw_wdata[14]
+u_banks/_1394_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1394_/Y u_banks/g_bank[3].rw_wdata[13]
+u_banks/_1396_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1396_/Y u_banks/g_bank[3].rw_wdata[12]
+u_banks/_1398_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1398_/Y u_banks/g_bank[3].rw_wdata[11]
+u_banks/_1402_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1402_/Y u_banks/g_bank[3].rw_wdata[9]
+u_banks/_1404_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1404_/Y u_banks/g_bank[3].rw_wdata[8]
+u_banks/_1412_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1412_/Y u_banks/g_bank[3].rw_wdata[4]
+u_banks/_1414_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1414_/Y u_banks/g_bank[3].rw_wdata[3]
+u_banks/_1416_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1416_/Y u_banks/g_bank[3].rw_wdata[2]
+u_banks/_1418_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1418_/Y u_banks/g_bank[3].rw_wdata[1]
+u_banks/_1420_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1420_/Y u_banks/g_bank[3].rw_wdata[0]
+u_banks/_1832_/Y                        0.32000    0.42297   -0.10297 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1832_/Y u_banks/g_bank[3].rw_wdata[31]
+u_banks/_1471_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1471_/Y u_banks/g_bank[2].rw_wdata[30]
+u_banks/_1473_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1473_/Y u_banks/g_bank[2].rw_wdata[29]
+u_banks/_1475_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1475_/Y u_banks/g_bank[2].rw_wdata[28]
+u_banks/_1477_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1477_/Y u_banks/g_bank[2].rw_wdata[27]
+u_banks/_1479_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1479_/Y u_banks/g_bank[2].rw_wdata[26]
+u_banks/_1481_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1481_/Y u_banks/g_bank[2].rw_wdata[25]
+u_banks/_1483_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1483_/Y u_banks/g_bank[2].rw_wdata[24]
+u_banks/_1485_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1485_/Y u_banks/g_bank[2].rw_wdata[23]
+u_banks/_1487_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1487_/Y u_banks/g_bank[2].rw_wdata[22]
+u_banks/_1489_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1489_/Y u_banks/g_bank[2].rw_wdata[21]
+u_banks/_1491_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1491_/Y u_banks/g_bank[2].rw_wdata[20]
+u_banks/_1493_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1493_/Y u_banks/g_bank[2].rw_wdata[19]
+u_banks/_1495_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1495_/Y u_banks/g_bank[2].rw_wdata[18]
+u_banks/_1497_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1497_/Y u_banks/g_bank[2].rw_wdata[17]
+u_banks/_1499_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1499_/Y u_banks/g_bank[2].rw_wdata[16]
+u_banks/_1501_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1501_/Y u_banks/g_bank[2].rw_wdata[15]
+u_banks/_1503_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1503_/Y u_banks/g_bank[2].rw_wdata[14]
+u_banks/_1505_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1505_/Y u_banks/g_bank[2].rw_wdata[13]
+u_banks/_1507_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1507_/Y u_banks/g_bank[2].rw_wdata[12]
+u_banks/_1509_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1509_/Y u_banks/g_bank[2].rw_wdata[11]
+u_banks/_1511_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1511_/Y u_banks/g_bank[2].rw_wdata[10]
+u_banks/_1513_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1513_/Y u_banks/g_bank[2].rw_wdata[9]
+u_banks/_1813_/Y                        0.32000    0.42283   -0.10283 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1813_/Y u_banks/g_bank[2].rw_wdata[31]
+u_banks/_1544_/Y                        0.32000    0.42277   -0.10277 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1544_/Y u_banks/g_bank[2].rw_addr[8]
+u_banks/_1515_/Y                        0.32000    0.42257   -0.10257 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1515_/Y u_banks/g_bank[2].rw_wdata[8]
+u_banks/_1517_/Y                        0.32000    0.42257   -0.10257 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1517_/Y u_banks/g_bank[2].rw_wdata[7]
+u_banks/_1519_/Y                        0.32000    0.42257   -0.10257 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1519_/Y u_banks/g_bank[2].rw_wdata[6]
+u_banks/_1521_/Y                        0.32000    0.42257   -0.10257 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1521_/Y u_banks/g_bank[2].rw_wdata[5]
+u_banks/_1523_/Y                        0.32000    0.42257   -0.10257 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1523_/Y u_banks/g_bank[2].rw_wdata[4]
+u_banks/_1525_/Y                        0.32000    0.42257   -0.10257 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1525_/Y u_banks/g_bank[2].rw_wdata[3]
+u_banks/_1527_/Y                        0.32000    0.42257   -0.10257 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1527_/Y u_banks/g_bank[2].rw_wdata[2]
+u_banks/_1529_/Y                        0.32000    0.42257   -0.10257 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1529_/Y u_banks/g_bank[2].rw_wdata[1]
+u_banks/_1531_/Y                        0.32000    0.42257   -0.10257 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1531_/Y u_banks/g_bank[2].rw_wdata[0]
+u_banks/_1576_/Y                        0.32000    0.42257   -0.10257 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1576_/Y u_banks/g_bank[2].rw_addr[0]
+u_banks/_0830_/Y                        0.32000    0.34405   -0.02405 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0830_/Y u_banks/g_bank[3].r_addr[4]
+u_banks/_1425_/B                        0.32000    0.34405   -0.02405 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1425_/B u_banks/g_bank[3].r_addr[4]
+u_banks/_1440_/A1                       0.32000    0.34405   -0.02405 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1440_/A1 u_banks/g_bank[3].r_addr[4]
+u_banks/_1443_/A                        0.32000    0.34405   -0.02405 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1443_/A u_banks/g_bank[3].r_addr[4]
+u_banks/_0837_/Y                        0.32000    0.33841   -0.01841 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0837_/Y u_banks/g_bank[3].r_addr[6]
+u_banks/_1426_/A                        0.32000    0.33841   -0.01841 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1426_/A u_banks/g_bank[3].r_addr[6]
+u_banks/_1434_/A1                       0.32000    0.33841   -0.01841 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1434_/A1 u_banks/g_bank[3].r_addr[6]
+u_banks/_1437_/A                        0.32000    0.33841   -0.01841 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1437_/A u_banks/g_bank[3].r_addr[6]
+u_banks/_0871_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0871_/A1 u_banks/rw_rdata[3][30]
+u_banks/_0871_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0871_/B2 u_banks/rw_rdata[1][30]
+u_banks/_0874_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0874_/A1 u_banks/rw_rdata[0][30]
+u_banks/_0874_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0874_/B2 u_banks/rw_rdata[2][30]
+u_banks/_0876_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0876_/A1 u_banks/rw_rdata[1][29]
+u_banks/_0876_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0876_/B2 u_banks/rw_rdata[0][29]
+u_banks/_0877_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0877_/A1 u_banks/rw_rdata[3][29]
+u_banks/_0877_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0877_/B2 u_banks/rw_rdata[2][29]
+u_banks/_0879_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0879_/A1 u_banks/rw_rdata[1][28]
+u_banks/_0879_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0879_/B2 u_banks/rw_rdata[2][28]
+u_banks/_0880_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0880_/A1 u_banks/rw_rdata[3][28]
+u_banks/_0880_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0880_/B2 u_banks/rw_rdata[0][28]
+u_banks/_0882_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0882_/A1 u_banks/rw_rdata[3][27]
+u_banks/_0882_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0882_/B2 u_banks/rw_rdata[2][27]
+u_banks/_0883_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0883_/A1 u_banks/rw_rdata[1][27]
+u_banks/_0883_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0883_/B2 u_banks/rw_rdata[0][27]
+u_banks/_0885_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0885_/A1 u_banks/rw_rdata[3][26]
+u_banks/_0885_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0885_/B2 u_banks/rw_rdata[0][26]
+u_banks/_0886_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0886_/A1 u_banks/rw_rdata[1][26]
+u_banks/_0886_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0886_/B2 u_banks/rw_rdata[2][26]
+u_banks/_0888_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0888_/A1 u_banks/rw_rdata[3][25]
+u_banks/_0888_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0888_/B2 u_banks/rw_rdata[1][25]
+u_banks/_0889_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0889_/A1 u_banks/rw_rdata[0][25]
+u_banks/_0889_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0889_/B2 u_banks/rw_rdata[2][25]
+u_banks/_0891_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0891_/A1 u_banks/rw_rdata[1][24]
+u_banks/_0891_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0891_/B2 u_banks/rw_rdata[2][24]
+u_banks/_0892_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0892_/A1 u_banks/rw_rdata[3][24]
+u_banks/_0892_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0892_/B2 u_banks/rw_rdata[0][24]
+u_banks/_0894_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0894_/A1 u_banks/rw_rdata[3][23]
+u_banks/_0894_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0894_/B2 u_banks/rw_rdata[2][23]
+u_banks/_0895_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0895_/A1 u_banks/rw_rdata[1][23]
+u_banks/_0895_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0895_/B2 u_banks/rw_rdata[0][23]
+u_banks/_0897_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0897_/A1 u_banks/rw_rdata[0][22]
+u_banks/_0897_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0897_/B2 u_banks/rw_rdata[2][22]
+u_banks/_0898_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0898_/A1 u_banks/rw_rdata[3][22]
+u_banks/_0898_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0898_/B2 u_banks/rw_rdata[1][22]
+u_banks/_0900_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0900_/A1 u_banks/rw_rdata[1][21]
+u_banks/_0900_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0900_/B2 u_banks/rw_rdata[0][21]
+u_banks/_0901_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0901_/A1 u_banks/rw_rdata[3][21]
+u_banks/_0901_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0901_/B2 u_banks/rw_rdata[2][21]
+u_banks/_0903_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0903_/A1 u_banks/rw_rdata[1][20]
+u_banks/_0903_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0903_/B2 u_banks/rw_rdata[2][20]
+u_banks/_0904_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0904_/A1 u_banks/rw_rdata[3][20]
+u_banks/_0904_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0904_/B2 u_banks/rw_rdata[0][20]
+u_banks/_0906_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0906_/A1 u_banks/rw_rdata[3][19]
+u_banks/_0906_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0906_/B2 u_banks/rw_rdata[2][19]
+u_banks/_0907_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0907_/A1 u_banks/rw_rdata[1][19]
+u_banks/_0907_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0907_/B2 u_banks/rw_rdata[0][19]
+u_banks/_0909_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0909_/A1 u_banks/rw_rdata[3][18]
+u_banks/_0909_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0909_/B2 u_banks/rw_rdata[0][18]
+u_banks/_0910_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0910_/A1 u_banks/rw_rdata[1][18]
+u_banks/_0910_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0910_/B2 u_banks/rw_rdata[2][18]
+u_banks/_0912_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0912_/A1 u_banks/rw_rdata[3][17]
+u_banks/_0912_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0912_/B2 u_banks/rw_rdata[1][17]
+u_banks/_0913_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0913_/A1 u_banks/rw_rdata[0][17]
+u_banks/_0913_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0913_/B2 u_banks/rw_rdata[2][17]
+u_banks/_0915_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0915_/A1 u_banks/rw_rdata[1][16]
+u_banks/_0915_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0915_/B2 u_banks/rw_rdata[2][16]
+u_banks/_0916_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0916_/A1 u_banks/rw_rdata[3][16]
+u_banks/_0916_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0916_/B2 u_banks/rw_rdata[0][16]
+u_banks/_0918_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0918_/A1 u_banks/rw_rdata[3][15]
+u_banks/_0918_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0918_/B2 u_banks/rw_rdata[2][15]
+u_banks/_0919_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0919_/A1 u_banks/rw_rdata[1][15]
+u_banks/_0919_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0919_/B2 u_banks/rw_rdata[0][15]
+u_banks/_0921_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0921_/A1 u_banks/rw_rdata[0][14]
+u_banks/_0921_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0921_/B2 u_banks/rw_rdata[2][14]
+u_banks/_0922_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0922_/A1 u_banks/rw_rdata[3][14]
+u_banks/_0922_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0922_/B2 u_banks/rw_rdata[1][14]
+u_banks/_0924_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0924_/A1 u_banks/rw_rdata[1][13]
+u_banks/_0924_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0924_/B2 u_banks/rw_rdata[0][13]
+u_banks/_0925_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0925_/A1 u_banks/rw_rdata[3][13]
+u_banks/_0925_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0925_/B2 u_banks/rw_rdata[2][13]
+u_banks/_0927_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0927_/A1 u_banks/rw_rdata[1][12]
+u_banks/_0927_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0927_/B2 u_banks/rw_rdata[2][12]
+u_banks/_0928_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0928_/A1 u_banks/rw_rdata[3][12]
+u_banks/_0928_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0928_/B2 u_banks/rw_rdata[0][12]
+u_banks/_0930_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0930_/A1 u_banks/rw_rdata[3][11]
+u_banks/_0930_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0930_/B2 u_banks/rw_rdata[2][11]
+u_banks/_0931_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0931_/A1 u_banks/rw_rdata[1][11]
+u_banks/_0931_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0931_/B2 u_banks/rw_rdata[0][11]
+u_banks/_0933_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0933_/A1 u_banks/rw_rdata[3][10]
+u_banks/_0933_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0933_/B2 u_banks/rw_rdata[0][10]
+u_banks/_0934_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0934_/A1 u_banks/rw_rdata[1][10]
+u_banks/_0934_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0934_/B2 u_banks/rw_rdata[2][10]
+u_banks/_0936_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0936_/A1 u_banks/rw_rdata[3][9]
+u_banks/_0936_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0936_/B2 u_banks/rw_rdata[1][9]
+u_banks/_0937_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0937_/A1 u_banks/rw_rdata[0][9]
+u_banks/_0937_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0937_/B2 u_banks/rw_rdata[2][9]
+u_banks/_0939_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0939_/A1 u_banks/rw_rdata[1][8]
+u_banks/_0939_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0939_/B2 u_banks/rw_rdata[2][8]
+u_banks/_0940_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0940_/A1 u_banks/rw_rdata[3][8]
+u_banks/_0940_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0940_/B2 u_banks/rw_rdata[0][8]
+u_banks/_0942_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0942_/A1 u_banks/rw_rdata[3][7]
+u_banks/_0942_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0942_/B2 u_banks/rw_rdata[2][7]
+u_banks/_0943_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0943_/A1 u_banks/rw_rdata[1][7]
+u_banks/_0943_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0943_/B2 u_banks/rw_rdata[0][7]
+u_banks/_0945_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0945_/A1 u_banks/rw_rdata[0][6]
+u_banks/_0945_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0945_/B2 u_banks/rw_rdata[2][6]
+u_banks/_0946_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0946_/A1 u_banks/rw_rdata[3][6]
+u_banks/_0946_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0946_/B2 u_banks/rw_rdata[1][6]
+u_banks/_0948_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0948_/A1 u_banks/rw_rdata[1][5]
+u_banks/_0948_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0948_/B2 u_banks/rw_rdata[0][5]
+u_banks/_0949_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0949_/A1 u_banks/rw_rdata[3][5]
+u_banks/_0949_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0949_/B2 u_banks/rw_rdata[2][5]
+u_banks/_0951_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0951_/A1 u_banks/rw_rdata[1][4]
+u_banks/_0951_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0951_/B2 u_banks/rw_rdata[2][4]
+u_banks/_0952_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0952_/A1 u_banks/rw_rdata[3][4]
+u_banks/_0952_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0952_/B2 u_banks/rw_rdata[0][4]
+u_banks/_0954_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0954_/A1 u_banks/rw_rdata[3][3]
+u_banks/_0954_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0954_/B2 u_banks/rw_rdata[2][3]
+u_banks/_0955_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0955_/A1 u_banks/rw_rdata[1][3]
+u_banks/_0955_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0955_/B2 u_banks/rw_rdata[0][3]
+u_banks/_0957_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0957_/A1 u_banks/rw_rdata[3][2]
+u_banks/_0957_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0957_/B2 u_banks/rw_rdata[0][2]
+u_banks/_0958_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0958_/A1 u_banks/rw_rdata[1][2]
+u_banks/_0958_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0958_/B2 u_banks/rw_rdata[2][2]
+u_banks/_0960_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0960_/A1 u_banks/rw_rdata[3][1]
+u_banks/_0960_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0960_/B2 u_banks/rw_rdata[1][1]
+u_banks/_0961_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0961_/A1 u_banks/rw_rdata[0][1]
+u_banks/_0961_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0961_/B2 u_banks/rw_rdata[2][1]
+u_banks/_0963_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0963_/A1 u_banks/rw_rdata[1][0]
+u_banks/_0963_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0963_/B2 u_banks/rw_rdata[2][0]
+u_banks/_0964_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0964_/A1 u_banks/rw_rdata[3][0]
+u_banks/_0964_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0964_/B2 u_banks/rw_rdata[0][0]
+u_banks/_0970_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0970_/A1 u_banks/r_rdata[0][30]
+u_banks/_0970_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0970_/B2 u_banks/r_rdata[2][30]
+u_banks/_0971_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0971_/A1 u_banks/r_rdata[1][30]
+u_banks/_0971_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0971_/B2 u_banks/r_rdata[3][30]
+u_banks/_0973_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0973_/A1 u_banks/r_rdata[0][29]
+u_banks/_0973_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0973_/B2 u_banks/r_rdata[2][29]
+u_banks/_0974_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0974_/A1 u_banks/r_rdata[1][29]
+u_banks/_0974_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0974_/B2 u_banks/r_rdata[3][29]
+u_banks/_0976_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0976_/A1 u_banks/r_rdata[0][28]
+u_banks/_0976_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0976_/B2 u_banks/r_rdata[2][28]
+u_banks/_0977_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0977_/A1 u_banks/r_rdata[1][28]
+u_banks/_0977_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0977_/B2 u_banks/r_rdata[3][28]
+u_banks/_0979_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0979_/A1 u_banks/r_rdata[0][27]
+u_banks/_0979_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0979_/B2 u_banks/r_rdata[2][27]
+u_banks/_0980_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0980_/A1 u_banks/r_rdata[1][27]
+u_banks/_0980_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0980_/B2 u_banks/r_rdata[3][27]
+u_banks/_0982_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0982_/A1 u_banks/r_rdata[1][26]
+u_banks/_0982_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0982_/B2 u_banks/r_rdata[2][26]
+u_banks/_0983_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0983_/A1 u_banks/r_rdata[0][26]
+u_banks/_0983_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0983_/B2 u_banks/r_rdata[3][26]
+u_banks/_0985_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0985_/A1 u_banks/r_rdata[0][25]
+u_banks/_0985_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0985_/B2 u_banks/r_rdata[2][25]
+u_banks/_0986_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0986_/A1 u_banks/r_rdata[1][25]
+u_banks/_0986_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0986_/B2 u_banks/r_rdata[3][25]
+u_banks/_0988_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0988_/A1 u_banks/r_rdata[1][24]
+u_banks/_0988_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0988_/B2 u_banks/r_rdata[2][24]
+u_banks/_0989_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0989_/A1 u_banks/r_rdata[0][24]
+u_banks/_0989_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0989_/B2 u_banks/r_rdata[3][24]
+u_banks/_0991_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0991_/A1 u_banks/r_rdata[1][23]
+u_banks/_0991_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0991_/B2 u_banks/r_rdata[3][23]
+u_banks/_0992_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0992_/A1 u_banks/r_rdata[0][23]
+u_banks/_0992_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0992_/B2 u_banks/r_rdata[2][23]
+u_banks/_0994_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0994_/A1 u_banks/r_rdata[0][22]
+u_banks/_0994_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0994_/B2 u_banks/r_rdata[2][22]
+u_banks/_0995_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0995_/A1 u_banks/r_rdata[1][22]
+u_banks/_0995_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0995_/B2 u_banks/r_rdata[3][22]
+u_banks/_0997_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0997_/A1 u_banks/r_rdata[0][21]
+u_banks/_0997_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0997_/B2 u_banks/r_rdata[2][21]
+u_banks/_0998_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0998_/A1 u_banks/r_rdata[1][21]
+u_banks/_0998_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_0998_/B2 u_banks/r_rdata[3][21]
+u_banks/_1000_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1000_/A1 u_banks/r_rdata[0][20]
+u_banks/_1000_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1000_/B2 u_banks/r_rdata[2][20]
+u_banks/_1001_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1001_/A1 u_banks/r_rdata[1][20]
+u_banks/_1001_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1001_/B2 u_banks/r_rdata[3][20]
+u_banks/_1003_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1003_/A1 u_banks/r_rdata[0][19]
+u_banks/_1003_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1003_/B2 u_banks/r_rdata[2][19]
+u_banks/_1004_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1004_/A1 u_banks/r_rdata[1][19]
+u_banks/_1004_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1004_/B2 u_banks/r_rdata[3][19]
+u_banks/_1006_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1006_/A1 u_banks/r_rdata[1][18]
+u_banks/_1006_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1006_/B2 u_banks/r_rdata[2][18]
+u_banks/_1007_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1007_/A1 u_banks/r_rdata[0][18]
+u_banks/_1007_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1007_/B2 u_banks/r_rdata[3][18]
+u_banks/_1009_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1009_/A1 u_banks/r_rdata[0][17]
+u_banks/_1009_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1009_/B2 u_banks/r_rdata[2][17]
+u_banks/_1010_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1010_/A1 u_banks/r_rdata[1][17]
+u_banks/_1010_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1010_/B2 u_banks/r_rdata[3][17]
+u_banks/_1012_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1012_/A1 u_banks/r_rdata[1][16]
+u_banks/_1012_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1012_/B2 u_banks/r_rdata[2][16]
+u_banks/_1013_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1013_/A1 u_banks/r_rdata[0][16]
+u_banks/_1013_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1013_/B2 u_banks/r_rdata[3][16]
+u_banks/_1015_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1015_/A1 u_banks/r_rdata[1][15]
+u_banks/_1015_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1015_/B2 u_banks/r_rdata[3][15]
+u_banks/_1016_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1016_/A1 u_banks/r_rdata[0][15]
+u_banks/_1016_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1016_/B2 u_banks/r_rdata[2][15]
+u_banks/_1018_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1018_/A1 u_banks/r_rdata[0][14]
+u_banks/_1018_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1018_/B2 u_banks/r_rdata[2][14]
+u_banks/_1019_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1019_/A1 u_banks/r_rdata[1][14]
+u_banks/_1019_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1019_/B2 u_banks/r_rdata[3][14]
+u_banks/_1021_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1021_/A1 u_banks/r_rdata[0][13]
+u_banks/_1021_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1021_/B2 u_banks/r_rdata[2][13]
+u_banks/_1022_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1022_/A1 u_banks/r_rdata[1][13]
+u_banks/_1022_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1022_/B2 u_banks/r_rdata[3][13]
+u_banks/_1024_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1024_/A1 u_banks/r_rdata[0][12]
+u_banks/_1024_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1024_/B2 u_banks/r_rdata[2][12]
+u_banks/_1025_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1025_/A1 u_banks/r_rdata[1][12]
+u_banks/_1025_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1025_/B2 u_banks/r_rdata[3][12]
+u_banks/_1027_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1027_/A1 u_banks/r_rdata[0][11]
+u_banks/_1027_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1027_/B2 u_banks/r_rdata[2][11]
+u_banks/_1028_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1028_/A1 u_banks/r_rdata[1][11]
+u_banks/_1028_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1028_/B2 u_banks/r_rdata[3][11]
+u_banks/_1030_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1030_/A1 u_banks/r_rdata[1][10]
+u_banks/_1030_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1030_/B2 u_banks/r_rdata[2][10]
+u_banks/_1031_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1031_/A1 u_banks/r_rdata[0][10]
+u_banks/_1031_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1031_/B2 u_banks/r_rdata[3][10]
+u_banks/_1033_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1033_/A1 u_banks/r_rdata[0][9]
+u_banks/_1033_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1033_/B2 u_banks/r_rdata[2][9]
+u_banks/_1034_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1034_/A1 u_banks/r_rdata[1][9]
+u_banks/_1034_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1034_/B2 u_banks/r_rdata[3][9]
+u_banks/_1036_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1036_/A1 u_banks/r_rdata[1][8]
+u_banks/_1036_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1036_/B2 u_banks/r_rdata[2][8]
+u_banks/_1037_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1037_/A1 u_banks/r_rdata[0][8]
+u_banks/_1037_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1037_/B2 u_banks/r_rdata[3][8]
+u_banks/_1039_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1039_/A1 u_banks/r_rdata[1][7]
+u_banks/_1039_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1039_/B2 u_banks/r_rdata[3][7]
+u_banks/_1040_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1040_/A1 u_banks/r_rdata[0][7]
+u_banks/_1040_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1040_/B2 u_banks/r_rdata[2][7]
+u_banks/_1042_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1042_/A1 u_banks/r_rdata[0][6]
+u_banks/_1042_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1042_/B2 u_banks/r_rdata[2][6]
+u_banks/_1043_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1043_/A1 u_banks/r_rdata[1][6]
+u_banks/_1043_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1043_/B2 u_banks/r_rdata[3][6]
+u_banks/_1045_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1045_/A1 u_banks/r_rdata[0][5]
+u_banks/_1045_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1045_/B2 u_banks/r_rdata[2][5]
+u_banks/_1046_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1046_/A1 u_banks/r_rdata[1][5]
+u_banks/_1046_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1046_/B2 u_banks/r_rdata[3][5]
+u_banks/_1048_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1048_/A1 u_banks/r_rdata[0][4]
+u_banks/_1048_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1048_/B2 u_banks/r_rdata[2][4]
+u_banks/_1049_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1049_/A1 u_banks/r_rdata[1][4]
+u_banks/_1049_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1049_/B2 u_banks/r_rdata[3][4]
+u_banks/_1051_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1051_/A1 u_banks/r_rdata[0][3]
+u_banks/_1051_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1051_/B2 u_banks/r_rdata[2][3]
+u_banks/_1052_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1052_/A1 u_banks/r_rdata[1][3]
+u_banks/_1052_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1052_/B2 u_banks/r_rdata[3][3]
+u_banks/_1054_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1054_/A1 u_banks/r_rdata[1][2]
+u_banks/_1054_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1054_/B2 u_banks/r_rdata[2][2]
+u_banks/_1055_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1055_/A1 u_banks/r_rdata[0][2]
+u_banks/_1055_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1055_/B2 u_banks/r_rdata[3][2]
+u_banks/_1057_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1057_/A1 u_banks/r_rdata[0][1]
+u_banks/_1057_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1057_/B2 u_banks/r_rdata[2][1]
+u_banks/_1058_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1058_/A1 u_banks/r_rdata[1][1]
+u_banks/_1058_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1058_/B2 u_banks/r_rdata[3][1]
+u_banks/_1060_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1060_/A1 u_banks/r_rdata[1][0]
+u_banks/_1060_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1060_/B2 u_banks/r_rdata[2][0]
+u_banks/_1061_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1061_/A1 u_banks/r_rdata[0][0]
+u_banks/_1061_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1061_/B2 u_banks/r_rdata[3][0]
+u_banks/_1068_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1068_/A1 u_banks/r_rdata[3][30]
+u_banks/_1068_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1068_/B2 u_banks/r_rdata[2][30]
+u_banks/_1071_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1071_/A1 u_banks/r_rdata[0][30]
+u_banks/_1071_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1071_/B2 u_banks/r_rdata[1][30]
+u_banks/_1073_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1073_/A1 u_banks/r_rdata[3][29]
+u_banks/_1073_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1073_/B2 u_banks/r_rdata[1][29]
+u_banks/_1074_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1074_/A1 u_banks/r_rdata[2][29]
+u_banks/_1074_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1074_/B2 u_banks/r_rdata[0][29]
+u_banks/_1076_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1076_/A1 u_banks/r_rdata[3][28]
+u_banks/_1076_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1076_/B2 u_banks/r_rdata[1][28]
+u_banks/_1077_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1077_/A1 u_banks/r_rdata[2][28]
+u_banks/_1077_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1077_/B2 u_banks/r_rdata[0][28]
+u_banks/_1079_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1079_/A1 u_banks/r_rdata[3][27]
+u_banks/_1079_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1079_/B2 u_banks/r_rdata[2][27]
+u_banks/_1080_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1080_/A1 u_banks/r_rdata[0][27]
+u_banks/_1080_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1080_/B2 u_banks/r_rdata[1][27]
+u_banks/_1082_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1082_/A1 u_banks/r_rdata[3][26]
+u_banks/_1082_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1082_/B2 u_banks/r_rdata[1][26]
+u_banks/_1083_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1083_/A1 u_banks/r_rdata[2][26]
+u_banks/_1083_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1083_/B2 u_banks/r_rdata[0][26]
+u_banks/_1085_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1085_/A1 u_banks/r_rdata[2][25]
+u_banks/_1085_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1085_/B2 u_banks/r_rdata[1][25]
+u_banks/_1086_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1086_/A1 u_banks/r_rdata[3][25]
+u_banks/_1086_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1086_/B2 u_banks/r_rdata[0][25]
+u_banks/_1088_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1088_/A1 u_banks/r_rdata[0][24]
+u_banks/_1088_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1088_/B2 u_banks/r_rdata[1][24]
+u_banks/_1089_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1089_/A1 u_banks/r_rdata[3][24]
+u_banks/_1089_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1089_/B2 u_banks/r_rdata[2][24]
+u_banks/_1091_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1091_/A1 u_banks/r_rdata[3][23]
+u_banks/_1091_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1091_/B2 u_banks/r_rdata[2][23]
+u_banks/_1092_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1092_/A1 u_banks/r_rdata[0][23]
+u_banks/_1092_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1092_/B2 u_banks/r_rdata[1][23]
+u_banks/_1094_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1094_/A1 u_banks/r_rdata[3][22]
+u_banks/_1094_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1094_/B2 u_banks/r_rdata[2][22]
+u_banks/_1095_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1095_/A1 u_banks/r_rdata[0][22]
+u_banks/_1095_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1095_/B2 u_banks/r_rdata[1][22]
+u_banks/_1097_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1097_/A1 u_banks/r_rdata[3][21]
+u_banks/_1097_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1097_/B2 u_banks/r_rdata[1][21]
+u_banks/_1098_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1098_/A1 u_banks/r_rdata[2][21]
+u_banks/_1098_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1098_/B2 u_banks/r_rdata[0][21]
+u_banks/_1100_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1100_/A1 u_banks/r_rdata[3][20]
+u_banks/_1100_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1100_/B2 u_banks/r_rdata[1][20]
+u_banks/_1101_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1101_/A1 u_banks/r_rdata[2][20]
+u_banks/_1101_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1101_/B2 u_banks/r_rdata[0][20]
+u_banks/_1103_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1103_/A1 u_banks/r_rdata[3][19]
+u_banks/_1103_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1103_/B2 u_banks/r_rdata[2][19]
+u_banks/_1104_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1104_/A1 u_banks/r_rdata[0][19]
+u_banks/_1104_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1104_/B2 u_banks/r_rdata[1][19]
+u_banks/_1106_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1106_/A1 u_banks/r_rdata[3][18]
+u_banks/_1106_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1106_/B2 u_banks/r_rdata[1][18]
+u_banks/_1107_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1107_/A1 u_banks/r_rdata[2][18]
+u_banks/_1107_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1107_/B2 u_banks/r_rdata[0][18]
+u_banks/_1109_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1109_/A1 u_banks/r_rdata[2][17]
+u_banks/_1109_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1109_/B2 u_banks/r_rdata[1][17]
+u_banks/_1110_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1110_/A1 u_banks/r_rdata[3][17]
+u_banks/_1110_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1110_/B2 u_banks/r_rdata[0][17]
+u_banks/_1112_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1112_/A1 u_banks/r_rdata[0][16]
+u_banks/_1112_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1112_/B2 u_banks/r_rdata[1][16]
+u_banks/_1113_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1113_/A1 u_banks/r_rdata[3][16]
+u_banks/_1113_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1113_/B2 u_banks/r_rdata[2][16]
+u_banks/_1115_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1115_/A1 u_banks/r_rdata[3][15]
+u_banks/_1115_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1115_/B2 u_banks/r_rdata[2][15]
+u_banks/_1116_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1116_/A1 u_banks/r_rdata[0][15]
+u_banks/_1116_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1116_/B2 u_banks/r_rdata[1][15]
+u_banks/_1118_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1118_/A1 u_banks/r_rdata[3][14]
+u_banks/_1118_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1118_/B2 u_banks/r_rdata[2][14]
+u_banks/_1119_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1119_/A1 u_banks/r_rdata[0][14]
+u_banks/_1119_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1119_/B2 u_banks/r_rdata[1][14]
+u_banks/_1121_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1121_/A1 u_banks/r_rdata[3][13]
+u_banks/_1121_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1121_/B2 u_banks/r_rdata[1][13]
+u_banks/_1122_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1122_/A1 u_banks/r_rdata[2][13]
+u_banks/_1122_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1122_/B2 u_banks/r_rdata[0][13]
+u_banks/_1124_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1124_/A1 u_banks/r_rdata[3][12]
+u_banks/_1124_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1124_/B2 u_banks/r_rdata[1][12]
+u_banks/_1125_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1125_/A1 u_banks/r_rdata[2][12]
+u_banks/_1125_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1125_/B2 u_banks/r_rdata[0][12]
+u_banks/_1127_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1127_/A1 u_banks/r_rdata[3][11]
+u_banks/_1127_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1127_/B2 u_banks/r_rdata[2][11]
+u_banks/_1128_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1128_/A1 u_banks/r_rdata[0][11]
+u_banks/_1128_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1128_/B2 u_banks/r_rdata[1][11]
+u_banks/_1130_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1130_/A1 u_banks/r_rdata[3][10]
+u_banks/_1130_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1130_/B2 u_banks/r_rdata[1][10]
+u_banks/_1131_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1131_/A1 u_banks/r_rdata[2][10]
+u_banks/_1131_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1131_/B2 u_banks/r_rdata[0][10]
+u_banks/_1133_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1133_/A1 u_banks/r_rdata[2][9]
+u_banks/_1133_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1133_/B2 u_banks/r_rdata[1][9]
+u_banks/_1134_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1134_/A1 u_banks/r_rdata[3][9]
+u_banks/_1134_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1134_/B2 u_banks/r_rdata[0][9]
+u_banks/_1136_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1136_/A1 u_banks/r_rdata[0][8]
+u_banks/_1136_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1136_/B2 u_banks/r_rdata[1][8]
+u_banks/_1137_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1137_/A1 u_banks/r_rdata[3][8]
+u_banks/_1137_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1137_/B2 u_banks/r_rdata[2][8]
+u_banks/_1139_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1139_/A1 u_banks/r_rdata[3][7]
+u_banks/_1139_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1139_/B2 u_banks/r_rdata[2][7]
+u_banks/_1140_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1140_/A1 u_banks/r_rdata[0][7]
+u_banks/_1140_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1140_/B2 u_banks/r_rdata[1][7]
+u_banks/_1142_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1142_/A1 u_banks/r_rdata[3][6]
+u_banks/_1142_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1142_/B2 u_banks/r_rdata[2][6]
+u_banks/_1143_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1143_/A1 u_banks/r_rdata[0][6]
+u_banks/_1143_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1143_/B2 u_banks/r_rdata[1][6]
+u_banks/_1145_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1145_/A1 u_banks/r_rdata[3][5]
+u_banks/_1145_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1145_/B2 u_banks/r_rdata[1][5]
+u_banks/_1146_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1146_/A1 u_banks/r_rdata[2][5]
+u_banks/_1146_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1146_/B2 u_banks/r_rdata[0][5]
+u_banks/_1148_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1148_/A1 u_banks/r_rdata[3][4]
+u_banks/_1148_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1148_/B2 u_banks/r_rdata[1][4]
+u_banks/_1149_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1149_/A1 u_banks/r_rdata[2][4]
+u_banks/_1149_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1149_/B2 u_banks/r_rdata[0][4]
+u_banks/_1151_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1151_/A1 u_banks/r_rdata[3][3]
+u_banks/_1151_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1151_/B2 u_banks/r_rdata[2][3]
+u_banks/_1152_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1152_/A1 u_banks/r_rdata[0][3]
+u_banks/_1152_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1152_/B2 u_banks/r_rdata[1][3]
+u_banks/_1154_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1154_/A1 u_banks/r_rdata[3][2]
+u_banks/_1154_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1154_/B2 u_banks/r_rdata[1][2]
+u_banks/_1155_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1155_/A1 u_banks/r_rdata[2][2]
+u_banks/_1155_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1155_/B2 u_banks/r_rdata[0][2]
+u_banks/_1157_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1157_/A1 u_banks/r_rdata[2][1]
+u_banks/_1157_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1157_/B2 u_banks/r_rdata[1][1]
+u_banks/_1158_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1158_/A1 u_banks/r_rdata[3][1]
+u_banks/_1158_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1158_/B2 u_banks/r_rdata[0][1]
+u_banks/_1160_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1160_/A1 u_banks/r_rdata[0][0]
+u_banks/_1160_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1160_/B2 u_banks/r_rdata[1][0]
+u_banks/_1161_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1161_/A1 u_banks/r_rdata[3][0]
+u_banks/_1161_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1161_/B2 u_banks/r_rdata[2][0]
+u_banks/_1168_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1168_/A1 u_banks/rw_rdata[1][30]
+u_banks/_1168_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1168_/B2 u_banks/rw_rdata[2][30]
+u_banks/_1169_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1169_/A1 u_banks/rw_rdata[0][30]
+u_banks/_1169_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1169_/B2 u_banks/rw_rdata[3][30]
+u_banks/_1171_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1171_/A1 u_banks/rw_rdata[0][29]
+u_banks/_1171_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1171_/B2 u_banks/rw_rdata[2][29]
+u_banks/_1172_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1172_/A1 u_banks/rw_rdata[1][29]
+u_banks/_1172_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1172_/B2 u_banks/rw_rdata[3][29]
+u_banks/_1174_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1174_/A1 u_banks/rw_rdata[1][28]
+u_banks/_1174_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1174_/B2 u_banks/rw_rdata[3][28]
+u_banks/_1175_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1175_/A1 u_banks/rw_rdata[0][28]
+u_banks/_1175_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1175_/B2 u_banks/rw_rdata[2][28]
+u_banks/_1177_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1177_/A1 u_banks/rw_rdata[1][27]
+u_banks/_1177_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1177_/B2 u_banks/rw_rdata[2][27]
+u_banks/_1178_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1178_/A1 u_banks/rw_rdata[0][27]
+u_banks/_1178_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1178_/B2 u_banks/rw_rdata[3][27]
+u_banks/_1180_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1180_/A1 u_banks/rw_rdata[0][26]
+u_banks/_1180_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1180_/B2 u_banks/rw_rdata[2][26]
+u_banks/_1181_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1181_/A1 u_banks/rw_rdata[1][26]
+u_banks/_1181_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1181_/B2 u_banks/rw_rdata[3][26]
+u_banks/_1183_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1183_/A1 u_banks/rw_rdata[0][25]
+u_banks/_1183_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1183_/B2 u_banks/rw_rdata[2][25]
+u_banks/_1184_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1184_/A1 u_banks/rw_rdata[1][25]
+u_banks/_1184_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1184_/B2 u_banks/rw_rdata[3][25]
+u_banks/_1186_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1186_/A1 u_banks/rw_rdata[0][24]
+u_banks/_1186_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1186_/B2 u_banks/rw_rdata[2][24]
+u_banks/_1187_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1187_/A1 u_banks/rw_rdata[1][24]
+u_banks/_1187_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1187_/B2 u_banks/rw_rdata[3][24]
+u_banks/_1189_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1189_/A1 u_banks/rw_rdata[1][23]
+u_banks/_1189_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1189_/B2 u_banks/rw_rdata[2][23]
+u_banks/_1190_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1190_/A1 u_banks/rw_rdata[0][23]
+u_banks/_1190_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1190_/B2 u_banks/rw_rdata[3][23]
+u_banks/_1192_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1192_/A1 u_banks/rw_rdata[1][22]
+u_banks/_1192_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1192_/B2 u_banks/rw_rdata[2][22]
+u_banks/_1193_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1193_/A1 u_banks/rw_rdata[0][22]
+u_banks/_1193_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1193_/B2 u_banks/rw_rdata[3][22]
+u_banks/_1195_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1195_/A1 u_banks/rw_rdata[0][21]
+u_banks/_1195_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1195_/B2 u_banks/rw_rdata[2][21]
+u_banks/_1196_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1196_/A1 u_banks/rw_rdata[1][21]
+u_banks/_1196_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1196_/B2 u_banks/rw_rdata[3][21]
+u_banks/_1198_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1198_/A1 u_banks/rw_rdata[1][20]
+u_banks/_1198_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1198_/B2 u_banks/rw_rdata[3][20]
+u_banks/_1199_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1199_/A1 u_banks/rw_rdata[0][20]
+u_banks/_1199_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1199_/B2 u_banks/rw_rdata[2][20]
+u_banks/_1201_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1201_/A1 u_banks/rw_rdata[1][19]
+u_banks/_1201_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1201_/B2 u_banks/rw_rdata[2][19]
+u_banks/_1202_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1202_/A1 u_banks/rw_rdata[0][19]
+u_banks/_1202_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1202_/B2 u_banks/rw_rdata[3][19]
+u_banks/_1204_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1204_/A1 u_banks/rw_rdata[0][18]
+u_banks/_1204_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1204_/B2 u_banks/rw_rdata[2][18]
+u_banks/_1205_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1205_/A1 u_banks/rw_rdata[1][18]
+u_banks/_1205_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1205_/B2 u_banks/rw_rdata[3][18]
+u_banks/_1207_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1207_/A1 u_banks/rw_rdata[0][17]
+u_banks/_1207_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1207_/B2 u_banks/rw_rdata[2][17]
+u_banks/_1208_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1208_/A1 u_banks/rw_rdata[1][17]
+u_banks/_1208_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1208_/B2 u_banks/rw_rdata[3][17]
+u_banks/_1210_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1210_/A1 u_banks/rw_rdata[0][16]
+u_banks/_1210_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1210_/B2 u_banks/rw_rdata[2][16]
+u_banks/_1211_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1211_/A1 u_banks/rw_rdata[1][16]
+u_banks/_1211_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1211_/B2 u_banks/rw_rdata[3][16]
+u_banks/_1213_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1213_/A1 u_banks/rw_rdata[1][15]
+u_banks/_1213_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1213_/B2 u_banks/rw_rdata[2][15]
+u_banks/_1214_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1214_/A1 u_banks/rw_rdata[0][15]
+u_banks/_1214_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1214_/B2 u_banks/rw_rdata[3][15]
+u_banks/_1216_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1216_/A1 u_banks/rw_rdata[1][14]
+u_banks/_1216_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1216_/B2 u_banks/rw_rdata[2][14]
+u_banks/_1217_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1217_/A1 u_banks/rw_rdata[0][14]
+u_banks/_1217_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1217_/B2 u_banks/rw_rdata[3][14]
+u_banks/_1219_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1219_/A1 u_banks/rw_rdata[0][13]
+u_banks/_1219_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1219_/B2 u_banks/rw_rdata[2][13]
+u_banks/_1220_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1220_/A1 u_banks/rw_rdata[1][13]
+u_banks/_1220_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1220_/B2 u_banks/rw_rdata[3][13]
+u_banks/_1222_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1222_/A1 u_banks/rw_rdata[1][12]
+u_banks/_1222_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1222_/B2 u_banks/rw_rdata[3][12]
+u_banks/_1223_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1223_/A1 u_banks/rw_rdata[0][12]
+u_banks/_1223_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1223_/B2 u_banks/rw_rdata[2][12]
+u_banks/_1225_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1225_/A1 u_banks/rw_rdata[1][11]
+u_banks/_1225_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1225_/B2 u_banks/rw_rdata[2][11]
+u_banks/_1226_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1226_/A1 u_banks/rw_rdata[0][11]
+u_banks/_1226_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1226_/B2 u_banks/rw_rdata[3][11]
+u_banks/_1228_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1228_/A1 u_banks/rw_rdata[0][10]
+u_banks/_1228_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1228_/B2 u_banks/rw_rdata[2][10]
+u_banks/_1229_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1229_/A1 u_banks/rw_rdata[1][10]
+u_banks/_1229_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1229_/B2 u_banks/rw_rdata[3][10]
+u_banks/_1231_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1231_/A1 u_banks/rw_rdata[0][9]
+u_banks/_1231_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1231_/B2 u_banks/rw_rdata[2][9]
+u_banks/_1232_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1232_/A1 u_banks/rw_rdata[1][9]
+u_banks/_1232_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1232_/B2 u_banks/rw_rdata[3][9]
+u_banks/_1234_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1234_/A1 u_banks/rw_rdata[0][8]
+u_banks/_1234_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1234_/B2 u_banks/rw_rdata[2][8]
+u_banks/_1235_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1235_/A1 u_banks/rw_rdata[1][8]
+u_banks/_1235_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1235_/B2 u_banks/rw_rdata[3][8]
+u_banks/_1237_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1237_/A1 u_banks/rw_rdata[1][7]
+u_banks/_1237_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1237_/B2 u_banks/rw_rdata[2][7]
+u_banks/_1238_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1238_/A1 u_banks/rw_rdata[0][7]
+u_banks/_1238_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1238_/B2 u_banks/rw_rdata[3][7]
+u_banks/_1240_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1240_/A1 u_banks/rw_rdata[1][6]
+u_banks/_1240_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1240_/B2 u_banks/rw_rdata[2][6]
+u_banks/_1241_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1241_/A1 u_banks/rw_rdata[0][6]
+u_banks/_1241_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1241_/B2 u_banks/rw_rdata[3][6]
+u_banks/_1243_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1243_/A1 u_banks/rw_rdata[0][5]
+u_banks/_1243_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1243_/B2 u_banks/rw_rdata[2][5]
+u_banks/_1244_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1244_/A1 u_banks/rw_rdata[1][5]
+u_banks/_1244_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1244_/B2 u_banks/rw_rdata[3][5]
+u_banks/_1246_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1246_/A1 u_banks/rw_rdata[1][4]
+u_banks/_1246_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1246_/B2 u_banks/rw_rdata[3][4]
+u_banks/_1247_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1247_/A1 u_banks/rw_rdata[0][4]
+u_banks/_1247_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1247_/B2 u_banks/rw_rdata[2][4]
+u_banks/_1249_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1249_/A1 u_banks/rw_rdata[1][3]
+u_banks/_1249_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1249_/B2 u_banks/rw_rdata[2][3]
+u_banks/_1250_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1250_/A1 u_banks/rw_rdata[0][3]
+u_banks/_1250_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1250_/B2 u_banks/rw_rdata[3][3]
+u_banks/_1252_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1252_/A1 u_banks/rw_rdata[0][2]
+u_banks/_1252_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1252_/B2 u_banks/rw_rdata[2][2]
+u_banks/_1253_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1253_/A1 u_banks/rw_rdata[1][2]
+u_banks/_1253_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1253_/B2 u_banks/rw_rdata[3][2]
+u_banks/_1255_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1255_/A1 u_banks/rw_rdata[0][1]
+u_banks/_1255_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1255_/B2 u_banks/rw_rdata[2][1]
+u_banks/_1256_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1256_/A1 u_banks/rw_rdata[1][1]
+u_banks/_1256_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1256_/B2 u_banks/rw_rdata[3][1]
+u_banks/_1258_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1258_/A1 u_banks/rw_rdata[0][0]
+u_banks/_1258_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1258_/B2 u_banks/rw_rdata[2][0]
+u_banks/_1259_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1259_/A1 u_banks/rw_rdata[1][0]
+u_banks/_1259_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1259_/B2 u_banks/rw_rdata[3][0]
+u_banks/_1261_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1261_/A1 u_banks/rw_rdata[3][30]
+u_banks/_1261_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1261_/B2 u_banks/rw_rdata[2][30]
+u_banks/_1262_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1262_/A1 u_banks/rw_rdata[0][30]
+u_banks/_1262_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1262_/B2 u_banks/rw_rdata[1][30]
+u_banks/_1264_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1264_/A1 u_banks/rw_rdata[2][29]
+u_banks/_1264_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1264_/B2 u_banks/rw_rdata[0][29]
+u_banks/_1265_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1265_/A1 u_banks/rw_rdata[3][29]
+u_banks/_1265_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1265_/B2 u_banks/rw_rdata[1][29]
+u_banks/_1267_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1267_/A1 u_banks/rw_rdata[0][28]
+u_banks/_1267_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1267_/B2 u_banks/rw_rdata[1][28]
+u_banks/_1268_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1268_/A1 u_banks/rw_rdata[3][28]
+u_banks/_1268_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1268_/B2 u_banks/rw_rdata[2][28]
+u_banks/_1270_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1270_/A1 u_banks/rw_rdata[3][27]
+u_banks/_1270_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1270_/B2 u_banks/rw_rdata[1][27]
+u_banks/_1271_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1271_/A1 u_banks/rw_rdata[2][27]
+u_banks/_1271_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1271_/B2 u_banks/rw_rdata[0][27]
+u_banks/_1273_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1273_/A1 u_banks/rw_rdata[3][26]
+u_banks/_1273_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1273_/B2 u_banks/rw_rdata[2][26]
+u_banks/_1274_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1274_/A1 u_banks/rw_rdata[0][26]
+u_banks/_1274_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1274_/B2 u_banks/rw_rdata[1][26]
+u_banks/_1276_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1276_/A1 u_banks/rw_rdata[2][25]
+u_banks/_1276_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1276_/B2 u_banks/rw_rdata[1][25]
+u_banks/_1277_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1277_/A1 u_banks/rw_rdata[3][25]
+u_banks/_1277_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1277_/B2 u_banks/rw_rdata[0][25]
+u_banks/_1279_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1279_/A1 u_banks/rw_rdata[3][24]
+u_banks/_1279_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1279_/B2 u_banks/rw_rdata[2][24]
+u_banks/_1280_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1280_/A1 u_banks/rw_rdata[0][24]
+u_banks/_1280_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1280_/B2 u_banks/rw_rdata[1][24]
+u_banks/_1282_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1282_/A1 u_banks/rw_rdata[2][23]
+u_banks/_1282_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1282_/B2 u_banks/rw_rdata[1][23]
+u_banks/_1283_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1283_/A1 u_banks/rw_rdata[3][23]
+u_banks/_1283_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1283_/B2 u_banks/rw_rdata[0][23]
+u_banks/_1285_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1285_/A1 u_banks/rw_rdata[3][22]
+u_banks/_1285_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1285_/B2 u_banks/rw_rdata[2][22]
+u_banks/_1286_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1286_/A1 u_banks/rw_rdata[0][22]
+u_banks/_1286_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1286_/B2 u_banks/rw_rdata[1][22]
+u_banks/_1288_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1288_/A1 u_banks/rw_rdata[2][21]
+u_banks/_1288_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1288_/B2 u_banks/rw_rdata[0][21]
+u_banks/_1289_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1289_/A1 u_banks/rw_rdata[3][21]
+u_banks/_1289_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1289_/B2 u_banks/rw_rdata[1][21]
+u_banks/_1291_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1291_/A1 u_banks/rw_rdata[0][20]
+u_banks/_1291_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1291_/B2 u_banks/rw_rdata[1][20]
+u_banks/_1292_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1292_/A1 u_banks/rw_rdata[3][20]
+u_banks/_1292_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1292_/B2 u_banks/rw_rdata[2][20]
+u_banks/_1294_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1294_/A1 u_banks/rw_rdata[3][19]
+u_banks/_1294_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1294_/B2 u_banks/rw_rdata[1][19]
+u_banks/_1295_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1295_/A1 u_banks/rw_rdata[2][19]
+u_banks/_1295_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1295_/B2 u_banks/rw_rdata[0][19]
+u_banks/_1297_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1297_/A1 u_banks/rw_rdata[3][18]
+u_banks/_1297_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1297_/B2 u_banks/rw_rdata[2][18]
+u_banks/_1298_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1298_/A1 u_banks/rw_rdata[0][18]
+u_banks/_1298_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1298_/B2 u_banks/rw_rdata[1][18]
+u_banks/_1300_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1300_/A1 u_banks/rw_rdata[2][17]
+u_banks/_1300_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1300_/B2 u_banks/rw_rdata[1][17]
+u_banks/_1301_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1301_/A1 u_banks/rw_rdata[3][17]
+u_banks/_1301_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1301_/B2 u_banks/rw_rdata[0][17]
+u_banks/_1303_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1303_/A1 u_banks/rw_rdata[3][16]
+u_banks/_1303_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1303_/B2 u_banks/rw_rdata[2][16]
+u_banks/_1304_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1304_/A1 u_banks/rw_rdata[0][16]
+u_banks/_1304_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1304_/B2 u_banks/rw_rdata[1][16]
+u_banks/_1306_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1306_/A1 u_banks/rw_rdata[2][15]
+u_banks/_1306_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1306_/B2 u_banks/rw_rdata[1][15]
+u_banks/_1307_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1307_/A1 u_banks/rw_rdata[3][15]
+u_banks/_1307_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1307_/B2 u_banks/rw_rdata[0][15]
+u_banks/_1309_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1309_/A1 u_banks/rw_rdata[3][14]
+u_banks/_1309_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1309_/B2 u_banks/rw_rdata[2][14]
+u_banks/_1310_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1310_/A1 u_banks/rw_rdata[0][14]
+u_banks/_1310_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1310_/B2 u_banks/rw_rdata[1][14]
+u_banks/_1312_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1312_/A1 u_banks/rw_rdata[2][13]
+u_banks/_1312_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1312_/B2 u_banks/rw_rdata[0][13]
+u_banks/_1313_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1313_/A1 u_banks/rw_rdata[3][13]
+u_banks/_1313_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1313_/B2 u_banks/rw_rdata[1][13]
+u_banks/_1315_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1315_/A1 u_banks/rw_rdata[0][12]
+u_banks/_1315_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1315_/B2 u_banks/rw_rdata[1][12]
+u_banks/_1316_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1316_/A1 u_banks/rw_rdata[3][12]
+u_banks/_1316_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1316_/B2 u_banks/rw_rdata[2][12]
+u_banks/_1318_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1318_/A1 u_banks/rw_rdata[3][11]
+u_banks/_1318_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1318_/B2 u_banks/rw_rdata[1][11]
+u_banks/_1319_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1319_/A1 u_banks/rw_rdata[2][11]
+u_banks/_1319_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1319_/B2 u_banks/rw_rdata[0][11]
+u_banks/_1321_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1321_/A1 u_banks/rw_rdata[3][10]
+u_banks/_1321_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1321_/B2 u_banks/rw_rdata[2][10]
+u_banks/_1322_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1322_/A1 u_banks/rw_rdata[0][10]
+u_banks/_1322_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1322_/B2 u_banks/rw_rdata[1][10]
+u_banks/_1324_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1324_/A1 u_banks/rw_rdata[2][9]
+u_banks/_1324_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1324_/B2 u_banks/rw_rdata[1][9]
+u_banks/_1325_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1325_/A1 u_banks/rw_rdata[3][9]
+u_banks/_1325_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1325_/B2 u_banks/rw_rdata[0][9]
+u_banks/_1327_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1327_/A1 u_banks/rw_rdata[3][8]
+u_banks/_1327_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1327_/B2 u_banks/rw_rdata[2][8]
+u_banks/_1328_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1328_/A1 u_banks/rw_rdata[0][8]
+u_banks/_1328_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1328_/B2 u_banks/rw_rdata[1][8]
+u_banks/_1330_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1330_/A1 u_banks/rw_rdata[2][7]
+u_banks/_1330_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1330_/B2 u_banks/rw_rdata[1][7]
+u_banks/_1331_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1331_/A1 u_banks/rw_rdata[3][7]
+u_banks/_1331_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1331_/B2 u_banks/rw_rdata[0][7]
+u_banks/_1333_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1333_/A1 u_banks/rw_rdata[3][6]
+u_banks/_1333_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1333_/B2 u_banks/rw_rdata[2][6]
+u_banks/_1334_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1334_/A1 u_banks/rw_rdata[0][6]
+u_banks/_1334_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1334_/B2 u_banks/rw_rdata[1][6]
+u_banks/_1336_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1336_/A1 u_banks/rw_rdata[2][5]
+u_banks/_1336_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1336_/B2 u_banks/rw_rdata[0][5]
+u_banks/_1337_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1337_/A1 u_banks/rw_rdata[3][5]
+u_banks/_1337_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1337_/B2 u_banks/rw_rdata[1][5]
+u_banks/_1339_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1339_/A1 u_banks/rw_rdata[0][4]
+u_banks/_1339_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1339_/B2 u_banks/rw_rdata[1][4]
+u_banks/_1340_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1340_/A1 u_banks/rw_rdata[3][4]
+u_banks/_1340_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1340_/B2 u_banks/rw_rdata[2][4]
+u_banks/_1342_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1342_/A1 u_banks/rw_rdata[3][3]
+u_banks/_1342_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1342_/B2 u_banks/rw_rdata[1][3]
+u_banks/_1343_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1343_/A1 u_banks/rw_rdata[2][3]
+u_banks/_1343_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1343_/B2 u_banks/rw_rdata[0][3]
+u_banks/_1345_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1345_/A1 u_banks/rw_rdata[3][2]
+u_banks/_1345_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1345_/B2 u_banks/rw_rdata[2][2]
+u_banks/_1346_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1346_/A1 u_banks/rw_rdata[0][2]
+u_banks/_1346_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1346_/B2 u_banks/rw_rdata[1][2]
+u_banks/_1348_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1348_/A1 u_banks/rw_rdata[2][1]
+u_banks/_1348_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1348_/B2 u_banks/rw_rdata[1][1]
+u_banks/_1349_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1349_/A1 u_banks/rw_rdata[3][1]
+u_banks/_1349_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1349_/B2 u_banks/rw_rdata[0][1]
+u_banks/_1351_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1351_/A1 u_banks/rw_rdata[3][0]
+u_banks/_1351_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1351_/B2 u_banks/rw_rdata[2][0]
+u_banks/_1352_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1352_/A1 u_banks/rw_rdata[0][0]
+u_banks/_1352_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1352_/B2 u_banks/rw_rdata[1][0]
+u_banks/_1803_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1803_/A1 u_banks/rw_rdata[2][31]
+u_banks/_1803_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1803_/B2 u_banks/rw_rdata[1][31]
+u_banks/_1804_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1804_/A1 u_banks/rw_rdata[3][31]
+u_banks/_1804_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1804_/B2 u_banks/rw_rdata[0][31]
+u_banks/_1809_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1809_/A1 u_banks/r_rdata[3][31]
+u_banks/_1809_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1809_/B2 u_banks/r_rdata[2][31]
+u_banks/_1810_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1810_/A1 u_banks/r_rdata[0][31]
+u_banks/_1810_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1810_/B2 u_banks/r_rdata[1][31]
+u_banks/_1821_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1821_/A1 u_banks/rw_rdata[0][31]
+u_banks/_1821_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1821_/B2 u_banks/rw_rdata[2][31]
+u_banks/_1822_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1822_/A1 u_banks/rw_rdata[3][31]
+u_banks/_1822_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1822_/B2 u_banks/rw_rdata[1][31]
+u_banks/_1833_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1833_/A1 u_banks/rw_rdata[1][31]
+u_banks/_1833_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1833_/B2 u_banks/rw_rdata[2][31]
+u_banks/_1834_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1834_/A1 u_banks/rw_rdata[0][31]
+u_banks/_1834_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1834_/B2 u_banks/rw_rdata[3][31]
+u_banks/_1844_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1844_/A1 u_banks/r_rdata[1][31]
+u_banks/_1844_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1844_/B2 u_banks/r_rdata[3][31]
+u_banks/_1845_/A1                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1845_/A1 u_banks/r_rdata[0][31]
+u_banks/_1845_/B2                       0.32000    0.32773   -0.00773 (VIOLATED)
+KLT_ELECTRICAL_NET u_banks/_1845_/B2 u_banks/r_rdata[2][31]
+
+
+KLT_ELECTRICAL_OK
+===KLT_STA_MAX_SLEW_END===
+===KLT_STA_MAX_CAP_BEGIN===
+KLT_ELECTRICAL_OK
+===KLT_STA_MAX_CAP_END===
+===KLT_STA_MIN_PULSE_BEGIN===
+KLT_ELECTRICAL_OK
+===KLT_STA_MIN_PULSE_END===
+===KLT_STA_MIN_PERIOD_BEGIN===
+KLT_ELECTRICAL_OK
+===KLT_STA_MIN_PERIOD_END===
+===KLT_STA_CONSTRAINT_COMPLETENESS_BEGIN===
+CHECK	unconstrained_endpoints	0
+CHECK	unclocked_registers	0
+===KLT_STA_CONSTRAINT_COMPLETENESS_END===

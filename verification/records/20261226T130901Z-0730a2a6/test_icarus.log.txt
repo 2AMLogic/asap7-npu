@@ -1,0 +1,55 @@
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:242  in gpi_load_users                  Loaded entry library: '/usr/lib/x86_64-linux-gnu/libpython3.12.so.1.0'
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:233  in gpi_load_users                  Running entry func 'initialize' from loaded library '/tmp/issue-81-scratch/klt-venv2/lib/python3.12/site-packages/cocotb/simulator.cpython-312-x86_64-linux-gnu.so'
+     -.--ns INFO     pygpi                              ..ib/pygpi/embed.cpp:114  in initialize                      Using Python 3.12.12 interpreter at /tmp/issue-81-scratch/klt-venv2/bin/python
+     -.--ns INFO     gpi                                ../gpi/GpiCommon.cpp:74   in gpi_print_registered_impl       GPI: VPI support registered
+     0.00ns INFO     cocotb.initialize                  Seeding Python random module with 1798290685
+     0.00ns INFO     cocotb.initialize                  Initialized cocotb v2.1.0 from /tmp/issue-81-scratch/klt-venv2/lib/python3.12/site-packages/cocotb
+     0.00ns INFO     cocotb.initialize                  Running on Icarus Verilog version 13.0 (stable)
+NPU_SEED=1041897654
+     0.00ns INFO     cocotb.regression                  Running tests
+     0.00ns INFO     cocotb.regression                  running test_bitexact.test_workload_mm_smoke (1/11)
+  6895.00ns INFO     cocotb.regression                  test_bitexact.test_workload_mm_smoke passed
+  6895.00ns INFO     cocotb.regression                  running test_bitexact.test_workload_mm_fc (2/11)
+967600.00ns INFO     cocotb.regression                  test_bitexact.test_workload_mm_fc passed
+967600.00ns INFO     cocotb.regression                  running test_bitexact.test_workload_conv_3x3_a (3/11)
+2029425.00ns INFO     cocotb.regression                  test_bitexact.test_workload_conv_3x3_a passed
+2029425.00ns INFO     cocotb.regression                  running test_bitexact.test_workload_conv_3x3_edge (4/11)
+2376860.00ns INFO     cocotb.regression                  test_bitexact.test_workload_conv_3x3_edge passed
+2376860.00ns INFO     cocotb.regression                  running test_bitexact.test_requant_edges (5/11)
+                                                            Ties, saturation both ways, ReLU on/off, shift 0 and 47 (spec 3.2).
+2411385.00ns INFO     cocotb.regression                  test_bitexact.test_requant_edges passed
+2411385.00ns INFO     cocotb.regression                  running test_bitexact.test_k_extremes (6/11)
+                                                            K = 1 and K = K_MAX = 256, shift 0 and 47, extreme operand values.
+2560670.00ns INFO     cocotb.regression                  test_bitexact.test_k_extremes passed
+2560670.00ns INFO     cocotb.regression                  running test_bitexact.test_back_to_back (7/11)
+                                                            Two tiles with START issued right after the first DONE, different offsets.
+2565475.01ns INFO     cocotb.regression                  test_bitexact.test_back_to_back passed
+2565475.01ns INFO     cocotb.regression                  running test_bitexact.test_reset_mid_run (8/11)
+                                                            rst while BUSY: idle afterwards, and a following tile is bit-exact.
+2578030.01ns INFO     cocotb.regression                  test_bitexact.test_reset_mid_run passed
+2578030.01ns INFO     cocotb.regression                  running test_bitexact.test_errors_write_nothing (9/11)
+                                                            ERR_CODE 1..5; a rejected START leaves every bank unchanged (spec 6).
+2755215.01ns INFO     cocotb.regression                  test_bitexact.test_errors_write_nothing passed
+2755215.01ns INFO     cocotb.regression                  running test_bitexact.test_constrained_random (10/11)
+                                                            Random shapes, parameters and data within spec limits; seed recorded.
+2813260.01ns INFO     cocotb.regression                  test_bitexact.test_constrained_random passed
+2813260.01ns INFO     cocotb.regression                  running test_bitexact.test_bank_window_does_not_alias_bias (11/11)
+                                                            A bank-window write must not touch BIAS (spec 6 address map). Fails on
+2814085.01ns INFO     cocotb.regression                  test_bitexact.test_bank_window_does_not_alias_bias passed
+2814085.01ns INFO     cocotb.regression                  ************************************************************************************************************
+                                                        ** TEST                                                STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        ************************************************************************************************************
+                                                        ** test_bitexact.test_workload_mm_smoke                 PASS        6895.00           0.15      46851.08  **
+                                                        ** test_bitexact.test_workload_mm_fc                    PASS      960705.00          17.46      55009.84  **
+                                                        ** test_bitexact.test_workload_conv_3x3_a               PASS     1061825.00          19.32      54962.56  **
+                                                        ** test_bitexact.test_workload_conv_3x3_edge            PASS      347435.00           5.93      58561.04  **
+                                                        ** test_bitexact.test_requant_edges                     PASS       34525.00           0.57      61004.13  **
+                                                        ** test_bitexact.test_k_extremes                        PASS      149285.00           2.53      58945.70  **
+                                                        ** test_bitexact.test_back_to_back                      PASS        4805.00           0.07      65715.42  **
+                                                        ** test_bitexact.test_reset_mid_run                     PASS       12555.00           0.20      63676.39  **
+                                                        ** test_bitexact.test_errors_write_nothing              PASS      177185.00           2.74      64702.17  **
+                                                        ** test_bitexact.test_constrained_random                PASS       58045.00           0.95      61362.64  **
+                                                        ** test_bitexact.test_bank_window_does_not_alias_bias   PASS         825.00           0.01      55571.48  **
+                                                        ************************************************************************************************************
+                                                        ** TESTS=11 PASS=11 FAIL=0 SKIP=0                                2814085.01          49.94      56352.26  **
+                                                        ************************************************************************************************************

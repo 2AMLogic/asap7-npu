@@ -1,0 +1,49 @@
+{
+  "random": {
+    "basis": "simulated",
+    "gemms": 8,
+    "mismatches": 0,
+    "seed": 1041897654
+  },
+  "seed": 1041897654,
+  "workload:conv-3x3-a": {
+    "K": 144,
+    "M": 256,
+    "N": 32,
+    "array_n": 8,
+    "basis": "simulated",
+    "mismatches": 0,
+    "perf_cycles": 22912,
+    "u_array": 0.8044692737430168
+  },
+  "workload:conv-3x3-edge": {
+    "K": 72,
+    "M": 196,
+    "N": 20,
+    "array_n": 8,
+    "basis": "simulated",
+    "mismatches": 0,
+    "perf_cycles": 8025,
+    "u_array": 0.5495327102803739
+  },
+  "workload:mm-fc": {
+    "K": 256,
+    "M": 64,
+    "N": 64,
+    "array_n": 8,
+    "basis": "simulated",
+    "mismatches": 0,
+    "perf_cycles": 18624,
+    "u_array": 0.8797250859106529
+  },
+  "workload:mm-smoke": {
+    "K": 64,
+    "M": 8,
+    "N": 8,
+    "array_n": 8,
+    "basis": "simulated",
+    "mismatches": 0,
+    "perf_cycles": 99,
+    "u_array": 0.6464646464646465
+  }
+}
