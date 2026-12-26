@@ -15,7 +15,9 @@
 # record's run.json. Docker supplies the pinned ORFS rules file. The OpenROAD
 # executable on PATH runs extraction twice; STA requires matching SPEFs
 # (byte for byte apart from OpenROAD's *DATE line). A run that does not finish
-# inside FLOW_TIMEOUT_S is recorded too.
+# inside FLOW_TIMEOUT_S is recorded too. A failed or cancelled stage removes the
+# containers it started before the scratch directory goes; if that cannot be
+# confirmed, the scratch directory is kept and run.json says so.
 #
 # Environment (besides runner-setup.sh's): PERIOD_NS (clock period, default
 # 2.0), STA_SPEF (extracted | none, default extracted), DEF_RECORD (default

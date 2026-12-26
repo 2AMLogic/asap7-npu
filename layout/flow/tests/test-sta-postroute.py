@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import time
 import unittest
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 
 FLOW = Path(__file__).resolve().parents[1]
@@ -63,6 +63,10 @@ set -eu
 if [[ " $* " == *' -version '* ]]; then echo 'local OpenROAD'; exit 0; fi
 echo "extracting ${OPENROAD_RCX_SPEF##*/}"
 echo rcx >> "$CALLS"
+case "${ENGINE:-}" in
+    wrapper) exec cleanup-wrapper ;;
+    client) exec docker run ;;
+esac
 if [[ "$OPENROAD_RCX_SPEF" == *pass1* && "${MODE:-}" == timeout ]]; then exec sleep 20; fi
 if [[ "$OPENROAD_RCX_SPEF" == *pass2* ]]; then
     case "${MODE:-}" in
@@ -75,11 +79,55 @@ fi
 printf '*DATE "%s"\\nnet 1\\n' "${OPENROAD_RCX_SPEF##*/}" > "$OPENROAD_RCX_SPEF"
 """
 
-DOCKER = """#!/bin/bash
+DOCKER = """#!/usr/bin/env python3
+import json, os, signal, subprocess, sys, time
+from pathlib import Path
+state = Path(os.environ["DOCKER_STATE"])
+verb, args = sys.argv[1], sys.argv[2:]
+if verb == "run" and args[-1:] == ["/OpenROAD-flow-scripts/flow/platforms/asap7/rcx_patterns.rules"]:
+    assert any(a.startswith("openroad/orfs@sha256:") for a in args)
+    print("unexpected rules" if os.environ.get("MODE") == "bad-rules" else "fixture rules")
+elif verb == "run":
+    # The engine has its own session: killing the client does not stop it.
+    engine = subprocess.Popen(["sleep", "60"], start_new_session=True,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    env = [f"{k}={v}" for k, v in os.environ.items() if k.startswith("OPENROAD_")]
+    cid = f"{engine.pid:064x}"
+    owner = args[args.index("--label") + 1].split("=")[1] if "--label" in args else ""
+    (state / cid).write_text(json.dumps({"pid": engine.pid, "env": env, "owner": owner}))
+    if "--cidfile" in args:
+        Path(args[args.index("--cidfile") + 1]).write_text(cid)
+    engine.wait()
+elif verb == "ps":
+    print(*(p.name for p in state.iterdir()), sep="\\n")
+elif verb in ("inspect", "container"):
+    time.sleep(0.3)  # slow enough that a wrapper has exited before its helper is done
+    info = json.loads((state / args[-1]).read_text())
+    print(info["owner"] if "Labels" in " ".join(args) else json.dumps(info["env"]))
+elif verb in ("kill", "rm"):
+    if "STUCK" in os.environ:
+        sys.exit("daemon refused")
+    os.kill(json.loads((state / args[-1]).read_text())["pid"], signal.SIGKILL)
+    (state / args[-1]).unlink()
+else:
+    sys.exit("unexpected docker " + verb)
+"""
+
+# The cancellation half of klt's pinned wrapper: the client is waited on, and a
+# background helper checks ownership and kills the container.
+CLEANUP_WRAPPER = """#!/bin/bash
 set -eu
-[[ " $* " == *' openroad/orfs@sha256:'* ]]
-[[ "${!#}" == /OpenROAD-flow-scripts/flow/platforms/asap7/rcx_patterns.rules ]]
-if [[ "${MODE:-}" == bad-rules ]]; then echo 'unexpected rules'; else echo 'fixture rules'; fi
+cid_file="$DOCKER_STATE.cid"
+cleanup() {
+    cid=$(cat "$cid_file")
+    ( [[ $(docker container inspect --format Labels "$cid") == mine ]] && docker kill "$cid" ) >/dev/null 2>&1 &
+    kill "$client" 2>/dev/null || true
+}
+trap 'cleanup; exit 143' TERM
+trap 'cleanup; exit 130' INT
+docker run --label owner=mine --cidfile "$cid_file" &
+client=$!
+wait "$client"
 """
 
 
@@ -134,9 +182,12 @@ class RunnerTest(unittest.TestCase):
         executable(bins / "klt", KLT)
         executable(bins / "openroad", OPENROAD)
         executable(bins / "docker", DOCKER)
+        executable(bins / "cleanup-wrapper", CLEANUP_WRAPPER)
+        self.containers = self.root / "containers"
+        self.containers.mkdir()
         self.calls = self.root / "calls"
         self.env = {"PATH": f"{bins}:{os.environ['PATH']}", "PDK_ROOT": str(pdk),
-                    "DEF_RECORD": DEF_RECORD, "CALLS": str(self.calls), "FLOW_TIMEOUT_S": "15"}
+                    "DEF_RECORD": DEF_RECORD, "DOCKER_STATE": str(self.containers), "CALLS": str(self.calls), "FLOW_TIMEOUT_S": "15"}
 
     def start(self, label, *args, prefix=(), **env):
         return subprocess.Popen([*prefix, self.flow / "sta-postroute.sh", *args], cwd=self.root,
@@ -261,6 +312,69 @@ class RunnerTest(unittest.TestCase):
                 finally:
                     gate.with_suffix(".release").touch()
                     proc.communicate(timeout=20)
+
+    def start_engine(self, label, engine, **env):
+        proc = self.start(label, ENGINE=engine, **env)
+        self.addCleanup(proc.communicate, timeout=20)
+        self.addCleanup(proc.kill)
+        deadline = time.monotonic() + 12
+        while not (found := list(self.containers.iterdir())) and proc.poll() is None and time.monotonic() < deadline:
+            time.sleep(0.02)
+        self.assertEqual(len(found), 1, "extraction never started a container")
+        time.sleep(0.2)  # let the CID file follow
+        pid = int(found[0].name, 16)
+
+        def reap():
+            with suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
+            found[0].unlink(missing_ok=True)
+
+        self.addCleanup(reap)
+        return proc, pid
+
+    def assert_stopped(self, pid):
+        deadline = time.monotonic() + 2
+        while time.monotonic() < deadline:
+            try:
+                if Path(f"/proc/{pid}/stat").read_text().rsplit(") ", 1)[1].startswith("Z"):
+                    return
+            except FileNotFoundError:
+                return
+            time.sleep(0.02)
+        self.fail("the engine is still running")
+
+    def test_cancelled_extraction_stops_its_container(self):
+        # A wrapper with its own cleanup helper, and a bare client that exits
+        # while its engine stays active; each by signal and by stage deadline.
+        for engine in ("wrapper", "client"):
+            for path, limit, code in (("signal", "15", 143), ("deadline", "5", 124)):
+                label = f"{engine}-{path}"
+                with self.subTest(label=label):
+                    other = self.containers / ("f" * 64)
+                    other.write_text(json.dumps({"pid": 0, "env": ["OPENROAD_RUNNER_INVOCATION=other"]}))
+                    hidden = other.rename(self.root / "other")
+                    proc, pid = self.start_engine(label, engine, FLOW_TIMEOUT_S=limit)
+                    hidden.rename(other)  # someone else's container must survive
+                    if path == "signal":
+                        proc.send_signal(signal.SIGTERM)
+                    self.finish(proc, code)
+                    self.assert_stopped(pid)
+                    self.assertEqual(list(self.containers.iterdir()), [other])
+                    other.unlink()
+                    rec = json.loads((self.record(label) / "run.json").read_text())
+                    self.assertEqual((rec["failed_stage"], rec["exit_code"]), ("rcx-pass-1", code))
+                    self.assertNotIn("unconfirmed_container_stop", rec)
+                    self.assertFalse(list((self.flow / "sta-postroute-work").iterdir()))
+
+    def test_unstoppable_container_keeps_scratch(self):
+        runner = self.flow / "sta-postroute.py"
+        runner.write_text(runner.read_text().replace("CONTAINER_STOP_S = 60", "CONTAINER_STOP_S = 2"))
+        proc, _ = self.start_engine("stuck", "client", STUCK="1")
+        proc.send_signal(signal.SIGTERM)
+        self.finish(proc, 143)
+        rec = json.loads((self.record("stuck") / "run.json").read_text())
+        self.assertIn("unconfirmed_container_stop", rec)
+        self.assertTrue((Path(rec["retained_scratch"]) / "sta-inputs/npu_top.def").is_file())
 
     def test_design_identity(self):
         n4 = SYNTH.replace("n8", "n4")

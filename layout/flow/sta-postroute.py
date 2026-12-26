@@ -7,6 +7,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 from contextlib import ExitStack, suppress
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,6 +19,12 @@ from record_common import copy_artifact, sha256, timing
 RULES_IMAGE = "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b"
 RULES_PATH = "/OpenROAD-flow-scripts/flow/platforms/asap7/rcx_patterns.rules"
 RULES_SHA = "32a117e5e866d3de1406e8f18d65b6f1857781f156638941a4769e25ef5252cc"
+# Both `openroad` Docker wrappers forward OPENROAD_* into the container, so this
+# variable identifies the containers this run started, whoever stops the client.
+MARKER = "OPENROAD_RUNNER_INVOCATION"
+GROUP_GRACE_S = 10  # for a wrapper's own cleanup helpers, before SIGKILL
+CONTAINER_STOP_S = 60
+DOCKER_CALL_S = 10
 
 
 def utc_now():
@@ -64,6 +71,48 @@ def record_inputs(work, out, def_rec, synth, pdk, klt, extracted):
         print(f"def-sha256-decompressed: {sha256(work / 'sta-inputs/npu_top.def')}  npu_top.def", file=log)
 
 
+def drain_group(pgid):
+    """Let a cancelled stage's helpers finish; kill those still there after the grace."""
+    deadline = time.monotonic() + GROUP_GRACE_S
+    with suppress(ProcessLookupError):
+        while time.monotonic() < deadline:
+            os.killpg(pgid, 0)
+            time.sleep(0.1)
+        os.killpg(pgid, signal.SIGKILL)
+
+
+def docker(*args):
+    # A new session: a repeated Ctrl-C must not cancel the cleanup itself.
+    return subprocess.run(["docker", *args], capture_output=True, text=True, check=True,
+                          timeout=DOCKER_CALL_S, start_new_session=True).stdout
+
+
+def stop_containers(marker):
+    """Remove this run's containers. Return None once none is left, else why that is unconfirmed."""
+    entry = f"{MARKER}={marker}"
+    deadline = time.monotonic() + CONTAINER_STOP_S
+    while True:
+        ids, found, problem = [], False, None
+        try:
+            ids = docker("ps", "--all", "--quiet", "--no-trunc").split()
+        except FileNotFoundError:
+            return None  # no Docker CLI, so no container of ours
+        except (OSError, subprocess.SubprocessError) as error:
+            problem = str(error)
+        for cid in ids:
+            try:
+                if entry in (json.loads(docker("inspect", "--format", "{{json .Config.Env}}", cid)) or []):
+                    found = True
+                    docker("rm", "--force", cid)
+            except (OSError, subprocess.SubprocessError, ValueError) as error:
+                problem = str(error)  # it may have just exited: look again
+        if not found and not problem:
+            return None
+        if time.monotonic() >= deadline:
+            return problem or "container still present"
+        time.sleep(0.5)
+
+
 class RunInterrupted(Exception):
     """The runner was cancelled by its caller."""
 
@@ -71,8 +120,10 @@ class RunInterrupted(Exception):
 class Stages:
     """Keep the tool status and host timing of each command, including failed attempts."""
 
-    def __init__(self, timeout):
+    def __init__(self, timeout, marker):
         self.timeout = timeout
+        self.marker = marker
+        self.unstopped = None  # why a container may still be running
         self.current = "inputs"
         self.results = {}
         self.process = None
@@ -101,7 +152,7 @@ class Stages:
                 "env", "--ignore-signal=TERM", "time", "-v", "-o", time_log,
                 "env", "--default-signal=TERM", *command]
         # record_common parses the labels in GNU time's verbose output.
-        env = {**(os.environ if env is None else env), "LC_ALL": "C"}
+        env = {**(os.environ if env is None else env), "LC_ALL": "C", MARKER: self.marker}
         with ExitStack() as streams:
             output = streams.enter_context(stdout.open("wb"))
             errors = streams.enter_context(stderr.open("wb")) if stderr else subprocess.STDOUT
@@ -112,10 +163,13 @@ class Stages:
                     if self.interrupted is not None:  # signal arrived during launch
                         process.terminate()
                     code = process.wait()
-                    if self.interrupted is not None or code in (124, -signal.SIGKILL):
+                    cancelled = self.interrupted is not None or code in (124, -signal.SIGKILL)
+                    if cancelled:
                         # A tool can exit on TERM before all of its helpers do.
-                        with suppress(ProcessLookupError):
-                            os.killpg(process.pid, signal.SIGKILL)
+                        drain_group(process.pid)
+                    if cancelled or code:
+                        # The Docker client can be gone while its engine still runs.
+                        self.unstopped = stop_containers(self.marker)
             finally:
                 self.process = None
                 self.in_command = False
@@ -179,9 +233,9 @@ def extract_spef(stages, work, out, pdk):
     shutil.move(archive, out / archive.name)
 
 
-def run(work, out, def_rec, synth):
+def run(stages, work, out, def_rec, synth):
     period, mode, *klt = sys.argv[5:]
-    timeout = int(os.environ.get("FLOW_TIMEOUT_S") or 3600)
+    timeout = stages.timeout
     pdk_root = Path(os.environ["PDK_ROOT"])
     pdk = pdk_root / "asap7/asap7sc7p5t_28"
     request = json.loads((FLOW / "sta-postroute-request.json").read_text())
@@ -200,7 +254,6 @@ def run(work, out, def_rec, synth):
         "spef": mode, "corners_requested": request["pdk"]["corners"], "flow_timeout_s": timeout,
         "started_utc": utc_now(), "loadavg_before": loadavg(),
     }
-    stages = Stages(timeout)
     rc = 0
     try:
         with ExitStack() as handlers:
@@ -238,6 +291,9 @@ def run(work, out, def_rec, synth):
                 wall_seconds=last.get("wall_seconds"), host_peak_rss_kib=last.get("host_peak_rss_kib"),
                 klt_exit_code=stages.results.get("sta", {}).get("exit_code"),
                 peak_rss_note="GNU time measures the timed host process tree. Container memory is external.")
+    if stages.unstopped:
+        meta.update(unconfirmed_container_stop=stages.unstopped, retained_scratch=str(work))
+        print(f"a container may still be running; scratch kept in {work}: {stages.unstopped}", file=sys.stderr)
     (out / "run.json").write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n")
     print(f"sta-postroute.sh: {meta['outcome']} in {out} (exit {rc})", file=sys.stderr)
     return rc
@@ -247,9 +303,11 @@ if __name__ == "__main__":
     work, out, def_rec, synth = map(Path, sys.argv[1:5])
     if work.resolve().parent != FLOW / "sta-postroute-work" or out.resolve().parent != FLOW.parent / "records":
         sys.exit("expected private scratch and record directories from sta-postroute.sh")
+    stages = Stages(int(os.environ.get("FLOW_TIMEOUT_S") or 3600), str(work))
     try:
-        sys.exit(run(work, out, def_rec, synth))
+        sys.exit(run(stages, work, out, def_rec, synth))
     finally:
-        shutil.rmtree(work)
+        if not stages.unstopped:  # an engine that may be live still owns its files
+            shutil.rmtree(work)
         if not any(out.iterdir()):
             out.rmdir()
