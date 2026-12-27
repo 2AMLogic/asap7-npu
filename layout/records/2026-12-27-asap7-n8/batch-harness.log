@@ -1,0 +1,26 @@
+[harness 2026-12-27T23:34:33Z] watchdog armed: unconditional poweroff in 90m
+[harness 2026-12-27T23:34:33Z] instance=i-0738e1b72e95269cb type=m6i.4xlarge az=us-east-1b ami=ami-0acb2e711dd62cf72 lifecycle=on-demand
+[harness 2026-12-27T23:34:33Z] job=rs-20261227T233318Z-fefce3b6-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2026-12-27T23:34:33Z] watchdog armed: unconditional poweroff in 126m
+[harness 2026-12-27T23:34:33Z] profile=heavy
+[harness 2026-12-27T23:34:33Z] aws CLI already on the image
+[harness 2026-12-27T23:34:33Z] cpu: vcpus=16 physical_cores=8
+[harness 2026-12-27T23:34:38Z] concurrency: 8 (cores_per_job=1, physical_cores=8, vcpus=16)
+[harness 2026-12-27T23:34:38Z] status=running (fetching inputs)
+[harness 2026-12-27T23:34:39Z] inputs: 3 listed object(s) present (aws s3 cp exit 0)
+[harness 2026-12-27T23:34:40Z] status=running (executing)
+[harness 2026-12-27T23:34:40Z] running (timeout 7200s): RS_SRC_SHA256=b551da83d1ae563f793fa9cf734df7f2779128ec07d9efc759cac258e4bef2d5 bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2026-12-27T23:35:18Z] running layout/flow/batch-route.sh (2 args)
+batch-route: openroad -> /usr/local/bin/openroad
+batch-route: yosys -> /usr/local/bin/yosys
+batch-route: python3 -> /var/tmp/eda-job-rs-20261227T233318Z-fefce3b6-s00/venv/bin/python3
+batch-route: git -> /usr/bin/git
+batch-route: /usr/bin/time -> /usr/bin/time
+batch-route: klt pin 761504d9255acf66d0951f6fcec46a5dc70449e6 (/var/tmp/eda-job-rs-20261227T233318Z-fefce3b6-s00/venv/bin/klt); klt 0.10.14.dev81+g761504d9255a
+PDK root ready: /opt/pdk (pass --pdk asap7 --pdk-root /opt/pdk)
+physical views mapped in /opt/pdk/asap7/klt-pdk.json
+corner groups added to /opt/pdk/asap7/klt-pdk.json: RVT_FF: 5 libs, RVT_SS: 5 libs
+core 154.71 um square, die 159.03 um, 4 macros in 1 row(s)
+{"outcome": "did_not_finish", "wall_seconds": 41.52, "peak_rss_kib": 685576}
+run.sh: record layout/records/2026-12-27-asap7-n8 (klt exit 1)
+[repo-script-run 2026-12-27T23:37:05Z] script exited 1
