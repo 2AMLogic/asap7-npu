@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""write-merge-record.py WORK OUT RC START END LOAD_BEFORE LOAD_AFTER DEF_RECORD DEF_GZ_SHA256 KLT TIMEOUT_S
+"""write-merge-record.py WORK OUT RC START END LOAD_BEFORE LOAD_AFTER DEF_RECORD DEF_GZ_SHA256 KLT_VERSION TIMEOUT_S
 
 Called by merge-def.sh: writes OUT/report.json (klt's report with the artifact
 paths rewritten), OUT/stack-samples.txt and OUT/run.json from the scratch
 directory WORK. A run that did not finish still gets run.json and the samples.
+KLT_VERSION is what the runner's one `klt --version` probe captured
+(runner-setup.sh, klt_version), the same text tool-versions.txt carries;
+`klt_version` in run.json is its first line, null when it is empty.
 
 `outcome` is `finished` only when klt exited 0 with `status: ok` and the merged
 GDS it wrote was copied into OUT (npu_top.gds.gz); anything else is
@@ -16,7 +19,6 @@ first, run-length encoded over time. It says where the samples were, not why.
 import json
 import os
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -53,7 +55,7 @@ def summarize(samples, interval):
 
 
 def main():
-    work, out, rc, start, end, load_before, load_after, def_rec, def_gz_sha, klt, timeout_s = sys.argv[1:12]
+    work, out, rc, start, end, load_before, load_after, def_rec, def_gz_sha, klt_version, timeout_s = sys.argv[1:12]
     try:
         rep = json.load(open(os.path.join(work, "report.json")))
     except Exception:
@@ -81,13 +83,6 @@ def main():
     open(os.path.join(out, "stack-samples.txt"), "w").write(text)
     interval = float(os.environ.get("KLT_STACK_INTERVAL_S", "30"))
 
-    klt_args = [klt] if os.path.isabs(klt) and os.path.isfile(klt) else klt.split()
-    try:
-        version = subprocess.run([*klt_args, "--version"], capture_output=True, text=True,
-                                 timeout=60).stdout.strip().splitlines()[0]
-    except Exception:
-        version = None
-
     batch = os.environ.get("RS_SYNTHETIC_HEAD") == "1"
     meta = {
         "schema": "layout-merge-record/1",
@@ -97,7 +92,7 @@ def main():
                        "unpacked_npu_top.def": sha256(os.path.join(work, "npu_top.def"))},
         "outcome": "finished" if copied else "did_not_finish",
         "klt_exit_code": int(rc),
-        "klt_version": version,
+        "klt_version": next(iter(klt_version.strip().splitlines()), None),
         # batch-route.sh exports the commit it verified the installed klt against.
         "klt_commit": os.environ.get("KLT_COMMIT") or None,
         "timeout_seconds": int(timeout_s),

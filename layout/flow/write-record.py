@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""write-record.py REPORT OUT RC START END LOAD_BEFORE LOAD_AFTER SYNTH_RECORD KLT THREADS
+"""write-record.py REPORT OUT RC START END LOAD_BEFORE LOAD_AFTER SYNTH_RECORD KLT_VERSION THREADS
 
 Called by run.sh: copies the routed GDS, DEF and post-route netlist that the klt
 report names into OUT, rewrites the report without host paths, and writes
@@ -9,6 +9,10 @@ did not finish still gets run.json with the elapsed time and last peak memory
 time-v.txt. The peak memory is the larger of `/usr/bin/time -v`'s figure and the
 process-tree sample of peak-rss.txt (sample-peak-rss.py), because `/usr/bin/time`
 never accounts a process the timeout killed; `peak_rss_source` names which.
+
+KLT_VERSION is what run.sh's one `klt --version` probe captured
+(runner-setup.sh, klt_version), the same text tool-versions.txt carries;
+`klt_version` in run.json is its first line, null when it is empty.
 
 The GDS and the DEF are stored gzip-compressed, as npu_top.gds.gz and
 npu_top.def.gz: the n8 stream is over GitHub's 100 MB per-file limit raw, and
@@ -25,14 +29,13 @@ path that resolves there means the artifact is in the record.
 """
 import json
 import os
-import subprocess
 import sys
 
 # `python3 -I` leaves the script's directory off sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from record_common import copy_artifact, timing  # noqa: E402
 
-report_p, out, rc, start, end, load_before, load_after, rec_in, klt, threads = sys.argv[1:11]
+report_p, out, rc, start, end, load_before, load_after, rec_in, klt_version, threads = sys.argv[1:11]
 try:
     rep = json.load(open(report_p))
 except Exception:
@@ -66,22 +69,13 @@ batch = os.environ.get("RS_SYNTHETIC_HEAD") == "1"
 note = ("batch fleet repo-script job; this instance runs no other job"
         if batch else "shared dispatch host; other jobs run concurrently")
 
-
-def first_line(*cmd):
-    try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=60).stdout.strip().splitlines()[0]
-    except Exception:
-        return None
-
-
-klt_args = [klt] if os.path.isabs(klt) and os.path.isfile(klt) else klt.split()
 meta = {
     "schema": "layout-pnr-record/1",
     "record_id": os.path.basename(out),
     "synth_record": rec_in,
     "outcome": status,
     "klt_exit_code": int(rc),
-    "klt_version": first_line(*klt_args, "--version"),
+    "klt_version": next(iter(klt_version.strip().splitlines()), None),
     "openroad_version": rep.get("engine_version"),
     "openroad_threads": int(threads),
     "wall_seconds": secs,

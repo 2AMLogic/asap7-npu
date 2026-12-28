@@ -69,6 +69,8 @@ def main():
             result = route(**overrides)
             assert result.returncode == 0, result.stderr
             assert f"klt pin {pin} ({pinned}); pinned-klt --version" in result.stdout, result.stdout
+            # the launcher logs the verified klt's version once, before dispatching
+            assert result.stdout.count("pinned-klt --version") == 1, result.stdout
             assert "pinned-klt place-and-route" in result.stdout, result.stdout
             assert "shadow-klt" not in result.stdout, result.stdout
 

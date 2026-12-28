@@ -18,12 +18,10 @@
 # (`KLT="klt --trace"`), unless it is a literal absolute path to an existing
 # file, which is one command and is not split.
 #
-# Three pieces need what only the runner knows, so they are functions the
-# runner calls in its own order: refuse_existing_record once it has named
-# its record directory (OUT) and before it touches anything else,
-# warm_pdk_root, its step 1, and check_macro_views, step 2 of the runners
-# that hand a tool the macro views (run.sh, sta-preroute.sh and
-# sta-postroute.sh), given the scratch destinations the runner has made.
+# Runners call refuse_existing_record after naming OUT and warm_pdk_root
+# before using the PDK. The route and STA runners call check_macro_views
+# with their scratch destinations. Route, merge and pre-route STA call
+# klt_version when writing their records.
 
 SELF="$(basename "${BASH_SOURCE[1]}")"
 die() { echo "${SELF}: $*" >&2; exit "${2:-2}"; }
@@ -80,4 +78,14 @@ check_macro_views() {
     cmp -s "${lib_dir}/npu_sram_bank_${c}.lib" "layout/macros/npu_sram_bank_${c}.lib" \
       || die "layout/macros/npu_sram_bank_${c}.lib differs from gen-macro-lib.py output: regenerate and commit it" 1
   done
+}
+
+# Probe after stopping the memory sampler and before creating OUT. Both
+# record outputs use the captured stdout, including any partial output on
+# failure. Report the probe's status on stderr and keep the stage's status.
+klt_version() {
+  local limit="${FLOW_TIMEOUT_S:-60}"
+  if (( limit > 60 )); then limit=60; fi
+  KLT_VERSION="$(timeout --kill-after=5 "${limit}" "${KLT[@]}" --version)" \
+    || echo "${SELF}: klt --version exited $?" >&2
 }

@@ -26,6 +26,9 @@ drop another's timing evidence. Pinned here:
    labels; and sta-preroute.sh's record step, lifted from the script and run
    under `python3 -I` as the shell runs it, still records null timings when
    time-v.txt is absent and the parsed figures when it is there.
+5. The klt version in a route, merge and pre-route record comes from the one
+   probe in runner-setup.sh (klt_version): the runners hand its capture to
+   their writers, and no writer asks klt itself.
 
 No tool, PDK or batch-fleet job is involved: the inputs are text fixtures and
 committed records. ASAP7 is a predictive PDK and nothing here is a result.
@@ -120,18 +123,23 @@ def heredoc_after(script, marker):
 
 def check_preroute_record_step():
     """sta-preroute.sh's record step, run as the shell runs it: under `python3 -I`,
-    with the flow directory in argv, which is how the heredoc finds the parser."""
+    with the flow directory in argv, which is how the heredoc finds the parser.
+    klt's version is the runner's captured probe output (argv), as for the other
+    two runners, and here nothing is on PATH to run for it."""
     body = heredoc_after(FLOW / "sta-preroute.sh", 'python3 -I - "${OUT}" "${RC}"')
+    version = "stub-klt 0.0.0"
+
+    def record(out, klt_version):
+        args = [str(out), "0", "2026-12-28T00:00:00Z", "2026-12-28T00:01:06Z", "1.0 1.0 1.0", "1.5 1.2 1.1",
+                "rtl/synth/records/x-asap7-n8", klt_version, "2", str(FLOW)]
+        return subprocess.run([sys.executable, "-I", "-", *args], input=body, text=True, capture_output=True,
+                              env={"PATH": ""})
+
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp, "record")
         out.mkdir()
-        klt = Path(tmp, "klt")
-        klt.write_text("#!/bin/sh\necho stub-klt 0.0.0\n")
-        klt.chmod(0o755)
-        args = [str(out), "0", "2026-12-28T00:00:00Z", "2026-12-28T00:01:06Z", "1.0 1.0 1.0", "1.5 1.2 1.1",
-                "rtl/synth/records/x-asap7-n8", str(klt), "2", str(FLOW)]
         # /usr/bin/time was killed before writing its log: null timings, still a record
-        result = subprocess.run([sys.executable, "-I", "-", *args], input=body, text=True, capture_output=True)
+        result = record(out, version)
         assert result.returncode == 0, result.stderr
         run = json.loads((out / "run.json").read_text())
         assert (run["outcome"], run["wall_seconds"], run["peak_rss_kib"]) == ("did_not_finish", None, None), run
@@ -139,13 +147,35 @@ def check_preroute_record_step():
         # The log is there: its figures, as GNU time wrote them
         (out / "time-v.txt").write_text(GNU.format("1:06.39", "336852"))
         (out / "sta.json").write_text('{"status": "ok", "engine_version": "x", "corners": [{"corner": "RVT_SS"}]}')
-        result = subprocess.run([sys.executable, "-I", "-", *args], input=body, text=True, capture_output=True)
+        result = record(out, version)
         assert result.returncode == 0, result.stderr
         run = json.loads((out / "run.json").read_text())
         assert (run["outcome"], run["wall_seconds"], run["peak_rss_kib"], run["corners_requested"],
-                run["klt_version"]) == ("finished", 66.39, 336852, ["RVT_SS"], "stub-klt 0.0.0"), run
+                run["klt_version"]) == ("finished", 66.39, 336852, ["RVT_SS"], version), run
         assert "peak rss 336852 KiB" in result.stdout, result.stdout
+        # The pre-route record keeps the probe's whole output, and "" when it printed nothing
+        record(out, "klt 1.0\nklt 1.0, build 7")
+        assert json.loads((out / "run.json").read_text())["klt_version"] == "klt 1.0\nklt 1.0, build 7"
+        record(out, "")
+        assert json.loads((out / "run.json").read_text())["klt_version"] == ""
     print("ok   sta-preroute.sh record step under python3 -I: absent log -> null timings; log -> 66.39 s, 336852 KiB")
+
+
+def check_one_version_probe():
+    """A route, merge and pre-route record's klt version comes from the one probe
+    in runner-setup.sh: the runners pass its capture to their writers, and no
+    writer asks klt itself."""
+    setup = (FLOW / "runner-setup.sh").read_text()
+    assert setup.count('"${KLT[@]}" --version') == 1, "runner-setup.sh probes klt --version once"
+    for name in ("run.sh", "merge-def.sh", "sta-preroute.sh"):
+        text = (FLOW / name).read_text()
+        assert '"${KLT[@]}" --version' not in text and '"${KLT[*]}"' not in text, name
+        assert '"${KLT_VERSION}"' in text and "klt_version" in text, name
+    for name in ("write-record.py", "write-merge-record.py"):
+        text = (FLOW / name).read_text()
+        assert "subprocess" not in text and "klt_args" not in text, name
+    assert "subprocess" not in heredoc_after(FLOW / "sta-preroute.sh", 'python3 -I - "${OUT}" "${RC}"')
+    print("ok   runner-setup.sh holds the one klt --version probe; the runners and writers make no other")
 
 
 if __name__ == "__main__":
@@ -154,4 +184,5 @@ if __name__ == "__main__":
     check_timing()
     check_shared()
     check_preroute_record_step()
+    check_one_version_probe()
     print("test-record-common: all checks passed")
