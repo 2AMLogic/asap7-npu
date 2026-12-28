@@ -54,6 +54,10 @@ if os.environ.get("MODE") == "sta-fail":
     sys.exit(3)
 req = json.loads(request.read_text())
 assert (request.parent / req["def"]).read_bytes() == b"routed design"
+# The macro views the request names are the LEF regenerated into sta-inputs/
+# and the validated Liberty files staged beside it: the committed bytes.
+for view in (req["macros"][0]["lef"], *req["macros"][0]["lib"].values()):
+    assert (request.parent / view).read_bytes() == (Path(os.environ["MACROS"]) / Path(view).name).read_bytes(), view
 if "spef" in req:
     assert (request.parent / req["spef"]).read_text().endswith("net 1\\n")
 if os.environ.get("MODE") == "empty-report":
@@ -229,7 +233,8 @@ class RunnerTest(unittest.TestCase):
         self.containers.mkdir()
         self.calls = self.root / "calls"
         self.env = {"PATH": f"{bins}:{os.environ['PATH']}", "PDK_ROOT": str(pdk),
-                    "DEF_RECORD": DEF_RECORD, "DOCKER_STATE": str(self.containers), "CALLS": str(self.calls), "FLOW_TIMEOUT_S": "15"}
+                    "DEF_RECORD": DEF_RECORD, "DOCKER_STATE": str(self.containers), "CALLS": str(self.calls),
+                    "MACROS": str(self.flow.parent / "macros"), "FLOW_TIMEOUT_S": "15"}
 
     def start(self, label, *args, prefix=(), **env):
         return subprocess.Popen([*prefix, self.flow / "sta-postroute.sh", *args], cwd=self.root,
@@ -599,6 +604,34 @@ class RunnerTest(unittest.TestCase):
         rec = json.loads((self.record("stuck") / "run.json").read_text())
         self.assertIn("unconfirmed_container_stop", rec)
         self.assertTrue((Path(rec["retained_scratch"]) / "sta-inputs/npu_top.def").is_file())
+
+    def test_stale_macro_views(self):
+        """A committed macro view the generators no longer reproduce (one
+        changed byte in any of the four) stops the runner with exit 1 before
+        klt or OpenROAD runs, and releases the label it reserved. With several
+        stale, the diagnostic names the first in the check's order: the LEF,
+        then SS, TT, FF."""
+        macros = self.flow.parent / "macros"
+        views = ("npu_sram_bank.lef", "npu_sram_bank_ss.lib", "npu_sram_bank_tt.lib", "npu_sram_bank_ff.lib")
+        lef, ss, tt, ff = views
+        for stale, first in [((view,), view) for view in views] + [(views, lef), ((ss, tt, ff), ss), ((tt, ff), tt)]:
+            with self.subTest(stale=stale):
+                saved = {name: (macros / name).read_bytes() for name in stale}
+                try:
+                    for name in stale:
+                        (macros / name).write_bytes(saved[name] + b"\n")
+                    proc = self.start(first, STA_SPEF="none")
+                    stdout, stderr = proc.communicate(timeout=25)
+                finally:
+                    for name, content in saved.items():
+                        (macros / name).write_bytes(content)
+                generator = "lef" if first == lef else "lib"
+                self.assertEqual(proc.returncode, 1, stdout + stderr)
+                self.assertEqual(stderr.strip(), f"sta-postroute.sh: layout/macros/{first} differs from "
+                                 f"gen-macro-{generator}.py output: regenerate and commit it 1", stderr)
+                self.assertFalse(self.calls.exists())
+                self.assertFalse(self.record(first).exists())
+                self.assertFalse(list((self.flow / "sta-postroute-work").iterdir()))
 
     def test_design_identity(self):
         n4 = SYNTH.replace("n8", "n4")

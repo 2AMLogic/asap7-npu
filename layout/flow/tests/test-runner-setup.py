@@ -32,6 +32,13 @@ environment it was given. Pinned, for both runners:
 6. The record carries the wall time and peak RSS GNU time measured for the
    stub klt, decoded by the code both runners share
    (tests/test-record-common.py).
+7. A committed macro view the generators no longer reproduce -- one changed
+   byte in any of the LEF and the three Liberty views -- stops the runner
+   with exit 1 and its own diagnostic before klt is called and before a
+   record exists; with several stale, the LEF is reported before any
+   Liberty view and SS before FF (check_stale_views in runner-setup.sh).
+8. sta-preroute.sh's request reads the macro views under sta-inputs/: every
+   path it names resolves to a file with the committed bytes.
 
 No PDK, klt, OpenROAD, Yosys or batch-fleet job is involved: the stand-in
 synthesis records hold two small files each and the stub klt answers from
@@ -62,6 +69,9 @@ RUNNERS = {
     "run.sh": ("work", "layout/records/{}-asap7-n{}", "place-and-route", "work/request.json"),
     "sta-preroute.sh": ("sta-work", "rtl/synth/records/{}-sta-preroute-n{}", "sta", "sta-work/sta-request.json"),
 }
+# The committed macro views the runners regenerate and compare, LEF first as
+# runner-setup.sh checks them.
+VIEWS = ("npu_sram_bank.lef", "npu_sram_bank_ss.lib", "npu_sram_bank_tt.lib", "npu_sram_bank_ff.lib")
 STUB_KLT = r"""[ "${!#}" = --version ] && { echo "stub-klt 0.0.0"; exit 0; }
 printf '%s' "$0" >"${STUB_KLT_DIR}/command"
 printf '%s\0' "$@" >"${STUB_KLT_DIR}/argv"
@@ -105,9 +115,12 @@ class Checkout:
                                               encoding="utf-8")
         executable(flow / "sta-add-corners.sh", 'printf \'%s\\n\' "$1" >>"${STUB_DIR}/sta-add-corners.argv"\n')
         # The committed request names the real netlist's macro instances; the
-        # stand-in netlist has none, and the runner checks the two agree.
-        (flow / "sta-request.json").write_text('{"constraints": {"report_instances": []}}\n',
-                                               encoding="utf-8")
+        # stand-in netlist has none, and the runner checks the two agree. Its
+        # macro views are kept: they are the paths item 8 resolves.
+        committed_request = json.loads((FLOW / "sta-request.json").read_text(encoding="utf-8"))
+        (flow / "sta-request.json").write_text(
+            json.dumps({"constraints": {"report_instances": []}, "macros": committed_request["macros"]}),
+            encoding="utf-8")
         (flow / "sta-constraints.sdc").write_text("", encoding="utf-8")
         # The real script fetches the PDK: record the call, and leave a root the
         # runners' check accepts as built.
@@ -191,6 +204,8 @@ def check_reaches_klt(checkout, runner, result, command, klt_arguments, pdk_root
     # the shared decoding (tests/test-record-common.py checks the decoding).
     assert type(meta["wall_seconds"]) is float and meta["wall_seconds"] >= 0, meta
     assert type(meta["peak_rss_kib"]) is int and meta["peak_rss_kib"] > 0, meta
+    if runner == "sta-preroute.sh":
+        check_sta_views(checkout)
 
 
 def check_refused(checkout, runner, result, message):
@@ -202,6 +217,44 @@ def check_refused(checkout, runner, result, message):
     assert not (checkout.stub / "argv").exists(), f"{runner} called klt first"
     assert not checkout.pdk_builds(), f"{runner} built the PDK root first"
     assert (scratch / "keep").is_file(), f"{runner} cleared {scratch.name} first"
+
+
+def check_stale_views(checkout, runner):
+    """Item 7. Change each committed macro view in turn, then several at once,
+    and find the runner stopped by check_macro_views before klt and before a
+    record: exit 1, and the runner's diagnostic for the first stale view in
+    the check's order (die prints the exit status after the message)."""
+    _, record_fmt, _, _ = RUNNERS[runner]
+    lef, ss, tt, ff = VIEWS
+    for stale, first in [((view,), view) for view in VIEWS] + [(VIEWS, lef), ((ss, tt, ff), ss), ((tt, ff), tt)]:
+        checkout.reset_stubs()
+        saved = {view: (checkout.repo / "layout/macros" / view).read_bytes() for view in stale}
+        try:
+            for view in stale:
+                (checkout.repo / "layout/macros" / view).write_bytes(saved[view] + b"\n")
+            result = checkout.run(runner, RECORD_DATE="2000-01-06")
+        finally:
+            for view, content in saved.items():
+                (checkout.repo / "layout/macros" / view).write_bytes(content)
+        generator = "lef" if first == lef else "lib"
+        assert result.returncode == 1, f"{runner}: stale {stale}: rc={result.returncode}\n{result.stderr}"
+        assert result.stderr.strip() == (f"{runner}: layout/macros/{first} differs from gen-macro-{generator}.py "
+                                         f"output: regenerate and commit it 1"), result.stderr
+        assert not (checkout.stub / "argv").exists(), f"{runner}: stale {stale}: called klt"
+        assert not (checkout.repo / record_fmt.format("2000-01-06", 8)).exists(), \
+            f"{runner}: stale {stale}: wrote a record"
+
+
+def check_sta_views(checkout):
+    """Item 8. sta-preroute.sh's request reads the macro views under sta-inputs/
+    -- the LEF regenerated there and the three validated Liberty files copied
+    in beside it -- so every path it names resolves to the committed bytes."""
+    work = checkout.flow / RUNNERS["sta-preroute.sh"][0]
+    macro = json.loads((work / "sta-request.json").read_text(encoding="utf-8"))["macros"][0]
+    for rel in (macro["lef"], *macro["lib"].values()):
+        staged, committed = work / rel, checkout.repo / "layout/macros" / Path(rel).name
+        assert staged.is_file() and staged.read_bytes() == committed.read_bytes(), \
+            f"sta-preroute.sh: {rel} does not hold the committed {committed.name}"
 
 
 def main():
@@ -257,6 +310,9 @@ def main():
                 (checkout.flow / scratch).mkdir(exist_ok=True)
                 (checkout.flow / scratch / "keep").touch()
                 check_refused(checkout, runner, checkout.run(runner, *args, **variables), message)
+
+            # 7 (8 rides on every sta-preroute.sh run that reaches klt)
+            check_stale_views(checkout, runner)
 
     print("test-runner-setup: all checks passed")
 

@@ -18,10 +18,12 @@
 # (`KLT="klt --trace"`), unless it is a literal absolute path to an existing
 # file, which is one command and is not split.
 #
-# Two pieces need what only the runner knows, so they are functions the
+# Three pieces need what only the runner knows, so they are functions the
 # runner calls in its own order: refuse_existing_record once it has named
-# its record directory (OUT) and before it touches anything else, and
-# warm_pdk_root, its step 1.
+# its record directory (OUT) and before it touches anything else,
+# warm_pdk_root, its step 1, and check_macro_views, step 2 of the runners
+# that hand a tool the macro views (run.sh, sta-preroute.sh and
+# sta-postroute.sh), given the scratch destinations the runner has made.
 
 SELF="$(basename "${BASH_SOURCE[1]}")"
 die() { echo "${SELF}: $*" >&2; exit "${2:-2}"; }
@@ -56,4 +58,26 @@ refuse_existing_record() {
 warm_pdk_root() {
   { grep -q '"views"' "${PDK_ROOT}/asap7/klt-pdk.json" 2>/dev/null \
       && [ -f "${PDK_ROOT}/asap7/klayout/tech/asap7.map" ]; } || "${HERE}/make-pdk-root.sh" "${PDK_ROOT}"
+}
+
+# The macro LEF and its three placeholder Liberty views are generated
+# (gen-macro-lef.py, gen-macro-lib.py) and committed under layout/macros. A
+# runner that hands a tool those views first regenerates them into the scratch
+# destinations it passes -- the LEF written to LEF, the Liberty views to the
+# existing directory LIB_DIR -- and requires each to match the committed
+# bytes, so a view no generator produces stops the runner before any tool
+# runs instead of pinning it in a record. The route's request then names the
+# committed files; each STA runner copies the validated Liberty views into
+# sta-inputs/ beside the LEF, where its request reads all four. Refuses in
+# the order LEF, SS, TT, FF: exit 1 with the runner's own diagnostic.
+check_macro_views() {
+  local lef="${1}" lib_dir="${2}" c
+  python3 -I "${HERE}/gen-macro-lef.py" >"${lef}"
+  cmp -s "${lef}" layout/macros/npu_sram_bank.lef \
+    || die "layout/macros/npu_sram_bank.lef differs from gen-macro-lef.py output: regenerate and commit it" 1
+  python3 -I "${HERE}/gen-macro-lib.py" "${lib_dir}" >/dev/null
+  for c in ss tt ff; do
+    cmp -s "${lib_dir}/npu_sram_bank_${c}.lib" "layout/macros/npu_sram_bank_${c}.lib" \
+      || die "layout/macros/npu_sram_bank_${c}.lib differs from gen-macro-lib.py output: regenerate and commit it" 1
+  done
 }
