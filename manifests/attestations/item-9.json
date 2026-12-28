@@ -1,0 +1,490 @@
+{
+  "schema_version": 1,
+  "kind": "generic",
+  "status": "pass",
+  "t1_item": 9,
+  "summary": "T1 item 9 (Testbenches shipped): 54/54 attestation checks passed (klt signoff --attest)",
+  "source": "manifests/inventories/item-9.json",
+  "attestation": {
+    "producer": "klt signoff --attest",
+    "inventory_schema_version": 1,
+    "hash_algorithm": "sha256-raw-bytes",
+    "check_count": 54,
+    "passed_count": 54,
+    "checks": [
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/check_mutation.sh",
+        "passed": true,
+        "content_hash": "sha256:423ffe58f5eb970b29b60baa834f06f4bda366af36d08c3cefa85ff497b071f3"
+      },
+      {
+        "check": "present",
+        "role": "testbench",
+        "path": "verification/tests/test_bitexact.py",
+        "passed": true,
+        "content_hash": "sha256:7e76663bfb6e3b1e95e7883f1e26b95f8d2d97361e9d2ea9f0d192a9f61baeea"
+      },
+      {
+        "check": "present",
+        "role": "documentation",
+        "path": "verification/port/COLD_START.md",
+        "passed": true,
+        "content_hash": "sha256:c7dbf78b6dacaaf4f9059a7f107f3667491358959d1ebde5431e2f68fcd90128"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/check_mutation.sh",
+        "path": "verification/golden/__init__.py",
+        "passed": true,
+        "content_hash": "sha256:1c6b8df9660f48656efd9345bd8808cbae51d6e868549e203a270c89c43fec2b"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/check_mutation.sh",
+        "path": "verification/port/cold_start.sh",
+        "passed": true,
+        "content_hash": "sha256:47633fbd1b3a2e09fcc2d8343fe0fb29ac582d70ae9382d8277403d3d4440276"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/check_mutation.sh",
+        "path": "verification/requirements.txt",
+        "passed": true,
+        "content_hash": "sha256:9bc997c473bd44c93f41772d3a19c723a1a538dbf93f870ffb09c63c66267491"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/check_mutation.sh",
+        "path": "verification/runner.py",
+        "passed": true,
+        "content_hash": "sha256:07092fc27a6d59089371ea57e6aebb2f2d19dc0ad9ef29e4fd9c3b6b95c6d409"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/check_mutation.sh",
+        "path": "verification/tests/npu_bench.py",
+        "passed": true,
+        "content_hash": "sha256:05b060840692ff10d1566a40c4ad5451b125e4539eb2dc63e0d47d9b76ca0204"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/check_mutation.sh",
+        "path": "verification/tests/test_bitexact.py",
+        "passed": true,
+        "content_hash": "sha256:7e76663bfb6e3b1e95e7883f1e26b95f8d2d97361e9d2ea9f0d192a9f61baeea"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/check_mutation.sh",
+        "path": "verification/workloads/mm-smoke/a.hex",
+        "passed": true,
+        "content_hash": "sha256:0bf84c0a364fb6764326d5b1a7015997e1ae62440b2a11c01037fa69d6befadd"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/check_mutation.sh",
+        "path": "verification/workloads/mm-smoke/b.hex",
+        "passed": true,
+        "content_hash": "sha256:cb77de42b6ba9a5056057ef7ada27088eff8b39b5ae5a8b6c559fea12e6c870a"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/check_mutation.sh",
+        "path": "verification/workloads/mm-smoke/bias.hex",
+        "passed": true,
+        "content_hash": "sha256:3246af47e8bd97b3f27adcae01cd882dbb3fe805269cd63b0829933f03cfd943"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/check_mutation.sh",
+        "path": "verification/workloads/mm-smoke/expected_out.hex",
+        "passed": true,
+        "content_hash": "sha256:af083a7e5f526284baa092e5c3db6df0425b80a0a100de5708db691d97c849b3"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/check_mutation.sh",
+        "path": "verification/workloads/mm-smoke/params.json",
+        "passed": true,
+        "content_hash": "sha256:f0601952bfb83105124820af7db6a9701676e23c96458b19f151a307f17e21de"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/golden/__init__.py",
+        "passed": true,
+        "content_hash": "sha256:1c6b8df9660f48656efd9345bd8808cbae51d6e868549e203a270c89c43fec2b"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/golden/workloads.py",
+        "passed": true,
+        "content_hash": "sha256:e2a38097bba82349c56a99cccdd7d8a2a863243bcd4ab70669f6e523f0340791"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/port/cold_start.sh",
+        "passed": true,
+        "content_hash": "sha256:47633fbd1b3a2e09fcc2d8343fe0fb29ac582d70ae9382d8277403d3d4440276"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/requirements.txt",
+        "passed": true,
+        "content_hash": "sha256:9bc997c473bd44c93f41772d3a19c723a1a538dbf93f870ffb09c63c66267491"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/runner.py",
+        "passed": true,
+        "content_hash": "sha256:07092fc27a6d59089371ea57e6aebb2f2d19dc0ad9ef29e4fd9c3b6b95c6d409"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/tests/npu_bench.py",
+        "passed": true,
+        "content_hash": "sha256:05b060840692ff10d1566a40c4ad5451b125e4539eb2dc63e0d47d9b76ca0204"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/conv-3x3-a/a.hex",
+        "passed": true,
+        "content_hash": "sha256:0de88edd44e7af0ecd5ca47f02629e2de22951e12cb406c7acea7a2a35c0ca60"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/conv-3x3-a/b.hex",
+        "passed": true,
+        "content_hash": "sha256:db395bc5368e4f8f75adae196c036c0269fd788d66cddb127355f40bbba517ca"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/conv-3x3-a/bias.hex",
+        "passed": true,
+        "content_hash": "sha256:43390737f7fa3bc75c7affd7e503787ba9d52f2aae91a9994016662cf15c3134"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/conv-3x3-a/expected_out.hex",
+        "passed": true,
+        "content_hash": "sha256:27f12c56cecc63131aa21c84e0478e973eb6b772f1244ab6d412b0949dc2dda8"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/conv-3x3-a/params.json",
+        "passed": true,
+        "content_hash": "sha256:820c83416d1f2cf70987cca4aaaede06081ff1718ef7563fdf2952f60b9fbafe"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/conv-3x3-edge/a.hex",
+        "passed": true,
+        "content_hash": "sha256:10ebc1918990ad6e0b9d122eaea74c4d57bcaf9f1bd928444e9b1be2250ccf6b"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/conv-3x3-edge/b.hex",
+        "passed": true,
+        "content_hash": "sha256:b533579c2c2bca9d86baddfc1ea78bac72b36bd54489aad2a627c0ed0a5ea159"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/conv-3x3-edge/bias.hex",
+        "passed": true,
+        "content_hash": "sha256:b336bcafbeb2c7860c970fc271b4e12a6bca2bfb2537aabf70f2ea5f77cfc0cb"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/conv-3x3-edge/expected_out.hex",
+        "passed": true,
+        "content_hash": "sha256:c00bad8641780e5077723e23b0eee1ecab6e0164f173e919e54a5908dc2d6fc4"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/conv-3x3-edge/params.json",
+        "passed": true,
+        "content_hash": "sha256:1c6832480182936dfe3097daf8365d58511328512722a2d093d8b24465dba900"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/mm-fc/a.hex",
+        "passed": true,
+        "content_hash": "sha256:d8960a0051842b555ac3463cf315677662a93f46e043f7f1b3310884222d573e"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/mm-fc/b.hex",
+        "passed": true,
+        "content_hash": "sha256:14c7459103e4b52a0b671bf8eb9c4e2f1b2db8b2d8dd83bae8650137a3555251"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/mm-fc/bias.hex",
+        "passed": true,
+        "content_hash": "sha256:37e63e1ad31eefcf004bb8ff43b46eb5d1a1cb919f8e3726d1a013938c7cc35f"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/mm-fc/expected_out.hex",
+        "passed": true,
+        "content_hash": "sha256:8389177c198d65dd1e11cceab3985f3a9a5922a1472e60d6884358dd5a634561"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/mm-fc/params.json",
+        "passed": true,
+        "content_hash": "sha256:6b91b2135001eb73efcfc474713568df03d5f9834d89a580e7a7e3cfd3097be4"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/mm-smoke/a.hex",
+        "passed": true,
+        "content_hash": "sha256:0bf84c0a364fb6764326d5b1a7015997e1ae62440b2a11c01037fa69d6befadd"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/mm-smoke/b.hex",
+        "passed": true,
+        "content_hash": "sha256:cb77de42b6ba9a5056057ef7ada27088eff8b39b5ae5a8b6c559fea12e6c870a"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/mm-smoke/bias.hex",
+        "passed": true,
+        "content_hash": "sha256:3246af47e8bd97b3f27adcae01cd882dbb3fe805269cd63b0829933f03cfd943"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/mm-smoke/expected_out.hex",
+        "passed": true,
+        "content_hash": "sha256:af083a7e5f526284baa092e5c3db6df0425b80a0a100de5708db691d97c849b3"
+      },
+      {
+        "check": "present",
+        "role": "testbench_dependency",
+        "testbench": "verification/tests/test_bitexact.py",
+        "path": "verification/workloads/mm-smoke/params.json",
+        "passed": true,
+        "content_hash": "sha256:f0601952bfb83105124820af7db6a9701676e23c96458b19f151a307f17e21de"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "rtl/common/npu_array.v",
+        "passed": true,
+        "content_hash": "sha256:15c92e6fe78c8b80a59089cd2f9273207e7ee30d85461af3751ccf641875ce20",
+        "testbenches": [
+          "verification/check_mutation.sh",
+          "verification/tests/test_bitexact.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "rtl/common/npu_banks.v",
+        "passed": true,
+        "content_hash": "sha256:aabd40e1c4974db5fc1adddedbd8710af6c78bc17119af0f690ce42a845bf864",
+        "testbenches": [
+          "verification/check_mutation.sh",
+          "verification/tests/test_bitexact.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "rtl/common/npu_ctrl.v",
+        "passed": true,
+        "content_hash": "sha256:27f7b5b92edc1c3be95c7d00e377270edc42776cb9db7852d88404bd7b984c6d",
+        "testbenches": [
+          "verification/check_mutation.sh",
+          "verification/tests/test_bitexact.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "rtl/common/npu_host.v",
+        "passed": true,
+        "content_hash": "sha256:ae5cf6522a91c1b4ec650e708570a6a1eaae083a9fdf06048856cec0f69cf24e",
+        "testbenches": [
+          "verification/check_mutation.sh",
+          "verification/tests/test_bitexact.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "rtl/common/npu_pe.v",
+        "passed": true,
+        "content_hash": "sha256:1ea252c7c3060d5b2e5fecb41b5f668afc4f09982065e45e8832551276551bf5",
+        "testbenches": [
+          "verification/check_mutation.sh",
+          "verification/tests/test_bitexact.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "rtl/common/npu_requant.v",
+        "passed": true,
+        "content_hash": "sha256:e0b0b881ce2961e6c1b53f7c59313bd25ffbd9f51b107955a0a8488a8ad393be",
+        "testbenches": [
+          "verification/check_mutation.sh",
+          "verification/tests/test_bitexact.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "rtl/common/npu_top.v",
+        "passed": true,
+        "content_hash": "sha256:a34f636ad59911bd1f54e5ca449118aa215f732cff1f4ec8c295cc39ebf00841",
+        "testbenches": [
+          "verification/check_mutation.sh",
+          "verification/tests/test_bitexact.py"
+        ]
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "rtl/pdk/asap7-sim/npu_sram_bank.v",
+        "passed": true,
+        "content_hash": "sha256:0c9f17c39e3c562acdc3512f9de2710a79d9e46942bdfa2b804134842813533b",
+        "testbenches": [
+          "verification/check_mutation.sh",
+          "verification/tests/test_bitexact.py"
+        ]
+      },
+      {
+        "check": "command",
+        "role": "cold_start",
+        "argv": [
+          "./verification/port/cold_start.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/check_mutation.sh",
+        "declared": 11,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "verification/tests/test_bitexact.py",
+        "declared": 26,
+        "passed": true
+      },
+      {
+        "check": "pin",
+        "role": "pdk",
+        "passed": true,
+        "value": {
+          "none": true,
+          "reason": "behavioral RTL regression under Icarus; no PDK file is consumed. The project's ASAP7 pin is in spec/decisions/0001-asap7-pin-and-klt-bring-up.md."
+        }
+      },
+      {
+        "check": "pin",
+        "role": "tools",
+        "passed": true,
+        "value": {
+          "cocotb": "2.0.1",
+          "iverilog": "13.0",
+          "klt": "0.10.14",
+          "python": "3.12.3"
+        }
+      },
+      {
+        "check": "pin",
+        "role": "tool_version",
+        "tool": "klt",
+        "passed": true,
+        "value": "0.10.14"
+      }
+    ],
+    "description": "Shipped RTL testbenches at ARRAY_N 8 (ratified) and 4: bit-exact cocotb suite and a one-bit negative control under Icarus, with a behavioral memory bank. Behavioral simulation only; ASAP7 is predictive and the block is never fabricated. The cold start is local_only: --check verifies the bound bytes and carries the recorded outcome."
+  },
+  "provenance": {
+    "klt_version": "0.10.14",
+    "klt_git_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+    "klt_reinstall_spec": "klayout-tools==0.10.14",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "path": {
+        "path": "manifests/inventories/item-9.json",
+        "scope": "repo"
+      },
+      "content_hash": "sha256:acc332aa3506a1aa7a30065e24415bc9608e11251c15501f612453b69d9e6f19"
+    }
+  }
+}

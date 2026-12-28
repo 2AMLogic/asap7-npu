@@ -1,0 +1,33 @@
+# negative control, clean clone of 3badc4c179a7b15a22018ff778473ca51ab3b9f8, Icarus Verilog version 13.0 (stable) (v13_0)
+$ NPU_RTL_DIR=rtl/common NPU_PDK_DIR=rtl/pdk/asap7-sim ./verification/check_mutation.sh 8
+mutation: >                 lane_out = {r[7:1], ~r[0]};
+                                                            assert mm is None, f"{what}: row {r} col {mm[0]} got {mm[1]} want {mm[2]}"
+                                                                   ^^^^^^^^^^
+                                                        AssertionError: mm-smoke vs expected_out.hex: row 0 col 0 got 18 want 19
+  6895.00ns WARNING  cocotb.regression                  test_bitexact.test_workload_mm_smoke failed
+  6895.00ns INFO     cocotb.regression                  **********************************************************************************************
+                                                        ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **********************************************************************************************
+                                                        ** test_bitexact.test_workload_mm_smoke   FAIL        6895.00           0.17      41347.62  **
+                                                        **********************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                       6895.00           0.18      38109.84  **
+                                                        **********************************************************************************************
+record: /tmp/tmp.6uIq1pKkxf/records/20261228T235531Z-36f1342b
+PASS: the suite caught the one-bit corruption at ARRAY_N=8
+exit=0
+$ NPU_RTL_DIR=rtl/common NPU_PDK_DIR=rtl/pdk/asap7-sim ./verification/check_mutation.sh 4
+mutation: >                 lane_out = {r[7:1], ~r[0]};
+                                                            assert mm is None, f"{what}: row {r} col {mm[0]} got {mm[1]} want {mm[2]}"
+                                                                   ^^^^^^^^^^
+                                                        AssertionError: mm-smoke vs expected_out.hex: row 0 col 0 got 18 want 19
+ 12345.00ns WARNING  cocotb.regression                  test_bitexact.test_workload_mm_smoke failed
+ 12345.00ns INFO     cocotb.regression                  **********************************************************************************************
+                                                        ** TEST                                  STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **
+                                                        **********************************************************************************************
+                                                        ** test_bitexact.test_workload_mm_smoke   FAIL       12345.00           0.32      38526.87  **
+                                                        **********************************************************************************************
+                                                        ** TESTS=1 PASS=0 FAIL=1 SKIP=0                      12345.00           0.34      36687.24  **
+                                                        **********************************************************************************************
+record: /tmp/tmp.E3X1Leuho6/records/20261228T235532Z-1864e018
+PASS: the suite caught the one-bit corruption at ARRAY_N=4
+exit=0

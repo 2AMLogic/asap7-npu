@@ -17,7 +17,7 @@
         "role": "hygiene",
         "path": ".github/workflows/signoff.yml",
         "passed": true,
-        "content_hash": "sha256:a06774c3543167588f3928451678f4dcc0f558c84f2d1a6b589fcf28d7ab003f"
+        "content_hash": "sha256:bce2121d96ac693f3c4817404f0de43e7c067d8eeec5f8de34e557187236b033"
       },
       {
         "check": "present",
