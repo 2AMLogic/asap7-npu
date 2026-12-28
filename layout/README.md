@@ -2,13 +2,15 @@
 
 Predicted results against ASAP7, a predictive PDK. This block is never fabricated.
 
-**The routed `n8` stream exists.** `records/2026-12-08-asap7-n8` holds the
-routed GDS, DEF and post-route netlist of the first run that finished, and
-`records/2026-12-08-rerun-asap7-n8` is a rerun of the same flow on its own
-instance whose three files are byte for byte the same. The GDS is attested
-for T1 item 2 (`manifests/attestations/item-2.json`). That GDS was written
-without the LEF/DEF layer map (`flow/asap7.map`), and no run with the map has
-finished yet. The three
+**The routed `n8` stream exists, written with the layer map.**
+`records/2026-12-28-rerun-asap7-n8` holds the routed GDS, DEF and post-route
+netlist, and `records/2026-12-28-repro-asap7-n8` is a second run on its own
+instance whose three files are byte for byte the same. The GDS is attested for
+T1 item 2 (`manifests/attestations/item-2.json`). klt's `via_pad_trim` did not
+run on it (klayout-tools#11779) and it has no top-level pin text (#163); the
+record's README lists what else did not close. The earlier finished records,
+`records/2026-12-08-asap7-n8` and `records/2026-12-08-rerun-asap7-n8`, were
+written without the map. The three
 `records/2026-12-07-*` records, `records/2026-12-08-r3-asap7-n8`,
 `records/2026-12-10-asap7-n8`, `records/2026-12-23-asap7-n8` and
 `records/2026-12-24-asap7-n8` did not
@@ -116,6 +118,8 @@ not committed.
 | [2.0 ns STA fallback](records/2026-12-28-fallback-sta-postroute-asap7-n8/) | klt `de056307` | Same DEF and SPEF | native OpenROAD, 2 threads | 1800 s | Finished in 470.58 s. Predicted setup fails at SS and TT. Hold fails at every corner. |
 | `records/2026-12-27-asap7-n8` | `fefce3b6` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to the `main` merge of PR #11208 (`761504d9`, the power-stack repair fix) | 6600 s | did not finish: klt exited 1 in the floorplan stage; OpenROAD ended with `[CRITICAL ORD-2008] unknown master term type` inside klt's macro pin gap probe (klayout-tools#11124, fixed by PR #11135); 42 s wall, 0.65 GiB peak. Never reached the DEF-to-GDS merge, so it says nothing about the power-stack fix |
 | [December 28 mapped n8 run](records/2026-12-28-asap7-n8/) | `37ef3e7f` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to the `main` merge of klt PR #11135 (`344c97a3`), which contains the power-stack fix | 6600 s | **Did not finish.** OpenROAD produced the DEF and netlist with 0 route DRC violations and completed the three-corner sweep. Six merge passes finished, including `power_stack_repair` in 16 s. The flow timed out in `m4_grid_repair` before GDS write (klayout-tools#11644). Exit 124, 1:50:00 wall, 10.0 GiB peak. The empty final report left no routed deliverables in the record. |
+| [December 28 mapped n8 finish](records/2026-12-28-rerun-asap7-n8/) | `a7f76fee` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to the `main` merge of klt PR #11660 (`bfd518a9`, the M4 grid repair fix) | 6600 s | **finished**: 27:26 wall, 10.2 GiB peak, 0 route DRC violations, `layer_map.resolution: exact`; `via_pad_trim` skipped by klt's via cap (klayout-tools#11779), `m4_grid_repair` reports `violations` |
+| [December 28 mapped n8 reproduction](records/2026-12-28-repro-asap7-n8/) | `a7f76fee` | klt's `asap7sc7p5t` preset | a second job of the same commit, on-demand `m6i.4xlarge` | 6600 s | **finished**: GDS, DEF and netlist byte for byte those of the record above |
 
 The three 2026-12-07 runs each stopped at its own flow timeout inside the
 detailed router, which runs up to 64 optimization iterations; each README has
@@ -123,12 +127,9 @@ the iteration table, the peak memory and the batch job's identity. What
 turned the route is the PDN: the hand-written straps left M5 and M6 one
 0.248 um and one 0.288 um gap per pitch for signals, and klt's preset
 leaves 4.66 um and 4.70 um. `records/2026-12-08-asap7-n8/README.md` has the
-comparison and lists the limits of the committed stream -- no LEF/DEF layer
-map in the PDK root when it was written (so a DRC run on this GDS is
-unreliable until a re-run with the map finishes; the map is `flow/asap7.map`,
-and `records/2026-12-23-asap7-n8`, `records/2026-12-24-asap7-n8` and
-`records/2026-12-28-asap7-n8` are the re-runs that did not), no post-route corner sweep, and no timing path
-through the memory banks.
+comparison and lists the limits of that stream, which was written without the
+layer map. The attested stream is now the mapped one in
+`records/2026-12-28-rerun-asap7-n8`, whose README lists its limits.
 
 ### Corner sweep
 

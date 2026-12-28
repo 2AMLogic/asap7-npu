@@ -33,9 +33,9 @@ v0.10.14): 3 met, 1 not applicable, 7 unmet of 11.
 | Item | State | Evidence or owner |
 |---|---|---|
 | 1 Design sources | met | `manifests/attestations/item-1.json`; stamped RTL in `rtl/common/` (pin in `reuse.lock.json`), netlist in `rtl/synth/records/2026-10-27-asap7-n8/`; re-attested in CI (#71) |
-| 2 Layout | met | `manifests/attestations/item-2.json`, bound to `layout/records/2026-12-08-asap7-n8/npu_top.gds.gz` (#23, PR #106); to be refreshed by #105 |
-| 3 DRC clean | unmet | #24, waits on #105 |
-| 4 LVS clean | unmet | #25, waits on #105 |
+| 2 Layout | met | `manifests/attestations/item-2.json`, bound to `layout/records/2026-12-28-rerun-asap7-n8/npu_top.gds.gz`, written with the layer map (#105) |
+| 3 DRC clean | unmet | #24; the mapped stream is committed, `via_pad_trim` did not run on it (#105) |
+| 4 LVS clean | unmet | #25; the mapped stream has no top-level pin text (#163) |
 | 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The routed n8 design fails predicted timing at both the [1.0 ns target](layout/records/2026-12-28-target-sta-postroute-asap7-n8/) and [2.0 ns fallback](layout/records/2026-12-28-fallback-sta-postroute-asap7-n8/). #81 remains open. |
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
 | 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the merged suite on the routed netlist. At the `klt` 0.10.14 pin the request is still refused before the build: 15,232 of 19,543 `COND`-only XOR/XNOR instances are carried by wrappers, 4,311 are not ([klayout-tools#11653](https://github.com/2AMLogic/klayout-tools/issues/11653)); klt's own preparation took 108 min to reach that refusal ([klayout-tools#11654](https://github.com/2AMLogic/klayout-tools/issues/11654)); no simulator has started on a correct-unit SDF ([record](verification/records/20261228T033742Z-74f6d3b2/)) |
@@ -70,28 +70,20 @@ Landed since the previous snapshot (`af4b608`, 2026-11-14):
 The first DRC, LVS and ERC runs are still pending. The proposed
 [tool-scaling record format](spec/tool-scaling-record.md) has no record yet.
 
-**The limit of the committed stream.** The attested GDS was written with no
-layer map (`layer_map.resolution: none` in its `report.json`), so routing
-layers carry KLayout's default numbers and `klt` itself warns that DRC on it is
-unreliable. No mapped route has finished: the two attempts since the map
-landed (`2026-12-08-r3`, `2026-12-10`) did not finish. That is why #105 sits
-between item 2 and items 3 and 4.
+**The limits of the committed stream.** The attested GDS is written with the
+layer map (`layer_map.resolution: exact`), but klt's `via_pad_trim` was
+skipped on it
+([klayout-tools#11779](https://github.com/2AMLogic/klayout-tools/issues/11779)),
+`m4_grid_repair` reports `violations`, and it has no top-level pin text (#163).
+See the [record](layout/records/2026-12-28-rerun-asap7-n8/README.md).
 
 ## Now
 
-1. **Finish a mapped 8 x 8 batch route and refresh item 2** (#105,
-   `loom:important`). The new append-only record must show outcome
-   `finished`, elapsed time and peak RSS, and include nonempty GDS, DEF and
-   post-route netlist files. Its `report.json` must show
-   `layer_map.resolution: exact` and that `min_area_repair` and
-   `via_pad_trim` ran. Stderr must be free of missing-layer-map warnings.
-   Once these checks pass, index the record in `layout/README.md`. Follow the
-   [item 2 recipe](manifests/README.md#item-2-evidence-layout) with the
-   signoff pin to regenerate `manifests/attestations/item-2.json` from the
-   committed `npu_top.gds.gz`. Set item 2's `content_hash` in
-   `manifests/asap7-npu.json` to that compressed file's SHA-256, then
-   regenerate `manifests/asap7-npu.signoff.json` and check that item 2
-   grades `met`.
+1. **Run `via_pad_trim` on the mapped 8 x 8 route** (#105,
+   `loom:important`). The mapped route finished and item 2 cites it
+   (`2026-12-28-rerun-asap7-n8`: 27:26 wall, 10.2 GiB peak). One acceptance
+   check is open: klt skips `via_pad_trim` on this block
+   ([klayout-tools#11779](https://github.com/2AMLogic/klayout-tools/issues/11779)).
 
 ## Next
 
