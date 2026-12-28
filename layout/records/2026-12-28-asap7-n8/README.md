@@ -90,10 +90,11 @@ the flow, and `m4_grid_repair` held it for about 5500 s of the 6600 s.
   has no "no KLayout LEF/DEF layer map was resolved" warning, and the same
   five KLayout DEF-reader warnings as `../2026-12-24-asap7-n8/` (no mapping
   for purpose `OUTLINE`, for `LABEL` on M4, M5 and M6, and for
-  `BLOCKAGE`). `min_area_repair` and `power_stack_repair` ran as passes,
-  where `../2026-12-08-asap7-n8/` reports both `skipped` without a map.
-  Their statuses, and `layer_map.resolution`, are in no report: the one
-  that would carry them was never written.
+  `BLOCKAGE`). `min_area_repair` ran as a pass, where `../2026-12-08-asap7-n8/`,
+  written without a map, reports it `skipped` (its klt has no
+  `power_stack_repair` at all). The statuses of both, and
+  `layer_map.resolution`, are in no report: the one that would carry them
+  was never written.
 - **`m4_grid_repair` did not finish.** 183 heartbeat lines, the last at 5494 s
   in the pass. `run.json` has `load_avg_after: 1.00 1.00 1.00`: one runnable
   thread for at least the last 15 minutes, after `time-v.txt` shows 16,148 s
