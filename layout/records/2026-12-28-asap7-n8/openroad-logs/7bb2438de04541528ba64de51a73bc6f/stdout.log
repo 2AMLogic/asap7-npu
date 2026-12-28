@@ -1,0 +1,34 @@
+OpenROAD 26Q4-1310-g98c6045c72 
+Features included (+) or not (-): -GPU +GUI -Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 16 thread(s).
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903582, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903615, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903648, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903681, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903714, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903747, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903780, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905176, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905209, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905242, timing group from output port.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20261228T011139Z-37ef3e7f-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20261228T011139Z-37ef3e7f-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20261228T011139Z-37ef3e7f-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+KLT_MACRO_GAP_WIRED 0 0 64
+KLT_MACRO_GAP_WIRED 1 0 59
+KLT_MACRO_GAP_WIRED 2 0 64
+KLT_MACRO_GAP_WIRED 3 0 59
+KLT_MACRO_GAP_WIRED 4 0 64
+KLT_MACRO_GAP_WIRED 5 0 59
+KLT_MACRO_GAP_WIRED 6 0 64
+KLT_MACRO_GAP_WIRED 7 0 59
+KLT_MACRO_GAP 0 103.95 159.03 101 3231 M2=1428 M4=1046 M6=757
+KLT_MACRO_GAP 1 0.0 54.0 100 3180 M2=1405 M4=1032 M6=743
+KLT_MACRO_GAP 2 103.95 159.03 101 3231 M2=1428 M4=1046 M6=757
+KLT_MACRO_GAP 3 0.0 54.0 100 3180 M2=1405 M4=1032 M6=743
+KLT_MACRO_GAP 4 103.95 159.03 101 3231 M2=1428 M4=1046 M6=757
+KLT_MACRO_GAP 5 0.0 54.0 100 3180 M2=1405 M4=1032 M6=743
+KLT_MACRO_GAP 6 103.95 159.03 101 3231 M2=1428 M4=1046 M6=757
+KLT_MACRO_GAP 7 0.0 54.0 100 3180 M2=1405 M4=1032 M6=743

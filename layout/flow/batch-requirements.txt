@@ -1,17 +1,24 @@
-# klt pin for the batch route (issue #105): the commit of tag v0.10.2. The
-# image's own klt is 0.10.0, and the previous pin (93d2168f, 2026-12-08) is
-# older still: neither carries klt PR #9681, the change for
-# klayout-tools#9446 (via_pad_trim tests every via placement against the
-# whole merged metal region, so a large block's DEF->GDS merge cannot
-# finish). With the layer map resolved, via-pad trim is no longer skipped,
-# and layout/records/2026-12-23-asap7-n8 stopped at the flow timeout inside
-# klt's post-route step. v0.10.2 contains that change, the ASAP7 minimum-area
-# repair (PR #9475) and the OpenROAD argv record (PR #9768). None is shown to
-# finish on this block until a batch run with this pin does.
-# A batch run at this pin (layout/records/2026-12-24-asap7-n8) stopped the same
-# way, so the pin is not what stands between this flow and a stream; the pass of
-# the post-route step that does not finish is not isolated.
+# klt pin for the batch route (issue #105): the `main` merge commit of klt PR
+# #11135 (2026-12-27), which runs the macro pin gap probe in a second OpenROAD
+# process so a probe that ends the engine costs its measurements, not the
+# floorplan stage (klayout-tools#11124). It contains the `main` merge commit
+# of klt PR #11208 (761504d9, 2026-12-26), the fix for klayout-tools#11180:
+# repair_power_stack looked each target up against the whole layer region and
+# now looks up only the target's neighbourhood. No tagged release carries
+# either (v0.10.13 predates both), so this is a `main` commit, not a tag.
+# 761504d9 alone is not enough: layout/records/2026-12-27-asap7-n8 stopped in
+# the floorplan stage at that commit with `[CRITICAL ORD-2008] unknown master
+# term type` right after the probe's KLT_MACRO_GAP_WIRED lines (the v0.10.2
+# floorplan log carries none of that probe's output). v0.10.2 (729b4841), the
+# pin before, is where layout/records/2026-12-25-from-def-asap7-n8 spent 217
+# of its 219 stack samples in repair_power_stack, and the full-flow records
+# layout/records/2026-12-23-asap7-n8 and 2026-12-24-asap7-n8 ran out of the
+# flow timeout in the same klt step (unsampled). At this commit,
+# layout/records/2026-12-28-asap7-n8 got through power_stack_repair in 16 s
+# and stopped in klt's m4_grid_repair pass (klayout-tools#11644), before
+# via_pad_trim and the GDS write. So the flow does not finish at this pin
+# either; move the pin again once that issue's fix is on `main`.
 # Submit with `repo-script-submit.py --requirements layout/flow/batch-requirements.txt`;
 # the job installs this into its venv and batch-route.sh refuses to run
 # against any other klt.
-klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@729b48415455543d2bc2fc8c4d4f29a757c20177
+klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@344c97a398c820ed6f98eae5a5d647b417f88642

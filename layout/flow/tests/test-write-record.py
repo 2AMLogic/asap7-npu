@@ -50,6 +50,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FLOW = os.path.dirname(HERE)
@@ -150,22 +151,39 @@ with tempfile.TemporaryDirectory() as d:
               not os.path.exists(os.path.join(out, "openroad-logs"))
               and not os.path.exists(os.path.join(out, "stages")))
 
-# --- step 5 keeps the OpenROAD transcripts and stage records klt left behind ---
+# --- OpenROAD committed the route before the DEF-to-GDS merge timed out ---
 with tempfile.TemporaryDirectory() as d:
     work = make_work(d, with_time_v=True)
-    pnr = os.path.join(work, ".klt", "place-and-route")
-    os.makedirs(os.path.join(pnr, "openroad-logs", "id-1"))
+    pnr = Path(work) / ".klt" / "place-and-route"
+    (pnr / "openroad-logs/id-1").mkdir(parents=True)
     for rel in ("openroad-logs/id-1/stdout.log", "openroad-logs/id-1/invocation.json",
-                "npu_top_cts.commit.json", "npu_top_cts_metrics.json", "npu_top_cts.odb"):
-        with open(os.path.join(pnr, rel), "w", encoding="utf-8") as fh:
-            fh.write("{}\n")
-    out = os.path.join(d, "records", "2026-11-14-asap7-n8")
+                "npu_top_route_metrics.json", "npu_top_route.odb"):
+        (pnr / rel).write_text("{}\n")
+    (pnr / "npu_top.def").write_text("DESIGN npu_top ;\nEND DESIGN\n")
+    (pnr / "npu_top.v").write_text("module npu_top (); endmodule\n")
+    stage_commit = {"artifacts": ["npu_top.def", "npu_top.v"]}
+    (pnr / "npu_top_route.commit.json").write_text(json.dumps(stage_commit))
+    # run.sh redirects klt's stdout here before starting the flow.
+    report = Path(work) / "report.json"
+    report.touch()
+    out = Path(d) / "records" / "2026-11-14-asap7-n8"
     p = run_step5(work, out, block)
     check("step 5 runs with engine logs present", p.returncode == 0, f"rc={p.returncode} {p.stderr.strip()}")
     for rel in ("openroad-logs/id-1/stdout.log", "openroad-logs/id-1/invocation.json",
-                "stages/npu_top_cts.commit.json", "stages/npu_top_cts_metrics.json"):
-        check(f"step 5 keeps {rel}", os.path.isfile(os.path.join(out, rel)))
-    check("step 5 does not keep the stage ODB", not os.path.exists(os.path.join(out, "stages", "npu_top_cts.odb")))
+                "stages/npu_top_route_metrics.json"):
+        check(f"step 5 keeps {rel}", (out / rel).is_file())
+    check("the archived stage commit lists both routed files",
+          json.loads((out / "stages/npu_top_route.commit.json").read_text()) == stage_commit)
+    check("step 5 does not keep the stage ODB", not (out / "stages/npu_top_route.odb").exists())
+    p = write_record(report, out, "124")
+    check("write-record.py handles the post-route timeout", p.returncode == 0, p.stderr)
+    rec = json.loads((out / "run.json").read_text())
+    check("the timeout leaves an unfinished record",
+          rec["outcome"] == "did_not_finish" and rec["klt_exit_code"] == 124)
+    check("the saved report has no artifact paths", json.loads((out / "report.json").read_text()) == {})
+    deliverables = {"npu_top.def", "npu_top.v", "npu_top.def.gz", "npu_top_postroute.v", "npu_top.gds.gz"}
+    check("the archive has no routed deliverables",
+          rec["artifact_sha256"] == {} and not any(path.name in deliverables for path in out.rglob("*")))
 
 # --- the killed engine's memory: the sample outruns /usr/bin/time's figure ---
 with tempfile.TemporaryDirectory() as d:

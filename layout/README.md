@@ -15,9 +15,12 @@ finished yet. The three
 finish and are kept as results in their
 own right (a run that does not finish is recorded, not omitted). So is the
 merge-only `records/2026-12-25-from-def-asap7-n8`, which stopped in klt's
-`power_stack_repair` pass. The P&R stage reports use estimated parasitics.
-The [post-route STA records](#post-route-sta) evaluate the predicted clock
-targets with the routed DEF and its OpenRCX extraction.
+`power_stack_repair` pass. At a klt that carries the fix for that pass,
+`records/2026-12-27-asap7-n8` stopped in the floorplan stage and
+`records/2026-12-28-asap7-n8`, which got past it, stopped in klt's
+`m4_grid_repair` pass; both are kept the same way. The P&R stage reports use
+estimated parasitics. The [post-route STA records](#post-route-sta) evaluate
+the predicted clock targets with the routed DEF and its OpenRCX extraction.
 
 | Path | What |
 |---|---|
@@ -110,6 +113,8 @@ not committed.
 | `records/2026-12-26-spef-sta-postroute-n8` | OpenROAD `26Q3-1510` | none: `flow/postroute-sdf.sh`, the December 8 DEF with its committed OpenRCX SPEF | dispatch worker, 2 threads | 1800 s | **finished** (31.89 s). All 184,548 interconnect entries nonzero; predicted SS setup -1.2329 ns, hold +0.0140 ns |
 | [1.0 ns STA target](records/2026-12-28-target-sta-postroute-asap7-n8/) | klt `de056307` | December 8 DEF and committed OpenRCX SPEF | native OpenROAD, 2 threads | 1800 s | Finished in 524.95 s. Predicted setup and hold fail at SS, TT and FF. |
 | [2.0 ns STA fallback](records/2026-12-28-fallback-sta-postroute-asap7-n8/) | klt `de056307` | Same DEF and SPEF | native OpenROAD, 2 threads | 1800 s | Finished in 470.58 s. Predicted setup fails at SS and TT. Hold fails at every corner. |
+| `records/2026-12-27-asap7-n8` | `fefce3b6` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to the `main` merge of PR #11208 (`761504d9`, the power-stack repair fix) | 6600 s | did not finish: klt exited 1 in the floorplan stage; OpenROAD ended with `[CRITICAL ORD-2008] unknown master term type` inside klt's macro pin gap probe (klayout-tools#11124, fixed by PR #11135); 42 s wall, 0.65 GiB peak. Never reached the DEF-to-GDS merge, so it says nothing about the power-stack fix |
+| [December 28 mapped n8 run](records/2026-12-28-asap7-n8/) | `37ef3e7f` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to the `main` merge of klt PR #11135 (`344c97a3`), which contains the power-stack fix | 6600 s | **Did not finish.** OpenROAD produced the DEF and netlist with 0 route DRC violations and completed the three-corner sweep. Six merge passes finished, including `power_stack_repair` in 16 s. The flow timed out in `m4_grid_repair` before GDS write (klayout-tools#11644). Exit 124, 1:50:00 wall, 10.0 GiB peak. The empty final report left no routed deliverables in the record. |
 
 The three 2026-12-07 runs each stopped at its own flow timeout inside the
 detailed router, which runs up to 64 optimization iterations; each README has
@@ -120,8 +125,8 @@ leaves 4.66 um and 4.70 um. `records/2026-12-08-asap7-n8/README.md` has the
 comparison and lists the limits of the committed stream -- no LEF/DEF layer
 map in the PDK root when it was written (so a DRC run on this GDS is
 unreliable until a re-run with the map finishes; the map is `flow/asap7.map`,
-and `records/2026-12-23-asap7-n8` and `records/2026-12-24-asap7-n8` are the
-re-runs that did not), no post-route corner sweep, and no timing path
+and `records/2026-12-23-asap7-n8`, `records/2026-12-24-asap7-n8` and
+`records/2026-12-28-asap7-n8` are the re-runs that did not), no post-route corner sweep, and no timing path
 through the memory banks.
 
 ### Corner sweep
@@ -129,10 +134,12 @@ through the memory banks.
 The request sweeps `RVT_SS`, `RVT_TT` and `RVT_FF` after the route.
 `records/2026-12-25-sweep-smoke-asap7-n1` shows the sweep completing at the
 pinned klt (`729b4841`) on a one-bank smoke netlist (`flow/smoke/`); it is not
-an NPU result and no n8 route has run with it. The macro views are
+an NPU result. The first `n8` run with the sweep is
+`records/2026-12-28-asap7-n8`: the route and the sweep completed there, with
+predicted hold slack negative at all three corners. The macro views are
 placeholders, and FF is provisional. The `RVT_TT` view is also read by the
-route itself, so a new n8 route is not comparable run for run with the records
-above, and the sweep adds to its wall time.
+route itself, so that route is not comparable run for run with the records
+before it, and the sweep adds to its wall time.
 
 ### Post-route STA
 
