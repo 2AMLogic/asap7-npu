@@ -46,11 +46,13 @@ SYNTH="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["sy
 [[ $# -le 1 && ( $# -eq 0 || "${1:-}" -ef "${REC_IN}" ) ]] \
   || die "expected the synthesis record named by ${DEF_RECORD}/run.json: ${REC_IN}"
 [[ "${DATE}" != */* ]] || die "RECORD_DATE must be a single label"
+SPEF_RECORD=""
 case "${STA_SPEF}" in
   extracted) LABEL="sta-postroute" ;;
   none) LABEL="sta-postroute-nospef" ;;
   *) [[ -d "${STA_SPEF}/spef-derivation" ]] || die "STA_SPEF must be extracted, none or an extraction record: ${STA_SPEF}"
-     STA_SPEF="$(realpath --relative-to="${REPO}" -- "${STA_SPEF}")"
+     SPEF_RECORD="$(realpath --relative-to="${REPO}" -- "${STA_SPEF}")"
+     STA_SPEF=replay
      LABEL="sta-postroute" ;;
 esac
 
@@ -107,4 +109,4 @@ gunzip -c "${DEF_RECORD}/npu_top.def.gz" >"${WORK}/sta-inputs/npu_top.def"
 
 # Transfer scratch ownership and the runner PID to the stage supervisor.
 exec python3 -I "${HERE}/sta-postroute.py" "${WORK}" "${OUT}" "${DEF_RECORD}" "${REC_IN}" \
-  "${PERIOD_NS}" "${STA_SPEF}" "${KLT[@]}"
+  "${PERIOD_NS}" "${STA_SPEF}" "${SPEF_RECORD}" "${KLT[@]}"

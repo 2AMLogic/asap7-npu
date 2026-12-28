@@ -144,9 +144,12 @@ log and GNU time report in `spef-derivation/`. On failure, `run.json`
 identifies the stage and exit code. Use a fresh `RECORD_DATE` to retry.
 
 To sweep periods using one extraction, set `STA_SPEF` to its record
-directory. The runner checks the source DEF digest, the decompressed SPEF
-against pass 1, and its digest without `*DATE` against both passes. The
-new timing record pins the source archive and derivation in `inputs.sha256`.
+directory. Use `./none` or `./extracted` if the directory has the same name
+as a mode. Before STA, the runner matches the routed DEF, the bank macro LEF
+and the PDK's mapped cell and technology LEFs to their extraction hashes.
+It also checks the decompressed SPEF against pass 1 and its digest without
+`*DATE` against both passes. The new timing record pins the source archive,
+input hashes, tool versions and derivation in `inputs.sha256`.
 
 The December 26 [SPEF run](records/2026-12-26-sta-postroute-asap7-n8/)
 timed out in the first corner. With the upstream name-correlation fix,
