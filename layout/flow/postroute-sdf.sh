@@ -15,7 +15,7 @@
 # "predicted" is how every number in the record is labelled. The DEF, the
 # netlist and the SPEF's source DEF are checked against their records before
 # anything runs; the SPEF archive is unpacked once, checked against its own
-# record's digest as it is written, and that file is the one OpenROAD reads.
+# record's digest before PDK setup, and that file is the one OpenROAD reads.
 # The memory banks get no Liberty (the route's own `macros[].lib: null`), so
 # no arc through a macro is timed; the SDF still carries the INTERCONNECT
 # entries to and from their pins. The SDF is committed gzip-compressed
@@ -65,24 +65,12 @@ if sources != [pinned["npu_top.def.gz"]]:
     sys.exit(f"postroute-sdf.sh: {spef} was not extracted from the DEF of {route}")
 PY
 
-export PDK_ROOT="${PDK_ROOT:-${TMPDIR:-/tmp}/asap7-npu-pdkroot}"
-if [[ ! -f "${PDK_ROOT}/asap7/klt-pdk.json" || ! -d "${PDK_ROOT}/asap7/asap7sc7p5t_28/views" ]] \
-   || ! grep -q RVT_SS "${PDK_ROOT}/asap7/klt-pdk.json"; then
-  "${HERE}/make-pdk-root.sh" "${PDK_ROOT}"
-  "${HERE}/sta-add-corners.sh" "${PDK_ROOT}"
-fi
-VIEW="${PDK_ROOT}/asap7/asap7sc7p5t_28/views"
-LIB="${PDK_ROOT}/asap7/asap7sc7p5t_28/lib"
-
 mkdir -p "${HERE}/postroute-sdf-work"
 WORK="$(mktemp -d "${HERE}/postroute-sdf-work/export.XXXXXXXX")"
-echo "postroute-sdf.sh: work directory ${WORK}"
-
-# 1. the routed DEF, and the SPEF extracted from it: unpacked once and checked
-#    as it is written, so OpenROAD reads the file whose digest was verified
-gunzip -c "${REC_IN}/npu_top.def.gz" > "${WORK}/npu_top.def"
+# Clean up this invocation's scratch if any input or PDK preparation fails.
+trap 'rm -rf -- "${WORK}"' EXIT
 python3 -I - "${SPEF_RECORD}" "${WORK}/npu_top.spef" "${HERE}" <<'PY'
-import re, sys
+import re, sys, zlib
 from pathlib import Path
 
 # `python3 -I` keeps the flow directory off sys.path, and a heredoc has no
@@ -96,10 +84,26 @@ spef, target = map(Path, sys.argv[1:3])
 # raw pin and its *DATE line may be any.
 want = set(re.findall(r"without \*DATE: ([0-9a-f]{64})",
                       (spef / "spef-derivation/determinism.txt").read_text()))
-_, digest = unpack_spef(spef / "npu_top.spef.gz", target, (b"*DATE",))
+archive = spef / "npu_top.spef.gz"
+try:
+    _, digest = unpack_spef(archive, target, (b"*DATE",), strict_gzip=True)
+except (OSError, zlib.error) as error:
+    sys.exit(f"postroute-sdf.sh: {archive}: {error}")
 if want != {digest}:
-    sys.exit(f"postroute-sdf.sh: SHA-256 mismatch: {spef}/npu_top.spef.gz")
+    sys.exit(f"postroute-sdf.sh: SHA-256 mismatch: {archive}")
 PY
+
+export PDK_ROOT="${PDK_ROOT:-${TMPDIR:-/tmp}/asap7-npu-pdkroot}"
+if [[ ! -f "${PDK_ROOT}/asap7/klt-pdk.json" || ! -d "${PDK_ROOT}/asap7/asap7sc7p5t_28/views" ]] \
+   || ! grep -q RVT_SS "${PDK_ROOT}/asap7/klt-pdk.json"; then
+  "${HERE}/make-pdk-root.sh" "${PDK_ROOT}"
+  "${HERE}/sta-add-corners.sh" "${PDK_ROOT}"
+fi
+VIEW="${PDK_ROOT}/asap7/asap7sc7p5t_28/views"
+LIB="${PDK_ROOT}/asap7/asap7sc7p5t_28/lib"
+
+# 1. Expand the DEF alongside the verified SPEF.
+gunzip -c "${REC_IN}/npu_top.def.gz" > "${WORK}/npu_top.def"
 
 # 2. one Liberty: the route's SS corner, five files, one header (they are
 #    normalised to identical headers; the first file's is used)
@@ -123,7 +127,9 @@ PY
 PERIOD="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["constraints"]["clock_period_ns"])' \
   "${REC_IN}/request.json")"
 
-# 4. OpenROAD, timed from outside the tool
+# 4. OpenROAD, timed from outside the tool. Keep its work directory for diagnostics.
+trap - EXIT
+echo "postroute-sdf.sh: work directory ${WORK}"
 export PATH="${HERE}/bin:${PATH}"
 START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 export OPENROAD_SDF_LEF_TECH="${VIEW}/asap7_tech_1x.lef" \

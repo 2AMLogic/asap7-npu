@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the SS export's inputs and the verification runner without an EDA install."""
 
+import binascii
 import gzip
 import hashlib
 import json
@@ -11,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from unittest.mock import patch
 
 
 FLOW = Path(__file__).resolve().parents[1]
@@ -179,44 +181,77 @@ def check_spef_rule():
                      f"pass {i} without *DATE: {normalized}\n" for i, s in ((1, first), (2, second)))
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        flow, _, artifacts, env = prepare_export(root)
+        flow, route, artifacts, env = prepare_export(root)
         spef = root / "layout/records/spef"
         (spef / "spef-derivation").mkdir(parents=True)
         env["SPEF_RECORD"] = "./layout/records/spef"
-        # (label, determinism.txt, archive, source DEF pin, refusal or None)
-        # date-like: a line starting *DATE that is not OpenRCX's *DATE line; the
-        # export's filter drops it and STA replay's does not.
-        cases = (
-            ("lone-entry", f"without *DATE: {normalized}\n", second, artifacts["npu_top.def.gz"], None),
-            ("other-date", passes, second, artifacts["npu_top.def.gz"], None),
-            ("date-like", f"without *DATE: {normalized}\n", b'*DATEX "npu_top-pass1.spef"\nnet 1\n',
-             artifacts["npu_top.def.gz"], None),
-            ("other-net", f"without *DATE: {normalized}\n", b'*DATE "npu_top-pass1.spef"\nnet 2\n',
-             artifacts["npu_top.def.gz"], b"SHA-256 mismatch:"),
-            ("other-def", passes, second, "0" * 64, b"was not extracted from the DEF"),
-        )
-        for label, evidence, archive, def_pin, refusal in cases:
+        work = flow / "postroute-sdf-work"
+
+        def check(label, payload, evidence=passes, *, archive=None, other_def=False, refusal=None):
+            def_pin = "0" * 64 if other_def else artifacts["npu_top.def.gz"]
             (spef / "spef-derivation/determinism.txt").write_text(evidence)
-            (spef / "npu_top.spef.gz").write_bytes(gzip.compress(archive, mtime=0))
+            (spef / "npu_top.spef.gz").write_bytes(
+                gzip.compress(payload, mtime=0) if archive is None else archive)
             (spef / "inputs.sha256").write_text(f"{def_pin}  {ROUTE}/npu_top.def.gz\n")
             handed = root / "handed-over.sha256"
             handed.unlink(missing_ok=True)
             out = root / f"layout/records/{label}-sta-postroute-n8"
+            previous_work = set(work.glob("*"))
             result = subprocess.run([flow / "postroute-sdf.sh"], env={**env, "RECORD_DATE": label},
                                     capture_output=True)
             if refusal is not None:
                 assert result.returncode != 0 and refusal in result.stderr, (label, result.stderr)
                 assert not handed.exists() and not out.exists(), label
-                continue
+                assert set(work.glob("*")) == previous_work, label
+                return
             assert result.returncode == 0, (label, result.stderr)
-            # OpenROAD read the work file the export verified as it wrote it
+            # OpenROAD read the verified work file.
             digest, path = handed.read_text().split()
-            assert digest == hashlib.sha256(archive).hexdigest(), label
+            assert digest == hashlib.sha256(payload).hexdigest(), label
             assert Path(path).parent.parent == flow / "postroute-sdf-work", path
             helper = hashlib.sha256((FLOW / "spef_common.py").read_bytes()).hexdigest()
             assert f"{helper}  layout/flow/spef_common.py\n" in (out / "inputs.sha256").read_text(), label
-        print("ok   export: a lone `without *DATE:` entry, a differing *DATE and a *DATE-prefixed "
-              "line accepted; another net and another source DEF refused before OpenROAD")
+
+        lone = f"without *DATE: {normalized}\n"
+        check("lone-entry", second, lone)
+        check("other-date", second)
+        check("date-like", b'*DATEX "npu_top-pass1.spef"\nnet 1\n', lone)
+        check("other-def", second, other_def=True, refusal=b"was not extracted from the DEF")
+
+        # A matching digest cannot distinguish damage to a gzip member header.
+        # Put the optional header CRC on the second member and change only its timestamp.
+        member = gzip.compress(b"net 1\n", mtime=0)
+        header = bytearray(member[:10])
+        header[3] |= 0x02  # FHCRC
+        crc = (binascii.crc32(header) & 0xffff).to_bytes(2, "little")
+        prefix = gzip.compress(b'*DATE "npu_top-pass1.spef"\n', mtime=0)
+        check("header-crc", first, archive=prefix + header + crc + member[10:] + b"\0")
+        check("inter-member-padding", first, archive=prefix + b"\0" + member, refusal=b"npu_top.spef.gz")
+        check("truncated-footer", first, archive=prefix + member[:-1], refusal=b"npu_top.spef.gz")
+        header[4] ^= 1
+        check("damaged-header", first, archive=prefix + header + crc + member[10:],
+              refusal=b"npu_top.spef.gz")
+
+        empty = f"without *DATE: {hashlib.sha256(b'').hexdigest()}\n"
+        check("empty-member", b"", empty)
+        check("empty-archive", b"", empty, archive=b"", refusal=b"npu_top.spef.gz")
+
+        # A cold PDK must not mask a SPEF mismatch or trigger setup.
+        setup = flow / "make-pdk-root.sh"
+        setup.write_text('#!/bin/sh\nmkdir "$1"\nexit 42\n')
+        setup.chmod(0o755)
+        env["PDK_ROOT"] = str(root / "cold-pdk")
+        check("cold-pdk", b"net 2\n", lone, refusal=b"SHA-256 mismatch:")
+        assert not (root / "cold-pdk").exists()
+
+        # Even a correctly pinned but unreadable DEF must not mask the mismatch.
+        env["PDK_ROOT"] = str(root / "pdk")
+        bad_def = b"not a gzip member"
+        (route / "npu_top.def.gz").write_bytes(bad_def)
+        artifacts["npu_top.def.gz"] = hashlib.sha256(bad_def).hexdigest()
+        (route / "run.json").write_text(json.dumps({"artifact_sha256": artifacts}))
+        check("other-net", b"net 2\n", lone, refusal=b"SHA-256 mismatch:")
+        print("ok   export checks the gzip members and SPEF pins before setup, DEF expansion and OpenROAD")
 
 
 def check_committed_spef():
@@ -226,8 +261,9 @@ def check_committed_spef():
     lines = evidence.splitlines()
     with tempfile.TemporaryDirectory() as tmp:
         target = Path(tmp) / "npu_top.spef"
-        for prefixes in (EXPORT, (b"*DATE ", b"*DATE\t")):
-            raw, normalized = unpack_spef(REPO / SPEF_RECORD / "npu_top.spef.gz", target, prefixes)
+        for prefixes, strict in ((EXPORT, True), ((b"*DATE ", b"*DATE\t"), False)):
+            raw, normalized = unpack_spef(REPO / SPEF_RECORD / "npu_top.spef.gz", target, prefixes,
+                                          strict_gzip=strict)
             assert f"pass 1: {raw}  npu_top.spef" in lines
             assert all(f"pass {i} without *DATE: {normalized}" in lines for i in (1, 2))
     assert set(re.findall(r"without \*DATE: ([0-9a-f]{64})", evidence)) == {normalized}
@@ -236,14 +272,14 @@ def check_committed_spef():
 
 def check_round_trip():
     """Carry a selected route from the exporter through the real materializer."""
-    with tempfile.TemporaryDirectory() as tmp:
+    # A developer-supplied KLT must never displace the runner fixture.
+    with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, KLT="/bin/false"):
         root = Path(tmp)
         # Only OpenROAD and klt are stand-ins. The exporter still verifies the
         # route/SPEF and writes its normal inventory and run.json, whose timing
         # comes from the shared parser (record_common.py) like every record.
         flow, route, artifacts, export_env = prepare_export(root)
-        runner, env = prepare_runner(root)
-        env = {**env, **export_env}
+        runner, runner_env = prepare_runner(root)
         rerun = ROUTE.with_name("2026-12-08-rerun-asap7-n8")
         shutil.copytree(route, root / rerun)
 
@@ -253,11 +289,11 @@ def check_round_trip():
         (spef / "inputs.sha256").write_text(f"{artifacts['npu_top.def.gz']}  {ROUTE}/npu_top.def.gz\n")
         (spef / "spef-derivation/determinism.txt").write_text(
             f"without *DATE: {hashlib.sha256(b'spef').hexdigest()}\n")
-        env["SPEF_RECORD"] = "./layout/records/spef"
+        export_env["SPEF_RECORD"] = "./layout/records/spef"
 
         for i, spelling in enumerate((str(ROUTE), f"./{ROUTE}", f"./{rerun}")):
             subprocess.run([flow / "postroute-sdf.sh", spelling], check=True,
-                           env={**env, "RECORD_DATE": f"test-{i}"}, stdout=subprocess.DEVNULL)
+                           env={**export_env, "RECORD_DATE": f"test-{i}"}, stdout=subprocess.DEVNULL)
             exported = root / f"layout/records/test-{i}-sta-postroute-n8"
             record = json.loads((exported / "run.json").read_text())
             selected = Path(spelling) / "npu_top_postroute.v"
@@ -273,7 +309,7 @@ def check_round_trip():
             assert f"{parser}  layout/flow/record_common.py\n" in (exported / "inputs.sha256").read_text()
             helper = hashlib.sha256((FLOW / "spef_common.py").read_bytes()).hexdigest()
             assert f"{helper}  layout/flow/spef_common.py\n" in (exported / "inputs.sha256").read_text()
-            invocation = {**env, "SDF_RECORD": str(exported)}
+            invocation = {**runner_env, "SDF_RECORD": str(exported)}
             result = subprocess.run([runner], env=invocation, capture_output=True, check=True)
             request = json.loads(result.stdout)
             assert Path(request["sources"][0]) == root / selected
