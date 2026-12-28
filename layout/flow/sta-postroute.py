@@ -1,6 +1,4 @@
 """Run the timed stages of sta-postroute.sh in its reserved work and record directories."""
-import gzip
-import hashlib
 import json
 import math
 import os
@@ -17,12 +15,14 @@ from pathlib import Path
 FLOW = Path(__file__).resolve().parent
 sys.path.insert(0, str(FLOW))  # python3 -I omits the script directory
 from record_common import copy_artifact, sha256, timing
+from spef_common import normalized_sha, unpack_spef
 
 RULES_IMAGE = "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b"
 RULES_PATH = "/OpenROAD-flow-scripts/flow/platforms/asap7/rcx_patterns.rules"
 RULES_SHA = "32a117e5e866d3de1406e8f18d65b6f1857781f156638941a4769e25ef5252cc"
 TECH_LEF = "asap7_tech_1x.lef"
 CELL_LEF = "asap7sc7p5t_28_R.lef"
+DATE_LINE = (b"*DATE ", b"*DATE\t")
 GROUP_GRACE_S = 10  # for a wrapper's own cleanup helpers, before SIGKILL
 CONTAINER_STOP_S = 60
 DOCKER_CALL_S = 10
@@ -53,6 +53,7 @@ def version(stages, name, command, work):
 def record_inputs(stages, work, out, def_rec, synth, pdk, klt, mode, source):
     macros = FLOW.parent / "macros"
     files = [out / "sta-request.json", FLOW / "sta-postroute-request.json", FLOW / "sta-postroute-rcx.tcl",
+             FLOW / "spef_common.py",
              macros / "npu_sram_bank.lef", *(macros / f"npu_sram_bank_{c}.lib" for c in ("ss", "tt", "ff")),
              def_rec / "npu_top.def.gz", synth / "npu_top_synth.v"]
     if source is not None:
@@ -196,15 +197,6 @@ class Stages:
             raise subprocess.CalledProcessError(code, command)
 
 
-def normalized_sha(path):
-    digest = hashlib.sha256()
-    with path.open("rb") as spef:
-        for line in spef:
-            if not line.startswith((b"*DATE ", b"*DATE\t")):
-                digest.update(line)
-    return digest.hexdigest()
-
-
 def check_extraction_pin(source, pins, path, recorded_name=None):
     recorded_name = recorded_name or path.name
     hashes = []
@@ -234,11 +226,9 @@ def restore_spef(source, target, def_rec, macro_lef, pdk):
         raise ValueError(f"{descriptor} lacks the nominal technology and cell LEF mapping for {pdk.name}") from error
     check_extraction_pin(source, pdk_pins, tech_lef, TECH_LEF)
     check_extraction_pin(source, pdk_pins, cell_lef, CELL_LEF)
-    with gzip.open(source / "npu_top.spef.gz", "rb") as stream, target.open("wb") as dest:
-        shutil.copyfileobj(stream, dest)
+    raw, normalized = unpack_spef(source / "npu_top.spef.gz", target, DATE_LINE)
     evidence = (source / "spef-derivation/determinism.txt").read_text().splitlines()
-    normalized = normalized_sha(target)
-    expected = [f"pass 1: {sha256(target)}  npu_top.spef",
+    expected = [f"pass 1: {raw}  npu_top.spef",
                 *(f"pass {i} without *DATE: {normalized}" for i in (1, 2))]
     if not all(pin in evidence for pin in expected):
         raise ValueError(f"{source} SPEF does not match the recorded OpenRCX passes")
@@ -271,7 +261,7 @@ def extract_spef(stages, work, out, pdk):
                        time_log, logs / f"rcx-{i}.log", env=env)
             if not spef.is_file() or spef.stat().st_size == 0:
                 raise ValueError("OpenRCX exited 0 without a nonempty SPEF")
-            hashes.append(normalized_sha(spef))
+            hashes.append(normalized_sha(spef, DATE_LINE))
             print(f"pass {i}: {sha256(spef)}  npu_top.spef", file=log)
             print(f"pass {i} without *DATE: {hashes[-1]}", file=log)
 

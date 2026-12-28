@@ -1,19 +1,29 @@
 #!/usr/bin/env python3
 """Check the SS export's inputs and the verification runner without an EDA install."""
 
+import binascii
 import gzip
 import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
+import sys
 import tempfile
+from unittest.mock import patch
 
 
 FLOW = Path(__file__).resolve().parents[1]
 REPO = FLOW.parents[1]
+sys.path.insert(0, str(FLOW))  # python3 -I omits the script directory
+from spef_common import unpack_spef
+
 ROUTE = Path("layout/records/2026-12-08-asap7-n8")
+SPEF_RECORD = Path("layout/records/2026-12-26-sta-postroute-asap7-n8")
+EXPORT = (b"*DATE",)  # what the export drops; STA replay drops (b"*DATE ", b"*DATE\t")
+FLOW_FILES = ("postroute-sdf.sh", "postroute-sdf.tcl", "record_common.py", "spef_common.py")
 
 
 def check_parasitics():
@@ -30,7 +40,8 @@ def check_route_digests():
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "layout/flow").mkdir(parents=True)
-            shutil.copy(FLOW / "postroute-sdf.sh", root / "layout/flow")
+            for name in FLOW_FILES:
+                shutil.copy(FLOW / name, root / "layout/flow")
             (root / ROUTE).mkdir(parents=True)
             for name in ("run.json", "npu_top.def.gz", "npu_top_postroute.v"):
                 shutil.copy(REPO / ROUTE / name, root / ROUTE)
@@ -116,39 +127,159 @@ PS = """(DELAYFILE
 """
 
 
+def prepare_export(root):
+    """The exporter over a miniature route record, with only OpenROAD a stand-in:
+    it notes the SPEF it was handed in handed-over.sha256, then writes its files."""
+    flow = root / "layout/flow"
+    flow.mkdir(parents=True)
+    for name in FLOW_FILES:
+        shutil.copy(FLOW / name, flow)
+    pdk = root / "pdk/asap7"
+    view = pdk / "asap7sc7p5t_28/views"
+    view.mkdir(parents=True)
+    (pdk / "klt-pdk.json").write_text('{"corner":"RVT_SS"}')
+    for name in ("asap7_tech_1x.lef", "asap7sc7p5t_28_R.lef"):
+        (view / name).touch()
+    lib = view.parent / "lib"
+    lib.mkdir()
+    for i in range(5):
+        (lib / f"fixture_RVT_SS_{i}.lib").write_text("library (ss) {\n  cell (test) {}\n}\n")
+    macro = root / "layout/macros/npu_sram_bank.lef"
+    macro.parent.mkdir()
+    macro.touch()
+
+    route = root / ROUTE
+    route.mkdir(parents=True)
+    design = gzip.compress(b"design", mtime=0)
+    (route / "npu_top.def.gz").write_bytes(design)
+    (route / "npu_top_postroute.v").write_text("module npu_top; endmodule\n")
+    artifacts = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in route.iterdir()}
+    (route / "run.json").write_text(json.dumps({"artifact_sha256": artifacts}))
+    (route / "request.json").write_text('{"constraints":{"clock_period_ns":2}}')
+
+    (root / "example.sdf").write_text(PS)
+    openroad = root / "openroad"
+    openroad.write_text('#!/bin/sh\nif [ "$1" = "-version" ]; then echo fixture; exit; fi\n'
+                        'sha256sum "$OPENROAD_SDF_SPEF" > handed-over.sha256\n'
+                        'cp example.sdf "$OPENROAD_SDF_OUT" && echo slack > "$OPENROAD_SDF_RPT"\n')
+    openroad.chmod(0o755)
+    return flow, route, artifacts, {**os.environ, "PATH": f"{root}:{os.environ['PATH']}",
+                                    "PDK_ROOT": str(pdk.parent)}
+
+
+def check_spef_rule():
+    # What the export accepts of a SPEF record, pinned against STA replay's
+    # stricter rule (test-sta-postroute.py): the `without *DATE:` digests as a
+    # set, so a lone entry is enough and the archive's *DATE line may differ
+    # from the recorded first pass. Anything else, or a record extracted from
+    # another DEF, stops the export before OpenROAD runs, and what it accepts
+    # is the unpacked file OpenROAD is handed.
+    first = b'*DATE "npu_top-pass1.spef"\nnet 1\n'
+    second = b'*DATE "npu_top-pass2.spef"\nnet 1\n'
+    normalized = hashlib.sha256(b"net 1\n").hexdigest()
+    passes = "".join(f"pass {i}: {hashlib.sha256(s).hexdigest()}  npu_top.spef\n"
+                     f"pass {i} without *DATE: {normalized}\n" for i, s in ((1, first), (2, second)))
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        flow, route, artifacts, env = prepare_export(root)
+        spef = root / "layout/records/spef"
+        (spef / "spef-derivation").mkdir(parents=True)
+        env["SPEF_RECORD"] = "./layout/records/spef"
+        work = flow / "postroute-sdf-work"
+
+        def check(label, payload, evidence=passes, *, archive=None, other_def=False, refusal=None):
+            def_pin = "0" * 64 if other_def else artifacts["npu_top.def.gz"]
+            (spef / "spef-derivation/determinism.txt").write_text(evidence)
+            (spef / "npu_top.spef.gz").write_bytes(
+                gzip.compress(payload, mtime=0) if archive is None else archive)
+            (spef / "inputs.sha256").write_text(f"{def_pin}  {ROUTE}/npu_top.def.gz\n")
+            handed = root / "handed-over.sha256"
+            handed.unlink(missing_ok=True)
+            out = root / f"layout/records/{label}-sta-postroute-n8"
+            previous_work = set(work.glob("*"))
+            result = subprocess.run([flow / "postroute-sdf.sh"], env={**env, "RECORD_DATE": label},
+                                    capture_output=True)
+            if refusal is not None:
+                assert result.returncode != 0 and refusal in result.stderr, (label, result.stderr)
+                assert not handed.exists() and not out.exists(), label
+                assert set(work.glob("*")) == previous_work, label
+                return
+            assert result.returncode == 0, (label, result.stderr)
+            # OpenROAD read the verified work file.
+            digest, path = handed.read_text().split()
+            assert digest == hashlib.sha256(payload).hexdigest(), label
+            assert Path(path).parent.parent == flow / "postroute-sdf-work", path
+            helper = hashlib.sha256((FLOW / "spef_common.py").read_bytes()).hexdigest()
+            assert f"{helper}  layout/flow/spef_common.py\n" in (out / "inputs.sha256").read_text(), label
+
+        lone = f"without *DATE: {normalized}\n"
+        check("lone-entry", second, lone)
+        check("other-date", second)
+        check("date-like", b'*DATEX "npu_top-pass1.spef"\nnet 1\n', lone)
+        check("other-def", second, other_def=True, refusal=b"was not extracted from the DEF")
+
+        # A matching digest cannot distinguish damage to a gzip member header.
+        # Put the optional header CRC on the second member and change only its timestamp.
+        member = gzip.compress(b"net 1\n", mtime=0)
+        header = bytearray(member[:10])
+        header[3] |= 0x02  # FHCRC
+        crc = (binascii.crc32(header) & 0xffff).to_bytes(2, "little")
+        prefix = gzip.compress(b'*DATE "npu_top-pass1.spef"\n', mtime=0)
+        check("header-crc", first, archive=prefix + header + crc + member[10:] + b"\0")
+        check("inter-member-padding", first, archive=prefix + b"\0" + member, refusal=b"npu_top.spef.gz")
+        check("truncated-footer", first, archive=prefix + member[:-1], refusal=b"npu_top.spef.gz")
+        header[4] ^= 1
+        check("damaged-header", first, archive=prefix + header + crc + member[10:],
+              refusal=b"npu_top.spef.gz")
+
+        empty = f"without *DATE: {hashlib.sha256(b'').hexdigest()}\n"
+        check("empty-member", b"", empty)
+        check("empty-archive", b"", empty, archive=b"", refusal=b"npu_top.spef.gz")
+
+        # A cold PDK must not mask a SPEF mismatch or trigger setup.
+        setup = flow / "make-pdk-root.sh"
+        setup.write_text('#!/bin/sh\nmkdir "$1"\nexit 42\n')
+        setup.chmod(0o755)
+        env["PDK_ROOT"] = str(root / "cold-pdk")
+        check("cold-pdk", b"net 2\n", lone, refusal=b"SHA-256 mismatch:")
+        assert not (root / "cold-pdk").exists()
+
+        # Even a correctly pinned but unreadable DEF must not mask the mismatch.
+        env["PDK_ROOT"] = str(root / "pdk")
+        bad_def = b"not a gzip member"
+        (route / "npu_top.def.gz").write_bytes(bad_def)
+        artifacts["npu_top.def.gz"] = hashlib.sha256(bad_def).hexdigest()
+        (route / "run.json").write_text(json.dumps({"artifact_sha256": artifacts}))
+        check("other-net", b"net 2\n", lone, refusal=b"SHA-256 mismatch:")
+        print("ok   export checks the gzip members and SPEF pins before setup, DEF expansion and OpenROAD")
+
+
+def check_committed_spef():
+    # The committed archive, unpacked the way each flow unpacks it: its bytes
+    # hash to the recorded first pass, and each flow's rule accepts it.
+    evidence = (REPO / SPEF_RECORD / "spef-derivation/determinism.txt").read_text()
+    lines = evidence.splitlines()
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp) / "npu_top.spef"
+        for prefixes, strict in ((EXPORT, True), ((b"*DATE ", b"*DATE\t"), False)):
+            raw, normalized = unpack_spef(REPO / SPEF_RECORD / "npu_top.spef.gz", target, prefixes,
+                                          strict_gzip=strict)
+            assert f"pass 1: {raw}  npu_top.spef" in lines
+            assert all(f"pass {i} without *DATE: {normalized}" in lines for i in (1, 2))
+    assert set(re.findall(r"without \*DATE: ([0-9a-f]{64})", evidence)) == {normalized}
+    print(f"ok   committed archive unpacks to its pass 1 digest {raw} at both entry points")
+
+
 def check_round_trip():
     """Carry a selected route from the exporter through the real materializer."""
-    with tempfile.TemporaryDirectory() as tmp:
+    # A developer-supplied KLT must never displace the runner fixture.
+    with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, KLT="/bin/false"):
         root = Path(tmp)
         # Only OpenROAD and klt are stand-ins. The exporter still verifies the
         # route/SPEF and writes its normal inventory and run.json, whose timing
         # comes from the shared parser (record_common.py) like every record.
-        flow = root / "layout/flow"
-        flow.mkdir(parents=True)
-        for name in ("postroute-sdf.sh", "postroute-sdf.tcl", "record_common.py"):
-            shutil.copy(FLOW / name, flow)
-        pdk = root / "pdk/asap7"
-        view = pdk / "asap7sc7p5t_28/views"
-        view.mkdir(parents=True)
-        (pdk / "klt-pdk.json").write_text('{"corner":"RVT_SS"}')
-        for name in ("asap7_tech_1x.lef", "asap7sc7p5t_28_R.lef"):
-            (view / name).touch()
-        lib = view.parent / "lib"
-        lib.mkdir()
-        for i in range(5):
-            (lib / f"fixture_RVT_SS_{i}.lib").write_text("library (ss) {\n  cell (test) {}\n}\n")
-        macro = root / "layout/macros/npu_sram_bank.lef"
-        macro.parent.mkdir()
-        macro.touch()
-
-        route = root / ROUTE
-        route.mkdir(parents=True)
-        design = gzip.compress(b"design", mtime=0)
-        (route / "npu_top.def.gz").write_bytes(design)
-        (route / "npu_top_postroute.v").write_text("module npu_top; endmodule\n")
-        artifacts = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in route.iterdir()}
-        (route / "run.json").write_text(json.dumps({"artifact_sha256": artifacts}))
-        (route / "request.json").write_text('{"constraints":{"clock_period_ns":2}}')
+        flow, route, artifacts, export_env = prepare_export(root)
+        runner, runner_env = prepare_runner(root)
         rerun = ROUTE.with_name("2026-12-08-rerun-asap7-n8")
         shutil.copytree(route, root / rerun)
 
@@ -158,19 +289,11 @@ def check_round_trip():
         (spef / "inputs.sha256").write_text(f"{artifacts['npu_top.def.gz']}  {ROUTE}/npu_top.def.gz\n")
         (spef / "spef-derivation/determinism.txt").write_text(
             f"without *DATE: {hashlib.sha256(b'spef').hexdigest()}\n")
-
-        (root / "example.sdf").write_text(PS)
-        openroad = root / "openroad"
-        openroad.write_text('#!/bin/sh\nif [ "$1" = "-version" ]; then echo fixture; exit; fi\n'
-                            'cp example.sdf "$OPENROAD_SDF_OUT" && echo slack > "$OPENROAD_SDF_RPT"\n')
-        openroad.chmod(0o755)
-        runner, env = prepare_runner(root)
-        env.update(PATH=f"{root}:{os.environ['PATH']}", PDK_ROOT=str(pdk.parent),
-                   SPEF_RECORD="./layout/records/spef")
+        export_env["SPEF_RECORD"] = "./layout/records/spef"
 
         for i, spelling in enumerate((str(ROUTE), f"./{ROUTE}", f"./{rerun}")):
             subprocess.run([flow / "postroute-sdf.sh", spelling], check=True,
-                           env={**env, "RECORD_DATE": f"test-{i}"}, stdout=subprocess.DEVNULL)
+                           env={**export_env, "RECORD_DATE": f"test-{i}"}, stdout=subprocess.DEVNULL)
             exported = root / f"layout/records/test-{i}-sta-postroute-n8"
             record = json.loads((exported / "run.json").read_text())
             selected = Path(spelling) / "npu_top_postroute.v"
@@ -184,7 +307,9 @@ def check_round_trip():
             assert "unmeasured" in record["peak_rss_note"], record
             parser = hashlib.sha256((FLOW / "record_common.py").read_bytes()).hexdigest()
             assert f"{parser}  layout/flow/record_common.py\n" in (exported / "inputs.sha256").read_text()
-            invocation = {**env, "SDF_RECORD": str(exported)}
+            helper = hashlib.sha256((FLOW / "spef_common.py").read_bytes()).hexdigest()
+            assert f"{helper}  layout/flow/spef_common.py\n" in (exported / "inputs.sha256").read_text()
+            invocation = {**runner_env, "SDF_RECORD": str(exported)}
             result = subprocess.run([runner], env=invocation, capture_output=True, check=True)
             request = json.loads(result.stdout)
             assert Path(request["sources"][0]) == root / selected
@@ -205,6 +330,8 @@ def check_round_trip():
 if __name__ == "__main__":
     check_parasitics()
     check_route_digests()
+    check_spef_rule()
+    check_committed_spef()
     check_round_trip()
     check_runner()
     print("test-postroute-sdf: all checks passed")

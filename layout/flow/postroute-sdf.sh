@@ -12,9 +12,10 @@
 # Nothing is placed, CTS'd or re-routed. The parasitics are the OpenRCX SPEF
 # of that routed DEF, committed by the post-route STA record (SPEF_RECORD),
 # read back at the SS corner: a predicted model against ASAP7, and
-# "predicted" is how every number in the record is labelled. The DEF and the
-# netlist are checked against the route record's `artifact_sha256`, and the
-# SPEF against its own record's hash and source DEF, before anything runs.
+# "predicted" is how every number in the record is labelled. The DEF, the
+# netlist and the SPEF's source DEF are checked against their records before
+# anything runs; the SPEF archive is unpacked once, checked against its own
+# record's digest before PDK setup, and that file is the one OpenROAD reads.
 # The memory banks get no Liberty (the route's own `macros[].lib: null`), so
 # no arc through a macro is timed; the SDF still carries the INTERCONNECT
 # entries to and from their pins. The SDF is committed gzip-compressed
@@ -46,11 +47,11 @@ if [[ -e "${OUT}" ]]; then
   exit 1
 fi
 
-# The route record pins the DEF and netlist; the SPEF record pins the SPEF
-# (without its *DATE line) and the DEF it was extracted from.
+# The route record pins the DEF and netlist; the SPEF record pins the DEF it
+# was extracted from. The SPEF's own digest is checked where it is unpacked.
 SPEF_RECORD="$(realpath --relative-to="${REPO}" -- "${SPEF_RECORD:-layout/records/2026-12-26-sta-postroute-asap7-n8}")"
 python3 -I - "${REC_IN}" "${SPEF_RECORD}" <<'PY'
-import gzip, hashlib, json, re, sys
+import hashlib, json, sys
 from pathlib import Path
 
 route, spef = map(Path, sys.argv[1:])
@@ -62,15 +63,34 @@ sources = [l.split()[0] for l in (spef / "inputs.sha256").read_text().splitlines
            if l.endswith("/npu_top.def.gz")]
 if sources != [pinned["npu_top.def.gz"]]:
     sys.exit(f"postroute-sdf.sh: {spef} was not extracted from the DEF of {route}")
+PY
+
+mkdir -p "${HERE}/postroute-sdf-work"
+WORK="$(mktemp -d "${HERE}/postroute-sdf-work/export.XXXXXXXX")"
+# Clean up this invocation's scratch if any input or PDK preparation fails.
+trap 'rm -rf -- "${WORK}"' EXIT
+python3 -I - "${SPEF_RECORD}" "${WORK}/npu_top.spef" "${HERE}" <<'PY'
+import re, sys, zlib
+from pathlib import Path
+
+# `python3 -I` keeps the flow directory off sys.path, and a heredoc has no
+# __file__ to take it from: the script passes it.
+sys.path.insert(0, sys.argv[3])
+from spef_common import unpack_spef
+
+spef, target = map(Path, sys.argv[1:3])
+# This is the export's own rule, looser than STA replay's (spef_common.py): the
+# record's `without *DATE:` digests as a set, so a custom SPEF_RECORD needs no
+# raw pin and its *DATE line may be any.
 want = set(re.findall(r"without \*DATE: ([0-9a-f]{64})",
                       (spef / "spef-derivation/determinism.txt").read_text()))
-digest = hashlib.sha256()
-with gzip.open(spef / "npu_top.spef.gz", "rb") as f:
-    for line in f:
-        if not line.startswith(b"*DATE"):
-            digest.update(line)
-if want != {digest.hexdigest()}:
-    sys.exit(f"postroute-sdf.sh: SHA-256 mismatch: {spef}/npu_top.spef.gz")
+archive = spef / "npu_top.spef.gz"
+try:
+    _, digest = unpack_spef(archive, target, (b"*DATE",), strict_gzip=True)
+except (OSError, zlib.error) as error:
+    sys.exit(f"postroute-sdf.sh: {archive}: {error}")
+if want != {digest}:
+    sys.exit(f"postroute-sdf.sh: SHA-256 mismatch: {archive}")
 PY
 
 export PDK_ROOT="${PDK_ROOT:-${TMPDIR:-/tmp}/asap7-npu-pdkroot}"
@@ -82,13 +102,8 @@ fi
 VIEW="${PDK_ROOT}/asap7/asap7sc7p5t_28/views"
 LIB="${PDK_ROOT}/asap7/asap7sc7p5t_28/lib"
 
-mkdir -p "${HERE}/postroute-sdf-work"
-WORK="$(mktemp -d "${HERE}/postroute-sdf-work/export.XXXXXXXX")"
-echo "postroute-sdf.sh: work directory ${WORK}"
-
-# 1. the routed DEF and the SPEF extracted from it
+# 1. Expand the DEF alongside the verified SPEF.
 gunzip -c "${REC_IN}/npu_top.def.gz" > "${WORK}/npu_top.def"
-gunzip -c "${SPEF_RECORD}/npu_top.spef.gz" > "${WORK}/npu_top.spef"
 
 # 2. one Liberty: the route's SS corner, five files, one header (they are
 #    normalised to identical headers; the first file's is used)
@@ -112,7 +127,9 @@ PY
 PERIOD="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["constraints"]["clock_period_ns"])' \
   "${REC_IN}/request.json")"
 
-# 4. OpenROAD, timed from outside the tool
+# 4. OpenROAD, timed from outside the tool. Keep its work directory for diagnostics.
+trap - EXIT
+echo "postroute-sdf.sh: work directory ${WORK}"
 export PATH="${HERE}/bin:${PATH}"
 START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 export OPENROAD_SDF_LEF_TECH="${VIEW}/asap7_tech_1x.lef" \
@@ -154,7 +171,7 @@ cp "${WORK}/npu_top_ss.rpt" "${OUT}/"
   sha256sum "${REC_IN}/npu_top.def.gz" "${REC_IN}/npu_top_postroute.v" "${REC_IN}/request.json" \
     "${SPEF_RECORD}/npu_top.spef.gz" \
     layout/macros/npu_sram_bank.lef layout/flow/postroute-sdf.sh layout/flow/postroute-sdf.tcl \
-    layout/flow/record_common.py
+    layout/flow/record_common.py layout/flow/spef_common.py
   sha256sum "${VIEW}/asap7_tech_1x.lef" "${VIEW}/asap7sc7p5t_28_R.lef" "${LIB}"/*_RVT_SS_*.lib \
     | sed "s#  ${PDK_ROOT}/#  <PDK_ROOT>/#"
   echo "sha256 (merged, not committed)  $(sha256sum "${WORK}/asap7sc7p5t_RVT_SS.lib" | cut -d' ' -f1)  asap7sc7p5t_RVT_SS.lib"
