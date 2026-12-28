@@ -7,6 +7,8 @@
 #   layout/flow/sta-postroute.sh                    # 2.0 ns (the fallback), SPEF-annotated
 #   PERIOD_NS=1.0 layout/flow/sta-postroute.sh      # the 1.0 ns target
 #   STA_SPEF=none layout/flow/sta-postroute.sh      # no SPEF: LEF/DEF parasitics only
+#   STA_SPEF=layout/records/<extraction-record> layout/flow/sta-postroute.sh
+#       # reuse the verified first OpenRCX pass for another timing period
 #
 # The SPEF comes from OpenROAD's own extractor (OpenRCX), run by
 # sta-postroute-rcx.tcl on the committed routed DEF and the LEF views alone
@@ -20,7 +22,7 @@
 # confirmed, the scratch directory is kept and run.json says so.
 #
 # Environment (besides runner-setup.sh's): PERIOD_NS (clock period, default
-# 2.0), STA_SPEF (extracted | none, default extracted), DEF_RECORD (default
+# 2.0), STA_SPEF (extracted | none | extraction record, default extracted), DEF_RECORD (default
 # layout/records/2026-12-08-asap7-n8), FLOW_TIMEOUT_S (per stage, default 3600).
 # The routed record selects the synthesis record. If supplied, SYNTH_RECORD
 # must name the same directory. Set RECORD_DATE to label a separate run.
@@ -44,10 +46,14 @@ SYNTH="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["sy
 [[ $# -le 1 && ( $# -eq 0 || "${1:-}" -ef "${REC_IN}" ) ]] \
   || die "expected the synthesis record named by ${DEF_RECORD}/run.json: ${REC_IN}"
 [[ "${DATE}" != */* ]] || die "RECORD_DATE must be a single label"
+SPEF_RECORD=""
 case "${STA_SPEF}" in
   extracted) LABEL="sta-postroute" ;;
   none) LABEL="sta-postroute-nospef" ;;
-  *) die "STA_SPEF must be extracted or none: ${STA_SPEF}" ;;
+  *) [[ -d "${STA_SPEF}/spef-derivation" ]] || die "STA_SPEF must be extracted, none or an extraction record: ${STA_SPEF}"
+     SPEF_RECORD="$(realpath --relative-to="${REPO}" -- "${STA_SPEF}")"
+     STA_SPEF=replay
+     LABEL="sta-postroute" ;;
 esac
 
 # Reject an invalid stage limit while the record label is still free. Use the
@@ -103,4 +109,4 @@ gunzip -c "${DEF_RECORD}/npu_top.def.gz" >"${WORK}/sta-inputs/npu_top.def"
 
 # Transfer scratch ownership and the runner PID to the stage supervisor.
 exec python3 -I "${HERE}/sta-postroute.py" "${WORK}" "${OUT}" "${DEF_RECORD}" "${REC_IN}" \
-  "${PERIOD_NS}" "${STA_SPEF}" "${KLT[@]}"
+  "${PERIOD_NS}" "${STA_SPEF}" "${SPEF_RECORD}" "${KLT[@]}"

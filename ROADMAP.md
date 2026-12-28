@@ -10,7 +10,8 @@ recorded as a result in its own right, including runs that do not finish.
 Nothing here is fabricated; every figure is a tool result against a predictive
 model, and timing is "predicted".
 
-Status as of 2026-12-26, `main` @ `31c2756`.
+Baseline as of 2026-12-26, `main` @ `31c2756`. Item 5 timing updated
+2026-12-28 against the December 8 route on `e6f8829`.
 
 The graded state of record is
 [`manifests/asap7-npu.signoff.json`](manifests/asap7-npu.signoff.json), which CI
@@ -35,7 +36,7 @@ v0.10.12): 3 met, 1 not applicable, 7 unmet of 11.
 | 2 Layout | met | `manifests/attestations/item-2.json`, bound to `layout/records/2026-12-08-asap7-n8/npu_top.gds.gz` (#23, PR #106); to be refreshed by #105 |
 | 3 DRC clean | unmet | #24, waits on #105 |
 | 4 LVS clean | unmet | #25, waits on #105 |
-| 5 Full corner verification | unmet (partial: `partial_coverage`, functional half cited and verified, `sta` missing) | `verification/records/20261226T130901Z-0730a2a6/fv.json` (11 of 11 bit-exact tests); the timing half is open in #81: the SPEF-annotated `klt sta` does not finish (klayout-tools #11351) and the no-SPEF fallback fails at 2.0 ns (`layout/records/2026-12-26-sta-postroute-*`) |
+| 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The routed n8 design fails predicted timing at both the [1.0 ns target](layout/records/2026-12-28-target-sta-postroute-asap7-n8/) and [2.0 ns fallback](layout/records/2026-12-28-fallback-sta-postroute-asap7-n8/). #81 remains open. |
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
 | 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the merged suite on the routed netlist |
 | 8 Characterization report | unmet | #83, needs items 3, 4, 5 and 7 |
@@ -113,17 +114,14 @@ between item 2 and items 3 and 4.
 - **Item 11, power delivery** (#26) after item 4: `klt erc` supply evidence on
   the routed block, cited with the P&R `power` block and item 4's
   `power_connectivity`.
-- **Item 5, corner verification** (#81) and **item 7, post-layout
-  verification** (#82): item 5's functional half is cited (the stamped
-  bit-exact suite as a `klt functional-verification` report, 11 of 11). Its
-  timing half is open: the SPEF for the routed 8 x 8 DEF is derived and
-  committed (OpenRCX, reproducible), but `klt sta` with it does not finish
-  (klayout-tools #11351), and without it the design fails at the 2.0 ns
-  fallback (SS setup -0.63 ns; hold on the input-to-bank-macro boundary at
-  every corner under a propagated clock with 0 ns input delay). Annotated
-  closure at 1.0 ns and 2.0 ns is unknown. Evaluate extracted setup and
-  hold before choosing timing fixes. For item 7, run the suite with SS SDF
-  annotation on the post-route netlist (#82).
+- **Item 5, corner verification** (#81). The slow-corner predicted setup
+  slack at 2.0 ns is −1.233 ns on a controller-to-requantizer path. The
+  worst hold path runs from a data input to a bank write-data pin, with
+  placeholder macro arcs, a propagated clock and 0 ns I/O delays. Timing
+  closure needs to address both paths. The FF library remains provisional.
+  [Fallback evidence](layout/records/2026-12-28-fallback-sta-postroute-asap7-n8/)
+- **Item 7, post-layout verification** (#82). Run the suite with SS SDF
+  annotation on the post-route netlist.
 - **Item 8, characterization report** (#83). Write a verdict for each spec row
   from its cited evidence. Report predicted Fmax, area and power for each
   corner. List the report and its evidence in the item 8 inventory, then run
@@ -144,9 +142,12 @@ between item 2 and items 3 and 4.
   their DRC and LVS records, and item 11 needs item 4's power-connectivity
   result. The ratified size for this work is 8 x 8, including in #24 and
   #26, whose issue bodies still cite the 32 x 32 draft.
-- **#81 waits on annotated STA.** The first SPEF-annotated corner timed
-  out. Retry the annotated run after the name-correlation fix in
-  klayout-tools #11351.
+- **#81 needs passing timing and a complete SPEF annotation verdict.**
+  The fix for klayout-tools #11351 let all three corners complete. All
+  80,118 SPEF net names match. The strict annotation check also counts
+  the two supply nets and two loadless input nets absent from the signal
+  extraction. A one-flop reproducer tracks this independently of the
+  timing violations. [klayout-tools #11618](https://github.com/2AMLogic/klayout-tools/issues/11618)
 
 ## Not planned
 

@@ -207,11 +207,15 @@ class RunnerTest(unittest.TestCase):
         tech = pdk / "asap7/klayout/tech"
         tech.mkdir(parents=True)
         (tech / "asap7.map").touch()
-        (pdk / "asap7/klt-pdk.json").write_text('{"views": {}}')
-        for rel in ("views/test.lef", "lib/test.lib"):
+        self.pdk_descriptor = pdk / "asap7/klt-pdk.json"
+        self.pdk_descriptor.write_text(json.dumps({"views": {"asap7sc7p5t_28": {
+            "tech_lef": {"nom": "asap7sc7p5t_28/views/asap7_tech_1x.lef"},
+            "cell_lef": "asap7sc7p5t_28/views/asap7sc7p5t_28_R.lef",
+        }}}))
+        for rel in ("views/asap7_tech_1x.lef", "views/asap7sc7p5t_28_R.lef", "lib/test.lib"):
             path = pdk / "asap7/asap7sc7p5t_28" / rel
-            path.parent.mkdir(parents=True)
-            path.touch()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(path.name)
 
         bins = self.root / "tools"
         bins.mkdir()
@@ -236,6 +240,107 @@ class RunnerTest(unittest.TestCase):
 
     def record(self, label, kind="sta-postroute", size=8):
         return self.root / f"layout/records/{label}-{kind}-asap7-n{size}"
+
+    def test_reuse_extracted_spef(self):
+        self.finish(self.start("source"))
+        source = self.record("source")
+        self.finish(self.start("target", STA_SPEF=str(source), PERIOD_NS="1.0"))
+        out = self.record("target")
+        run = json.loads((out / "run.json").read_text())
+        self.assertEqual(run["spef_record"], str(source.relative_to(self.root)))
+        self.assertEqual(run["clock_period_ns"], 1.0)
+        self.assertFalse((out / "npu_top.spef.gz").exists())
+        self.assertIn(os.path.relpath(source / "tool-versions.txt", out), (out / "inputs.sha256").read_text())
+        subprocess.run(["sha256sum", "--check", "inputs.sha256"], cwd=out, check=True,
+                       stdout=subprocess.DEVNULL)
+        self.assertEqual(self.calls.read_text().splitlines(), ["rcx", "rcx", "sta", "sta"])
+
+        # An intact archive paired with a different DEF, then a changed archive
+        # paired with the correct DEF. Neither may reach the timing engine.
+        pins = source / "inputs.sha256"
+        original = pins.read_text()
+        pins.write_text(original.replace(self.route["artifact_sha256"]["npu_top.def.gz"], "0" * 64))
+        self.finish(self.start("wrong-def", STA_SPEF=str(source)), 1)
+        pins.write_text(original)
+        (source / "npu_top.spef.gz").write_bytes(gzip.compress(b"different net 1\n"))
+        self.finish(self.start("wrong-spef", STA_SPEF=str(source)), 1)
+        # A valid gzip header followed by an invalid deflate block.
+        archive = gzip.compress(b"net 1\n")
+        (source / "npu_top.spef.gz").write_bytes(archive[:10] + b"\x07" + archive[11:])
+        self.finish(self.start("damaged", STA_SPEF=str(source)), 1)
+        failure = json.loads((self.record("damaged") / "run.json").read_text())
+        self.assertEqual((failure["outcome"], failure["failed_stage"]), ("did_not_finish", "spef-restore"))
+        self.assertEqual(self.calls.read_text().splitlines().count("sta"), 2)
+
+    def test_replay_requires_extracted_lefs(self):
+        self.finish(self.start("source"))
+        source = self.record("source")
+        views = Path(self.env["PDK_ROOT"]) / "asap7/asap7sc7p5t_28/views"
+        macro = self.flow.parent / "macros/npu_sram_bank.lef"
+        generator = self.flow / "gen-macro-lef.py"
+        for lef in (views / "asap7_tech_1x.lef", views / "asap7sc7p5t_28_R.lef", macro):
+            original = lef.read_bytes()
+            with self.subTest(lef=lef.name):
+                if lef == macro:
+                    generator.write_text(generator.read_text().replace("STUB = 0.576", "STUB = 0.720"))
+                    lef.write_bytes(subprocess.check_output(["python3", "-I", generator]))
+                else:
+                    lef.write_bytes(original + b"\nchanged view\n")
+                self.assertNotEqual(lef.read_bytes(), original)
+                self.finish(self.start(lef.stem, STA_SPEF=str(source)), 1)
+                failure = json.loads((self.record(lef.stem) / "run.json").read_text())
+                self.assertEqual((failure["outcome"], failure["failed_stage"]), ("did_not_finish", "spef-restore"))
+                self.assertIn(lef.name, failure["failure_reason"])
+            lef.write_bytes(original)
+        self.assertEqual(self.calls.read_text().splitlines(), ["rcx", "rcx", "sta"])
+
+    def test_replay_checks_the_cell_lef_selected_by_sta(self):
+        self.finish(self.start("source"))
+        source = self.record("source")
+        descriptor = json.loads(self.pdk_descriptor.read_text())
+        views = descriptor["views"]["asap7sc7p5t_28"]
+        cell = self.pdk_descriptor.parent / views["cell_lef"]
+        alternate = cell.with_name("alternate.lef")
+        shutil.copyfile(cell, alternate)
+        views["cell_lef"] = str(alternate.relative_to(self.pdk_descriptor.parent))
+        self.pdk_descriptor.write_text(json.dumps(descriptor))
+        self.finish(self.start("same-bytes", STA_SPEF=str(source)))
+        alternate.write_text("different cell geometry")
+        self.finish(self.start("changed-geometry", STA_SPEF=str(source)), 1)
+        failure = json.loads((self.record("changed-geometry") / "run.json").read_text())
+        self.assertEqual(failure["failed_stage"], "spef-restore")
+        self.assertIn(alternate.name, failure["failure_reason"])
+        self.assertEqual(self.calls.read_text().splitlines(), ["rcx", "rcx", "sta", "sta"])
+
+    def test_archive_paths_named_after_modes(self):
+        self.finish(self.start("source"))
+        source = self.record("source")
+        for name in ("none", "extracted"):
+            with self.subTest(name=name):
+                # Relocate the extraction record, keeping its relative input pins valid.
+                archive = self.root / name
+                shutil.copytree(source, archive)
+                with (archive / "inputs.sha256").open("w") as relocated:
+                    for line in (source / "inputs.sha256").read_text().splitlines():
+                        digest, path = line.split("  ", 1)
+                        print(f"{digest}  {os.path.relpath(source / path, archive)}", file=relocated)
+                subprocess.run(["sha256sum", "--quiet", "-c", "inputs.sha256"], cwd=archive, check=True)
+
+                self.calls.write_text("")
+                explicit = str(archive) if name == "none" else "./extracted"
+                self.finish(self.start("replay-" + name, STA_SPEF=explicit))
+                self.assertEqual(self.calls.read_text().splitlines(), ["sta"])
+                out = self.record("replay-" + name)
+                self.assertIn("spef", json.loads((out / "sta-request.json").read_text()))
+                self.assertEqual(json.loads((out / "run.json").read_text())["spef_record"], name)
+
+                self.calls.write_text("")
+                self.finish(self.start("bare-" + name, STA_SPEF=name))
+                expected = ["sta"] if name == "none" else ["rcx", "rcx", "sta"]
+                self.assertEqual(self.calls.read_text().splitlines(), expected)
+                kind = "sta-postroute-nospef" if name == "none" else "sta-postroute"
+                request = json.loads((self.record("bare-" + name, kind) / "sta-request.json").read_text())
+                self.assertEqual("spef" in request, name == "extracted")
 
     def test_extracted(self):
         self.finish(self.start("success", SYNTH))
