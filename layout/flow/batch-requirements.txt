@@ -13,10 +13,11 @@
 # pin before, is where layout/records/2026-12-25-from-def-asap7-n8 spent 217
 # of its 219 stack samples in repair_power_stack, and the full-flow records
 # layout/records/2026-12-23-asap7-n8 and 2026-12-24-asap7-n8 ran out of the
-# flow timeout in the same klt step (unsampled). The merge passes after
-# power_stack_repair (m4_grid_repair, via_pad_trim and the GDS write) were
-# never reached on this block at any pin, so nothing shows this flow finishes
-# until a batch run with this pin does.
+# flow timeout in the same klt step (unsampled). At this commit,
+# layout/records/2026-12-28-asap7-n8 got through power_stack_repair in 16 s
+# and stopped in klt's m4_grid_repair pass (klayout-tools#11644), before
+# via_pad_trim and the GDS write. So the flow does not finish at this pin
+# either; move the pin again once that issue's fix is on `main`.
 # Submit with `repo-script-submit.py --requirements layout/flow/batch-requirements.txt`;
 # the job installs this into its venv and batch-route.sh refuses to run
 # against any other klt.

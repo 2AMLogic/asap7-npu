@@ -1,0 +1,26 @@
+[harness 2026-12-28T01:12:47Z] watchdog armed: unconditional poweroff in 90m
+[harness 2026-12-28T01:12:47Z] instance=i-0ffc1430f0575daa7 type=m6i.4xlarge az=us-east-1b ami=ami-0acb2e711dd62cf72 lifecycle=on-demand
+[harness 2026-12-28T01:12:47Z] job=rs-20261228T011139Z-37ef3e7f-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2026-12-28T01:12:47Z] watchdog armed: unconditional poweroff in 126m
+[harness 2026-12-28T01:12:47Z] profile=heavy
+[harness 2026-12-28T01:12:48Z] aws CLI already on the image
+[harness 2026-12-28T01:12:48Z] cpu: vcpus=16 physical_cores=8
+[harness 2026-12-28T01:12:56Z] concurrency: 8 (cores_per_job=1, physical_cores=8, vcpus=16)
+[harness 2026-12-28T01:12:56Z] status=running (fetching inputs)
+[harness 2026-12-28T01:12:58Z] inputs: 3 listed object(s) present (aws s3 cp exit 0)
+[harness 2026-12-28T01:12:58Z] status=running (executing)
+[harness 2026-12-28T01:12:58Z] running (timeout 7200s): RS_SRC_SHA256=5ae76977f38a56e32f48b604b9dd2b8e49e710d0cf4b6ba4ab5effb762e835b3 bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2026-12-28T01:13:33Z] running layout/flow/batch-route.sh (2 args)
+batch-route: openroad -> /usr/local/bin/openroad
+batch-route: yosys -> /usr/local/bin/yosys
+batch-route: python3 -> /var/tmp/eda-job-rs-20261228T011139Z-37ef3e7f-s00/venv/bin/python3
+batch-route: git -> /usr/bin/git
+batch-route: /usr/bin/time -> /usr/bin/time
+batch-route: klt pin 344c97a398c820ed6f98eae5a5d647b417f88642 (/var/tmp/eda-job-rs-20261228T011139Z-37ef3e7f-s00/venv/bin/klt); klt 0.10.14.dev852+g344c97a398c8
+PDK root ready: /opt/pdk (pass --pdk asap7 --pdk-root /opt/pdk)
+physical views mapped in /opt/pdk/asap7/klt-pdk.json
+corner groups added to /opt/pdk/asap7/klt-pdk.json: RVT_FF: 5 libs, RVT_SS: 5 libs
+core 154.71 um square, die 159.03 um, 4 macros in 1 row(s)
+{"outcome": "did_not_finish", "wall_seconds": 6600.0, "peak_rss_kib": 10531112}
+run.sh: record layout/records/2026-12-28-asap7-n8 (klt exit 124)
+[repo-script-run 2026-12-28T03:04:39Z] script exited 124

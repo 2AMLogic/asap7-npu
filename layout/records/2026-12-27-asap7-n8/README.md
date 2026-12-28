@@ -66,7 +66,7 @@ now the merge commit of that PR and not `761504d9`.
 
 ## Next
 
-`layout/records/2026-12-27-r2-asap7-n8/` is the same flow at
+`layout/records/2026-12-28-asap7-n8/` is the same flow at
 `344c97a398c820ed6f98eae5a5d647b417f88642`, which contains both changes.
 
 ## Files
