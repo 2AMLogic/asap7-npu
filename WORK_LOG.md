@@ -8,6 +8,14 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-28
+
+- **PR #152**: test: move the klt pin to v0.10.14 and record the post-route SDF attempt
+- **PR #151**: refactor(flow): decode GNU time -v output in one place for every record writer
+- **PR #150**: Pin the mapped n8 batch route past the power-stack fix; record that it now stops in m4_grid_repair
+- **PR #148**: test: record extracted timing at the target and fallback periods
+- **Issue #149** (closed): Share GNU time output parsing in the STA and SDF record writers
+
 ### 2026-12-26
 
 - **PR #144**: feat(verification): post-route SS SDF flow and the item-7 SDF-annotated attempt record (item 7 still unmet)
@@ -145,12 +153,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 ### 2026-10-31
 
 - **PR #37**: Bump Repo Skills 0.24.7 -> 0.25.1
-
-### 2026-10-27
-
-- **PR #33**: docs: install EE and market ratification keys for the ASAP7 NPU
-- **PR #27**: feat(signoff): pin klt v0.8.0 and attest T1 item 10 (repo hygiene)
-- **Issue #21** (closed): T1 item 10 (repo hygiene): bump the signoff klt pin to one with --attest, add reproduce steps, attest item 10
-- **PR #28**: feat(rtl): stamp origin RTL and attest T1 item 1 at ARRAY_N = 8 (ASAP7 synthesis)
-- **Issue #22** (closed): T1 item 1 (design sources): stamp sky130-npu RTL at the ASAP7 array size and synthesize to asap7sc7p5t_28
 
