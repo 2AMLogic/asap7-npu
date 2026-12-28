@@ -76,6 +76,9 @@ wait "${SAMPLER}" 2>/dev/null || true
 END="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 LOAD_AFTER="$(cut -d' ' -f1-3 /proc/loadavg)"
 
+# klt's version, probed once for run.json and tool-versions.txt, before
+# anything is written: a probe that outlives the job leaves no half record.
+klt_version
 mkdir -p "${OUT}"
 cp "${WORK}/request.json" "${OUT}/"
 for f in time-v.txt peak-rss.txt; do
@@ -86,10 +89,10 @@ cp "${WORK}/klt.stderr" "${OUT}/klt.stderr.txt"
 while IFS= read -r f; do cp "${f}" "${OUT}/"; done < <(find "${WORK}" -name '*_post_route_progress.json')
 if [[ -f /etc/eda-batch-image.json ]]; then cp /etc/eda-batch-image.json "${OUT}/batch-image.json"; fi
 python3 -I "${HERE}/write-merge-record.py" "${WORK}" "${OUT}" "${RC}" "${START}" "${END}" \
-  "${LOAD_BEFORE}" "${LOAD_AFTER}" "${DEF_REC}" "${GOT_SHA}" "${KLT[*]}" "${TIMEOUT_S}"
+  "${LOAD_BEFORE}" "${LOAD_AFTER}" "${DEF_REC}" "${GOT_SHA}" "${KLT_VERSION}" "${TIMEOUT_S}"
 ( cd "${OUT}" && sha256sum request.json ../../macros/npu_sram_bank.lef "../$(basename "${DEF_REC}")/npu_top.def.gz" >inputs.sha256 )
 {
-  echo "klt: $("${KLT[@]}" --version)"
+  echo "klt: ${KLT_VERSION}"
   for f in "${PDK_ROOT}"/asap7/asap7sc7p5t_28/views/*; do
     if [[ -f "${f}" ]]; then echo "pdk-view: $(sha256sum "${f}" | cut -d' ' -f1)  $(basename "${f}")"; fi
   done

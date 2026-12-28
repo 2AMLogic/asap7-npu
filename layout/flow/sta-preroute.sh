@@ -101,6 +101,9 @@ END="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 LOAD_AFTER="$(cut -d' ' -f1-3 /proc/loadavg)"
 
 # 6. record
+# klt's version, probed once for tool-versions.txt and run.json, before
+# anything is written: a probe that outlives the job leaves no half record.
+klt_version
 mkdir -p "${OUT}"
 cp "${WORK}/sta-request.json" "${OUT}/"
 if [[ -f "${WORK}/time-v.txt" ]]; then cp "${WORK}/time-v.txt" "${OUT}/"; fi
@@ -115,7 +118,7 @@ if [[ -s "${WORK}/sta.json" ]]; then cp "${WORK}/sta.json" "${OUT}/"; fi
     ../../../../layout/flow/sta-constraints.sdc \
     "../../../../${REC_IN}/npu_top_synth.v" >inputs.sha256 )
 {
-  echo "klt: $("${KLT[@]}" --version)"
+  echo "klt: ${KLT_VERSION}"
   echo "openroad: $(openroad -version 2>&1 | head -1)"
   echo "yosys: $(yosys -V 2>&1 | head -1)"
   for f in "${PDK_ROOT}"/asap7/asap7sc7p5t_28/lib/*.lib; do
@@ -124,15 +127,15 @@ if [[ -s "${WORK}/sta.json" ]]; then cp "${WORK}/sta.json" "${OUT}/"; fi
   for f in "${PDK_ROOT}"/asap7/asap7sc7p5t_28/views/*; do echo "pdk-view: $(sha256sum "${f}" | cut -d' ' -f1)  $(basename "${f}")"; done
 } >"${OUT}/tool-versions.txt"
 python3 -I - "${OUT}" "${RC}" "${START}" "${END}" "${LOAD_BEFORE}" "${LOAD_AFTER}" \
-  "${REC_IN}" "${KLT[*]}" "${OPENROAD_THREADS}" "${HERE}" <<'PY'
-import json, os, subprocess, sys
+  "${REC_IN}" "${KLT_VERSION}" "${OPENROAD_THREADS}" "${HERE}" <<'PY'
+import json, os, sys
 
 # `python3 -I` keeps the flow directory off sys.path, and a heredoc has no
 # __file__ to take it from: the script passes it.
 sys.path.insert(0, sys.argv[10])
 from record_common import parse_gnu_time
 
-out, rc, start, end, load_before, load_after, rec_in, klt, threads = sys.argv[1:10]
+out, rc, start, end, load_before, load_after, rec_in, klt_version, threads = sys.argv[1:10]
 try:
     rep = json.load(open(os.path.join(out, "sta.json")))
 except Exception:
@@ -143,16 +146,15 @@ try:
 except Exception:
     tv = ""
 secs, peak = parse_gnu_time(tv)
-# KLT arrives joined by spaces: a literal absolute path is one command, as
-# runner-setup.sh parsed it; anything else was word-split.
-klt_args = [klt] if os.path.isabs(klt) and os.path.isfile(klt) else klt.split()
+# The runner probed klt's version once (runner-setup.sh, klt_version) for
+# tool-versions.txt and this record; it is the probe's whole stdout, stripped.
 meta = {
     "schema": "sta-preroute-record/1",
     "record_id": os.path.basename(out),
     "synth_record": rec_in,
     "outcome": status,
     "klt_exit_code": int(rc),
-    "klt_version": subprocess.run(klt_args + ["--version"], capture_output=True, text=True).stdout.strip(),
+    "klt_version": klt_version.strip(),
     "openroad_version": rep.get("engine_version"),
     "openroad_threads": int(threads),
     "wall_seconds": secs,

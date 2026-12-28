@@ -92,6 +92,9 @@ END="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 LOAD_AFTER="$(cut -d' ' -f1-3 /proc/loadavg)"
 
 # 5. record
+# klt's version, probed once for run.json and tool-versions.txt, before
+# anything is written: a probe that outlives the job leaves no half record.
+klt_version
 mkdir -p "${OUT}"
 cp "${WORK}/request.json" "${WORK}/renames.json" "${WORK}/tie.ys" "${OUT}/"
 # /usr/bin/time writes time-v.txt only if it ran to completion itself; if it
@@ -114,12 +117,12 @@ done
 # A batch-fleet job carries its image's identity (tool pins, pin digest).
 if [[ -f /etc/eda-batch-image.json ]]; then cp /etc/eda-batch-image.json "${OUT}/batch-image.json"; fi
 python3 -I "${HERE}/write-record.py" "${WORK}/report.json" "${OUT}" "${RC}" "${START}" "${END}" \
-  "${LOAD_BEFORE}" "${LOAD_AFTER}" "${REC_IN}" "${KLT[*]}" "${OPENROAD_THREADS}"
+  "${LOAD_BEFORE}" "${LOAD_AFTER}" "${REC_IN}" "${KLT_VERSION}" "${OPENROAD_THREADS}"
 ( cd "${OUT}" && sha256sum request.json npu_top_pnr_in.v renames.json ../../macros/npu_sram_bank.lef \
     ../../macros/npu_sram_bank_{ss,tt,ff}.lib \
     "../../../${REC_IN}/npu_top_synth.v" >inputs.sha256 )
 {
-  echo "klt: $("${KLT[@]}" --version)"
+  echo "klt: ${KLT_VERSION}"
   echo "openroad: $(openroad -version 2>&1 | head -1)"
   echo "yosys: $(yosys -V 2>&1 | head -1)"
   for f in "${PDK_ROOT}"/asap7/asap7sc7p5t_28/lib/*.lib; do

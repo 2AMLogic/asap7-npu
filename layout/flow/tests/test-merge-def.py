@@ -7,8 +7,15 @@ Pinned: the exact klt arguments; the refusals (missing DEF, wrong sha256,
 existing record), each before klt is called; a finished record; a non-zero and
 a timed-out klt recorded as did_not_finish with no GDS; and the stack sampler
 reporting while a native call holds the interpreter lock. The stub klt is a
-Python script, so the sampler reaches it as it reaches the real one. No PDK,
-klt or OpenROAD is involved.
+Python script, so the sampler reaches it as it reaches the real one.
+
+The record's klt version is one `--version` probe of the same klt, counted
+apart from the stage call: tool-versions.txt and run.json agree although the
+stub answers each version call with its number, in the finished record and in
+both that did not finish. A probe that prints nothing or hangs past its bound
+leaves the version empty and the stage's own exit code the runner's.
+
+No PDK, klt or OpenROAD is involved.
 """
 import gzip
 import hashlib
@@ -27,7 +34,9 @@ SYNTH = "rtl/synth/records/2026-10-27-asap7-n8"
 DEF_REC = "layout/records/2026-12-08-asap7-n8"
 DEF = b"DESIGN npu_top ;\n"
 # The stub is installed as .../site-packages/klayout_tools/stub.py so that its
-# frames are the ones the record summarizes.
+# frames are the ones the record summarizes. A version call is counted in
+# STUB_VERSIONS and answered with its number; STUB_VERSION_MODE: empty, fail or
+# hang.
 STUB_KLT = '''#!{python}
 import json, os, sys, time
 
@@ -35,8 +44,16 @@ def long_native_pass():
     sum(range(2 * 10 ** 7))  # one C call: holds the interpreter lock throughout
 
 if sys.argv[1] == "--version":
-    print("stub-klt 0.0.0")
-    sys.exit(0)
+    count = 1
+    if os.path.exists(os.environ["STUB_VERSIONS"]):
+        count = int(open(os.environ["STUB_VERSIONS"]).read()) + 1
+    open(os.environ["STUB_VERSIONS"], "w").write(str(count))
+    mode = os.environ.get("STUB_VERSION_MODE")
+    if mode == "hang":
+        time.sleep(1000)
+    if mode != "empty":
+        print(f"stub-klt 0.0.{{count}}")
+    sys.exit(3 if mode == "fail" else 0)
 with open(os.environ["STUB_ARGV"], "w") as fh:
     json.dump(sys.argv[1:], fh)
 mode = os.environ.get("STUB_MODE", "ok")
@@ -83,12 +100,14 @@ def main():
         klt.write_text(STUB_KLT.format(python=sys.executable))
         klt.chmod(0o755)
         argv_file = root / "argv.json"
+        versions_file = root / "versions.txt"
 
         def run(*args, **variables):
             argv_file.unlink(missing_ok=True)
+            versions_file.unlink(missing_ok=True)
             env = {"PATH": os.environ["PATH"], "TMPDIR": str(root), "PDK_ROOT": str(pdk),
-                   "KLT": str(klt), "STUB_ARGV": str(argv_file), "KLT_STACK_INTERVAL_S": "0.05",
-                   **variables}
+                   "KLT": str(klt), "STUB_ARGV": str(argv_file), "STUB_VERSIONS": str(versions_file),
+                   "KLT_STACK_INTERVAL_S": "0.05", **variables}
             return subprocess.run([flow / "merge-def.sh", *args], env=env,
                                   capture_output=True, text=True, timeout=120)
 
@@ -96,11 +115,17 @@ def main():
             out = repo / f"layout/records/{date}-from-def-asap7-n8"
             return out, json.loads((out / "run.json").read_text())
 
+        def check_version(out, meta, text):
+            """One probe per run, and both of the record's outputs read it."""
+            line = next(l for l in (out / "tool-versions.txt").read_text().splitlines() if l.startswith("klt:"))
+            assert line == f"klt: {text}" and meta["klt_version"] == (text or None), (line, meta["klt_version"], text)
+            assert versions_file.read_text() == "1", f"{versions_file.read_text()} klt --version calls"
+
         # refusals, each before klt is called
         def refused(result, message):
             assert result.returncode == 2, result
             assert message in result.stderr, result.stderr
-            assert not argv_file.exists(), "klt was called"
+            assert not argv_file.exists() and not versions_file.exists(), "klt was called"
 
         refused(run("layout/records/none", sha), "no routed DEF")
         refused(run(DEF_REC, "0" * 64), f"is {sha}, not {'0' * 64}")
@@ -121,12 +146,14 @@ def main():
         assert meta["outcome"] == "finished", meta
         assert meta["def_sha256"] == {"committed_npu_top.def.gz": sha,
                                       "unpacked_npu_top.def": hashlib.sha256(DEF).hexdigest()}
-        assert meta["klt_commit"] == "c" * 40 and meta["klt_version"] == "stub-klt 0.0.0"
+        assert meta["klt_commit"] == "c" * 40
+        check_version(out, meta, "stub-klt 0.0.1")
         assert gzip.decompress((out / "npu_top.gds.gz").read_bytes()) == b"gds bytes"
         report = json.loads((out / "report.json").read_text())
         assert report["gds_path"] == "npu_top.gds.gz" and report["via_pad_trim"] == {"status": "stub"}
 
-        # negative controls: non-zero exit, and outliving the timeout
+        # negative controls: non-zero exit, and outliving the timeout; the
+        # version reaches both outputs of each record as it did the finished one
         for date, mode, rc, extra in (("2027-01-03", "fail", 3, {}),
                                       ("2027-01-04", "hang", 124, {"FLOW_TIMEOUT_S": "4"})):
             result = run(DEF_REC, sha, RECORD_DATE=date, STUB_MODE=mode, **extra)
@@ -135,12 +162,27 @@ def main():
             assert meta["outcome"] == "did_not_finish" and meta["klt_exit_code"] == rc, meta
             assert meta["artifact_sha256"] == {} and not (out / "npu_top.gds.gz").exists()
             assert not json.loads((out / "report.json").read_text()).get("gds_path")
+            check_version(out, meta, "stub-klt 0.0.1")
 
         # the samples of the killed run name the function inside the native call
         assert meta["samples"]["count"] > 3, meta["samples"]
         chains = [r["klayout_tools_frames"] for r in meta["samples"]["runs"]]
         assert any(c and c[-1].endswith(" long_native_pass") for c in chains), chains
         assert str(root) not in (out / "stack-samples.txt").read_text().replace(str(klt), "")
+
+        # a probe that prints nothing, and one that outlives its bound: the
+        # version is empty in both outputs, and the stage's exit code is still
+        # the runner's
+        for date, mode, variables, note in (("2027-01-05", "empty", {}, None),
+                                            ("2027-01-06", "hang", {"FLOW_TIMEOUT_S": "3"},
+                                             "merge-def.sh: klt --version exited 124")):
+            result = run(DEF_REC, sha, RECORD_DATE=date, STUB_VERSION_MODE=mode, **variables)
+            assert result.returncode == 0, result.stderr
+            if note:
+                assert note in result.stderr, result.stderr
+            out, meta = record(date)
+            assert meta["outcome"] == "finished" and meta["klt_exit_code"] == 0, meta
+            check_version(out, meta, "")
 
     print("test-merge-def: all checks passed")
 

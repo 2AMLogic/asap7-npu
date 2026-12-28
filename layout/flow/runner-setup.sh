@@ -18,10 +18,10 @@
 # (`KLT="klt --trace"`), unless it is a literal absolute path to an existing
 # file, which is one command and is not split.
 #
-# Two pieces need what only the runner knows, so they are functions the
+# Three pieces need what only the runner knows, so they are functions the
 # runner calls in its own order: refuse_existing_record once it has named
-# its record directory (OUT) and before it touches anything else, and
-# warm_pdk_root, its step 1.
+# its record directory (OUT) and before it touches anything else,
+# warm_pdk_root, its step 1, and klt_version, in its record step.
 
 SELF="$(basename "${BASH_SOURCE[1]}")"
 die() { echo "${SELF}: $*" >&2; exit "${2:-2}"; }
@@ -56,4 +56,20 @@ refuse_existing_record() {
 warm_pdk_root() {
   { grep -q '"views"' "${PDK_ROOT}/asap7/klt-pdk.json" 2>/dev/null \
       && [ -f "${PDK_ROOT}/asap7/klayout/tech/asap7.map" ]; } || "${HERE}/make-pdk-root.sh" "${PDK_ROOT}"
+}
+
+# The version of the klt that ran, for both of a record's outputs
+# (tool-versions.txt and run.json), from one probe of the command array
+# above so the two cannot disagree. Bounded like the stage it follows
+# (FLOW_TIMEOUT_S, and never more than a minute) and best effort: KLT_VERSION
+# is the probe's stdout, empty if it could not run, timed out or printed
+# nothing, and its exit status is reported, never made the runner's. Call it
+# at the top of the record step: once the memory sampler is stopped, so the
+# probe is not sampled, and before anything is written to OUT, so a probe
+# that outlives the job leaves no half record.
+klt_version() {
+  local limit="${FLOW_TIMEOUT_S:-60}"
+  if (( limit > 60 )); then limit=60; fi
+  KLT_VERSION="$(timeout --kill-after=5 "${limit}" "${KLT[@]}" --version)" \
+    || echo "${SELF}: klt --version exited $?" >&2
 }

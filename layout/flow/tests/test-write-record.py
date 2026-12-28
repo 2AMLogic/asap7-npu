@@ -37,7 +37,10 @@ Also pinned, because a record must not claim more than it holds:
    attestation's regeneration claim compares.
 
 The step-5 `cp` block is extracted from run.sh itself and executed, so this test
-cannot pass against a run.sh that reintroduces the unguarded copy.
+cannot pass against a run.sh that reintroduces the unguarded copy. The block
+also holds run.sh's one klt version probe (runner-setup.sh's klt_version,
+tests/test-runner-setup.py); here it is a stand-in that sets KLT_VERSION, and
+the writer is given the same text run.sh hands it.
 
 No tool, PDK or batch-fleet job is involved: the klt report and the
 `/usr/bin/time -v` output are text fixtures. ASAP7 is a predictive PDK and this
@@ -56,6 +59,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FLOW = os.path.dirname(HERE)
 RUN_SH = os.path.join(FLOW, "run.sh")
 WRITE_RECORD = os.path.join(FLOW, "write-record.py")
+KLT_VERSION = "stub-klt 0.0.0"
 
 TIME_V = (
     "\tCommand being timed: \"klt place-and-route\"\n"
@@ -89,7 +93,7 @@ def step5_copy_block():
 
 
 def run_step5(work, out, block):
-    return subprocess.run(["bash", "-c", "set -euo pipefail\n" + block],
+    return subprocess.run(["bash", "-c", f"set -euo pipefail\nklt_version() {{ KLT_VERSION='{KLT_VERSION}'; }}\n" + block],
                           env={**os.environ, "WORK": work, "OUT": out},
                           capture_output=True, text=True, timeout=120)
 
@@ -99,7 +103,7 @@ def write_record(report, out, rc):
         [sys.executable, "-I", WRITE_RECORD, report, out, rc,
          "2026-11-14T00:00:00Z", "2026-11-14T00:30:00Z",
          "1.00 2.00 3.00", "4.00 5.00 6.00",
-         "rtl/synth/records/2026-10-27-asap7-n8", "true", "2"],
+         "rtl/synth/records/2026-10-27-asap7-n8", KLT_VERSION, "2"],
         capture_output=True, text=True, timeout=120)
 
 
@@ -264,6 +268,8 @@ for portable in (False, True):
               f"rc={p.returncode} {p.stderr.strip()}")
         rec = json.load(open(os.path.join(out, "run.json")))
         check("outcome is finished", rec["outcome"] == "finished", rec["outcome"])
+        check("klt_version is the version the runner captured", rec["klt_version"] == KLT_VERSION,
+              repr(rec["klt_version"]))
         check("wall_seconds parsed from time-v.txt", rec["wall_seconds"] == 83.45,
               repr(rec["wall_seconds"]))
         check("peak_rss_kib parsed from time-v.txt", rec["peak_rss_kib"] == 123456,
@@ -353,7 +359,7 @@ with tempfile.TemporaryDirectory() as d:
     p = subprocess.run(
         [sys.executable, "-I", WRITE_RECORD, os.path.join(work, "report.json"), out, "0",
          "2026-11-14T00:00:00Z", "2026-11-14T00:30:00Z", "1.00 2.00 3.00", "4.00 5.00 6.00",
-         "rtl/synth/records/2026-10-27-asap7-n8", "true", "16"],
+         "rtl/synth/records/2026-10-27-asap7-n8", KLT_VERSION, "16"],
         env=env, capture_output=True, text=True, timeout=120)
     check("write-record.py exits 0 on a batch job", p.returncode == 0, f"rc={p.returncode} {p.stderr.strip()}")
     rec = json.load(open(os.path.join(out, "run.json")))
@@ -361,6 +367,33 @@ with tempfile.TemporaryDirectory() as d:
           rec["host"]["note"])
     check("a batch job records its source commit and tarball hash",
           rec["source"] == {"commit": "0123abcd", "tarball_sha256": "f" * 64}, rec.get("source"))
+
+# --- the klt version is the runner's captured probe output, not a second probe ---
+
+def record_version(version):
+    """run.json's klt_version for a KLT_VERSION argument, in a scratch record,
+    written with nothing on PATH: no klt could be run to learn a version."""
+    with tempfile.TemporaryDirectory() as d:
+        work = make_work(d, with_time_v=True)
+        out = os.path.join(d, "records", "2026-11-16-asap7-n8")
+        os.makedirs(out)
+        with open(os.path.join(work, "report.json"), "w", encoding="utf-8") as fh:
+            json.dump(ok_report(work, portable=False), fh)
+        make_artifacts(work)
+        p = subprocess.run(
+            [sys.executable, "-I", WRITE_RECORD, os.path.join(work, "report.json"), out, "0",
+             "2026-11-14T00:00:00Z", "2026-11-14T00:30:00Z", "1.00 2.00 3.00", "4.00 5.00 6.00",
+             "rtl/synth/records/2026-10-27-asap7-n8", version, "2"],
+            env={"PATH": ""}, capture_output=True, text=True, timeout=120)
+        check(f"write-record.py exits 0 for KLT_VERSION {version!r}", p.returncode == 0,
+              f"rc={p.returncode} {p.stderr.strip()}")
+        return json.load(open(os.path.join(out, "run.json")))["klt_version"]
+
+check("the runner's captured version reaches run.json with no klt to run", record_version(KLT_VERSION) == KLT_VERSION)
+check("the first line of a multiline probe output is recorded",
+      record_version("klt 1.0\nklt 1.0, build 7") == "klt 1.0")
+check("an empty probe output is recorded as null", record_version("") is None)
+check("a whitespace-only probe output is recorded as null", record_version("  \n ") is None)
 
 print()
 if failures:
