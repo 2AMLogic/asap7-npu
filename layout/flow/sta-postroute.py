@@ -1,4 +1,5 @@
 """Run the timed stages of sta-postroute.sh in its reserved work and record directories."""
+import gzip
 import hashlib
 import json
 import math
@@ -46,11 +47,14 @@ def version(stages, name, command, work):
     return result
 
 
-def record_inputs(stages, work, out, def_rec, synth, pdk, klt, extracted):
+def record_inputs(stages, work, out, def_rec, synth, pdk, klt, mode):
     macros = FLOW.parent / "macros"
     files = [out / "sta-request.json", FLOW / "sta-postroute-request.json", FLOW / "sta-postroute-rcx.tcl",
              macros / "npu_sram_bank.lef", *(macros / f"npu_sram_bank_{c}.lib" for c in ("ss", "tt", "ff")),
              def_rec / "npu_top.def.gz", synth / "npu_top_synth.v"]
+    if mode not in ("extracted", "none"):
+        source = Path(mode)
+        files.extend(source / name for name in ("inputs.sha256", "spef-derivation/determinism.txt", "npu_top.spef.gz"))
     with (out / "inputs.sha256").open("w") as log:
         for path in files:
             print(f"{sha256(path)}  {os.path.relpath(path, out)}", file=log)
@@ -64,7 +68,7 @@ def record_inputs(stages, work, out, def_rec, synth, pdk, klt, extracted):
         print("openroad-launcher:", launcher or "unavailable", file=log)
         if launcher:
             print("openroad-launcher-sha256:", sha256(launcher), file=log)
-        if extracted:
+        if mode == "extracted":
             print("rcx-rules-image:", RULES_IMAGE, file=log)
             print("rcx-rules-expected-sha256:", RULES_SHA, file=log)
         for label, pattern in (("pdk-liberty", "lib/*.lib"), ("pdk-lef", "views/*.lef")):
@@ -198,6 +202,22 @@ def normalized_sha(path):
     return digest.hexdigest()
 
 
+def restore_spef(source, target, def_rec):
+    """Bind the archived first pass to this route and both normalized extraction passes."""
+    pins = (source / "inputs.sha256").read_text().splitlines()
+    def_hashes = [line.split()[0] for line in pins if line.endswith("/npu_top.def.gz")]
+    if def_hashes != [sha256(def_rec / "npu_top.def.gz")]:
+        raise ValueError(f"{source} was not extracted from the requested routed DEF")
+    with gzip.open(source / "npu_top.spef.gz", "rb") as stream, target.open("wb") as dest:
+        shutil.copyfileobj(stream, dest)
+    evidence = (source / "spef-derivation/determinism.txt").read_text().splitlines()
+    normalized = normalized_sha(target)
+    expected = [f"pass 1: {sha256(target)}  npu_top.spef",
+                *(f"pass {i} without *DATE: {normalized}" for i in (1, 2))]
+    if not all(pin in evidence for pin in expected):
+        raise ValueError(f"{source} SPEF does not match the recorded OpenRCX passes")
+
+
 def extract_spef(stages, work, out, pdk):
     inputs = work / "sta-inputs"
     logs = out / "spef-derivation"
@@ -257,9 +277,12 @@ def run(stages, work, out, def_rec, synth):
     meta = {
         "schema": "sta-postroute-record/1", "record_id": out.name,
         "def_record": str(def_rec), "synth_record": str(synth), "clock_period_ns": period,
-        "spef": mode, "corners_requested": request["pdk"]["corners"], "flow_timeout_s": timeout,
+        "spef": "none" if mode == "none" else "extracted",
+        "corners_requested": request["pdk"]["corners"], "flow_timeout_s": timeout,
         "started_utc": utc_now(), "loadavg_before": loadavg(),
     }
+    if mode not in ("extracted", "none"):
+        meta["spef_record"] = mode
     rc = 0
     try:
         with ExitStack() as handlers:
@@ -268,9 +291,12 @@ def run(stages, work, out, def_rec, synth):
                 signal.signal(sig, stages.interrupt)
             request_path.write_text(json.dumps(request, indent=2) + "\n")
             shutil.copyfile(request_path, out / request_path.name)
-            record_inputs(stages, work, out, def_rec, synth, pdk, klt, mode == "extracted")
+            record_inputs(stages, work, out, def_rec, synth, pdk, klt, mode)
             if mode == "extracted":
                 extract_spef(stages, work, out, pdk)
+            elif mode != "none":
+                stages.current = "spef-restore"
+                restore_spef(Path(mode), work / request["spef"], def_rec)
 
             report = out / "sta.json"
             stages.run("sta", [*klt, "sta", request_path, "--pdk", "asap7", "--pdk-root", pdk_root, "--format", "json"],
@@ -278,7 +304,7 @@ def run(stages, work, out, def_rec, synth):
             response = json.loads(report.read_bytes())
             if not isinstance(response, dict) or response.get("status") != "ok":
                 raise ValueError("klt sta returned a report without status ok")
-    except (RunInterrupted, subprocess.CalledProcessError, ValueError, OSError) as error:
+    except (RunInterrupted, subprocess.CalledProcessError, ValueError, OSError, EOFError) as error:
         rc = error.returncode if isinstance(error, subprocess.CalledProcessError) else 1
         if stages.interrupted is not None:
             rc = 128 + stages.interrupted

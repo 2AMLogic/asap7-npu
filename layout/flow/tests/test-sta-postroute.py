@@ -237,6 +237,30 @@ class RunnerTest(unittest.TestCase):
     def record(self, label, kind="sta-postroute", size=8):
         return self.root / f"layout/records/{label}-{kind}-asap7-n{size}"
 
+    def test_reuse_extracted_spef(self):
+        self.finish(self.start("source"))
+        source = self.record("source")
+        self.finish(self.start("target", STA_SPEF=str(source), PERIOD_NS="1.0"))
+        out = self.record("target")
+        run = json.loads((out / "run.json").read_text())
+        self.assertEqual(run["spef_record"], str(source.relative_to(self.root)))
+        self.assertEqual(run["clock_period_ns"], 1.0)
+        self.assertFalse((out / "npu_top.spef.gz").exists())
+        subprocess.run(["sha256sum", "--check", "inputs.sha256"], cwd=out, check=True,
+                       stdout=subprocess.DEVNULL)
+        self.assertEqual(self.calls.read_text().splitlines(), ["rcx", "rcx", "sta", "sta"])
+
+        # An intact archive paired with a different DEF, then a changed archive
+        # paired with the correct DEF. Neither may reach the timing engine.
+        pins = source / "inputs.sha256"
+        original = pins.read_text()
+        pins.write_text(original.replace(self.route["artifact_sha256"]["npu_top.def.gz"], "0" * 64))
+        self.finish(self.start("wrong-def", STA_SPEF=str(source)), 1)
+        pins.write_text(original)
+        (source / "npu_top.spef.gz").write_bytes(gzip.compress(b"different net 1\n"))
+        self.finish(self.start("wrong-spef", STA_SPEF=str(source)), 1)
+        self.assertEqual(self.calls.read_text().splitlines().count("sta"), 2)
+
     def test_extracted(self):
         self.finish(self.start("success", SYNTH))
         out = self.record("success")

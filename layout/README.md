@@ -25,7 +25,7 @@ record's `stages/` are tool results at one corner with estimated parasitics.
 | `flow/merge-def.sh` | The DEF-to-GDS merge alone on a committed routed DEF (`klt place-and-route --from-def`, no OpenROAD stage), with its own record `records/<date>-from-def-asap7-n<N>`. Arguments: the DEF record and the sha256 of its committed `npu_top.def.gz`. |
 | `flow/stack-sampler/sitecustomize.py`, `flow/write-merge-record.py`, `flow/record_common.py` | `merge-def.sh`'s Python stack sampler (a `faulthandler` watchdog thread inside klt, which reports while a native call holds the interpreter lock), its record writer, and the timing and copy code shared with `write-record.py`. |
 | `flow/runner-setup.sh` | Sourced by `run.sh`, `sta-preroute.sh`, `sta-postroute.sh` and `merge-def.sh`, never run: the synthesis-record validation, the append-only guard, the environment defaults with the `klt` command, and the PDK-root check, written once (`tests/test-runner-setup.py` runs both runners, stubbed, through the `klt` call). |
-| `flow/sta-postroute.sh`, `flow/sta-postroute.py`, `flow/sta-postroute-request.json`, `flow/sta-postroute-rcx.tcl` | Multi-corner STA on the routed DEF identified by `DEF_RECORD` and its recorded synthesis input. Set `PERIOD_NS` (default 2.0) and `STA_SPEF` (`extracted` or `none`). Each run reserves `records/<RECORD_DATE>-sta-postroute[-nospef]-asap7-n<N>/`. |
+| `flow/sta-postroute.sh`, `flow/sta-postroute.py`, `flow/sta-postroute-request.json`, `flow/sta-postroute-rcx.tcl` | Multi-corner STA on the routed DEF identified by `DEF_RECORD` and its recorded synthesis input. Set `PERIOD_NS` (default 2.0) and `STA_SPEF` (`extracted`, an extraction record directory, or `none`). Each run reserves `records/<RECORD_DATE>-sta-postroute[-nospef]-asap7-n<N>/`. |
 | `flow/make-pdk-root.sh` | Builds the throwaway ASAP7 PDK root (Liberty root of `rtl/synth/make-pdk-root.sh`, plus the cell LEF, tech LEF and GDS; asap7sc7p5t_28 @ `f970bd3`, decision 0001 pin). |
 | `flow/prep-netlist.sh`, `flow/prep-netlist.py` | Derive the netlist OpenROAD reads from item 1's attested netlist, which is **not** modified: Yosys `hilomap` onto TIEHIx1/TIELOx1 tie cells, then the macro parameter blocks and escaped names. |
 | `flow/make-request.py` | Writes the `klt place-and-route` request. The array size enters only through the synthesis record given to `run.sh`; the PDN is klt's `asap7sc7p5t` preset; the post-route corner sweep covers `RVT_SS`, `RVT_TT` and `RVT_FF` (FF provisional), each with the macro's placeholder Liberty view; the route itself is at `RVT_TT`. Macro origins sit on a grid the placement site, the row and the track pitches of the macro's pin layers all divide, so every macro pin is on a routing track (`tests/test-make-request.py`). |
@@ -140,6 +140,11 @@ OpenROAD from PATH twice. STA starts only when both nonempty SPEFs match
 after removing the `*DATE` header. Each attempted extraction pass leaves a
 log and GNU time report in `spef-derivation/`. On failure, `run.json`
 identifies the stage and exit code. Use a fresh `RECORD_DATE` to retry.
+
+To sweep periods using one extraction, set `STA_SPEF` to its record
+directory. The runner checks the source DEF digest, the decompressed SPEF
+against pass 1, and its digest without `*DATE` against both passes. The
+new timing record pins the source archive and derivation in `inputs.sha256`.
 
 The n8 run with an extracted SPEF timed out in the first corner. The run
 with estimated parasitics finished at 2.0 ns and reported SS setup and
