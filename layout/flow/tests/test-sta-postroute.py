@@ -381,7 +381,16 @@ class RunnerTest(unittest.TestCase):
         self.finish(self.start("success", SYNTH))
         out = self.record("success")
         self.assertEqual(json.loads((out / "run.json").read_text())["outcome"], "finished")
-        self.assertIn(b"net 1\n", gzip.decompress((out / "npu_top.spef.gz").read_bytes()))
+        spef = gzip.decompress((out / "npu_top.spef.gz").read_bytes())
+        self.assertEqual(spef, b'*DATE "npu_top-pass1.spef"\nnet 1\n')
+        normalized = hashlib.sha256(b"net 1\n").hexdigest()
+        evidence = (out / "spef-derivation/determinism.txt").read_text().splitlines()
+        self.assertEqual([line for line in evidence if line.startswith("pass ")], [
+            f"pass 1: {hashlib.sha256(spef).hexdigest()}  npu_top.spef",
+            f"pass 1 without *DATE: {normalized}",
+            f"pass 2: {hashlib.sha256(spef.replace(b'pass1', b'pass2')).hexdigest()}  npu_top.spef",
+            f"pass 2 without *DATE: {normalized}",
+        ])
         self.assertEqual(self.calls.read_text().splitlines(), ["rcx", "rcx", "sta"])
         versions = (out / "tool-versions.txt").read_text()
         self.assertIn("local OpenROAD", versions)
