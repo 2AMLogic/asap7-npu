@@ -1,0 +1,12 @@
+{
+  "folded_cells": 4311,
+  "folded_by_celltype": {
+    "XNOR2xp5_ASAP7_75t_R": 3019,
+    "XOR2xp5_ASAP7_75t_R": 1288,
+    "XNOR2x2_ASAP7_75t_R": 4
+  },
+  "arcs_per_cell": 2,
+  "rule": "per-member max of the two COND entries on the same from/to",
+  "source_sha256": "2cabf6a0a5b2fa72a060ea964d97ef8dd6c3aed7b85016748420a159424887fd",
+  "output_sha256": "495925ded7ac3d4c54777d88193402ffff916b015877211f4b42e1fa73e94a0e"
+}

@@ -1,0 +1,175 @@
+{
+  "basis": "predicted ASAP7 timing model, simulation refused before build",
+  "environment": {
+    "env": {
+      "ARRAY_N": "8",
+      "NPU_SEED": "1041897654"
+    },
+    "host": "shared 16-vCPU dispatch worker, one klt process per run, Icarus 13.0 on PATH",
+    "icarus": "Icarus Verilog version 13.0 (stable) (v13_0)",
+    "klt": "0.10.14",
+    "klt_git_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+    "klt_reinstall_spec": "klayout-tools==0.10.14",
+    "random_seed": 1041897654,
+    "sdf": {
+      "annotated": null,
+      "annotated_note": "not established: no simulator started",
+      "file": "work/run.*/simulation.ns.sdf",
+      "library_corner": "RVT_SS (asap7sc7p5t_28_RVT_SS, 0.63 V / 100 C)",
+      "triplet_member": "max",
+      "timescale": "1ns",
+      "divider": ".",
+      "sha256_stream": "2cabf6a0a5b2fa72a060ea964d97ef8dd6c3aed7b85016748420a159424887fd"
+    }
+  },
+  "expected_tests": [
+    "test_workload_mm_smoke",
+    "test_workload_mm_fc",
+    "test_workload_conv_3x3_a",
+    "test_workload_conv_3x3_edge",
+    "test_requant_edges",
+    "test_k_extremes",
+    "test_back_to_back",
+    "test_reset_mid_run",
+    "test_errors_write_nothing",
+    "test_constrained_random",
+    "test_bank_window_does_not_alias_bias"
+  ],
+  "files": {
+    "README.md": "96aff986f8b6880f46dbea9f0d3f9a5b11fb2265aada18078168fa0b7fa4e6e5",
+    "error.json": "246dff999aa2750b0098b928db64bc30d85c93afa730f6057528d35dacc41755",
+    "locate-index-launcher.py": "634e6c535d07e43a7e0d1fd2537a422191626d7117fec28f3f46218ce08f300c",
+    "request.json": "74f6d3b2f70087cbce0b6c3743dad5a5a7b5836ca5da8f0f8a1bd71a8b2544c2"
+  },
+  "id": "74f6d3b2",
+  "inputs": {
+    "bank_model_sha256": "0c9f17c39e3c562acdc3512f9de2710a79d9e46942bdfa2b804134842813533b",
+    "bench_sha256": "05b060840692ff10d1566a40c4ad5451b125e4539eb2dc63e0d47d9b76ca0204",
+    "cell_models": {
+      "asap7sc7p5t_AO_RVT_TT_201020.v": "fdaceb42503410b3d329b54443c4957bc4a6cafb2f84743c53a10c2055e87515",
+      "asap7sc7p5t_INVBUF_RVT_TT_201020.v": "8804a647af1e2161c13fffcaef9ec50786494534872ec50adaae593967a3b459",
+      "asap7sc7p5t_OA_RVT_TT_201020.v": "d98d028cdc47061912c4dffe12af420b65d3ce3f89f728c5a03d9819967b77b4",
+      "asap7sc7p5t_SEQ_RVT_TT_220101.v": "6e63ff4b5587097a76bf395c6f2383035368d5c8d95dbf551ba324d3a9537fde",
+      "asap7sc7p5t_SIMPLE_RVT_TT_201020.v": "849946d9b648ef58f39a97027de5e7f24051f6ef4fded598dec861e3257ea4b6"
+    },
+    "netlist": "layout/records/2026-12-08-asap7-n8/npu_top_postroute.v",
+    "netlist_sha256": "a7ed2b69b8acb5197361731cad4d5522187c1921c87dc43aa925f943a2711d5e",
+    "runner_sha256": "1ebe7a07f0b1916fb930e27085a1a409136be16fd71b4be8500b9dab8d8a8add",
+    "sdf_archive_sha256": "a40ea5edabc6cd77215d706479768c3feec9ad1836f009b8fd60d6e9ceea9eb4",
+    "sdf_record": "layout/records/2026-12-26-spef-sta-postroute-n8",
+    "sdf_stream_sha256": "def5513c8fb2b10ed6644419ee64d08381ad4e606ab9e12c66426ee88d2de871",
+    "testbench_sha256": "7e76663bfb6e3b1e95e7883f1e26b95f8d2d97361e9d2ea9f0d192a9f61baeea",
+    "request_template": "verification/postroute/functional-verification-request.json",
+    "request_template_sha256": "1c9ac69f75a981b19a4851a5cc75190c1133fbacbd3347744198e5c9b508c1a4",
+    "submitted_request_sha256": "e79e9ae6292f8eac20668100e94faeed72b68c025f381e3b971744cfabde1c61",
+    "materializer_sha256": "1f482dad0c6972d648116e996eb75a9270bcfa79708009465c259830b2b005a1",
+    "portable_request": "request.json",
+    "portable_request_note": "Copy of the submitted request (testcase test_workload_mm_smoke added by run.sh) with paths relative to this record. The SDF file can be regenerated with the materializer and checked against environment.sdf.sha256_stream."
+  },
+  "issue": 82,
+  "kind": "klt-functional-verification",
+  "memory_treatment": {
+    "model": "rtl/pdk/asap7-sim/npu_sram_bank.v (decision 0006: behavioural flop array, simulation-only)",
+    "modeled_timing": "synchronous, read data valid one clock after the address, zero delay, no specify block",
+    "sdf_bank_interconnect": {
+      "clock_pin_entries": 4,
+      "entries": 876,
+      "zero_delay": 0
+    },
+    "sdf_bank_iopath_entries": 0,
+    "unannotated_memory_paths": "the banks have no internal Liberty IOPATH arcs (macros[].lib: null), so no arc through a bank is timed; separately, the SDF does carry INTERCONNECT entries to and from bank pins"
+  },
+  "extraction_coverage": {
+    "source": "layout/records/2026-12-26-spef-sta-postroute-n8/run.json annotation",
+    "unannotated_drivers": 864,
+    "partially_annotated_drivers": 0,
+    "interconnect_entries": 184548,
+    "interconnect_nonzero": 184548,
+    "note": "the STA extraction's read_spef coverage; no simulator ran in this attempt to add to it"
+  },
+  "outcome": "did_not_finish",
+  "previous_attempt": "verification/records/20261226T173812Z-1c9ac69f",
+  "schema": "verification-postroute-record/1",
+  "toplevel": "npu_top",
+  "testcase": "test_workload_mm_smoke",
+  "utc": "2026-12-28T03:37:42+00:00",
+  "verdict": {
+    "error": "error.json",
+    "item_7": "unmet",
+    "klt_envelope": null,
+    "klt_exit_code": 1,
+    "note": "klt 0.10.14 carries 15,232 of the 19,543 COND-only XOR/XNOR instances by generated conditional-path wrappers (klayout-tools#11246) and refuses the remaining 4,311 before compilation because their SDF INSTANCE is an escaped identifier with a single '/' (klayout-tools#11653). No simulator or test started.",
+    "tests_failed": 0,
+    "tests_not_started": 11,
+    "tests_passed": 0,
+    "tests_run": 0
+  },
+  "cond_path_wrappers": {
+    "carried_instances": 15232,
+    "carried_by_celltype": {
+      "XNOR2xp5_ASAP7_75t_R": 9664,
+      "XOR2xp5_ASAP7_75t_R": 5568,
+      "XNOR2x2_ASAP7_75t_R": 0
+    },
+    "uncovered_instances": 4311,
+    "uncovered_by_instance_prefix": {
+      "u_rq\\/": 4132,
+      "u_ctrl\\/": 149,
+      "u_banks\\/": 25,
+      "u_host\\/": 5
+    },
+    "uncovered_by_celltype": {
+      "XNOR2xp5_ASAP7_75t_R": 3019,
+      "XOR2xp5_ASAP7_75t_R": 1288,
+      "XNOR2x2_ASAP7_75t_R": 4
+    },
+    "uncovered_reason": "its INSTANCE '<name>' is not a plain identifier (the only reason, 4,311 times)",
+    "twinless_iopath_cond_expression": 8622,
+    "twinless_iopath_cond_unsupported": 8622,
+    "previous_pin_twinless_entries": 39086,
+    "wrapper_unit": "timeunit 1ns; timeprecision 1fs",
+    "source_of_counts": "the pin's build directory of the indexed-lookup run (klt_sdf_cond_wrappers.v, klt_sdf_cond_wrapper_sources/0/npu_top_postroute.v) and error.sdf.cond_wrapper_uncovered; error.json is byte-identical between the two runs",
+    "uncovered_in_this_error": 4311,
+    "twinless_in_this_error": {
+      "iopath_cond_expression": 8622,
+      "iopath_cond_unsupported": 8622
+    }
+  },
+  "preparation_timing": {
+    "note": "klt's own SDF preparation before iverilog; no simulation started, so throughput per clock cycle was not re-measured",
+    "unmodified_pin": {
+      "rename_and_header_s": 32,
+      "cond_pass_s": 5922,
+      "total_s": 6471,
+      "total_note": "klt's own SDF preparation up to the refusal; no simulator started",
+      "ended": "klt exited 1 at 2026-12-28T05:25:33Z",
+      "retyped_netlist_and_annotation_sdf_s": 473
+    },
+    "indexed_locate_launcher": {
+      "what": "the same installed pin run through locate-index-launcher.py: _locate given a one-pass index, falling back to klt's own whenever the index does not settle a cell",
+      "rename_and_header_s": 28,
+      "cond_pass_s": 135,
+      "retyped_netlist_and_annotation_sdf_s": 322,
+      "total_s": 489,
+      "result": "the same refusal; error.json byte-identical to the unmodified pin's",
+      "locate_rescan_s_per_call": 0.4,
+      "locate_calls": 15232,
+      "one_pass_index_s": 0.8,
+      "tool_issue": "https://github.com/2AMLogic/klayout-tools/issues/11654",
+      "error_json_is": "byte-identical to the unmodified pin's"
+    }
+  },
+  "simulation": {
+    "started": false,
+    "throughput_per_cycle_s": null,
+    "note": "not re-measured; the 1.8 s per cycle of verification/records/20261226T152400Z-503d327b (1 ps SDF on 1 ns models, zero wire delays) is unverified for a correct-unit run"
+  },
+  "gemm_mismatch_recheck": "not done: test_workload_mm_smoke did not start",
+  "tool_issues": {
+    "escaped_slash_instance_not_carried": "https://github.com/2AMLogic/klayout-tools/issues/11653",
+    "cond_pass_scaling": "https://github.com/2AMLogic/klayout-tools/issues/11654"
+  },
+  "view": "post-route gate-level netlist, SS SDF requested",
+  "wall_seconds": 6471,
+  "replay": "From the repository root run TESTCASE=test_workload_mm_smoke SDF_RECORD=layout/records/2026-12-26-spef-sta-postroute-n8 verification/postroute/run.sh using the workflow pin (klt 0.10.14) and the recorded seed and ARRAY_N. Compare the checksum in the run directory with environment.sdf.sha256_stream. The expected stderr JSON is error.json and the exit code is 1. Budget the preparation time in preparation_timing."
+}
