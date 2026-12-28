@@ -9,6 +9,7 @@ import signal
 import subprocess
 import sys
 import time
+import zlib
 from contextlib import ExitStack, suppress
 from datetime import datetime, timezone
 from pathlib import Path
@@ -304,7 +305,7 @@ def run(stages, work, out, def_rec, synth):
             response = json.loads(report.read_bytes())
             if not isinstance(response, dict) or response.get("status") != "ok":
                 raise ValueError("klt sta returned a report without status ok")
-    except (RunInterrupted, subprocess.CalledProcessError, ValueError, OSError, EOFError) as error:
+    except (RunInterrupted, subprocess.CalledProcessError, ValueError, OSError, EOFError, zlib.error) as error:
         rc = error.returncode if isinstance(error, subprocess.CalledProcessError) else 1
         if stages.interrupted is not None:
             rc = 128 + stages.interrupted

@@ -259,6 +259,12 @@ class RunnerTest(unittest.TestCase):
         pins.write_text(original)
         (source / "npu_top.spef.gz").write_bytes(gzip.compress(b"different net 1\n"))
         self.finish(self.start("wrong-spef", STA_SPEF=str(source)), 1)
+        # A valid gzip header followed by an invalid deflate block.
+        archive = gzip.compress(b"net 1\n")
+        (source / "npu_top.spef.gz").write_bytes(archive[:10] + b"\x07" + archive[11:])
+        self.finish(self.start("damaged", STA_SPEF=str(source)), 1)
+        failure = json.loads((self.record("damaged") / "run.json").read_text())
+        self.assertEqual((failure["outcome"], failure["failed_stage"]), ("did_not_finish", "spef-restore"))
         self.assertEqual(self.calls.read_text().splitlines().count("sta"), 2)
 
     def test_extracted(self):
