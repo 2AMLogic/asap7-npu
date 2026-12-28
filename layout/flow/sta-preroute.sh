@@ -124,10 +124,15 @@ if [[ -s "${WORK}/sta.json" ]]; then cp "${WORK}/sta.json" "${OUT}/"; fi
   for f in "${PDK_ROOT}"/asap7/asap7sc7p5t_28/views/*; do echo "pdk-view: $(sha256sum "${f}" | cut -d' ' -f1)  $(basename "${f}")"; done
 } >"${OUT}/tool-versions.txt"
 python3 -I - "${OUT}" "${RC}" "${START}" "${END}" "${LOAD_BEFORE}" "${LOAD_AFTER}" \
-  "${REC_IN}" "${KLT[*]}" "${OPENROAD_THREADS}" <<'PY'
-import json, os, re, subprocess, sys
+  "${REC_IN}" "${KLT[*]}" "${OPENROAD_THREADS}" "${HERE}" <<'PY'
+import json, os, subprocess, sys
 
-out, rc, start, end, load_before, load_after, rec_in, klt, threads = sys.argv[1:11]
+# `python3 -I` keeps the flow directory off sys.path, and a heredoc has no
+# __file__ to take it from: the script passes it.
+sys.path.insert(0, sys.argv[10])
+from record_common import parse_gnu_time
+
+out, rc, start, end, load_before, load_after, rec_in, klt, threads = sys.argv[1:10]
 try:
     rep = json.load(open(os.path.join(out, "sta.json")))
 except Exception:
@@ -137,18 +142,7 @@ try:
     tv = open(os.path.join(out, "time-v.txt")).read()
 except Exception:
     tv = ""
-
-
-def tv_get(pattern):
-    m = re.search(pattern, tv)
-    return m.group(1) if m else None
-
-
-wall = tv_get(r"Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): (\S+)")
-secs = None
-if wall:
-    secs = sum(float(v) * 60 ** i for i, v in enumerate(reversed(wall.split(":"))))
-peak = tv_get(r"Maximum resident set size \(kbytes\): (\d+)")
+secs, peak = parse_gnu_time(tv)
 # KLT arrives joined by spaces: a literal absolute path is one command, as
 # runner-setup.sh parsed it; anything else was word-split.
 klt_args = [klt] if os.path.isabs(klt) and os.path.isfile(klt) else klt.split()
@@ -162,7 +156,7 @@ meta = {
     "openroad_version": rep.get("engine_version"),
     "openroad_threads": int(threads),
     "wall_seconds": secs,
-    "peak_rss_kib": int(peak) if peak else None,
+    "peak_rss_kib": peak,
     "started_utc": start,
     "ended_utc": end,
     "loadavg_before": load_before,
@@ -170,7 +164,7 @@ meta = {
     "corners_requested": (rep.get("corners") and [c.get("corner") for c in rep["corners"]]) or None,
 }
 json.dump(meta, open(os.path.join(out, "run.json"), "w"), indent=2, sort_keys=True)
-print(f"outcome: {status}, wall {secs}s, peak rss {peak or '?'} KiB")
+print(f"outcome: {status}, wall {secs}s, peak rss {'?' if peak is None else peak} KiB")
 PY
 echo "sta-preroute.sh: record ${OUT} (klt exit ${RC})" >&2
 exit "${RC}"

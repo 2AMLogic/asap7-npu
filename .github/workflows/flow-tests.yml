@@ -49,6 +49,9 @@ jobs:
       - name: sample-peak-rss.py, run.sh's memory sampler
         run: python3 -I layout/flow/tests/test-sample-peak-rss.py
 
+      - name: GNU time output decodes the same in every record writer
+        run: python3 -I layout/flow/tests/test-record-common.py
+
       - name: run.sh step 5 and write-record.py
         run: python3 -I layout/flow/tests/test-write-record.py
 

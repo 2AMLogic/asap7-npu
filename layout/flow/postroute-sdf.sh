@@ -153,7 +153,8 @@ cp "${WORK}/npu_top_ss.rpt" "${OUT}/"
 {
   sha256sum "${REC_IN}/npu_top.def.gz" "${REC_IN}/npu_top_postroute.v" "${REC_IN}/request.json" \
     "${SPEF_RECORD}/npu_top.spef.gz" \
-    layout/macros/npu_sram_bank.lef layout/flow/postroute-sdf.sh layout/flow/postroute-sdf.tcl
+    layout/macros/npu_sram_bank.lef layout/flow/postroute-sdf.sh layout/flow/postroute-sdf.tcl \
+    layout/flow/record_common.py
   sha256sum "${VIEW}/asap7_tech_1x.lef" "${VIEW}/asap7sc7p5t_28_R.lef" "${LIB}"/*_RVT_SS_*.lib \
     | sed "s#  ${PDK_ROOT}/#  <PDK_ROOT>/#"
   echo "sha256 (merged, not committed)  $(sha256sum "${WORK}/asap7sc7p5t_RVT_SS.lib" | cut -d' ' -f1)  asap7sc7p5t_RVT_SS.lib"
@@ -167,16 +168,17 @@ cp "${WORK}/npu_top_ss.rpt" "${OUT}/"
   echo "openroad_threads: ${OPENROAD_THREADS:-2}"
 } > "${OUT}/tool-versions.txt"
 python3 -I - "${OUT}" "${REC_IN}" "${RC}" "${START}" "${END}" "${PERIOD}" \
-  "${OPENROAD_THREADS:-2}" "${SPEF_RECORD}" <<'PY'
+  "${OPENROAD_THREADS:-2}" "${SPEF_RECORD}" "${HERE}" <<'PY'
 import gzip, json, os, re, sys
+
+# `python3 -I` keeps the flow directory off sys.path, and a heredoc has no
+# __file__ to take it from: the script passes it.
+sys.path.insert(0, sys.argv[9])
+from record_common import parse_gnu_time
+
 out, rec_in, rc, start, end, period, threads, spef_rec = sys.argv[1:9]
 tv = open(os.path.join(out, "time-v.txt")).read()
-def tv_get(pattern):
-    m = re.search(pattern, tv)
-    return m.group(1) if m else None
-wall = tv_get(r"Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): (\S+)")
-secs = sum(float(v) * 60 ** i for i, v in enumerate(reversed(wall.split(":")))) if wall else None
-peak = tv_get(r"Maximum resident set size \(kbytes\): (\d+)")
+secs, peak = parse_gnu_time(tv)
 hashes = {}
 for line in open(os.path.join(out, "inputs.sha256")):
     line = line.removeprefix("sha256 (gunzipped stream)  ")
@@ -224,7 +226,7 @@ meta = {
     "openroad_exit_code": int(rc),
     "openroad_threads": int(threads),
     "wall_seconds": secs,
-    "peak_rss_kib": int(peak) if peak else None,
+    "peak_rss_kib": peak,
     "peak_rss_note": "GNU time's maximum RSS of the host-side process it ran; with the Docker `openroad` wrapper that is the wrapper only, and the containerized engine's peak is unmeasured",
     "started_utc": start,
     "ended_utc": end,

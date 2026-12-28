@@ -29,6 +29,9 @@ environment it was given. Pinned, for both runners:
    calls a tool or clears its scratch directory: records are append-only.
 5. A cold PDK root is built by make-pdk-root.sh once; a warm one is left
    alone.
+6. The record carries the wall time and peak RSS GNU time measured for the
+   stub klt, decoded by the code both runners share
+   (tests/test-record-common.py).
 
 No PDK, klt, OpenROAD, Yosys or batch-fleet job is involved: the stand-in
 synthesis records hold two small files each and the stub klt answers from
@@ -182,7 +185,12 @@ def check_reaches_klt(checkout, runner, result, command, klt_arguments, pdk_root
     assert corners[-1] == str(pdk_root), f"{runner}: SS/FF corners not added to {pdk_root}: {corners}"
     run_json = checkout.repo / record / "run.json"
     assert run_json.is_file(), f"{runner}: no run.json in {record}\n{result.stderr}"
-    assert json.loads(run_json.read_text(encoding="utf-8"))["klt_version"] == "stub-klt 0.0.0", run_json
+    meta = json.loads(run_json.read_text(encoding="utf-8"))
+    assert meta["klt_version"] == "stub-klt 0.0.0", run_json
+    # GNU time's wall and peak RSS of the stub klt reached the record through
+    # the shared decoding (tests/test-record-common.py checks the decoding).
+    assert type(meta["wall_seconds"]) is float and meta["wall_seconds"] >= 0, meta
+    assert type(meta["peak_rss_kib"]) is int and meta["peak_rss_kib"] > 0, meta
 
 
 def check_refused(checkout, runner, result, message):
