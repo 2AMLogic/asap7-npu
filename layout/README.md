@@ -18,9 +18,9 @@ merge-only `records/2026-12-25-from-def-asap7-n8`, which stopped in klt's
 `power_stack_repair` pass. At a klt that carries the fix for that pass,
 `records/2026-12-27-asap7-n8` stopped in the floorplan stage and
 `records/2026-12-28-asap7-n8`, which got past it, stopped in klt's
-`m4_grid_repair` pass; both are kept the same way. The flow is
-not a result, and no timing figure is claimed: the predicted slacks in each
-record's `stages/` are tool results at one corner with estimated parasitics.
+`m4_grid_repair` pass; both are kept the same way. The P&R stage reports use
+estimated parasitics. The [post-route STA records](#post-route-sta) evaluate
+the predicted clock targets with the routed DEF and its OpenRCX extraction.
 
 | Path | What |
 |---|---|
@@ -28,7 +28,7 @@ record's `stages/` are tool results at one corner with estimated parasitics.
 | `flow/merge-def.sh` | The DEF-to-GDS merge alone on a committed routed DEF (`klt place-and-route --from-def`, no OpenROAD stage), with its own record `records/<date>-from-def-asap7-n<N>`. Arguments: the DEF record and the sha256 of its committed `npu_top.def.gz`. |
 | `flow/stack-sampler/sitecustomize.py`, `flow/write-merge-record.py`, `flow/record_common.py` | `merge-def.sh`'s Python stack sampler (a `faulthandler` watchdog thread inside klt, which reports while a native call holds the interpreter lock), its record writer, and the timing and copy code shared with `write-record.py`. |
 | `flow/runner-setup.sh` | Sourced by `run.sh`, `sta-preroute.sh`, `sta-postroute.sh` and `merge-def.sh`, never run: the synthesis-record validation, the append-only guard, the environment defaults with the `klt` command, and the PDK-root check, written once (`tests/test-runner-setup.py` runs both runners, stubbed, through the `klt` call). |
-| `flow/sta-postroute.sh`, `flow/sta-postroute.py`, `flow/sta-postroute-request.json`, `flow/sta-postroute-rcx.tcl` | Multi-corner STA on the routed DEF identified by `DEF_RECORD` and its recorded synthesis input. Set `PERIOD_NS` (default 2.0) and `STA_SPEF` (`extracted` or `none`). Each run reserves `records/<RECORD_DATE>-sta-postroute[-nospef]-asap7-n<N>/`. |
+| `flow/sta-postroute.sh`, `flow/sta-postroute.py`, `flow/sta-postroute-request.json`, `flow/sta-postroute-rcx.tcl` | Multi-corner STA on the routed DEF identified by `DEF_RECORD` and its recorded synthesis input. Set `PERIOD_NS` (default 2.0) and `STA_SPEF` (`extracted`, an extraction record directory, or `none`). Each run reserves `records/<RECORD_DATE>-sta-postroute[-nospef]-asap7-n<N>/`. |
 | `flow/make-pdk-root.sh` | Builds the throwaway ASAP7 PDK root (Liberty root of `rtl/synth/make-pdk-root.sh`, plus the cell LEF, tech LEF and GDS; asap7sc7p5t_28 @ `f970bd3`, decision 0001 pin). |
 | `flow/prep-netlist.sh`, `flow/prep-netlist.py` | Derive the netlist OpenROAD reads from item 1's attested netlist, which is **not** modified: Yosys `hilomap` onto TIEHIx1/TIELOx1 tie cells, then the macro parameter blocks and escaped names. |
 | `flow/make-request.py` | Writes the `klt place-and-route` request. The array size enters only through the synthesis record given to `run.sh`; the PDN is klt's `asap7sc7p5t` preset; the post-route corner sweep covers `RVT_SS`, `RVT_TT` and `RVT_FF` (FF provisional), each with the macro's placeholder Liberty view; the route itself is at `RVT_TT`. Macro origins sit on a grid the placement site, the row and the track pitches of the macro's pin layers all divide, so every macro pin is on a routing track (`tests/test-make-request.py`). |
@@ -111,6 +111,8 @@ not committed.
 | `records/2026-12-26-sta-postroute-n8` | OpenROAD `26Q3-1510` | none: `flow/postroute-sdf.sh` on the December 8 DEF | dispatch worker, 2 threads | 1800 s | **finished** (27 s). Historical item 7 attempt. The exporter passed the pF/µm value with fF command units. Estimate, superseded |
 | `records/2026-12-26-pf-sta-postroute-n8` | OpenROAD `26Q4-4893` | none: the same DEF, with the route's pF command units | native OpenROAD, 2 threads | 1800 s | **finished** (19.82 s, 1,107,140 KiB peak). The SS SDF has 848 nonzero interconnect entries. [Item 7 verification](../verification/postroute/) stopped before compilation. Estimate, superseded |
 | `records/2026-12-26-spef-sta-postroute-n8` | OpenROAD `26Q3-1510` | none: `flow/postroute-sdf.sh`, the December 8 DEF with its committed OpenRCX SPEF | dispatch worker, 2 threads | 1800 s | **finished** (31.89 s). All 184,548 interconnect entries nonzero; predicted SS setup -1.2329 ns, hold +0.0140 ns |
+| [1.0 ns STA target](records/2026-12-28-target-sta-postroute-asap7-n8/) | klt `de056307` | December 8 DEF and committed OpenRCX SPEF | native OpenROAD, 2 threads | 1800 s | Finished in 524.95 s. Predicted setup and hold fail at SS, TT and FF. |
+| [2.0 ns STA fallback](records/2026-12-28-fallback-sta-postroute-asap7-n8/) | klt `de056307` | Same DEF and SPEF | native OpenROAD, 2 threads | 1800 s | Finished in 470.58 s. Predicted setup fails at SS and TT. Hold fails at every corner. |
 | `records/2026-12-27-asap7-n8` | `fefce3b6` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to the `main` merge of PR #11208 (`761504d9`, the power-stack repair fix) | 6600 s | did not finish: klt exited 1 in the floorplan stage; OpenROAD ended with `[CRITICAL ORD-2008] unknown master term type` inside klt's macro pin gap probe (klayout-tools#11124, fixed by PR #11135); 42 s wall, 0.65 GiB peak. Never reached the DEF-to-GDS merge, so it says nothing about the power-stack fix |
 | `records/2026-12-28-asap7-n8` | `37ef3e7f` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to the `main` merge of klt PR #11135 (`344c97a3`), which contains the power-stack fix | 6600 s | did not finish: every OpenROAD stage exited 0, the route committed (0 violations) and the three-corner sweep ran; the merge's first six passes finished, `power_stack_repair` in 16 s, then `m4_grid_repair` ran to the flow timeout (klayout-tools#11644); exit 124 with `{}` and no DEF/GDS; 1:50:00 wall, 10.0 GiB peak |
 
@@ -148,11 +150,23 @@ after removing the `*DATE` header. Each attempted extraction pass leaves a
 log and GNU time report in `spef-derivation/`. On failure, `run.json`
 identifies the stage and exit code. Use a fresh `RECORD_DATE` to retry.
 
-The n8 run with an extracted SPEF timed out in the first corner. The run
-with estimated parasitics finished at 2.0 ns and reported SS setup and
-three-corner hold failures. Item 5 still needs annotated timing.
-[Annotated record](records/2026-12-26-sta-postroute-asap7-n8) ·
-[No-SPEF record](records/2026-12-26-sta-postroute-nospef-asap7-n8)
+To sweep periods using one extraction, set `STA_SPEF` to its record
+directory. Use `./none` or `./extracted` if the directory has the same name
+as a mode. Before STA, the runner matches the routed DEF, the bank macro LEF
+and the PDK's mapped cell and technology LEFs to their extraction hashes.
+It also checks the decompressed SPEF against pass 1 and its digest without
+`*DATE` against both passes. The new timing record pins the source archive,
+input hashes, tool versions and derivation in `inputs.sha256`.
+
+The December 26 [SPEF run](records/2026-12-26-sta-postroute-asap7-n8/)
+timed out in the first corner. With the upstream name-correlation fix,
+the runner reads the same SPEF and matches all 80,118 of its net names.
+The predicted 1.0 ns target and 2.0 ns fallback both fail timing. The
+strict annotation verdict also flags four design nets absent from the
+extraction. The new records include constrained setup and hold paths
+with the bank placeholder Liberty arcs. [Target](records/2026-12-28-target-sta-postroute-asap7-n8/) ·
+[Fallback](records/2026-12-28-fallback-sta-postroute-asap7-n8/) ·
+[Earlier no-SPEF comparison](records/2026-12-26-sta-postroute-nospef-asap7-n8/)
 
 ### Artifact paths and the scratch directory
 

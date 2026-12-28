@@ -15,6 +15,7 @@ def main():
         stub.chmod(0o755)
         env = {**os.environ, "PATH": f"{shim_dir}:{tmp}:{os.environ['PATH']}"}
         env.pop("OPENROAD_THREADS", None)
+        assert subprocess.check_output(["openroad", "-version"], env=env) == b"-version\0"
         stage = [
             "-no_init",
             "-exit",

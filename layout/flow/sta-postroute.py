@@ -1,4 +1,5 @@
 """Run the timed stages of sta-postroute.sh in its reserved work and record directories."""
+import gzip
 import hashlib
 import json
 import math
@@ -8,6 +9,7 @@ import signal
 import subprocess
 import sys
 import time
+import zlib
 from contextlib import ExitStack, suppress
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,6 +21,8 @@ from record_common import copy_artifact, sha256, timing
 RULES_IMAGE = "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b"
 RULES_PATH = "/OpenROAD-flow-scripts/flow/platforms/asap7/rcx_patterns.rules"
 RULES_SHA = "32a117e5e866d3de1406e8f18d65b6f1857781f156638941a4769e25ef5252cc"
+TECH_LEF = "asap7_tech_1x.lef"
+CELL_LEF = "asap7sc7p5t_28_R.lef"
 GROUP_GRACE_S = 10  # for a wrapper's own cleanup helpers, before SIGKILL
 CONTAINER_STOP_S = 60
 DOCKER_CALL_S = 10
@@ -46,11 +50,14 @@ def version(stages, name, command, work):
     return result
 
 
-def record_inputs(stages, work, out, def_rec, synth, pdk, klt, extracted):
+def record_inputs(stages, work, out, def_rec, synth, pdk, klt, mode, source):
     macros = FLOW.parent / "macros"
     files = [out / "sta-request.json", FLOW / "sta-postroute-request.json", FLOW / "sta-postroute-rcx.tcl",
              macros / "npu_sram_bank.lef", *(macros / f"npu_sram_bank_{c}.lib" for c in ("ss", "tt", "ff")),
              def_rec / "npu_top.def.gz", synth / "npu_top_synth.v"]
+    if source is not None:
+        files.extend(source / name for name in ("inputs.sha256", "tool-versions.txt",
+                                                "spef-derivation/determinism.txt", "npu_top.spef.gz"))
     with (out / "inputs.sha256").open("w") as log:
         for path in files:
             print(f"{sha256(path)}  {os.path.relpath(path, out)}", file=log)
@@ -64,7 +71,7 @@ def record_inputs(stages, work, out, def_rec, synth, pdk, klt, extracted):
         print("openroad-launcher:", launcher or "unavailable", file=log)
         if launcher:
             print("openroad-launcher-sha256:", sha256(launcher), file=log)
-        if extracted:
+        if mode == "extracted":
             print("rcx-rules-image:", RULES_IMAGE, file=log)
             print("rcx-rules-expected-sha256:", RULES_SHA, file=log)
         for label, pattern in (("pdk-liberty", "lib/*.lib"), ("pdk-lef", "views/*.lef")):
@@ -198,6 +205,45 @@ def normalized_sha(path):
     return digest.hexdigest()
 
 
+def check_extraction_pin(source, pins, path, recorded_name=None):
+    recorded_name = recorded_name or path.name
+    hashes = []
+    for pin in pins:
+        digest, _, filename = pin.partition("  ")
+        if Path(filename).name == recorded_name:
+            hashes.append(digest)
+    actual = sha256(path)
+    if hashes != [actual]:
+        raise ValueError(f"{path.name} has SHA-256 {actual}, but {source} records {hashes} for {recorded_name}")
+
+
+def restore_spef(source, target, def_rec, macro_lef, pdk):
+    """Bind the archived first pass to the extraction geometry and both normalized passes."""
+    pins = (source / "inputs.sha256").read_text().splitlines()
+    check_extraction_pin(source, pins, def_rec / "npu_top.def.gz")
+    check_extraction_pin(source, pins, macro_lef)
+    versions = (source / "tool-versions.txt").read_text().splitlines()
+    pdk_pins = [line.removeprefix("pdk-lef: ") for line in versions if line.startswith("pdk-lef: ")]
+    # OpenRCX reads the named files below. STA uses the replay PDK's mapped views.
+    descriptor = pdk.parent / "klt-pdk.json"
+    try:
+        views = json.loads(descriptor.read_text())["views"][pdk.name]
+        tech_lef = pdk.parent / views["tech_lef"]["nom"]
+        cell_lef = pdk.parent / views["cell_lef"]
+    except (KeyError, TypeError) as error:
+        raise ValueError(f"{descriptor} lacks the nominal technology and cell LEF mapping for {pdk.name}") from error
+    check_extraction_pin(source, pdk_pins, tech_lef, TECH_LEF)
+    check_extraction_pin(source, pdk_pins, cell_lef, CELL_LEF)
+    with gzip.open(source / "npu_top.spef.gz", "rb") as stream, target.open("wb") as dest:
+        shutil.copyfileobj(stream, dest)
+    evidence = (source / "spef-derivation/determinism.txt").read_text().splitlines()
+    normalized = normalized_sha(target)
+    expected = [f"pass 1: {sha256(target)}  npu_top.spef",
+                *(f"pass {i} without *DATE: {normalized}" for i in (1, 2))]
+    if not all(pin in evidence for pin in expected):
+        raise ValueError(f"{source} SPEF does not match the recorded OpenRCX passes")
+
+
 def extract_spef(stages, work, out, pdk):
     inputs = work / "sta-inputs"
     logs = out / "spef-derivation"
@@ -210,8 +256,8 @@ def extract_spef(stages, work, out, pdk):
     if actual != RULES_SHA:
         raise ValueError(f"rcx_patterns.rules sha256 {actual}, expected {RULES_SHA}")
 
-    env = dict(OPENROAD_RCX_TECH_LEF=str(pdk / "views/asap7_tech_1x.lef"),
-               OPENROAD_RCX_CELL_LEF=str(pdk / "views/asap7sc7p5t_28_R.lef"),
+    env = dict(OPENROAD_RCX_TECH_LEF=str(pdk / "views" / TECH_LEF),
+               OPENROAD_RCX_CELL_LEF=str(pdk / "views" / CELL_LEF),
                OPENROAD_RCX_MACRO_LEF=str(inputs / "npu_sram_bank.lef"),
                OPENROAD_RCX_DEF=str(inputs / "npu_top.def"), OPENROAD_RCX_RULES=str(rules))
     hashes = []
@@ -242,11 +288,12 @@ def extract_spef(stages, work, out, pdk):
 
 
 def run(stages, work, out, def_rec, synth):
-    period, mode, *klt = sys.argv[5:]
+    period, mode, record, *klt = sys.argv[5:]
+    source = Path(record) if mode == "replay" else None
     timeout = stages.timeout
     pdk_root = Path(os.environ["PDK_ROOT"])
-    pdk = pdk_root / "asap7/asap7sc7p5t_28"
     request = json.loads((FLOW / "sta-postroute-request.json").read_text())
+    pdk = pdk_root / "asap7" / request["pdk"]["cell_library"]
     period = float(period)
     if not math.isfinite(period) or period <= 0:
         sys.exit("PERIOD_NS must be positive and finite")
@@ -257,9 +304,12 @@ def run(stages, work, out, def_rec, synth):
     meta = {
         "schema": "sta-postroute-record/1", "record_id": out.name,
         "def_record": str(def_rec), "synth_record": str(synth), "clock_period_ns": period,
-        "spef": mode, "corners_requested": request["pdk"]["corners"], "flow_timeout_s": timeout,
+        "spef": "none" if mode == "none" else "extracted",
+        "corners_requested": request["pdk"]["corners"], "flow_timeout_s": timeout,
         "started_utc": utc_now(), "loadavg_before": loadavg(),
     }
+    if source is not None:
+        meta["spef_record"] = str(source)
     rc = 0
     try:
         with ExitStack() as handlers:
@@ -268,9 +318,12 @@ def run(stages, work, out, def_rec, synth):
                 signal.signal(sig, stages.interrupt)
             request_path.write_text(json.dumps(request, indent=2) + "\n")
             shutil.copyfile(request_path, out / request_path.name)
-            record_inputs(stages, work, out, def_rec, synth, pdk, klt, mode == "extracted")
+            record_inputs(stages, work, out, def_rec, synth, pdk, klt, mode, source)
             if mode == "extracted":
                 extract_spef(stages, work, out, pdk)
+            elif source is not None:
+                stages.current = "spef-restore"
+                restore_spef(source, work / request["spef"], def_rec, work / request["macros"][0]["lef"], pdk)
 
             report = out / "sta.json"
             stages.run("sta", [*klt, "sta", request_path, "--pdk", "asap7", "--pdk-root", pdk_root, "--format", "json"],
@@ -278,7 +331,7 @@ def run(stages, work, out, def_rec, synth):
             response = json.loads(report.read_bytes())
             if not isinstance(response, dict) or response.get("status") != "ok":
                 raise ValueError("klt sta returned a report without status ok")
-    except (RunInterrupted, subprocess.CalledProcessError, ValueError, OSError) as error:
+    except (RunInterrupted, subprocess.CalledProcessError, ValueError, OSError, EOFError, zlib.error) as error:
         rc = error.returncode if isinstance(error, subprocess.CalledProcessError) else 1
         if stages.interrupted is not None:
             rc = 128 + stages.interrupted
