@@ -53,17 +53,10 @@ mkdir -p "${WORK}/sta-inputs" "${WORK}/gen-libs"
 warm_pdk_root
 "${HERE}/sta-add-corners.sh" "${PDK_ROOT}"
 
-# 2. macro views: regenerate LEF and the three Liberty views, and require them
-#    to match the committed bytes
-python3 -I "${HERE}/gen-macro-lef.py" >"${WORK}/sta-inputs/npu_sram_bank.lef"
-cmp -s "${WORK}/sta-inputs/npu_sram_bank.lef" layout/macros/npu_sram_bank.lef \
-  || die "layout/macros/npu_sram_bank.lef differs from gen-macro-lef.py output: regenerate and commit it" 1
-python3 -I "${HERE}/gen-macro-lib.py" "${WORK}/gen-libs" >/dev/null
-for c in ss tt ff; do
-  cmp -s "${WORK}/gen-libs/npu_sram_bank_${c}.lib" "layout/macros/npu_sram_bank_${c}.lib" \
-    || die "layout/macros/npu_sram_bank_${c}.lib differs from gen-macro-lib.py output: regenerate and commit it" 1
-  cp "${WORK}/gen-libs/npu_sram_bank_${c}.lib" "${WORK}/sta-inputs/"
-done
+# 2. macro views: regenerate LEF and the three Liberty views, require them to
+#    match the committed bytes, and stage all four where the request reads them
+check_macro_views "${WORK}/sta-inputs/npu_sram_bank.lef" "${WORK}/gen-libs"
+cp "${WORK}/gen-libs/npu_sram_bank_"{ss,tt,ff}".lib" "${WORK}/sta-inputs/"
 
 # 3. netlist OpenSTA reads (derived; the attested netlist is not modified)
 "${HERE}/prep-netlist.sh" "${REPO}/${REC_IN}/npu_top_synth.v" "${PDK_ROOT}" "${WORK}"

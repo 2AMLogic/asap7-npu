@@ -50,15 +50,9 @@ warm_pdk_root
 "${HERE}/sta-add-corners.sh" "${PDK_ROOT}"
 
 # 2. macro LEF and Liberty views: regenerate and require them to match the
-#    committed ones
-python3 -I "${HERE}/gen-macro-lef.py" >"${WORK}/npu_sram_bank.lef"
-cmp -s "${WORK}/npu_sram_bank.lef" layout/macros/npu_sram_bank.lef \
-  || die "layout/macros/npu_sram_bank.lef differs from gen-macro-lef.py output: regenerate and commit it" 1
-python3 -I "${HERE}/gen-macro-lib.py" "${WORK}/gen-libs" >/dev/null
-for c in ss tt ff; do
-  cmp -s "${WORK}/gen-libs/npu_sram_bank_${c}.lib" "layout/macros/npu_sram_bank_${c}.lib" \
-    || die "layout/macros/npu_sram_bank_${c}.lib differs from gen-macro-lib.py output: regenerate and commit it" 1
-done
+#    committed ones (the request names the committed files; these copies
+#    stay in the scratch directory)
+check_macro_views "${WORK}/npu_sram_bank.lef" "${WORK}/gen-libs"
 
 # 3. netlist OpenROAD reads, and the request
 "${HERE}/prep-netlist.sh" "${REPO}/${REC_IN}/npu_top_synth.v" "${PDK_ROOT}" "${WORK}"
