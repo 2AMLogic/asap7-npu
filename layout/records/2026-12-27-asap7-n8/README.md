@@ -43,12 +43,14 @@ process. `layout/flow/batch-requirements.txt` now pins that commit.
   wired. The last line is `[CRITICAL ORD-2008] unknown master term type`.
   No `KLT_MACRO_GAPS_FAILED` line follows, so the probe's Tcl `catch` did
   not intercept the exit, which is the failure of klayout-tools#11124.
-- **Two differences from the v0.10.2 floorplan log, both from the pin.**
-  At v0.10.2 the macro had no Liberty cell in this stage
-  (`[WARNING ORD-2011] LEF master npu_sram_bank has no liberty cell.`); here
-  `npu_sram_bank_tt.lib` is read (`[WARNING STA-1140] library
-  npu_sram_bank_tt already exists.`, three times). And v0.10.2 has no macro
-  pin gap probe: its floorplan log ends at the PDN.
+- **The macro timing inputs changed.** The December 24 request omitted macro
+  Liberty views, and OpenROAD reported `ORD-2011` for the missing
+  `npu_sram_bank` Liberty cell. The December 27 request supplied placeholder
+  SS, TT and FF views for each bank. The floorplan read `npu_sram_bank_tt.lib`
+  and logged three duplicate-library warnings (`STA-1140`).
+- **The klt pin added the macro pin gap probe.** The December 24 floorplan
+  log ends at the PDN. At this pin the probe ran after the PDN and stopped
+  the stage before it could commit.
 
 ## Why it did not finish
 

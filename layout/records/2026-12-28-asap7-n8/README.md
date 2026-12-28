@@ -2,13 +2,12 @@
 
 Append-only record. A tool result against a predictive model, not a measurement.
 
-**Outcome: `did_not_finish`.** klt was stopped by the flow timeout: exit 124
-after 6600 s, `report.json` is `{}`, and no DEF, GDS or post-route netlist was
-written. Every OpenROAD stage exited 0, the route committed with 0 violations,
-and the post-route corner sweep ran at its three corners. klt's DEF-to-GDS
-merge then finished six of its passes, `power_stack_repair` among them in
-16.1 s, and spent the rest of the run in its seventh, `m4_grid_repair`: still
-running 5494 s after it started when the timeout ended the flow.
+**Outcome: `did_not_finish`.** Every OpenROAD stage exited 0. The route
+produced a DEF and post-route netlist with 0 detailed-route DRC violations,
+and the three-corner sweep completed. KLayout read the DEF. Six merge passes
+finished, including `power_stack_repair` in 16.1 s. The last heartbeat showed
+`m4_grid_repair` still running after 5494 s. The flow timed out at 6600 s
+(exit 124), before GDS write. The record contains no routed deliverables.
 
 What this run settles, against `../2026-12-27-asap7-n8/` and
 `../2026-12-24-asap7-n8/`:
@@ -24,9 +23,9 @@ What this run settles, against `../2026-12-27-asap7-n8/` and
   own progress lines. It is filed upstream as
   [klayout-tools#11644](https://github.com/2AMLogic/klayout-tools/issues/11644).
 
-So all three acceptance criteria of issue #105 stay open, item 2 is still the
-December 8 GDS, and `via_pad_trim`, `dbu_refine` and `gds_write` have still
-never been reached on this block.
+All three acceptance criteria of issue #105 stay open. No mapped `n8`
+record shows `via_pad_trim`, `dbu_refine` or `gds_write` running. Item 2
+still cites the GDS from the [December 8 unmapped run](../2026-12-08-asap7-n8/run.json).
 
 | | |
 |---|---|
@@ -69,8 +68,8 @@ the flow, and `m4_grid_repair` held it for about 5500 s of the 6600 s.
   its own OpenROAD process (`openroad-logs/7bb2438d...`, script
   `pnr_npu_top_floorplan_macro_gaps.tcl`, `returncode: 0`): the eight
   `KLT_MACRO_GAP_WIRED` lines that preceded December 27's `ORD-2008` are
-  followed there by four `KLT_MACRO_GAP` measurements, and no transcript
-  contains `ORD-2008`. `stages/npu_top_floorplan.commit.json` has
+  followed there by eight `KLT_MACRO_GAP` measurements across four macros
+  (one north and one south gap per macro). The floorplan stage commit reports
   `macro_pin_tracks.status: measured` with 0 pins off their tracks.
 - **Each of the nine OpenROAD invocations carries one `-threads` and
   `returncode: 0`**: floorplan, the gap probe, place, CTS, route, the
@@ -95,10 +94,10 @@ the flow, and `m4_grid_repair` held it for about 5500 s of the 6600 s.
   `power_stack_repair` at all). The statuses of both, and
   `layer_map.resolution`, are in no report: the one that would carry them
   was never written.
-- **`m4_grid_repair` did not finish.** 183 heartbeat lines, the last at 5494 s
-  in the pass. `run.json` has `load_avg_after: 1.00 1.00 1.00`: one runnable
-  thread for at least the last 15 minutes, after `time-v.txt` shows 16,148 s
-  of user CPU over 6600 s of wall.
+- **`m4_grid_repair` did not finish.** The last of its 183 heartbeats came
+  5494 s into the pass. At flow exit, `run.json` recorded 1-, 5- and 15-minute
+  load averages of 1.00, 1.00 and 1.00. Over the entire flow, `time-v.txt`
+  recorded 16,148.07 s of user CPU time and 6600 s of wall time.
 
 ## The corner sweep, for the first time on `n8`
 
@@ -107,30 +106,34 @@ The request sweeps `RVT_SS`, `RVT_TT` and `RVT_FF` after the route
 `stages/npu_top_route_corner_*_metrics.json` and the `corners` block of
 `stages/npu_top_route.commit.json`:
 
-| Corner | Worst setup slack (ns) | Worst hold slack (ns) | Max-transition violations |
+| Corner | Predicted worst setup slack (ns) | Predicted worst hold slack (ns) | Max-transition violations |
 |---|---|---|---|
 | `RVT_TT` | +0.2396 | -0.0889 | 0 |
 | `RVT_SS` | -0.6281 | -0.1257 | 640 |
 | `RVT_FF` | +0.6729 | -0.0659 | 0 |
 
-Across the corners: worst setup -0.62807 ns, worst hold -0.12566 ns, 76 hold
-violations. These are the flow's own predicted figures at the 2.0 ns input
-with estimated parasitics and placeholder macro views: a tool result, not an
-item 5 record, and no path through a memory bank is timed.
+At the 2.0 ns clock period with estimated parasitics, `RVT_SS` had the
+sweep's worst predicted setup slack (−0.62807 ns) and hold slack (−0.12566 ns).
+
+The **nominal `RVT_TT` route** reported 76 hold violations. All 76 violating
+endpoints in the route transcript are `npu_sram_bank` input pins. The first is
+bank 1's `rw_addr[9]`, with predicted slack of −0.09 ns. These bank interface
+checks use the placeholder Liberty arcs. Item 5 is evaluated separately.
+[Nominal route transcript](openroad-logs/805e872bb7684691bc5d235b1484cd21/stdout.log)
 
 ## Why it did not finish
 
-`m4_grid_repair` is klt's repair of the router's off-grid M4 (klt PR #7817,
-`place_and_route_m4_grid.py`). Read at `344c97a3`, where it was last changed
-on 2026-12-06, it has the shape klayout-tools#11180 described for
-`repair_power_stack`: `others = m4 - poly_region` against the whole merged
-layer for each target, `m4.interacting(context).merged()` for each candidate
-band, `m4 = (m4 + patch).merged()` for each repaired target, and a Region
-boolean per x-slab for every merged M4 polygon, targets or not.
+`m4_grid_repair` scans the merged M4 layer for off-grid geometry. At the
+pinned revision, the target scan uses a box's bounds directly and intersects
+other rectilinear polygons with x-slabs. For each target, it subtracts the
+polygon from the whole M4 region. Only nonempty candidate patches that pass
+the spacing, via and label checks reach the local rule check, which selects
+nearby M4 with `m4.interacting(context).merged()`. Each accepted patch is
+merged back into the whole M4 region.
+[Pinned M4 repair implementation](https://github.com/2AMLogic/klayout-tools/blob/344c97a398c820ed6f98eae5a5d647b417f88642/src/klayout_tools/place_and_route_m4_grid.py)
 
-Not isolated by this record: the run carries no stack samples, so which of
-those holds the pass, and how many targets the scan found, are not known
-here. Filed upstream as
+The heartbeats identify the pass. The run supplied neither stack samples
+nor a target count to locate the time spent within it. Filed upstream as
 [klayout-tools#11644](https://github.com/2AMLogic/klayout-tools/issues/11644),
 with the pass timings above and no reproducer.
 
@@ -139,8 +142,7 @@ with the pass timings above and no reproducer.
 Per issue #105: once klayout-tools#11644 is closed, move
 `layout/flow/batch-requirements.txt` to a commit that contains its fix and
 run once more. The OpenROAD chain and the merge's first six passes took about
-20 min at this pin; the passes after `m4_grid_repair` have not run on this
-block, so whether they fit in the rest of the timeout is not yet shown.
+20 min at this pin. The remaining runtime for a mapped `n8` run is unknown.
 
 ## Files
 
@@ -151,5 +153,9 @@ progress lines and the DEF-reader warnings), `run.json`, `tool-versions.txt`,
 floorplan, place, CTS and route, with the three corner and the aggregate
 metrics), `openroad-logs/` (nine transcripts, each with its
 `invocation.json`), `batch-image.json`, `batch-run.json`,
-`batch-status.json`, `batch-harness.log`. There is no stream: no GDS, DEF or
-post-route netlist was written.
+`batch-status.json`, `batch-harness.log`.
+
+The [route stage commit](stages/npu_top_route.commit.json) lists `npu_top.def`
+and `npu_top.v`. The empty final report gave `write-record.py` no artifact
+paths to copy, so `run.json` has an empty `artifact_sha256` and the record
+holds neither routed file. The timeout preceded GDS write.
