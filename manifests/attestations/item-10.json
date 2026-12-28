@@ -17,7 +17,7 @@
         "role": "hygiene",
         "path": ".github/workflows/signoff.yml",
         "passed": true,
-        "content_hash": "sha256:42f9eedaa74174c7286c8b66ecd9a9e79fde7bca2d6fbf8225d5317ef80da71f"
+        "content_hash": "sha256:a06774c3543167588f3928451678f4dcc0f558c84f2d1a6b589fcf28d7ab003f"
       },
       {
         "check": "present",
@@ -79,9 +79,9 @@
     "description": "Repo hygiene: README, license, and the CI workflow, plus checks that the machine-readable evidence formats parse and the CI workflow pins klt to a full commit."
   },
   "provenance": {
-    "klt_version": "0.10.12",
-    "klt_git_commit": "90e4f507240470a13a6659009ea7a649153c6a65",
-    "klt_reinstall_spec": "klayout-tools==0.10.12",
+    "klt_version": "0.10.14",
+    "klt_git_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+    "klt_reinstall_spec": "klayout-tools==0.10.14",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,

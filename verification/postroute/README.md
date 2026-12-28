@@ -4,9 +4,25 @@ The stamped bit-exact suite (`../tests/test_bitexact.py`, unmodified) run
 against the **post-route gate-level netlist** with **SS SDF back-annotation**
 through the pinned `klt functional-verification`: T1 item 7 (issue #82).
 
-**Item 7 remains unmet.** All four attempts used the December 8 post-route
+**Item 7 remains unmet.** All six attempts used the December 8 post-route
 netlist. The manifest has no item 7 citation.
 
+- [klt 0.10.14, the current pin](../records/20261228T033742Z-74f6d3b2/). The
+  conditional-path wrapper of klayout-tools #11246 carries 15,232 of the
+  19,543 `COND`-only XOR/XNOR instances; the other 4,311 are still refused
+  because their SDF instance name is an escaped identifier with a single
+  `/` ([klayout-tools#11653](https://github.com/2AMLogic/klayout-tools/issues/11653)).
+  Zero of 11 tests started. klt's own preparation took 107 min 51 s to
+  reach that refusal at the pin (98 min 42 s of it in one per-cell lookup,
+  [klayout-tools#11654](https://github.com/2AMLogic/klayout-tools/issues/11654));
+  the same pass with an indexed lookup takes 8 min 09 s and returns a
+  byte-identical refusal.
+- [Throughput probe on a folded SDF, klt 0.10.14](../records/20261228T041952Z-dfaf2bc9/).
+  Not evidence: the 4,311 refused cells were given a per-member-max
+  unconditional `IOPATH` so a simulator could start and the per-cycle cost
+  could be measured. The fold cleared klt's gate, then klt's preparation
+  stalled after the `COND` drop for 55 min with no artifact and was
+  stopped. No simulator started; throughput is still unmeasured.
 - [Routed-SPEF replay with ns units, klt 0.10.12](../records/20261226T173812Z-1c9ac69f/).
   The converted simulation SDF produced the same six-arc refusal as the
   archived ps input. Zero of 11 tests started.
@@ -107,6 +123,25 @@ current `run.sh` on the same record selects the 1 ns simulation copy.
 
 The full suite needs a simulator path that preserves the conditional
 `IOPATH` delays and finishes all 11 tests with `environment.sdf.annotated:
-true`. Selecting only interconnect would discard all cell delays. The original
-[interconnect diagnostics](https://github.com/2AMLogic/klayout-tools/issues/11372)
-and the suspected bank clock race also need checking in a completed run.
+true`. Selecting only interconnect would discard all cell delays. In order:
+
+1. **The request has to pass klt's pre-build gate.** At 0.10.14 it does not:
+   the 4,311 instances named `\u_rq/_N_`-style need klayout-tools#11653
+   (or a netlist whose flattened leaf names are plain identifiers, which is
+   the route's to change, not the SDF's).
+2. **klt's preparation has to finish in bounded time.** At the pin it is
+   107 min 51 s to the refusal, 98 min of it in one per-cell rescanning
+   lookup ([klayout-tools#11654](https://github.com/2AMLogic/klayout-tools/issues/11654));
+   the pass after the `COND` drop then ran 55 min without an artifact on
+   the folded probe. Icarus emits no progress during annotation either, so
+   none of this is visible while it runs.
+3. **Simulation throughput has to be re-measured** on a correct-unit,
+   nonzero-wire-delay SDF. The only figure (1.8 s per cycle, days for the
+   suite) is from the 1 ps-on-1 ns attempt and is not established for a run
+   that would annotate. The 15,232 wrappers add `timeprecision 1fs` paths,
+   whose cost is unknown.
+4. **The GEMM mismatch and the bank clock race** are still open, in that
+   order, once a run starts; see the 15:24 attempt's `memory_treatment`.
+
+The original [interconnect diagnostics](https://github.com/2AMLogic/klayout-tools/issues/11372)
+also need checking in a completed run.

@@ -27,8 +27,8 @@ accepts `ARRAY_N` 4 and 8 only, and the origin deferred 16 and keeps 32 outside
 its spec ([`spec/npu.md`](spec/npu.md), Open questions).
 
 T1 checklist as graded by the `klt` pin in
-[`.github/workflows/signoff.yml`](.github/workflows/signoff.yml) (`90e4f507`,
-v0.10.12): 3 met, 1 not applicable, 7 unmet of 11.
+[`.github/workflows/signoff.yml`](.github/workflows/signoff.yml) (`06e558f0`,
+v0.10.14): 3 met, 1 not applicable, 7 unmet of 11.
 
 | Item | State | Evidence or owner |
 |---|---|---|
@@ -38,7 +38,7 @@ v0.10.12): 3 met, 1 not applicable, 7 unmet of 11.
 | 4 LVS clean | unmet | #25, waits on #105 |
 | 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The routed n8 design fails predicted timing at both the [1.0 ns target](layout/records/2026-12-28-target-sta-postroute-asap7-n8/) and [2.0 ns fallback](layout/records/2026-12-28-fallback-sta-postroute-asap7-n8/). #81 remains open. |
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
-| 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the merged suite on the routed netlist |
+| 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the merged suite on the routed netlist. At the `klt` 0.10.14 pin the request is still refused before the build: 15,232 of 19,543 `COND`-only XOR/XNOR instances are carried by wrappers, 4,311 are not ([klayout-tools#11653](https://github.com/2AMLogic/klayout-tools/issues/11653)); klt's own preparation took 108 min to reach that refusal ([klayout-tools#11654](https://github.com/2AMLogic/klayout-tools/issues/11654)); no simulator has started on a correct-unit SDF ([record](verification/records/20261228T033742Z-74f6d3b2/)) |
 | 8 Characterization report | unmet | #83, needs items 3, 4, 5 and 7 |
 | 9 Testbenches shipped | unmet | #16 closed with PR #18. The harness is shipped and the item 9 attestation is outstanding. |
 | 10 Repo hygiene | met | `manifests/attestations/item-10.json` |

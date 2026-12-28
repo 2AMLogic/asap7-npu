@@ -20,13 +20,13 @@
 # so a floating install would churn the committed report. Bump the SHA
 # deliberately, in the same change as a regenerated report.
 #
-# 90e4f507 (v0.10.12) is the pin since issue #81. Its grader re-hashes a
-# file-backed `klt functional-verification` citation (#4898, #5550) and
-# re-hashes the DEF a `klt sta` report ran on (#10460), neither of which
-# ce6583fe (0.8.1.dev70) does. The item-1 envelope is re-attested at this
-# pin in the same change, as manifests/README.md requires: every tag from
-# v0.9.0 on binds the inventory's members, so an envelope minted before it
-# grades `unmet`.
+# 06e558f0 (v0.10.14) is the pin since issue #82. Its `klt
+# functional-verification` carries a `COND`-only cell arc by a generated
+# conditional-path wrapper (klayout-tools #11246, PR #11469, merged as
+# 0032921e after v0.10.13), where 90e4f507 (v0.10.12) refused the request
+# before the build. The item-10 envelope is re-attested at this pin in the
+# same change (this file is an inventoried hygiene file), and item 1's with
+# it so both `--check` legs grade against one pin.
 
 name: signoff
 
@@ -50,7 +50,7 @@ jobs:
 
       - name: Install the pinned klt (klayout-tools)
         run: |
-          uv tool install "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@90e4f507240470a13a6659009ea7a649153c6a65"
+          uv tool install "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@06e558f074904665748c3c4c62f544a0a5dba083"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Re-run klt signoff and diff against the committed report

@@ -105,9 +105,9 @@
     "description": "Design sources at ARRAY_N = 8 (interim; 16 x 16 and 32 x 32 are blocked at the origin, decision 0004). Predicted results against a predictive model; never fabricated."
   },
   "provenance": {
-    "klt_version": "0.10.12",
-    "klt_git_commit": "90e4f507240470a13a6659009ea7a649153c6a65",
-    "klt_reinstall_spec": "klayout-tools==0.10.12",
+    "klt_version": "0.10.14",
+    "klt_git_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+    "klt_reinstall_spec": "klayout-tools==0.10.14",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
