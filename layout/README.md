@@ -15,9 +15,9 @@ finished yet. The three
 finish and are kept as results in their
 own right (a run that does not finish is recorded, not omitted). So is the
 merge-only `records/2026-12-25-from-def-asap7-n8`, which stopped in klt's
-`power_stack_repair` pass. The flow is
-not a result, and no timing figure is claimed: the predicted slacks in each
-record's `stages/` are tool results at one corner with estimated parasitics.
+`power_stack_repair` pass. The P&R stage reports use estimated parasitics.
+The [post-route STA records](#post-route-sta) evaluate the predicted clock
+targets with the routed DEF and its OpenRCX extraction.
 
 | Path | What |
 |---|---|
@@ -108,6 +108,8 @@ not committed.
 | `records/2026-12-26-sta-postroute-n8` | OpenROAD `26Q3-1510` | none: `flow/postroute-sdf.sh` on the December 8 DEF | dispatch worker, 2 threads | 1800 s | **finished** (27 s). Historical item 7 attempt. The exporter passed the pF/µm value with fF command units. Estimate, superseded |
 | `records/2026-12-26-pf-sta-postroute-n8` | OpenROAD `26Q4-4893` | none: the same DEF, with the route's pF command units | native OpenROAD, 2 threads | 1800 s | **finished** (19.82 s, 1,107,140 KiB peak). The SS SDF has 848 nonzero interconnect entries. [Item 7 verification](../verification/postroute/) stopped before compilation. Estimate, superseded |
 | `records/2026-12-26-spef-sta-postroute-n8` | OpenROAD `26Q3-1510` | none: `flow/postroute-sdf.sh`, the December 8 DEF with its committed OpenRCX SPEF | dispatch worker, 2 threads | 1800 s | **finished** (31.89 s). All 184,548 interconnect entries nonzero; predicted SS setup -1.2329 ns, hold +0.0140 ns |
+| [1.0 ns STA target](records/2026-12-28-target-sta-postroute-asap7-n8/) | klt `de056307` | December 8 DEF and committed OpenRCX SPEF | native OpenROAD, 2 threads | 1800 s | Finished in 524.95 s. Predicted setup and hold fail at SS, TT and FF. |
+| [2.0 ns STA fallback](records/2026-12-28-fallback-sta-postroute-asap7-n8/) | klt `de056307` | Same DEF and SPEF | native OpenROAD, 2 threads | 1800 s | Finished in 470.58 s. Predicted setup fails at SS and TT. Hold fails at every corner. |
 
 The three 2026-12-07 runs each stopped at its own flow timeout inside the
 detailed router, which runs up to 64 optimization iterations; each README has
@@ -146,11 +148,15 @@ directory. The runner checks the source DEF digest, the decompressed SPEF
 against pass 1, and its digest without `*DATE` against both passes. The
 new timing record pins the source archive and derivation in `inputs.sha256`.
 
-The n8 run with an extracted SPEF timed out in the first corner. The run
-with estimated parasitics finished at 2.0 ns and reported SS setup and
-three-corner hold failures. Item 5 still needs annotated timing.
-[Annotated record](records/2026-12-26-sta-postroute-asap7-n8) ·
-[No-SPEF record](records/2026-12-26-sta-postroute-nospef-asap7-n8)
+The December 26 [SPEF run](records/2026-12-26-sta-postroute-asap7-n8/)
+timed out in the first corner. With the upstream name-correlation fix,
+the runner reads the same SPEF and matches all 80,118 of its net names.
+The predicted 1.0 ns target and 2.0 ns fallback both fail timing. The
+strict annotation verdict also flags four design nets absent from the
+extraction. The new records include constrained setup and hold paths
+with the bank placeholder Liberty arcs. [Target](records/2026-12-28-target-sta-postroute-asap7-n8/) ·
+[Fallback](records/2026-12-28-fallback-sta-postroute-asap7-n8/) ·
+[Earlier no-SPEF comparison](records/2026-12-26-sta-postroute-nospef-asap7-n8/)
 
 ### Artifact paths and the scratch directory
 
