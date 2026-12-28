@@ -28,7 +28,7 @@ its spec ([`spec/npu.md`](spec/npu.md), Open questions).
 
 T1 checklist as graded by the `klt` pin in
 [`.github/workflows/signoff.yml`](.github/workflows/signoff.yml) (`06e558f0`,
-v0.10.14): 3 met, 1 not applicable, 7 unmet of 11.
+v0.10.14): 4 met, 1 not applicable, 6 unmet of 11.
 
 | Item | State | Evidence or owner |
 |---|---|---|
@@ -40,7 +40,7 @@ v0.10.14): 3 met, 1 not applicable, 7 unmet of 11.
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
 | 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the merged suite on the routed netlist. At the `klt` 0.10.14 pin the request is still refused before the build: 15,232 of 19,543 `COND`-only XOR/XNOR instances are carried by wrappers, 4,311 are not ([klayout-tools#11653](https://github.com/2AMLogic/klayout-tools/issues/11653)); klt's own preparation took 108 min to reach that refusal ([klayout-tools#11654](https://github.com/2AMLogic/klayout-tools/issues/11654)); no simulator has started on a correct-unit SDF ([record](verification/records/20261228T033742Z-74f6d3b2/)) |
 | 8 Characterization report | unmet | #83, needs items 3, 4, 5 and 7 |
-| 9 Testbenches shipped | unmet | #16 closed with PR #18. The harness is shipped and the item 9 attestation is outstanding. |
+| 9 Testbenches shipped | met | `manifests/attestations/item-9.json`: the [cold start](verification/port/COLD_START.md) of the shipped bit-exact suite at `ARRAY_N` 8 and 4 and its one-bit negative control; bound files re-hashed in CI (#166) |
 | 10 Repo hygiene | met | `manifests/attestations/item-10.json` |
 | 11 Power delivery | unmet | #26, needs item 4 |
 
@@ -98,8 +98,6 @@ See the [record](layout/records/2026-12-28-rerun-asap7-n8/README.md).
   recorded the same way. Together with item 3 this answers the spec's open
   question on whether the abstract memory views pass DRC and LVS as black
   boxes.
-- **Item 9, testbenches.** Attest the shipped harness and cite the envelope
-  in the manifest. Its separate item 9 evidence entry is still missing.
 
 ## Later
 
