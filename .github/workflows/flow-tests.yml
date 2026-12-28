@@ -15,7 +15,8 @@
 # re-grading and spends a `uv tool install` of the pinned klt to get there,
 # which these tests do not need. They are plain `python3 -I` over text fixtures
 # and committed records. The SDF cell regression also uses Icarus to check
-# the annotated delay of the shipped buffer model.
+# the annotated delay of the shipped buffer model. The layer-map check reads a
+# committed DEF with a pinned KLayout Python module.
 #
 # No path filter: a filtered-out job looks the same as a passing one, and these
 # run in seconds.
@@ -60,6 +61,12 @@ jobs:
 
       - name: run.sh and sta-preroute.sh reach klt with the setup they share
         run: python3 -I layout/flow/tests/test-runner-setup.py
+
+      - name: asap7.map keeps the top-level pin names through DEF to GDS
+        run: |
+          python3 -m venv /tmp/klayout-venv
+          /tmp/klayout-venv/bin/pip install klayout==0.30.12
+          /tmp/klayout-venv/bin/python -I layout/flow/tests/test-asap7-map.py
 
       - name: merge-def.sh runs the DEF->GDS merge alone and records it
         run: python3 -I layout/flow/tests/test-merge-def.py
