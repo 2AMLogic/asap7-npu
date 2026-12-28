@@ -1,24 +1,12 @@
 # klt pin for the batch route (issue #105): the `main` merge commit of klt PR
-# #11135 (2026-12-27), which runs the macro pin gap probe in a second OpenROAD
-# process so a probe that ends the engine costs its measurements, not the
-# floorplan stage (klayout-tools#11124). It contains the `main` merge commit
-# of klt PR #11208 (761504d9, 2026-12-26), the fix for klayout-tools#11180:
-# repair_power_stack looked each target up against the whole layer region and
-# now looks up only the target's neighbourhood. No tagged release carries
-# either (v0.10.13 predates both), so this is a `main` commit, not a tag.
-# 761504d9 alone is not enough: layout/records/2026-12-27-asap7-n8 stopped in
-# the floorplan stage at that commit with `[CRITICAL ORD-2008] unknown master
-# term type` right after the probe's KLT_MACRO_GAP_WIRED lines (the v0.10.2
-# floorplan log carries none of that probe's output). v0.10.2 (729b4841), the
-# pin before, is where layout/records/2026-12-25-from-def-asap7-n8 spent 217
-# of its 219 stack samples in repair_power_stack, and the full-flow records
-# layout/records/2026-12-23-asap7-n8 and 2026-12-24-asap7-n8 ran out of the
-# flow timeout in the same klt step (unsampled). At this commit,
-# layout/records/2026-12-28-asap7-n8 got through power_stack_repair in 16 s
-# and stopped in klt's m4_grid_repair pass (klayout-tools#11644), before
-# via_pad_trim and the GDS write. So the flow does not finish at this pin
-# either; move the pin again once that issue's fix is on `main`.
+# #11660 (2026-12-28), the fix for klayout-tools#11644: the M4 grid repair
+# looked at the whole M4 layer for every target and now looks up only each
+# target's neighbourhood. It contains the earlier fixes this block needed, klt
+# PR #11208 (klayout-tools#11180, the power-stack repair) and PR #11135
+# (klayout-tools#11124, the macro pin gap probe). This is a `main` commit, not
+# a tag. At the pin before (344c97a3), layout/records/2026-12-28-asap7-n8
+# stopped in m4_grid_repair at the flow timeout.
 # Submit with `repo-script-submit.py --requirements layout/flow/batch-requirements.txt`;
 # the job installs this into its venv and batch-route.sh refuses to run
 # against any other klt.
-klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@344c97a398c820ed6f98eae5a5d647b417f88642
+klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@bfd518a91e1b48def95228b01c5c42181ff9eb13
