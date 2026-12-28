@@ -18,10 +18,10 @@
 # (`KLT="klt --trace"`), unless it is a literal absolute path to an existing
 # file, which is one command and is not split.
 #
-# Three pieces need what only the runner knows, so they are functions the
-# runner calls in its own order: refuse_existing_record once it has named
-# its record directory (OUT) and before it touches anything else,
-# warm_pdk_root, its step 1, and klt_version, in its record step.
+# Runners call refuse_existing_record after naming OUT and warm_pdk_root
+# before using the PDK. The route and STA runners call check_macro_views
+# with their scratch destinations. Route, merge and pre-route STA call
+# klt_version when writing their records.
 
 SELF="$(basename "${BASH_SOURCE[1]}")"
 die() { echo "${SELF}: $*" >&2; exit "${2:-2}"; }
@@ -58,15 +58,31 @@ warm_pdk_root() {
       && [ -f "${PDK_ROOT}/asap7/klayout/tech/asap7.map" ]; } || "${HERE}/make-pdk-root.sh" "${PDK_ROOT}"
 }
 
-# The version of the klt that ran, for both of a record's outputs
-# (tool-versions.txt and run.json), from one probe of the command array
-# above so the two cannot disagree. Bounded like the stage it follows
-# (FLOW_TIMEOUT_S, and never more than a minute) and best effort: KLT_VERSION
-# is the probe's stdout, empty if it could not run, timed out or printed
-# nothing, and its exit status is reported, never made the runner's. Call it
-# at the top of the record step: once the memory sampler is stopped, so the
-# probe is not sampled, and before anything is written to OUT, so a probe
-# that outlives the job leaves no half record.
+# The macro LEF and its three placeholder Liberty views are generated
+# (gen-macro-lef.py, gen-macro-lib.py) and committed under layout/macros. A
+# runner that hands a tool those views first regenerates them into the scratch
+# destinations it passes -- the LEF written to LEF, the Liberty views to the
+# existing directory LIB_DIR -- and requires each to match the committed
+# bytes, so a view no generator produces stops the runner before any tool
+# runs instead of pinning it in a record. The route's request then names the
+# committed files; each STA runner copies the validated Liberty views into
+# sta-inputs/ beside the LEF, where its request reads all four. Refuses in
+# the order LEF, SS, TT, FF: exit 1 with the runner's own diagnostic.
+check_macro_views() {
+  local lef="${1}" lib_dir="${2}" c
+  python3 -I "${HERE}/gen-macro-lef.py" >"${lef}"
+  cmp -s "${lef}" layout/macros/npu_sram_bank.lef \
+    || die "layout/macros/npu_sram_bank.lef differs from gen-macro-lef.py output: regenerate and commit it" 1
+  python3 -I "${HERE}/gen-macro-lib.py" "${lib_dir}" >/dev/null
+  for c in ss tt ff; do
+    cmp -s "${lib_dir}/npu_sram_bank_${c}.lib" "layout/macros/npu_sram_bank_${c}.lib" \
+      || die "layout/macros/npu_sram_bank_${c}.lib differs from gen-macro-lib.py output: regenerate and commit it" 1
+  done
+}
+
+# Probe after stopping the memory sampler and before creating OUT. Both
+# record outputs use the captured stdout, including any partial output on
+# failure. Report the probe's status on stderr and keep the stage's status.
 klt_version() {
   local limit="${FLOW_TIMEOUT_S:-60}"
   if (( limit > 60 )); then limit=60; fi
