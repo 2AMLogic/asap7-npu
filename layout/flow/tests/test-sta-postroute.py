@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -179,7 +180,8 @@ class RunnerTest(unittest.TestCase):
         self.flow = self.root / "layout/flow"
         self.flow.mkdir(parents=True)
         for source in (*FLOW.glob("sta-postroute*.*"), FLOW / "runner-setup.sh", FLOW / "record_common.py",
-                       FLOW / "gen-macro-lef.py", FLOW / "gen-macro-lib.py", FLOW / "macro-lib-params.json"):
+                       FLOW / "spef_common.py", FLOW / "gen-macro-lef.py", FLOW / "gen-macro-lib.py",
+                       FLOW / "macro-lib-params.json"):
             dest = self.flow / source.name
             shutil.copy2(source, dest)
             if source.suffix in {".sh", ".py"}:
@@ -251,8 +253,36 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(run["clock_period_ns"], 1.0)
         self.assertFalse((out / "npu_top.spef.gz").exists())
         self.assertIn(os.path.relpath(source / "tool-versions.txt", out), (out / "inputs.sha256").read_text())
+        self.assertIn("spef_common.py", (out / "inputs.sha256").read_text())
         subprocess.run(["sha256sum", "--check", "inputs.sha256"], cwd=out, check=True,
                        stdout=subprocess.DEVNULL)
+        self.assertEqual(self.calls.read_text().splitlines(), ["rcx", "rcx", "sta", "sta"])
+
+        # Replay pins the raw first pass as well as both normalized digests, and
+        # drops only OpenRCX's own *DATE line. The SDF export asks for less and
+        # drops more (test-postroute-sdf.py) and accepts all three of these: a
+        # record reduced to its lone `without *DATE:` line, an archive whose
+        # *DATE line differs from the recorded first pass, and one whose
+        # *DATE-prefixed line the export's filter drops.
+        archive = (source / "npu_top.spef.gz").read_bytes()
+        determinism = source / "spef-derivation/determinism.txt"
+        evidence = determinism.read_text()
+        normalized = re.search(r"without \*DATE: ([0-9a-f]{64})", evidence).group(1)
+        determinism.write_text(f"without *DATE: {normalized}\n")
+        self.finish(self.start("lone-entry", STA_SPEF=str(source)), 1)
+        determinism.write_text(evidence)
+        (source / "npu_top.spef.gz").write_bytes(gzip.compress(b'*DATE "npu_top-pass2.spef"\nnet 1\n', mtime=0))
+        self.finish(self.start("other-date", STA_SPEF=str(source)), 1)
+        dated = b'*DATEX "npu_top-pass1.spef"\nnet 1\n'
+        (source / "npu_top.spef.gz").write_bytes(gzip.compress(dated, mtime=0))
+        first = hashlib.sha256(b'*DATE "npu_top-pass1.spef"\nnet 1\n').hexdigest()
+        determinism.write_text(evidence.replace(first, hashlib.sha256(dated).hexdigest()))
+        self.finish(self.start("date-like", STA_SPEF=str(source)), 1)
+        determinism.write_text(evidence)
+        (source / "npu_top.spef.gz").write_bytes(archive)
+        for label in ("lone-entry", "other-date", "date-like"):
+            failure = json.loads((self.record(label) / "run.json").read_text())
+            self.assertEqual((failure["outcome"], failure["failed_stage"]), ("did_not_finish", "spef-restore"))
         self.assertEqual(self.calls.read_text().splitlines(), ["rcx", "rcx", "sta", "sta"])
 
         # An intact archive paired with a different DEF, then a changed archive
