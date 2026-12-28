@@ -4,7 +4,7 @@
   "status": "pass",
   "t1_item": 2,
   "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
-  "source": "layout/records/2026-12-08-asap7-n8/npu_top.gds.gz",
+  "source": "layout/records/2026-12-28-rerun-asap7-n8/npu_top.gds.gz",
   "attestation": {
     "producer": "klt signoff --attest",
     "hash_algorithm": "sha256-raw-bytes",
@@ -15,7 +15,7 @@
         "check": "stream_readable",
         "role": "layout",
         "passed": true,
-        "content_hash": "sha256:4e88946304e7d4d3ace33149dd044273c83ee1fca7c85e33cce098059072aaa6"
+        "content_hash": "sha256:1f64df8aa99f5366364b7b8fcd20e1488ccfafa98c502c14914ed05745cabf53"
       },
       {
         "check": "top_cell_non_empty",
@@ -34,20 +34,22 @@
     ]
   },
   "provenance": {
-    "klt_version": "0.8.1.dev70+gce6583fe1e8f",
+    "klt_version": "0.10.14",
+    "klt_git_commit": "06e558f074904665748c3c4c62f544a0a5dba083",
+    "klt_reinstall_spec": "klayout-tools==0.10.14",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
       "path": {
-        "path": "layout/records/2026-12-08-asap7-n8/npu_top.gds.gz",
+        "path": "layout/records/2026-12-28-rerun-asap7-n8/npu_top.gds.gz",
         "scope": "repo"
       },
-      "content_hash": "sha256:4e88946304e7d4d3ace33149dd044273c83ee1fca7c85e33cce098059072aaa6"
+      "content_hash": "sha256:1f64df8aa99f5366364b7b8fcd20e1488ccfafa98c502c14914ed05745cabf53"
     },
     "regeneration": {
       "generator": "layout/flow/run.sh",
-      "regenerated_hash": "sha256:4e88946304e7d4d3ace33149dd044273c83ee1fca7c85e33cce098059072aaa6"
+      "regenerated_hash": "sha256:1f64df8aa99f5366364b7b8fcd20e1488ccfafa98c502c14914ed05745cabf53"
     }
   }
 }
