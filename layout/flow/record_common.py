@@ -5,6 +5,10 @@ The peak memory is the larger of `/usr/bin/time -v`'s figure (time-v.txt) and
 the process-tree sample of peak-rss.txt (sample-peak-rss.py), because
 `/usr/bin/time` never accounts a process the timeout killed.
 
+The GNU `time -v` labels are decoded in one place, parse_gnu_time: the record
+steps of sta-preroute.sh and postroute-sdf.sh call it from their `python3 -I`
+heredocs too, so a change to the format or the duration conversion is made once.
+
 The compression is deterministic (no mtime, no file name in the header), so two
 records of one stream hold byte-identical files.
 """
@@ -36,6 +40,21 @@ def copy_artifact(src_path, dest_path, gz):
     return sha256(dest_path)
 
 
+def parse_gnu_time(tv):
+    """(wall seconds, peak RSS KiB) decoded from the text of `time -v`'s output;
+    each is None when its label is not there. A literal 0 RSS is 0, not None."""
+    def label(pattern):
+        m = re.search(pattern, tv)
+        return m.group(1) if m else None
+
+    wall = label(r"Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): (\S+)")
+    secs = None
+    if wall:
+        secs = sum(float(v) * 60 ** i for i, v in enumerate(reversed(wall.split(":"))))
+    peak = label(r"Maximum resident set size \(kbytes\): (\d+)")
+    return secs, None if peak is None else int(peak)
+
+
 def timing(out, time_file="time-v.txt"):
     """(wall seconds, peak RSS KiB, which source gave the peak) from OUT;
     each is None when it was not written."""
@@ -45,16 +64,8 @@ def timing(out, time_file="time-v.txt"):
         tv = open(os.path.join(out, time_file)).read()
     except Exception:
         tv = ""
-
-    def tv_get(pattern):
-        m = re.search(pattern, tv)
-        return m.group(1) if m else None
-
-    wall = tv_get(r"Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): (\S+)")
-    secs = None
-    if wall:
-        secs = sum(float(v) * 60 ** i for i, v in enumerate(reversed(wall.split(":"))))
-    peak = int(tv_get(r"Maximum resident set size \(kbytes\): (\d+)") or 0)
+    secs, peak = parse_gnu_time(tv)
+    peak = peak or 0
     try:
         sampled = int(open(os.path.join(out, "peak-rss.txt")).read().strip() or 0)
     except (OSError, ValueError):

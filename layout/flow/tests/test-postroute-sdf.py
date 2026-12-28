@@ -120,13 +120,13 @@ def check_round_trip():
     """Carry a selected route from the exporter through the real materializer."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
+        # Only OpenROAD and klt are stand-ins. The exporter still verifies the
+        # route/SPEF and writes its normal inventory and run.json, whose timing
+        # comes from the shared parser (record_common.py) like every record.
         flow = root / "layout/flow"
         flow.mkdir(parents=True)
-        for name in ("postroute-sdf.sh", "postroute-sdf.tcl"):
+        for name in ("postroute-sdf.sh", "postroute-sdf.tcl", "record_common.py"):
             shutil.copy(FLOW / name, flow)
-
-        # Only OpenROAD and klt are stand-ins. The exporter still verifies the
-        # route/SPEF and writes its normal inventory and run.json.
         pdk = root / "pdk/asap7"
         view = pdk / "asap7sc7p5t_28/views"
         view.mkdir(parents=True)
@@ -176,6 +176,14 @@ def check_round_trip():
             selected = Path(spelling) / "npu_top_postroute.v"
             assert record["route_record"] == str(selected.parent)
             assert record["route_record_sha256"][str(selected)] == artifacts[selected.name]
+            # GNU time measured the stand-in OpenROAD on the host: the record
+            # carries that peak, says the containerized engine's is not it, and
+            # inventories the shared parser its record step ran.
+            assert type(record["peak_rss_kib"]) is int and record["peak_rss_kib"] > 0, record
+            assert type(record["wall_seconds"]) is float and record["wall_seconds"] >= 0, record
+            assert "unmeasured" in record["peak_rss_note"], record
+            parser = hashlib.sha256((FLOW / "record_common.py").read_bytes()).hexdigest()
+            assert f"{parser}  layout/flow/record_common.py\n" in (exported / "inputs.sha256").read_text()
             invocation = {**env, "SDF_RECORD": str(exported)}
             result = subprocess.run([runner], env=invocation, capture_output=True, check=True)
             request = json.loads(result.stdout)
