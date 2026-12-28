@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "kind": "t1-attestation-inventory",
+  "t1_item": 9,
+  "description": "Shipped RTL testbenches at ARRAY_N 8 (ratified) and 4: bit-exact cocotb suite and a one-bit negative control under Icarus, with a behavioral memory bank. Behavioral simulation only; ASAP7 is predictive and the block is never fabricated. The cold start is local_only: --check verifies the bound bytes and carries the recorded outcome.",
+  "testbenches": [
+    {
+      "path": "verification/tests/test_bitexact.py",
+      "depends_on": [
+        "verification/port/cold_start.sh",
+        "verification/runner.py",
+        "verification/requirements.txt",
+        "verification/tests/npu_bench.py",
+        "verification/golden/__init__.py",
+        "verification/golden/workloads.py",
+        "verification/workloads/conv-3x3-a/a.hex",
+        "verification/workloads/conv-3x3-a/b.hex",
+        "verification/workloads/conv-3x3-a/bias.hex",
+        "verification/workloads/conv-3x3-a/expected_out.hex",
+        "verification/workloads/conv-3x3-a/params.json",
+        "verification/workloads/conv-3x3-edge/a.hex",
+        "verification/workloads/conv-3x3-edge/b.hex",
+        "verification/workloads/conv-3x3-edge/bias.hex",
+        "verification/workloads/conv-3x3-edge/expected_out.hex",
+        "verification/workloads/conv-3x3-edge/params.json",
+        "verification/workloads/mm-fc/a.hex",
+        "verification/workloads/mm-fc/b.hex",
+        "verification/workloads/mm-fc/bias.hex",
+        "verification/workloads/mm-fc/expected_out.hex",
+        "verification/workloads/mm-fc/params.json",
+        "verification/workloads/mm-smoke/a.hex",
+        "verification/workloads/mm-smoke/b.hex",
+        "verification/workloads/mm-smoke/bias.hex",
+        "verification/workloads/mm-smoke/expected_out.hex",
+        "verification/workloads/mm-smoke/params.json"
+      ],
+      "sources": [
+        "rtl/common/npu_top.v",
+        "rtl/common/npu_host.v",
+        "rtl/common/npu_ctrl.v",
+        "rtl/common/npu_banks.v",
+        "rtl/common/npu_array.v",
+        "rtl/common/npu_pe.v",
+        "rtl/common/npu_requant.v",
+        "rtl/pdk/asap7-sim/npu_sram_bank.v"
+      ]
+    },
+    {
+      "path": "verification/check_mutation.sh",
+      "depends_on": [
+        "verification/port/cold_start.sh",
+        "verification/runner.py",
+        "verification/requirements.txt",
+        "verification/tests/test_bitexact.py",
+        "verification/tests/npu_bench.py",
+        "verification/golden/__init__.py",
+        "verification/workloads/mm-smoke/a.hex",
+        "verification/workloads/mm-smoke/b.hex",
+        "verification/workloads/mm-smoke/bias.hex",
+        "verification/workloads/mm-smoke/expected_out.hex",
+        "verification/workloads/mm-smoke/params.json"
+      ],
+      "sources": [
+        "rtl/common/npu_top.v",
+        "rtl/common/npu_host.v",
+        "rtl/common/npu_ctrl.v",
+        "rtl/common/npu_banks.v",
+        "rtl/common/npu_array.v",
+        "rtl/common/npu_pe.v",
+        "rtl/common/npu_requant.v",
+        "rtl/pdk/asap7-sim/npu_sram_bank.v"
+      ]
+    }
+  ],
+  "documentation": [
+    "verification/port/COLD_START.md"
+  ],
+  "cold_start": {
+    "argv": [
+      "./verification/port/cold_start.sh"
+    ],
+    "local_only": true
+  },
+  "pins": {
+    "pdk": {
+      "none": true,
+      "reason": "behavioral RTL regression under Icarus; no PDK file is consumed. The project's ASAP7 pin is in spec/decisions/0001-asap7-pin-and-klt-bring-up.md."
+    },
+    "tools": {
+      "klt": "0.10.14",
+      "iverilog": "13.0",
+      "cocotb": "2.0.1",
+      "python": "3.12.3"
+    }
+  }
+}
