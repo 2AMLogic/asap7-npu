@@ -15,7 +15,7 @@ from pathlib import Path
 FLOW = Path(__file__).resolve().parent
 sys.path.insert(0, str(FLOW))  # python3 -I omits the script directory
 from record_common import copy_artifact, sha256, timing
-from spef_common import normalized_sha, unpack_spef
+from spef_common import spef_digests, unpack_spef
 
 RULES_IMAGE = "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b"
 RULES_PATH = "/OpenROAD-flow-scripts/flow/platforms/asap7/rcx_patterns.rules"
@@ -261,9 +261,11 @@ def extract_spef(stages, work, out, pdk):
                        time_log, logs / f"rcx-{i}.log", env=env)
             if not spef.is_file() or spef.stat().st_size == 0:
                 raise ValueError("OpenRCX exited 0 without a nonempty SPEF")
-            hashes.append(normalized_sha(spef, DATE_LINE))
-            print(f"pass {i}: {sha256(spef)}  npu_top.spef", file=log)
-            print(f"pass {i} without *DATE: {hashes[-1]}", file=log)
+            with spef.open("rb") as stream:
+                raw, normalized = spef_digests(stream, DATE_LINE)
+            hashes.append(normalized)
+            print(f"pass {i}: {raw}  npu_top.spef", file=log)
+            print(f"pass {i} without *DATE: {normalized}", file=log)
 
     stages.current = "spef-compare"
     if hashes[0] != hashes[1]:

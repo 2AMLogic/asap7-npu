@@ -32,12 +32,6 @@ def spef_digests(stream, date_prefixes):
     return raw.hexdigest(), normalized.hexdigest()
 
 
-def normalized_sha(path, date_prefixes):
-    """The normalized one of spef_digests over the file PATH."""
-    with open(path, "rb") as stream:
-        return spef_digests(stream, date_prefixes)[1]
-
-
 def _unpack_strict_gzip(source, dest):
     """Decode complete gzip members, validating each header (including FHCRC) and trailer."""
     blocks = iter(lambda: source.read(16 * 1024), b"")
