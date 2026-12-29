@@ -93,3 +93,12 @@ jobs:
           klt signoff --attest 1 \
             --inventory manifests/inventories/item-1.json \
             --check manifests/attestations/item-1.json
+
+      # The item-9 cold start is `local_only`: this leg runs no simulation and
+      # needs no Icarus. It re-hashes every bound harness input against the
+      # committed envelope; the suite itself runs in verification.yml.
+      - name: Re-attest T1 item 9 and diff against the committed envelope
+        run: |
+          klt signoff --attest 9 \
+            --inventory manifests/inventories/item-9.json \
+            --check manifests/attestations/item-9.json

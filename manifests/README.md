@@ -11,6 +11,8 @@ manifest against the T1 evidence tiers; CI re-grades it on every PR and push.
 | `item6-na-statement.json` | Hand-edited: one `{id, class, reason}` per spec row, same id set as `spec-rows.json`, saying why the row is not statistical. Both item 6 files are hash-cited from the manifest. |
 | `inventories/item-10.json` | Hand-edited attestation inventory for T1 item 10 (repo hygiene). Its hash is the one the manifest cites for item 10. |
 | `attestations/item-10.json` | The `klt signoff --attest 10` envelope. **Generated; do not hand-edit.** It is the file the manifest cites for item 10 — under the inventory's hash, not its own. |
+| `inventories/item-9.json` | Hand-edited attestation inventory for T1 item 9 (testbenches shipped). Its hash is the one the manifest cites for item 9. |
+| `attestations/item-9.json` | The `klt signoff --attest 9` envelope. **Generated; do not hand-edit.** |
 | `inventories/item-1.json` | Lists the design-source inputs for item 1. The inventory is itself one member of the attested input set. |
 | `attestations/item-1.json` | The `klt signoff --attest 1` envelope. **Generated; do not hand-edit.** Item 1 cites its input-set digest at `provenance.input.content_hash`. |
 | `item-1-provenance-compatibility.md` | Minimal reader/writer compatibility reproducer for item 1 between the former `0.8.1.dev70` pin and `klt 0.10.0`. |
@@ -34,6 +36,7 @@ Read the hash from the evidence type used by each item.
 | 2, layout | SHA-256 of the committed compressed GDS. Re-attest and re-pin when replacing the stream. |
 | 5, functional verification | Copy the report's RTL input digest. The request is verified separately. See [Item 5 evidence](#item-5-evidence-corner-verification). |
 | 6, statistical claims | SHA-256 of each cited file, `spec-rows.json` and `item6-na-statement.json`. |
+| 9, testbenches | SHA-256 of the inventory (the envelope's `provenance.input.content_hash`). A change to a bound harness file requires a fresh envelope; the manifest pin changes when the inventory changes. |
 | 10, repo hygiene | SHA-256 of the inventory at the envelope's `provenance.input.path`. A change to a listed hygiene file requires a fresh envelope. The manifest pin changes when the inventory file changes. |
 
 ## Regenerate
@@ -76,7 +79,7 @@ then regenerate the report last.
 its output differs from the committed report, or if `klt` exits with anything
 but 0 or 3. A manifest edit therefore lands together with a regenerated report,
 and **a `klt` pin bump lands with a regenerated report**. It then re-attests
-items 10 and 1 and checks each committed envelope for freshness.
+items 10, 1 and 9 and checks each committed envelope for freshness.
 
 ## Item 1 evidence
 
@@ -119,6 +122,62 @@ a newer klt failed that check. It now compares inputs and netlist only. The
 synthesis-time build (`0.8.1.dev55+g879d39bad82b`) is provenance, reproduced by
 `uvx --from "klayout-tools @
 git+https://github.com/2AMLogic/klayout-tools@879d39bad82b67abbcc02e482a2c05f17140d18e"`.
+
+## Item 9 evidence (testbenches)
+
+`attestations/item-9.json` attests the shipped cold start,
+[`verification/port/cold_start.sh`](../verification/port/COLD_START.md): the
+bit-exact suite at `ARRAY_N` 8 and 4 and the one-bit negative control, under
+Icarus 13.0 with the behavioral memory bank. The inventory binds the script
+and its document, the runner, the tests and helpers, the golden model, the
+four workloads, the requirements, `check_mutation.sh` and the simulated RTL.
+It pins `pdk` as `none` (no PDK file is read; the project's ASAP7 pin is
+[decision 0001](../spec/decisions/0001-asap7-pin-and-klt-bring-up.md)) and the
+tool versions of the attesting run.
+
+When a bound file changes, re-attest from the repo root with the workflow's
+pinned `klt`, on a host with Icarus 13.0 on `PATH` (a few minutes):
+
+```
+klt signoff --attest 9 --inventory manifests/inventories/item-9.json \
+  -o manifests/attestations/item-9.json
+```
+
+The run appends two records under `verification/records/`; commit them with the
+envelope. Update `pins.tools` first if the simulator, cocotb or Python version
+of the run differs: only the `klt` pin is compared with the running build. If
+the inventory changed, copy its new `sha256sum` into `evidence["9"]` and
+regenerate the report.
+
+To check without running anything:
+
+```
+klt signoff --attest 9 --inventory manifests/inventories/item-9.json \
+  --check manifests/attestations/item-9.json
+```
+
+The cold start is `local_only`, so `--check` (and CI) re-hashes every bound
+file and carries the recorded command outcome; it does not simulate. CI runs
+the cold start itself in the locally authored
+[`port-cold-start.yml`](../.github/workflows/port-cold-start.yml), from a
+checkout path containing a space and with an inherited test filter and a zero
+random-run count set; the stamped `verification.yml` runs the suite separately.
+Do not refresh this envelope with
+`--skip-local-only` after a harness or RTL change: that would carry an outcome
+the change may have invalidated. A new file the suite comes to depend on must
+be added to the inventory by hand; `klt` does not discover dependencies.
+
+### Commits cited by the first item 9 run records
+
+PR #167's commits were rearranged before merge so that the signoff workflow
+step and its item 10 attestation land in one commit. The run records and logs
+are append-only and still name the original commits, which the tag
+`evidence/pr-167-original` keeps reachable:
+
+| Cited commit | Commit on the merged branch | Difference |
+|---|---|---|
+| `3badc4c` | `9606a3d` | the merged commit omits the `signoff.yml` step |
+| `fe59c03` | `dae90ab` | the merged commit adds the refreshed envelope and its records |
 
 ## Item 2 evidence (layout)
 

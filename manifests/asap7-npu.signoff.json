@@ -5,10 +5,10 @@
   "tier": null,
   "t1_item_count": 11,
   "build_t1_item_count": 11,
-  "t1_met_count": 3,
+  "t1_met_count": 4,
   "t1_not_applicable_count": 1,
   "unmet_reason_counts": {
-    "no_evidence": 6,
+    "no_evidence": 5,
     "partial_coverage": 1
   },
   "source_doc": "docs/design-evidence-tiers.md",
@@ -413,10 +413,36 @@
       "partition": null,
       "text": "every claimed measurement's testbench committed, with a documented cold-start invocation a third party can run; pinned PDK revision.",
       "notes": [],
-      "status": "unmet",
-      "reason": "no_evidence",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null
+      "citation": {
+        "file": "manifests/attestations/item-9.json",
+        "command": null,
+        "kind": "generic",
+        "check_status": "pass",
+        "content_hash": "sha256:acc332aa3506a1aa7a30065e24415bc9608e11251c15501f612453b69d9e6f19",
+        "input_verified": true,
+        "exit_status": 0,
+        "artifact_binding": {
+          "t1_item": 9,
+          "path": {
+            "path": "manifests/inventories/item-9.json",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:acc332aa3506a1aa7a30065e24415bc9608e11251c15501f612453b69d9e6f19",
+          "input_verified": true,
+          "summary": "T1 item 9 (Testbenches shipped): 54/54 attestation checks passed (klt signoff --attest)",
+          "source": "manifests/inventories/item-9.json",
+          "attestation": {
+            "producer": "klt signoff --attest",
+            "inventory_schema_version": 1,
+            "check_count": 54,
+            "passed_count": 54,
+            "description": "Shipped RTL testbenches at ARRAY_N 8 (ratified) and 4: bit-exact cocotb suite and a one-bit negative control under Icarus, with a behavioral memory bank. Behavioral simulation only; ASAP7 is predictive and the block is never fabricated. The cold start is local_only: --check verifies the bound bytes and carries the recorded outcome."
+          }
+        }
+      }
     },
     {
       "tier": "T1",

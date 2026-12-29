@@ -1,0 +1,16 @@
+# Cold-start regression in a clean checkout named "cold start" of fe59c038ef1f4b33a60c88ac9a322a941c4d6e2c
+# Icarus Verilog 13.0, cocotb 2.0.1, runner Python 3.12.3
+$ COCOTB_TEST_FILTER=test_workload_mm_smoke NPU_RANDOM_RUNS=0 NPU_SEED=166 ./verification/port/cold_start.sh
+TESTS=11 PASS=11 FAIL=0 SKIP=0
+ARRAY_N=8: verified 11 passing tests and 8 matching random GEMMs
+TESTS=11 PASS=11 FAIL=0 SKIP=0
+ARRAY_N=4: verified 11 passing tests and 8 matching random GEMMs
+mutation: >                 lane_out = {r[7:1], ~r[0]};
+AssertionError: mm-smoke vs expected_out.hex: row 0 col 0 got 18 want 19
+TESTS=1 PASS=0 FAIL=1 SKIP=0
+PASS: the suite caught the one-bit corruption at ARRAY_N=8
+mutation: >                 lane_out = {r[7:1], ~r[0]};
+AssertionError: mm-smoke vs expected_out.hex: row 0 col 0 got 18 want 19
+TESTS=1 PASS=0 FAIL=1 SKIP=0
+PASS: the suite caught the one-bit corruption at ARRAY_N=4
+exit=0
