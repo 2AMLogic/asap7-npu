@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""make-request.py SYNTH_RECORD MACRO_LEF RENAMES OUT -- write the klt place-and-route request.
+"""make-request.py SYNTH_RECORD MACRO_LEF RENAMES OUT [options] -- write the klt place-and-route request.
+
+Options, each adding one key; with neither the request is the default one:
+  --via-in-pin BOTTOM:TOP        route_pin_access via_in_pin_bottom_layer and
+                                 via_in_pin_top_layer (klayout-tools#10349)
+  --via-pad-max-placements N     via_pad_max_placements (klayout-tools#11779)
 
 The array size enters only through the synthesis record it is given: the netlist
 area (record's envelope.json `area_um2`, black boxes excluded) and the macro
@@ -11,13 +16,33 @@ adds a margin of whole rows. Macros are packed left to right, wrapping, in a ban
 centred vertically in the core to the macro grid. These are flow inputs, not
 results.
 """
+import argparse
 import json
 import math
 import re
 import sys
 from pathlib import Path
 
-record, lef, renames, out = (Path(a) for a in sys.argv[1:5])
+def layer_range(text):
+    bottom, sep, top = text.partition(":")
+    if not (bottom and sep and top) or ":" in top:
+        raise argparse.ArgumentTypeError(f"want BOTTOM:TOP, got {text!r}")
+    return bottom, top
+
+
+def positive(text):
+    if not re.fullmatch(r"[1-9][0-9]*", text):
+        raise argparse.ArgumentTypeError(f"want a positive integer, got {text!r}")
+    return int(text)
+
+
+parser = argparse.ArgumentParser()
+for name in ("record", "lef", "renames", "out"):
+    parser.add_argument(name, type=Path)
+parser.add_argument("--via-in-pin", type=layer_range)
+parser.add_argument("--via-pad-max-placements", type=positive)
+args = parser.parse_args()
+record, lef, renames, out = args.record, args.lef, args.renames, args.out
 
 STD_UTIL = 0.47          # std-cell area / (core area - macro slots)
 HALO = 2.0               # um, keep-out on each side of a macro
@@ -135,5 +160,10 @@ req = {
     "target_stage": "route",
     "portable_paths": True,
 }
+if args.via_in_pin:
+    bottom, top = args.via_in_pin
+    req["route_pin_access"] = {"via_in_pin_bottom_layer": bottom, "via_in_pin_top_layer": top}
+if args.via_pad_max_placements:
+    req["via_pad_max_placements"] = args.via_pad_max_placements
 out.write_text(json.dumps(req, indent=2) + "\n")
 print(f"core {side:.2f} um square, die {die[2]} um, {n} macros in {rows_needed} row(s)")

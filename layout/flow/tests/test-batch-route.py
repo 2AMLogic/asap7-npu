@@ -28,7 +28,7 @@ def main():
             f"klayout-tools @ git+https://example.invalid/klayout-tools@{pin}\n",
             encoding="utf-8",
         )
-        executable(flow / "run.sh", '"${KLT:-klt}" place-and-route\n')
+        executable(flow / "run.sh", '"${KLT:-klt}" place-and-route\necho "opts=${VIA_IN_PIN-unset},${VIA_PAD_MAX_PLACEMENTS-unset}"\n')
         executable(flow / "merge-def.sh", 'echo "merge-def $* $KLT_COMMIT $FLOW_TIMEOUT_S ${VIA_PAD_MAX_PLACEMENTS-} ${KLT_STACK_INTERVAL_S-}"\n')
 
         job_venv = root / "job venv"
@@ -86,6 +86,16 @@ def main():
         result = route("42", "a-record", "a-sha", "1000000", "0")
         assert result.returncode == 0, result.stderr
         assert f"merge-def a-record a-sha {pin} 42 1000000 0" in result.stdout, result.stdout
+
+        # a full route with no options, then with request options (issue #170)
+        result = route("42")
+        assert result.returncode == 0 and "opts=unset,unset" in result.stdout, result
+        result = route("42", "VIA_IN_PIN=M1:M2", "VIA_PAD_MAX_PLACEMENTS=1000000")
+        assert result.returncode == 0 and "opts=M1:M2,1000000" in result.stdout, result
+        assert "merge-def" not in result.stdout, result.stdout
+        result = route("42", "VIA_IN_PIN=M1:M2", "KLT=/bin/true")
+        assert result.returncode == 2 and "unknown route option" in result.stderr, result
+        assert "place-and-route" not in result.stdout, result.stdout
 
         set_commit(wrong_pin)
         result = route(KLT_PIN_CHECK="0")

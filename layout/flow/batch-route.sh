@@ -10,6 +10,10 @@
 #       --output layout/records/<RECORD_DATE>-asap7-n8 --issue 105 --capacity on-demand --pip py7zr \
 #       --requirements layout/flow/batch-requirements.txt --wait-for-capacity 600
 #
+# A full route may instead take request options as arguments 3 and on, each
+# `VIA_IN_PIN=<bottom>:<top>` or `VIA_PAD_MAX_PLACEMENTS=<n>` (run.sh):
+#       --shard "<RECORD_DATE> <FLOW_TIMEOUT_S> VIA_IN_PIN=M1:M2 VIA_PAD_MAX_PLACEMENTS=1000000"
+#
 # Argument 1 is the record date label (run.sh's RECORD_DATE); argument 2, if
 # given, is run.sh's FLOW_TIMEOUT_S and must leave the job's boot, setup and
 # collection inside the submitter's --timeout (the image profile's cap: 7200 s
@@ -80,7 +84,14 @@ export KLT_COMMIT="${PIN}"
 export PATH="$(pwd)/layout/flow/batch-bin:${PATH}"   # uvx stand-in (the image has no uv)
 export OPENROAD_THREADS="${OPENROAD_THREADS:-$(nproc)}"
 export FLOW_TIMEOUT_S="${2:-${FLOW_TIMEOUT_S:-6600}}"
-if [[ -n "${3:-}" ]]; then
+if [[ "${3:-}" == *=* ]]; then
+  for opt in "${@:3}"; do
+    case "${opt}" in
+      VIA_IN_PIN=?*|VIA_PAD_MAX_PLACEMENTS=?*) export "${opt?}" ;;
+      *) echo "batch-route: unknown route option: ${opt}" >&2; exit 2 ;;
+    esac
+  done
+elif [[ -n "${3:-}" ]]; then
   if [[ -n "${5:-}" ]]; then export VIA_PAD_MAX_PLACEMENTS="${5}"; fi
   if [[ -n "${6:-}" ]]; then export KLT_STACK_INTERVAL_S="${6}"; fi
   exec layout/flow/merge-def.sh "$3" "${4:?argument 4 is the sha256 of the DEF record npu_top.def.gz}"

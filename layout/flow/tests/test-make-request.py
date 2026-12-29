@@ -64,11 +64,11 @@ def on_grid(value, offset, pitch):
     return abs(((value - offset) % pitch)) < 1e-6 or abs(((value - offset) % pitch) - pitch) < 1e-6
 
 
-def make_request(renames, script=MAKE_REQUEST):
+def make_request(renames, *options, script=MAKE_REQUEST):
     """The request make-request.py writes for the n8 record and four macros."""
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "request.json")
-        p = subprocess.run([sys.executable, "-I", script, SYNTH_RECORD, MACRO_LEF, renames, out],
+        p = subprocess.run([sys.executable, "-I", script, SYNTH_RECORD, MACRO_LEF, renames, out, *options],
                            cwd=REPO, capture_output=True, text=True, timeout=120)
         if p.returncode != 0:
             raise RuntimeError(p.stderr)
@@ -130,6 +130,25 @@ with tempfile.TemporaryDirectory() as d:
     json.dump([{"module": "npu_sram_bank", "from": f"\\g_bank[{i}].u_bank", "to": f"g_bank_{i}_u_bank"}
                for i in range(4)], open(renames, "w"))
     req = make_request(renames)
+    opted = make_request(renames, "--via-in-pin", "M1:M2", "--via-pad-max-placements", "1000000")
+    pin_only = make_request(renames, "--via-in-pin", "M1:M2")
+    refused = []
+    for bad in (["--via-in-pin", "M1"], ["--via-in-pin", ":M2"], ["--via-pad-max-placements", "0"]):
+        try:
+            make_request(renames, *bad)
+        except RuntimeError:
+            refused.append(bad)
+
+field = {"via_in_pin_bottom_layer": "M1", "via_in_pin_top_layer": "M2"}
+check("the default request has neither opt-in key",
+      "route_pin_access" not in req and "via_pad_max_placements" not in req)
+check("--via-in-pin adds only route_pin_access", pin_only == {**req, "route_pin_access": field})
+check("both options add only their two keys",
+      opted == {**req, "route_pin_access": field, "via_pad_max_placements": 1000000})
+check("malformed option values are refused", len(refused) == 3, refused)
+# The default is the request the current route was run with.
+with open(os.path.join(REPO, "layout/records/2026-12-28-rerun-asap7-n8/request.json"), encoding="utf-8") as f:
+    check("the default request is the December 28 route's", req == json.load(f))
 
 lef = open(os.path.join(REPO, MACRO_LEF), encoding="utf-8").read()
 size = re.search(r"SIZE\s+([\d.]+)\s+BY\s+([\d.]+)", lef)

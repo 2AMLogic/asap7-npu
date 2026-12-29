@@ -29,6 +29,11 @@
 #   OPENROAD_THREADS thread cap applied by bin/openroad (default 2, the
 #                    shared-worker cap; batch-route.sh raises it to the
 #                    instance's core count)
+#   VIA_IN_PIN       BOTTOM:TOP routing layers (e.g. M1:M2): adds the request's
+#                    route_pin_access via-in-pin range (default: unset, no key)
+#   VIA_PAD_MAX_PLACEMENTS
+#                    positive integer: adds via_pad_max_placements to the
+#                    request (default: unset, klt's own bound)
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -56,7 +61,11 @@ check_macro_views "${WORK}/npu_sram_bank.lef" "${WORK}/gen-libs"
 
 # 3. netlist OpenROAD reads, and the request
 "${HERE}/prep-netlist.sh" "${REPO}/${REC_IN}/npu_top_synth.v" "${PDK_ROOT}" "${WORK}"
-python3 -I "${HERE}/make-request.py" "${REC_IN}" layout/macros/npu_sram_bank.lef "${WORK}/renames.json" "${WORK}/request.json"
+REQUEST_OPTS=()
+if [[ -n "${VIA_IN_PIN:-}" ]]; then REQUEST_OPTS+=(--via-in-pin "${VIA_IN_PIN}"); fi
+if [[ -n "${VIA_PAD_MAX_PLACEMENTS:-}" ]]; then REQUEST_OPTS+=(--via-pad-max-placements "${VIA_PAD_MAX_PLACEMENTS}"); fi
+python3 -I "${HERE}/make-request.py" "${REC_IN}" layout/macros/npu_sram_bank.lef "${WORK}/renames.json" "${WORK}/request.json" \
+  "${REQUEST_OPTS[@]}"
 
 # 4. place and route, timed from outside the tool
 LOAD_BEFORE="$(cut -d' ' -f1-3 /proc/loadavg)"
