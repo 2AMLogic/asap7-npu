@@ -109,6 +109,25 @@ def check_runner():
         assert not result.stdout
 
 
+def check_interconnect_sinks():
+    # The routed bank 3 address mixes escaped bit-selects with scalar nets.
+    # Bit 7 selects the bus, while bits 9 and 5 are scalar buffer outputs.
+    counter = REPO / "verification/records/20261229T082700Z-74f6d3b2/count-interconnect.py"
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        sources = work / "klt_sdf_renamed_sources/0"
+        sources.mkdir(parents=True)
+        shutil.copy(REPO / ROUTE / "npu_top_postroute.v", sources)
+        (work / "klt_sdf_safe.sdf").write_text(r"""(INTERCONNECT u_rq\/_16781_.Y u_rq\/_19158_.A (1))
+(INTERCONNECT u_banks\/_0835_.Y u_banks\/g_bank_3_u_bank.r_addr[7] (1))
+(INTERCONNECT u_banks\/place2050.Y u_banks\/g_bank_3_u_bank.r_addr[9] (1))
+(INTERCONNECT u_banks\/place2052.Y u_banks\/g_bank_3_u_bank.r_addr[5] (1))
+""")
+        (work / "klt_sdf_deferred_bus_ports.sdf").touch()
+        output = subprocess.check_output([sys.executable, "-I", counter, work], text=True)
+        assert "sink on a bit of an escaped-divider net: 2, no diagnostic 1" in output, output
+
+
 # A small OpenSTA-shaped stream exercises wire, conditional cell and signed
 # timing-check delays. Keep the PVT fields and indexed ports in the comparison.
 PS = """(DELAYFILE
@@ -334,4 +353,5 @@ if __name__ == "__main__":
     check_committed_spef()
     check_round_trip()
     check_runner()
+    check_interconnect_sinks()
     print("test-postroute-sdf: all checks passed")

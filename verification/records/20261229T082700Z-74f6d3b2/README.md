@@ -11,10 +11,11 @@ manifest does not cite it. Item 7 stays `unmet`.
 
 **Outcome: `test_workload_mm_smoke` passed bit-exactly on the routed
 netlist with SS SDF back-annotation, and klt refused the report (exit 1)
-because 28 nonzero `INTERCONNECT` entries did not annotate.** klt's preparation
-took 3 min, `iverilog` 73 s, and `vvp` about 85 min in `$sdf_annotate`
-before the first clock; the 689 clock cycles of the test then took at most
-about 3.5 min. One of 11 tests ran and passed; the suite was not run.
+because 28 nonzero `INTERCONNECT` entries did not annotate.** The shim
+appeared 179 s after launch. `iverilog` took 73 s to build the design and
+`vvp` spent about 85 min in `$sdf_annotate` before the first clock. The
+689 clock cycles of the test then took at most 3.5 min. One of 11 tests
+ran and passed.
 
 ## What this settles, and what it does not
 
@@ -47,14 +48,16 @@ about 3.5 min. One of 11 tests ran and passed; the suite was not run.
   top-level input port bits with fanout. No run on this netlist can be
   cited, however its tests go, until a fix annotates them with their
   delays preserved.
-- **Runtime, first figures for a correct-unit run**: about 85 min of
-  `vvp` annotation once per run, then at most about 0.3 s per clock cycle
-  for this test on a loaded shared host (689 cycles in at most 3.5 min).
-  The suite is about 2.8 x 10^5 cycles at the bench's 10 ns clock, so a
-  full run is on the order of a day here, not the "days" of the 1.8 s per
-  cycle figure, which was this annotation cost divided by the cycles of
-  one short test. The per-cycle cost of a test that keeps the whole array
-  busy for longer is not yet measured.
+- **Runtime on December 29.** After about 85 min of `vvp` annotation, the
+  smoke test took at most 210 s for 689 cycles, an upper bound of 0.31 s
+  per cycle on this shared host. The [RTL suite](../20261226T130901Z-0730a2a6/fv.json)
+  ran for about 2.8 x 10^5 cycles at the 10 ns bench clock. If the full
+  suite averaged 0.31 s per cycle here, simulation would take about a day
+  plus one annotation. The cost per cycle of a longer, array-intensive
+  test is still unknown.
+- **Runtime on [December 26](../20261226T152400Z-503d327b/record.json).**
+  The earlier 1.8 s per cycle came from about 21 min of total wall time
+  for 689 cycles. The share spent on annotation in that run is unknown.
 
 ## The one local change
 
@@ -87,7 +90,7 @@ all 19,631 names.
 | uvx resolve + materialise + klt start to snapshot | 11 s | 08:27:00 to 08:27:11 |
 | #2897 rename + header normalisation | 36 s | |
 | #11246 wrappers (19,543) + retyped netlist + `COND` drop | 59 s | gate passed at 08:28:46, 1 min 46 s after start |
-| iopath syntax drops, alias-port drop, **physical-only pass (indexed)**, bus-port drops, shim | 61 s | the pass that stalls the pin for hours: seconds indexed |
+| iopath syntax drops, alias-port drop, **physical-only pass (indexed)**, bus-port drops, shim | 61 s | timed steps within the 73 s from the gate to the shim |
 | `iverilog` build | 73 s | 08:30:00 to 08:31:13; 384 `sorry`/`warning` lines, all from the SEQ model's own specify block |
 | cocotb start to `vvp` running the test | 54 s | `vvp` launched 08:32:07 |
 | `vvp` `$sdf_annotate` on `klt_sdf_safe.sdf` (49 MB, 1.08 M lines) | about 85 min | 08:32 to about 09:58; no progress output; the first diagnostic 40 min in |
@@ -95,9 +98,10 @@ all 19,631 names.
 | klt diagnostic gate | exit 1 | `error.json` |
 | total, `run.sh` start to exit | 5699 s (95 min) | |
 
-The pin's unmodified preparation, for comparison, wrote nothing for 25 min
-after the gate and was stopped; the indexed predicate turns that into
-seconds, so the whole of klt's preparation is 3 min 05 s here.
+The interval from `run.sh` at 08:27:00 to the shim at 08:29:59 was 179 s,
+including launch and materialisation. The gate passed at 08:28:46. The
+timed steps after it account for 61 of the remaining 73 s. The other 12 s
+have no stage attribution. The build started one second after the shim.
 
 ## What `vvp` said, and what klt did with it
 
@@ -111,11 +115,9 @@ seconds, so the whole of klt's preparation is 3 min 05 s here.
   - **Internal bus bits, 24 entries** in `klt_sdf_safe.sdf`: both pins are
     instance pins wired to a bit-select of a bus (`\u_rq/_14471_ [2]`):
     20 onto a `D` pin, 3 onto an `A`, 1 onto a `C`
-    ([`failing-interconnects.txt`](failing-interconnects.txt)). Another
-    In that file 12,021 entries end on a bit of an escaped-divider bus,
-    these 24 included; the other 11,997 raised nothing, and what separates
-    the two sets was not isolated. The escaped names are not needed to
-    reproduce it: the
+    ([`failing-interconnects.txt`](failing-interconnects.txt)). Of the
+    12,240 entries with sinks wired to bits of escaped-divider nets, these
+    24 raised diagnostics and 12,216 raised none. The
     [upstream reproduction](https://github.com/2AMLogic/klayout-tools/issues/11977)
     fails the same way with a plain bus name. This is the class of
     [klayout-tools#11372](https://github.com/2AMLogic/klayout-tools/issues/11372)
@@ -130,14 +132,19 @@ seconds, so the whole of klt's preparation is 3 min 05 s here.
 
   Dropping or merely counting these entries would discard routed delay, so
   neither is a fix.
-  Counts by file ([`count-interconnect.py`](count-interconnect.py), run
-  after the probe on its own work directory); "none" means no diagnostic:
+
+  [`count-interconnect.py`](count-interconnect.py) counts entries by file.
+  "None" means no diagnostic. The sink count includes 12,021 scalar pins
+  and 219 vector bank-port bits. The script checks each element of a
+  concatenation, so five address bits wired to scalar nets fall outside
+  this count. For example, safe-file line 137460 ends at
+  `u_banks\/g_bank_0_u_bank.r_addr[7]`, wired to `\u_banks/g_bank[0].r_addr [7]`.
 
   | entries | `klt_sdf_safe.sdf` | none | `klt_sdf_deferred_bus_ports.sdf` | none | both, none |
   |---|---|---|---|---|---|
   | all | 184,297 | 184,273 | 251 | 247 | 184,520 |
   | escaped divider at either end | 52,190 | 52,166 | 249 | 245 | 52,411 |
-  | sink on a bit of an escaped-divider net | 12,021 | 11,997 | 0 | 0 | 11,997 |
+  | sink on a bit of an escaped-divider net | 12,240 | 12,216 | 0 | 0 | 12,216 |
 
 - **klt's gate**: `error.json` is klt's stderr envelope with
   `SDF back-annotation ... did not fully apply: 51 diagnostic(s) in the
@@ -176,6 +183,8 @@ KLT="./klt-venv/bin/python verification/records/20261229T082700Z-74f6d3b2/cell-i
   verification/postroute/run.sh
 ```
 
-Budget 3 min of preparation, 73 s of build and about 85 min of `vvp`
-annotation on a loaded shared host before the first clock. Expect exit 1
-and stderr equal to `error.json` modulo the path replacement.
+The probe took about 3 min from launch to the shim, 73 s to build and
+about 85 min in `vvp` annotation on a loaded shared host. Expect exit 1
+and stderr equal to `error.json` modulo the path replacement. To repeat
+the counts, pass the run's `.klt/functional-verification/` directory to
+`python3 -I count-interconnect.py`.

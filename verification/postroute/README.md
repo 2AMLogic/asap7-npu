@@ -21,17 +21,17 @@ netlist. The manifest has no item 7 citation.
   Stopped by hand. Zero of 11 tests started.
 - [Probe past that pass, klt 0.10.15 through a launcher](../records/20261229T082700Z-74f6d3b2/).
   Not evidence: the same pin run with only that one predicate indexed.
-  klt's preparation finished in 3 min, `iverilog` built the annotated
+  The launch-to-shim interval was 179 s. `iverilog` built the annotated
   design in 73 s, `vvp` spent about 85 min in `$sdf_annotate`, and then
   **`test_workload_mm_smoke` passed bit-exactly**: the first bit-exact
-  result on the routed netlist with SS SDF, and the 15:24 GEMM mismatch is
+  result on the routed netlist with SS SDF. The December 26 GEMM mismatch
   did not recur (cause still open). klt refused the report
   (exit 1) because 28 nonzero `INTERCONNECT` entries did not annotate in
   `vvp`: 24 onto internal bus bits
   ([klayout-tools#11977](https://github.com/2AMLogic/klayout-tools/issues/11977))
   and 4 from top-level input port bits with fanout
   ([klayout-tools#11990](https://github.com/2AMLogic/klayout-tools/issues/11990)).
-  The 689 cycles took at most 3.5 min (at most 0.3 s per cycle on a loaded
+  The 689 cycles took at most 3.5 min (at most 0.31 s per cycle on a loaded
   host); the other ten tests did not run. One of 11 passed.
 - [klt 0.10.14](../records/20261228T033742Z-74f6d3b2/). The
   conditional-path wrapper of klayout-tools #11246 carries 15,232 of the
@@ -63,9 +63,10 @@ netlist. The manifest has no item 7 citation.
   the arcs and counts both classes of conditional entries. No tests started.
 - [Original export, klt ce6583fe](../records/20261226T152400Z-503d327b/).
   The first bit-exact comparison failed and the run stopped during the
-  second test. Icarus reported 24 interconnect errors and ran at about
-  1.8 s per clock cycle. The original exporter used fF for a pF input.
-  Those observations apply to that attempt alone.
+  second test. Icarus reported 24 interconnect errors. On December 26 the
+  first test took about 21 min of total wall time for 689 cycles, or 1.8 s
+  per cycle. The annotation share is unknown. The original exporter used
+  fF for a pF input.
 
 | Path | Role |
 |---|---|
@@ -158,8 +159,8 @@ true`. Selecting only interconnect would discard all cell delays. In order:
    19,631 distinct cell names with one regex scan of every source text each,
    several hours here, with no artifact meanwhile
    ([klayout-tools#11968](https://github.com/2AMLogic/klayout-tools/issues/11968)).
-   The launcher of the 08:27 record gets past it in 61 s and is a probe, not
-   the pin's report.
+   The December 29 probe's launcher used an indexed lookup. The timed
+   steps after the gate, including that pass, took 61 of the 73 s to the shim.
 3. **Every `INTERCONNECT` has to annotate, with its delay.** Two separate
    blockers fail in `vvp` 13 with `Could not insert/find intermodpath`, and
    klt's diagnostic gate refuses a report that carries either:
@@ -173,13 +174,13 @@ true`. Selecting only interconnect would discard all cell delays. In order:
    The fix has to preserve the delays before a result is cited. Refusing
    earlier, or dropping and counting the entries, is not enough.
 4. **Icarus's own annotation and simulation throughput have to fit the
-   budget.** Annotating the 49 MB SDF took about 85 min of `vvp` on the
-   shared worker before the first clock, once per run; the suite is about
-   2.8 x 10^5 clock cycles at the bench's 10 ns clock, and the one test
-   measured ran at at most 0.3 s per cycle. A full run is therefore on the
-   order of a day on that host, which a Builder step cannot hold; it needs
-   a long-running lane and a per-cycle figure for a test that keeps the
-   whole array busy.
+   budget.** On December 29, `vvp` spent about 85 min annotating the 49 MB
+   SDF before the first clock. The smoke test then took at most 0.31 s per
+   cycle. The [RTL suite](../records/20261226T130901Z-0730a2a6/fv.json)
+   ran for roughly 2.8 x 10^5 cycles. If the full suite averaged 0.31 s
+   per cycle on this host, simulation would take about a day plus one
+   annotation. The suite needs a long-running lane and a per-cycle figure
+   for a test that keeps the whole array busy.
 5. **The GEMM mismatch has no established cause.** It did not recur for
    `mm-smoke` in the 08:27 record, which changed the SDF units, the wire
    delays and klt at once; a controlled comparison would be needed to

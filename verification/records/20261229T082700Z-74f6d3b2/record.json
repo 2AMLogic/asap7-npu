@@ -118,14 +118,15 @@
     "diagnostic_count_klt": 51,
     "diagnostic_count_note": "klt's own count. The transcript holds 28 'Could not insert intermodpath!' and 28 'Could not find intermodpath!' messages, partly interleaved mid-line",
     "counts_by_file": {
-      "script": "count-interconnect.py (run after the probe on its work directory)",
+      "script": "count-interconnect.py (recounted on inputs regenerated with the pinned klt and the probe launcher)",
+      "sink_scope": "Scalar pins and individual vector bank-port bits wired to a bit-select of a net whose escaped name contains /. The safe file has 12021 scalar pins and 219 vector bits in this category. Five bank address bits wired to scalar nets are excluded.",
       "klt_sdf_safe.sdf": {
         "entries": 184297,
         "no_diagnostic": 184273,
         "escaped_divider_either_end": 52190,
         "escaped_divider_either_end_no_diagnostic": 52166,
-        "sink_on_bit_of_escaped_divider_net": 12021,
-        "sink_on_bit_of_escaped_divider_net_no_diagnostic": 11997
+        "sink_on_bit_of_escaped_divider_net": 12240,
+        "sink_on_bit_of_escaped_divider_net_no_diagnostic": 12216
       },
       "klt_sdf_deferred_bus_ports.sdf": {
         "entries": 251,
@@ -141,8 +142,8 @@
     "started_utc": "2026-12-29T08:27:00Z",
     "ended_utc": "2026-12-29T10:01:59Z",
     "wall_s": 5699,
-    "klt_preparation_s": 185,
-    "klt_preparation_note": "to the shim written at 08:29:59; the physical-only pass with the indexed predicate is inside the 61 s after the COND drop (the pin's own pass: hours)",
+    "klt_preparation_s": 179,
+    "klt_preparation_note": "From run.sh start at 08:27:00 to the shim at 08:29:59, including launch and materialisation. The gate passed at 08:28:46. The timed steps including the indexed physical-only pass account for 61 of the 73 s from the gate to the shim. The other 12 s have no stage attribution.",
     "iverilog_build_s": 73,
     "cocotb_start_s": 54,
     "vvp_annotation_s_estimated": 5100,
@@ -151,7 +152,8 @@
     "simulation_note": "689 clock cycles (6895 ns at the 10 ns bench clock) between the end of annotation (after 09:58:03) and the pass at 10:01:31",
     "throughput_per_cycle_s_max": 0.31,
     "throughput_note": "an upper bound for this test on a loaded host (about 80 % of a core); the per-cycle cost of a test that keeps the whole array busy longer is not measured",
-    "suite_estimate": "about 2.8e5 cycles for the 11 tests (RTL record), so on the order of a day here plus one annotation; the earlier 1.8 s per cycle figure divided this annotation cost by one short test's cycles"
+    "suite_estimate": "The 11 RTL tests in verification/records/20261226T130901Z-0730a2a6/fv.json total about 2.8e5 cycles at 10 ns. If they averaged the smoke test's upper bound of 0.31 s per cycle on this host, simulation would take about a day plus one annotation.",
+    "earlier_run_note": "The 1.8 s per cycle in verification/records/20261226T152400Z-503d327b/record.json comes from about 21 min of total wall time for 689 cycles on December 26. The annotation share of that run is unknown."
   },
   "memory_treatment": {
     "model": "rtl/pdk/asap7-sim/npu_sram_bank.v (decision 0006: behavioural flop array, simulation-only)",
@@ -199,10 +201,10 @@
     "launcher_sha256": "d6431bc173be6fbe3b76d5e6679af7dc0626d68e3faa83652eb2c237b0c3b84b"
   },
   "files": {
-    "README.md": "02d509514d5495e79269e04a6dd35fd3d598a6a02c6f14ca9e44ed18a84444ed",
+    "README.md": "026a4120fc20e60fdc453bc597548512a098d46adeb265704cbd902e3d163ae5",
     "build_icarus.log": "6ef9e3ba7cea405a8bfd038377f590ba2488b8f36a7facd82d6e621887d8a99a",
     "cell-index-launcher.py": "d6431bc173be6fbe3b76d5e6679af7dc0626d68e3faa83652eb2c237b0c3b84b",
-    "count-interconnect.py": "8a3e47f8df5dd4d47325a29aef36e8bed1128a89b52d9df52ef947c8e4753e3c",
+    "count-interconnect.py": "a034afb474df1a4a3801b058fd9c8d4519de4f8d038ed2b1347934edddf62b00",
     "error.json": "958095e5e0707fae68769fa54d234419334cd5e3d03cd308bf39cf6cdef611d7",
     "failing-interconnects.txt": "d3cc1c5a8baa81ad746df5197318e610d70890bbc3fc902f48a96ad557b246a5",
     "request.json": "74f6d3b2f70087cbce0b6c3743dad5a5a7b5836ca5da8f0f8a1bd71a8b2544c2",
