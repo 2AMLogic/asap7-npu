@@ -40,8 +40,6 @@ jobs:
 
       - name: Build Icarus ${{ env.ICARUS_TAG }}
         if: steps.icarus-cache.outputs.cache-hit != 'true'
-        # The default working directory does not apply to this build.
-        working-directory: ${{ github.workspace }}
         run: |
           sudo apt-get update
           sudo apt-get install -y autoconf gperf flex bison build-essential
