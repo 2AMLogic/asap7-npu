@@ -21,13 +21,15 @@ The script:
    ([decision 0006](../../spec/decisions/0006-simulation-memory-seam.md));
 2. creates `.venv` if absent and installs
    [`../requirements.txt`](../requirements.txt);
-3. runs `test_bitexact` at `ARRAY_N=8` and `ARRAY_N=4` (11 tests each);
+3. runs `test_bitexact` at `ARRAY_N=8` and `ARRAY_N=4` and checks that
+   all 11 tests pass and all 8 random GEMMs match at each size;
 4. runs [`../check_mutation.sh`](../check_mutation.sh) at both sizes, which
    passes only if a one-bit RTL corruption makes `mm-smoke` mismatch.
 
-It exits non-zero on the first failure. Each suite run appends one record
+Inherited test filters and random workload counts are ignored. Set
+`NPU_SEED` to repeat a particular run. Each suite run appends one record
 under [`../records/`](../records/) (append-only). The negative control writes
-to a temporary directory.
+to a temporary directory. The script exits non-zero on the first failure.
 
 `ARRAY_N = 8` is the ratified size (decision 0005); 4 is the harness's second
 size. The memory bank is the behavioral model
