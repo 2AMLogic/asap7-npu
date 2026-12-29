@@ -163,6 +163,18 @@ itself runs in CI in `verification.yml`. Do not refresh this envelope with
 the change may have invalidated. A new file the suite comes to depend on must
 be added to the inventory by hand; `klt` does not discover dependencies.
 
+### Commits cited by the first item 9 run records
+
+PR #167's commits were rearranged before merge so that the signoff workflow
+step and its item 10 attestation land in one commit. The run records and logs
+are append-only and still name the original commits, which the tag
+`evidence/pr-167-original` keeps reachable:
+
+| Cited commit | Commit on the merged branch | Difference |
+|---|---|---|
+| `3badc4c` | `9606a3d` | the merged commit omits the `signoff.yml` step |
+| `fe59c03` | `dae90ab` | the merged commit adds the refreshed envelope and its records |
+
 ## Item 2 evidence (layout)
 
 `attestations/item-2.json` is the `klt signoff --attest 2 --input` envelope
