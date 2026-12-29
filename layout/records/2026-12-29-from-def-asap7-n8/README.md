@@ -70,15 +70,15 @@ completes in about a millisecond whatever the main thread is doing.
 KLayout native call under `_landing_edges` or the whole-layer M1 edge classes
 that precede it) or in the sampling watchdog itself, which was writing at the
 moment the process died. The second job, `../2026-12-29-repro-from-def-asap7-n8`,
-died the same way with a dump in progress, 194 s into `m4_grid_repair`, a pass
-this job completed: two runs of one input, two different points, each at a
-dump. That makes the sampler the suspect and klt's geometry work the less likely
+died with a dump in progress during `m4_grid_repair`, a pass this job completed.
+Its last heartbeat was at 193 s in the pass (272 s overall). The two runs
+stopped at different points, each during a dump. The sampler is a possible
 cause. The control is `../2026-12-29-nosampler-from-def-asap7-n8`, the same
-replay with the sampler off; its README says what it came to.
+replay with the sampler off, which finished.
 
 ## What this does not show
 
-- No stream. The item 2 attestation keeps citing `../2026-12-28-rerun-asap7-n8`.
+- No stream. This job left item 2 on `../2026-12-28-rerun-asap7-n8`.
 - It does not satisfy issue #105: `via_pad_trim` has no `status` here, and the
   residual counts (`tip_check`, M4 grid) are not reported for this run.
 - The time the trim would have needed on this block is unknown; it was still
@@ -97,6 +97,6 @@ replay with the sampler off; its README says what it came to.
 To repeat it:
 
 ```
-layout/flow/batch-route.sh 2026-12-29 6600 layout/records/2026-12-28-rerun-asap7-n8 \
-    f0ace984912b38ceffeefbb995838ed9f2decea6001276e29bc0623cbb7624f1 1000000
+layout/flow/batch-route.sh "$(date -u +%F-%H%M%S)" 6600 layout/records/2026-12-28-rerun-asap7-n8 \
+    f0ace984912b38ceffeefbb995838ed9f2decea6001276e29bc0623cbb7624f1 1000000 30
 ```

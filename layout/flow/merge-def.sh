@@ -10,8 +10,9 @@
 # npu_top.def.gz, npu_top_postroute.v, request.json and run.json. DEF_GZ_SHA256
 # is the sha256 of the COMMITTED, COMPRESSED file npu_top.def.gz, not of the
 # unpacked DEF (run.json records both; klt's report `from_def.def_content_hash`
-# is the unpacked one). The record names that DEF, its matching post-route
-# netlist and the source record's request, each by sha256.
+# is the unpacked one). Before klt runs, the DEF and post-route netlist must
+# both match the route's run.json artifact_sha256. The replay records those
+# verified hashes and the source request's sha256.
 #
 # Writes an append-only record layout/records/<RECORD_DATE>-from-def-asap7-n<N>/
 # and refuses an existing one, a missing DEF, or a DEF whose sha256 differs. A
@@ -65,7 +66,21 @@ if [[ -n "${VIA_PAD_MAX_PLACEMENTS:-}" ]]; then
 fi
 GOT_SHA="$(sha256sum "${DEF_GZ}" | cut -d' ' -f1)"
 [[ "${GOT_SHA}" == "${WANT_SHA}" ]] || refuse "sha256 of ${DEF_GZ} is ${GOT_SHA}, not ${WANT_SHA}"
-SYNTH="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["synth_record"])' "${DEF_REC}/run.json")"
+NETLIST_SHA="$(sha256sum "${DEF_REC}/npu_top_postroute.v" | cut -d' ' -f1)"
+SYNTH="$(python3 -I - "${DEF_REC}" "${GOT_SHA}" "${NETLIST_SHA}" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+record, def_sha, netlist_sha = sys.argv[1:]
+route = json.loads((Path(record) / "run.json").read_text())
+pins = route.get("artifact_sha256", {})
+for name, digest in (("npu_top.def.gz", def_sha), ("npu_top_postroute.v", netlist_sha)):
+    if pins.get(name) != digest:
+        sys.exit(f"merge-def.sh: SHA-256 mismatch against {record}/run.json: {record}/{name}")
+print(route["synth_record"])
+PY
+)" || exit 2
 
 # die, N, DATE, the environment defaults and the klt command, as run.sh has them.
 . "${HERE}/runner-setup.sh" "${SYNTH}"
@@ -81,22 +96,23 @@ warm_pdk_root
 gzip -dc "${DEF_GZ}" >"${WORK}/npu_top.def"
 # The staged request is the source record's (the same bytes when no bound is
 # given), plus the via bound when one is.
-VIA_PAD_MAX_PLACEMENTS="${VIA_PAD_MAX_PLACEMENTS:-}" python3 -I - "${DEF_REC}/request.json" "${WORK}" <<'PY'
+if [[ -z "${VIA_PAD_MAX_PLACEMENTS:-}" ]]; then
+  cp "${DEF_REC}/request.json" "${WORK}/request.json"
+  echo '{}' >"${WORK}/request-overrides.json"
+else
+  python3 -I - "${DEF_REC}/request.json" "${WORK}" "${VIA_PAD_MAX_PLACEMENTS}" <<'PY'
 import json
-import os
 import sys
+from pathlib import Path
 
-source, work = sys.argv[1:3]
-request = json.load(open(source))
-overrides = {}
-bound = os.environ.get("VIA_PAD_MAX_PLACEMENTS")
-if bound:
-    overrides["via_pad_max_placements"] = request["via_pad_max_placements"] = int(bound)
-with open(os.path.join(work, "request.json"), "w") as fh:
-    json.dump(request, fh, indent=2)
-    fh.write("\n")
-json.dump(overrides, open(os.path.join(work, "request-overrides.json"), "w"), sort_keys=True)
+source, work, bound = sys.argv[1:]
+request = json.loads(Path(source).read_text())
+overrides = {"via_pad_max_placements": int(bound)}
+request.update(overrides)
+(Path(work) / "request.json").write_text(json.dumps(request, indent=2) + "\n")
+(Path(work) / "request-overrides.json").write_text(json.dumps(overrides))
 PY
+fi
 
 TIMEOUT_S="${FLOW_TIMEOUT_S:-6600}"
 export KLT_STACK_INTERVAL_S="${KLT_STACK_INTERVAL_S:-0}"
@@ -134,10 +150,13 @@ cp "${WORK}/klt.stderr" "${OUT}/klt.stderr.txt"
 while IFS= read -r f; do cp "${f}" "${OUT}/"; done < <(find "${WORK}" -name '*_post_route_progress.json')
 if [[ -f /etc/eda-batch-image.json ]]; then cp /etc/eda-batch-image.json "${OUT}/batch-image.json"; fi
 python3 -I "${HERE}/write-merge-record.py" "${WORK}" "${OUT}" "${RC}" "${START}" "${END}" \
-  "${LOAD_BEFORE}" "${LOAD_AFTER}" "${DEF_REC}" "${GOT_SHA}" "${KLT_VERSION}" "${TIMEOUT_S}"
-( cd "${OUT}" && sha256sum request.json ../../macros/npu_sram_bank.lef \
-    "../$(basename "${DEF_REC}")/npu_top.def.gz" "../$(basename "${DEF_REC}")/npu_top_postroute.v" \
-    >inputs.sha256 )
+  "${LOAD_BEFORE}" "${LOAD_AFTER}" "${DEF_REC}" "${GOT_SHA}" "${NETLIST_SHA}" "${KLT_VERSION}" "${TIMEOUT_S}"
+(
+  cd "${OUT}"
+  sha256sum request.json ../../macros/npu_sram_bank.lef
+  printf '%s  %s\n' "${GOT_SHA}" "../$(basename "${DEF_REC}")/npu_top.def.gz" \
+    "${NETLIST_SHA}" "../$(basename "${DEF_REC}")/npu_top_postroute.v"
+) >"${OUT}/inputs.sha256"
 {
   echo "klt: ${KLT_VERSION}"
   for f in "${PDK_ROOT}"/asap7/asap7sc7p5t_28/views/*; do

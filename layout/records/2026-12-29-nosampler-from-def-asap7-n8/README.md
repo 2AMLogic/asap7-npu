@@ -130,10 +130,11 @@ For #24, #25 and #26: the deck verdicts are theirs.
 `tool-versions.txt`, `batch-image.json`, `batch-run.json`, `batch-status.json`,
 `batch-harness.log`.
 
-To repeat it:
+To repeat the replay, use a fresh record label and pass `0` for the sampler.
+At `9f4e484` the default interval was 30 s.
 
 ```
-layout/flow/batch-route.sh 2026-12-29-nosampler 6600 \\
-    layout/records/2026-12-28-rerun-asap7-n8 \\
-    f0ace984912b38ceffeefbb995838ed9f2decea6001276e29bc0623cbb7624f1 1000000
+layout/flow/batch-route.sh "$(date -u +%F-%H%M%S)-nosampler" 6600 \
+    layout/records/2026-12-28-rerun-asap7-n8 \
+    f0ace984912b38ceffeefbb995838ed9f2decea6001276e29bc0623cbb7624f1 1000000 0
 ```

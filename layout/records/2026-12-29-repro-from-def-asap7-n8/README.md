@@ -7,8 +7,8 @@ request, DEF and klt pin as `../2026-12-29-from-def-asap7-n8`, launched to
 reproduce that replay byte for byte. It was meant as the reproduction of a
 finished stream and is kept under the label the job was given. It died the same
 way, `Command terminated by signal 11` (klt exit 139, `report.json` is `{}`, no
-GDS), **but in another pass**: 194 s into `m4_grid_repair`, which the first job
-completed in 552.9 s. The via-pad trim was never reached here.
+GDS), during `m4_grid_repair`, which the first job completed in 552.9 s.
+The via-pad trim was never reached here.
 
 | | |
 |---|---|
@@ -23,9 +23,11 @@ completed in 552.9 s. The via-pad trim was never reached here.
 
 `def_read` 11.9 s, `library_merge` 0.9 s, `single_pin_nets` 26.9 s,
 `merge_checks` 0.1 s, `min_area_repair` 21.6 s, `power_stack_repair` 16.3 s,
-then `m4_grid_repair` found 45,333 targets and was 194 s into them (16,093
-done) when the process died. The progress file says `in_progress`,
-`current_pass: m4_grid_repair`, `elapsed_s: 78.2`.
+then `m4_grid_repair` found 45,333 targets. Its last heartbeat reported
+16,093 targets processed at 193 s in the pass and 272 s overall. The progress
+file says `in_progress`, `current_pass: m4_grid_repair`, `elapsed_s: 78.2`.
+The tenth 30 s stack dump followed that heartbeat. GNU time recorded 345.85 s
+for the command. The exact fault time is unknown.
 
 ## Where the process was, and what it shares with the first job
 
@@ -51,8 +53,8 @@ the same replay with the sampler off; its README says what it came to.
 
 - No stream, and no reproduction: there is nothing to compare with the first
   job, which wrote no GDS either.
-- It does not satisfy issue #105. Item 2 keeps citing
-  `../2026-12-28-rerun-asap7-n8`.
+- This job left item 2 on `../2026-12-28-rerun-asap7-n8`. The later replay
+  with the sampler off supplied the stream for #105.
 
 ## Files
 

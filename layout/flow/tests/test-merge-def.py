@@ -40,7 +40,7 @@ SYNTH = "rtl/synth/records/2026-10-27-asap7-n8"
 DEF_REC = "layout/records/2026-12-08-asap7-n8"
 DEF = b"DESIGN npu_top ;\n"
 NETLIST = b"module npu_top (clk); endmodule\n"
-REQUEST = '{\n  "schema": "klt.place_and_route.request/1",\n  "seed": 1\n}\n'
+REQUEST = b'{"schema":"klt.place_and_route.request/1","seed":1}'
 # The stub is installed as .../site-packages/klayout_tools/stub.py so that its
 # frames are the ones the record summarizes. A version call is counted in
 # STUB_VERSIONS and answered with its number; STUB_VERSION_MODE: empty, fail or
@@ -95,10 +95,11 @@ def main():
         rec = repo / DEF_REC
         rec.mkdir(parents=True)
         (rec / "npu_top.def.gz").write_bytes(gzip.compress(DEF, mtime=0))
-        (rec / "request.json").write_text(REQUEST)
+        (rec / "request.json").write_bytes(REQUEST)
         (rec / "npu_top_postroute.v").write_bytes(NETLIST)
-        (rec / "run.json").write_text(json.dumps({"synth_record": SYNTH}))
         sha = hashlib.sha256((rec / "npu_top.def.gz").read_bytes()).hexdigest()
+        pins = {"npu_top.def.gz": sha, "npu_top_postroute.v": hashlib.sha256(NETLIST).hexdigest()}
+        (rec / "run.json").write_text(json.dumps({"synth_record": SYNTH, "artifact_sha256": pins}))
 
         pdk = root / "pdk"
         (pdk / "asap7" / "klayout" / "tech").mkdir(parents=True)
@@ -144,6 +145,16 @@ def main():
         (rec / "npu_top_postroute.v").unlink()
         refused(run(DEF_REC, sha), "no post-route netlist beside the DEF")
         (rec / "npu_top_postroute.v").write_bytes(NETLIST)
+        # Even a caller supplying the replacement DEF's hash must match the route.
+        for name, replacement in (("npu_top.def.gz", gzip.compress(b"DESIGN other ;\n")),
+                                  ("npu_top_postroute.v", b"module other; endmodule\n")):
+            path = rec / name
+            original = path.read_bytes()
+            path.write_bytes(replacement)
+            supplied_sha = hashlib.sha256((rec / "npu_top.def.gz").read_bytes()).hexdigest()
+            refused(run(DEF_REC, supplied_sha),
+                    f"SHA-256 mismatch against {DEF_REC}/run.json: {path.relative_to(repo)}")
+            path.write_bytes(original)
         (repo / "layout/records/2027-01-01-from-def-asap7-n8").mkdir()
         refused(run(DEF_REC, sha, RECORD_DATE="2027-01-01"), "records are append-only")
         assert "COMPRESSED" in run("--help").stdout
@@ -163,12 +174,18 @@ def main():
         assert meta["klt_commit"] == "c" * 40
         assert meta["gds_raw_bytes"] == len(b"gds bytes"), meta
         # the routed input: the source request as it is, nothing overridden
-        assert (out / "request.json").read_bytes() == REQUEST.encode()
-        assert meta["request_overrides"] == {} and meta["source_request_sha256"] == hashlib.sha256(REQUEST.encode()).hexdigest()
+        assert (work / "request.json").read_bytes() == (out / "request.json").read_bytes() == REQUEST
+        assert meta["request_overrides"] == {}
+        assert meta["source_request_sha256"] == hashlib.sha256(REQUEST).hexdigest()
         assert meta["post_route_netlist"] == {"path": "../2026-12-08-asap7-n8/npu_top_postroute.v",
                                               "sha256": hashlib.sha256(NETLIST).hexdigest()}
-        inputs = (out / "inputs.sha256").read_text()
-        assert "../2026-12-08-asap7-n8/npu_top_postroute.v" in inputs and "request.json" in inputs, inputs
+        inputs = {}
+        for line in (out / "inputs.sha256").read_text().splitlines():
+            digest, name = line.split("  ", 1)
+            inputs[name] = digest
+        assert inputs["request.json"] == hashlib.sha256(REQUEST).hexdigest()
+        for name, digest in pins.items():
+            assert inputs[f"../{rec.name}/{name}"] == digest
         check_version(out, meta, "stub-klt 0.0.1")
         assert gzip.decompress((out / "npu_top.gds.gz").read_bytes()) == b"gds bytes"
         report = json.loads((out / "report.json").read_text())
@@ -178,10 +195,11 @@ def main():
         result = run(DEF_REC, sha, RECORD_DATE="2027-01-07", VIA_PAD_MAX_PLACEMENTS="1000000")
         assert result.returncode == 0, result.stderr
         out, meta = record("2027-01-07")
-        assert json.loads((out / "request.json").read_text())
-        assert (out / "request.json").read_text() == REQUEST[:-3] + ',\n  "via_pad_max_placements": 1000000\n}\n'
+        assert json.loads((out / "request.json").read_text()) == {
+            **json.loads(REQUEST), "via_pad_max_placements": 1000000}
+        assert (rec / "request.json").read_bytes() == REQUEST
         assert meta["request_overrides"] == {"via_pad_max_placements": 1000000}
-        assert meta["source_request_sha256"] == hashlib.sha256(REQUEST.encode()).hexdigest()
+        assert meta["source_request_sha256"] == hashlib.sha256(REQUEST).hexdigest()
         assert meta["outcome"] == "finished", meta
 
         # KLT_STACK_INTERVAL_S=0 runs klt with no sampler: no sample file, and the record says so

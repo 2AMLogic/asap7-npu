@@ -129,13 +129,6 @@ stream byte for byte. See the
 
 ## Blocked and waiting
 
-- **#105 waits on a batch submission, not on design.** The Builder session of
-  2026-12-11 could not submit batch jobs and launched none; the issue body
-  carries the staged invocation. The issue is `loom:blocked` with no other
-  blocker named on it. Items 3 and 4 need the mapped stream. Item 8 needs
-  their DRC and LVS records, and item 11 needs item 4's power-connectivity
-  result. The ratified size for this work is 8 x 8, including in #24 and
-  #26, whose issue bodies still cite the 32 x 32 draft.
 - **#81 needs passing timing and a complete SPEF annotation verdict.**
   The fix for klayout-tools #11351 let all three corners complete. All
   80,118 SPEF net names match. The strict annotation check also counts
@@ -154,14 +147,10 @@ stream byte for byte. See the
 
 ## Open direction questions
 
-1. If a mapped route still does not finish, may items 3 and 4 run on the
-   committed unmapped stream and be recorded as scale measurements only
-   (runtime and peak memory, no `clean` or `match` claim), or do they wait
-   for #105 regardless?
-2. `spec/npu.md` asks at what array size a flat DRC run stops finishing.
+1. `spec/npu.md` asks at what array size a flat DRC run stops finishing.
    The origin implements 4 x 4 and 8 x 8. Its largest size, 8 x 8, is the
    only one ratified for this port. Is the canary complete at T1 on 8 x 8,
    or does it stay open until the origin offers a larger size?
-3. Are decisions 0001 to 0004 to be ratified, and by which path? They are
+2. Are decisions 0001 to 0004 to be ratified, and by which path? They are
    still `proposed`, 0005 does not cover them, and 0003 and 0002 are what
    items 3 and 4 rest on.

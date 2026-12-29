@@ -10,8 +10,8 @@ RECORD_DIR/npu_top.def.gz, or the DEF of the record run.json `def_record`
 names (a DEF replay). Prints one line per text layer and exits `PASS` when the
 name sets agree, `FAIL` with the differences otherwise. A text layer the map
 declares that carries no text and whose metal has no DEF pin is not a
-difference; a text the DEF does not declare, or a declared name with no text,
-is. It needs the KLayout Python module and fails without it:
+difference. Every metal with a DEF pin must have a NAME mapping. It needs
+the KLayout Python module and fails without it:
 
     uv run --no-project --with klayout==0.30.12 \\
         python -I layout/flow/tests/test-record-pin-text.py layout/records/<record>
@@ -53,7 +53,6 @@ def text_layers(map_path):
         m = re.match(r"NAME (\S+)/PIN (\d+) (\d+)", line)
         if m:
             pairs.append((m[1], (int(m[2]), int(m[3]))))
-    assert pairs, f"no NAME line in {map_path}"
     return pairs
 
 
@@ -92,6 +91,10 @@ def main():
 
     declared = declared_names(def_gz)
     pairs = text_layers(map_path)
+    unmapped = sorted(declared.keys() - {lef for lef, _ in pairs})
+    if unmapped:
+        sys.exit(f"FAIL: missing NAME mapping for DEF pin layers: {', '.join(unmapped)}")
+
     with tempfile.TemporaryDirectory() as tmp:
         out_path = os.path.join(tmp, "texts.json")
         subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "--read", gds_gz, out_path],

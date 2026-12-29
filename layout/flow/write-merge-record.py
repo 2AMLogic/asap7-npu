@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""write-merge-record.py WORK OUT RC START END LOAD_BEFORE LOAD_AFTER DEF_RECORD DEF_GZ_SHA256 KLT_VERSION TIMEOUT_S
+"""write-merge-record.py WORK OUT RC START END LOAD_BEFORE LOAD_AFTER DEF_RECORD DEF_GZ_SHA256 NETLIST_SHA256 KLT_VERSION TIMEOUT_S
 
 Called by merge-def.sh: writes OUT/report.json (klt's report with the artifact
 paths rewritten), OUT/stack-samples.txt and OUT/run.json from the scratch
@@ -13,7 +13,7 @@ merged GDS it wrote was copied into OUT (npu_top.gds.gz); anything else is
 `did_not_finish` and claims no GDS.
 
 The record names its routed input: `def_record`, `def_sha256` (the committed
-`npu_top.def.gz` as checked against the argument, and the unpacked DEF),
+`npu_top.def.gz` as checked against the argument and the route, and the unpacked DEF),
 `post_route_netlist` (the `npu_top_postroute.v` of that record, beside the DEF)
 and `source_request_sha256` (that record's `request.json`). `request_overrides`
 is what merge-def.sh added to the staged copy the run used (`{}` when nothing
@@ -65,7 +65,8 @@ def summarize(samples, interval):
 
 
 def main():
-    work, out, rc, start, end, load_before, load_after, def_rec, def_gz_sha, klt_version, timeout_s = sys.argv[1:12]
+    (work, out, rc, start, end, load_before, load_after, def_rec,
+     def_gz_sha, netlist_sha, klt_version, timeout_s) = sys.argv[1:]
     try:
         rep = json.load(open(os.path.join(work, "report.json")))
     except Exception:
@@ -96,10 +97,7 @@ def main():
     interval = float(os.environ.get("KLT_STACK_INTERVAL_S", "0"))
 
     batch = os.environ.get("RS_SYNTHETIC_HEAD") == "1"
-    try:
-        overrides = json.load(open(os.path.join(work, "request-overrides.json")))
-    except (OSError, ValueError):
-        overrides = {}
+    overrides = json.loads((Path(work) / "request-overrides.json").read_text())
     netlist = os.path.join("..", os.path.basename(def_rec), "npu_top_postroute.v")
     meta = {
         "schema": "layout-merge-record/1",
@@ -107,8 +105,7 @@ def main():
         "def_record": def_rec,
         "def_sha256": {"committed_npu_top.def.gz": def_gz_sha,
                        "unpacked_npu_top.def": sha256(os.path.join(work, "npu_top.def"))},
-        "post_route_netlist": {"path": netlist,
-                               "sha256": sha256(os.path.join(def_rec, "npu_top_postroute.v"))},
+        "post_route_netlist": {"path": netlist, "sha256": netlist_sha},
         "source_request_sha256": sha256(os.path.join(def_rec, "request.json")),
         "request_overrides": overrides,
         "outcome": "finished" if copied else "did_not_finish",
