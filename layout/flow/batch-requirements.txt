@@ -12,4 +12,4 @@
 # Submit with `repo-script-submit.py --requirements layout/flow/batch-requirements.txt`;
 # the job installs this into its venv and batch-route.sh refuses to run
 # against any other klt.
-klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@6d58cf55ed89ca5180fa3491c66f56496bca5339
+klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@bfd518a91e1b48def95228b01c5c42181ff9eb13
