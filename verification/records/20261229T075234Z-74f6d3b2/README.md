@@ -62,17 +62,21 @@ in the predicate). This is the stall the
 without an explanation.
 
 Microbenchmark ([`bench-physical-only.py`](bench-physical-only.py),
-synthetic, the pin's function called directly, shared worker):
+synthetic, the pin's function called directly, shared worker at load about
+60). The time is the collector call alone, including its own read and parse
+of the sources:
 
 | wrapper modules | ordinary instances | top size | `_collect_sdf_physical_only_instances` |
 |---|---|---|---|
-| 100 | 20k | 0.9 MB | 4.8 s |
-| 200 | 20k | 0.9 MB | 7.7 s |
-| 400 | 20k | 0.9 MB | 18.1 s |
-| 100 | 80k | 3.7 MB | 26.2 s |
+| 100 | 20k | 0.9 MB | 2.4 s |
+| 200 | 20k | 0.9 MB | 4.1 s |
+| 400 | 20k | 0.9 MB | 11.7 s |
+| 100 | 80k | 3.7 MB | 12.2 s |
 
-Linear in the wrapper count at fixed bytes and in the bytes at fixed
-wrapper count: the product. Filed generically as
+It grows with the wrapper count at fixed instance count and with the source
+size at fixed wrapper count, consistent with the product (single timings on a
+loaded host, not a fit).
+Filed generically as
 [klayout-tools#11968](https://github.com/2AMLogic/klayout-tools/issues/11968).
 The fix belongs in the tool, not in this SDF.
 

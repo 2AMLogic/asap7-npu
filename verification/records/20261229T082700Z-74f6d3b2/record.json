@@ -117,9 +117,24 @@
     },
     "diagnostic_count_klt": 51,
     "diagnostic_count_note": "klt's own count. The transcript holds 28 'Could not insert intermodpath!' and 28 'Could not find intermodpath!' messages, partly interleaved mid-line",
-    "same_shape_that_annotated": {
-      "escaped_divider_instance_name_either_end": 52190,
-      "sink_on_bit_select_of_escaped_divider_net": 12021
+    "counts_by_file": {
+      "script": "count-interconnect.py (run after the probe on its work directory)",
+      "klt_sdf_safe.sdf": {
+        "entries": 184297,
+        "no_diagnostic": 184273,
+        "escaped_divider_either_end": 52190,
+        "escaped_divider_either_end_no_diagnostic": 52166,
+        "sink_on_bit_of_escaped_divider_net": 12021,
+        "sink_on_bit_of_escaped_divider_net_no_diagnostic": 11997
+      },
+      "klt_sdf_deferred_bus_ports.sdf": {
+        "entries": 251,
+        "no_diagnostic": 247,
+        "escaped_divider_either_end": 249,
+        "escaped_divider_either_end_no_diagnostic": 245,
+        "sink_on_bit_of_escaped_divider_net": 0,
+        "sink_on_bit_of_escaped_divider_net_no_diagnostic": 0
+      }
     }
   },
   "timing": {
@@ -155,7 +170,7 @@
     "partially_annotated_drivers": 0,
     "interconnect_entries": 184548,
     "interconnect_nonzero": 184548,
-    "note": "the STA extraction's read_spef coverage; no simulator ran in this attempt to add to it"
+    "note": "the STA extraction's read_spef coverage, from that run, not from a simulator; this probe's simulator result is under interconnect_annotation"
   },
   "inputs": {
     "netlist": "layout/records/2026-12-08-asap7-n8/npu_top_postroute.v",
@@ -184,9 +199,10 @@
     "launcher_sha256": "d6431bc173be6fbe3b76d5e6679af7dc0626d68e3faa83652eb2c237b0c3b84b"
   },
   "files": {
-    "README.md": "508fea273a060fbbcd96d077f9d7d3ff44a231e766e2b97b4737bbbfc1503c0f",
+    "README.md": "02d509514d5495e79269e04a6dd35fd3d598a6a02c6f14ca9e44ed18a84444ed",
     "build_icarus.log": "6ef9e3ba7cea405a8bfd038377f590ba2488b8f36a7facd82d6e621887d8a99a",
     "cell-index-launcher.py": "d6431bc173be6fbe3b76d5e6679af7dc0626d68e3faa83652eb2c237b0c3b84b",
+    "count-interconnect.py": "8a3e47f8df5dd4d47325a29aef36e8bed1128a89b52d9df52ef947c8e4753e3c",
     "error.json": "958095e5e0707fae68769fa54d234419334cd5e3d03cd308bf39cf6cdef611d7",
     "failing-interconnects.txt": "d3cc1c5a8baa81ad746df5197318e610d70890bbc3fc902f48a96ad557b246a5",
     "request.json": "74f6d3b2f70087cbce0b6c3743dad5a5a7b5836ca5da8f0f8a1bd71a8b2544c2",

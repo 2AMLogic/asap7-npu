@@ -44,10 +44,12 @@ for n_wrap, filler in [(100, 20000), (200, 20000), (400, 20000), (100, 80000)]:
         p = os.path.join(d, f"{n_wrap}_{filler}_{name}")
         open(p, "w").write(text)
         paths.append(p)
-    t = time.perf_counter()
+    # Fixture check, outside the timed region (the collector reads and
+    # parses the same files again itself).
     inst = sdf._find_gate_level_instances(sdf._read_verilog_source_texts(paths), "top")
-    names = sdf._collect_sdf_physical_only_instances(paths, "top")
     assert len(inst) == filler + n_wrap, len(inst)
+    t = time.perf_counter()
+    names = sdf._collect_sdf_physical_only_instances(paths, "top")
     dt = time.perf_counter() - t
     assert not names, names
     print(f"{n_wrap:7d} {filler:7d} {len(top)/1e6:6.1f} {len(wraps)/1e6:6.1f} {dt:9.2f}")

@@ -30,9 +30,17 @@ about 3.5 min. One of 11 tests ran and passed; the suite was not run.
   mismatch; attributing it to the units, or ruling out a bank clock skew
   race, would need a controlled comparison. The other ten tests, including
   the random ones, have not run.
-- **Annotation of the conditional paths works.** 19,543 `if` module paths
-  in the generated wrappers and 184,520 of 184,548 `INTERCONNECT` entries
-  raised no diagnostic; the design ran and produced the right numbers.
+- **The conditional paths were built, not checked for timing.**
+  `klt_sdf_cond_wrappers.v` holds 19,543 wrapper modules with four `if`
+  `specify` paths each, 78,172 paths, with the SDF delays written into the
+  Verilog as literals (`$sdf_annotate` does not set them). `iverilog` built
+  the file and the smoke test computed the right output with it. That does
+  not check that each condition selects its path or that the delays act as
+  written.
+- **Most `INTERCONNECT` entries raised no diagnostic**: 184,520 of the
+  184,548 in the two annotate files (184,273 of 184,297 in
+  `klt_sdf_safe.sdf`, 247 of 251 in `klt_sdf_deferred_bus_ports.sdf`).
+  Raising none is not a check of the applied delay.
 - **28 nonzero `INTERCONNECT` entries do not annotate** and klt's
   diagnostic gate refuses the report for them ([below](#what-vvp-said)).
   They are two separate blockers: 24 onto internal bus bits and 4 from
@@ -104,8 +112,9 @@ seconds, so the whole of klt's preparation is 3 min 05 s here.
     instance pins wired to a bit-select of a bus (`\u_rq/_14471_ [2]`):
     20 onto a `D` pin, 3 onto an `A`, 1 onto a `C`
     ([`failing-interconnects.txt`](failing-interconnects.txt)). Another
-    12,021 entries ending on such a bit raised nothing; what separates the
-    two sets was not isolated. The escaped names are not needed to
+    In that file 12,021 entries end on a bit of an escaped-divider bus,
+    these 24 included; the other 11,997 raised nothing, and what separates
+    the two sets was not isolated. The escaped names are not needed to
     reproduce it: the
     [upstream reproduction](https://github.com/2AMLogic/klayout-tools/issues/11977)
     fails the same way with a plain bus name. This is the class of
@@ -121,6 +130,15 @@ seconds, so the whole of klt's preparation is 3 min 05 s here.
 
   Dropping or merely counting these entries would discard routed delay, so
   neither is a fix.
+  Counts by file ([`count-interconnect.py`](count-interconnect.py), run
+  after the probe on its own work directory); "none" means no diagnostic:
+
+  | entries | `klt_sdf_safe.sdf` | none | `klt_sdf_deferred_bus_ports.sdf` | none | both, none |
+  |---|---|---|---|---|---|
+  | all | 184,297 | 184,273 | 251 | 247 | 184,520 |
+  | escaped divider at either end | 52,190 | 52,166 | 249 | 245 | 52,411 |
+  | sink on a bit of an escaped-divider net | 12,021 | 11,997 | 0 | 0 | 11,997 |
+
 - **klt's gate**: `error.json` is klt's stderr envelope with
   `SDF back-annotation ... did not fully apply: 51 diagnostic(s) in the
   icarus transcript`, and its own accounting: `iopath_cond_expression` 133,643 entries dropped (operator
