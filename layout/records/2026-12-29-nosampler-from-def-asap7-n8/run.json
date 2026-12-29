@@ -1,0 +1,49 @@
+{
+  "schema": "layout-merge-record/1",
+  "record_id": "2026-12-29-nosampler-from-def-asap7-n8",
+  "def_record": "layout/records/2026-12-28-rerun-asap7-n8",
+  "def_sha256": {
+    "committed_npu_top.def.gz": "f0ace984912b38ceffeefbb995838ed9f2decea6001276e29bc0623cbb7624f1",
+    "unpacked_npu_top.def": "e9319afc01be0cb705f3373d412d3ce5df1e1bb720309ff0a629fc362076d4d8"
+  },
+  "post_route_netlist": {
+    "path": "../2026-12-28-rerun-asap7-n8/npu_top_postroute.v",
+    "sha256": "b1dc65aea27425188f53de706cb6538f8928efe2a93bc2f21d617c76a30840d9"
+  },
+  "source_request_sha256": "ae86f9715a6dd1a24a637f3fb424750fdf7bcfa89a7dc7678c42fb3367196476",
+  "request_overrides": {
+    "via_pad_max_placements": 1000000
+  },
+  "outcome": "finished",
+  "klt_exit_code": 0,
+  "klt_version": "klt 0.10.16.dev6+g6d58cf55ed89",
+  "klt_commit": "6d58cf55ed89ca5180fa3491c66f56496bca5339",
+  "timeout_seconds": 6600,
+  "wall_seconds": 1759.79,
+  "peak_rss_kib": 3455408,
+  "peak_rss_source": "/usr/bin/time -v",
+  "started_utc": "2026-12-29T11:53:32Z",
+  "ended_utc": "2026-12-29T12:22:52Z",
+  "host": {
+    "id": "ip-172-31-74-64",
+    "cpu_cores": 16,
+    "load_avg_before": "1.41 0.56 0.21",
+    "load_avg_after": "1.00 1.00 0.92",
+    "note": "batch fleet repo-script job; this instance runs no other job"
+  },
+  "samples": {
+    "method": "faulthandler.dump_traceback_later watchdog thread inside the klt process (layout/flow/stack-sampler/sitecustomize.py)",
+    "enabled": false,
+    "interval_s": 0.0,
+    "count": 0,
+    "runs": []
+  },
+  "artifact_sha256": {
+    "npu_top.gds.gz": "2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14"
+  },
+  "gds_raw_bytes": 155773508,
+  "source": {
+    "commit": "9f4e48416040f69bfd911ff9a7af05b8c9f44ae2",
+    "tarball_sha256": "9e1721bb73eee7e7d7f1cd9e3f9c5659afded9dabbb5b65598fa57ea78be0424"
+  }
+}

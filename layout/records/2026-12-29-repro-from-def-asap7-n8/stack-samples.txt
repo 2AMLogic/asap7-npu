@@ -1,0 +1,207 @@
+Timeout (0:00:30)!
+Thread 0x000078d2eba296c0 (most recent call first):
+  File "/usr/lib/python3.12/threading.py", line 359 in wait
+  File "/usr/lib/python3.12/threading.py", line 655 in wait
+  File "klayout_tools/extract_progress.py", line 141 in _heartbeat
+  File "/usr/lib/python3.12/threading.py", line 1010 in run
+  File "/usr/lib/python3.12/threading.py", line 1073 in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1030 in _bootstrap
+
+Thread 0x000078d30326f080 (most recent call first):
+  File "klayout_tools/extract_spef_def.py", line 295 in <genexpr>
+  File "klayout_tools/extract_spef_def.py", line 312 in def_statements
+  File "klayout_tools/extract_spef_def.py", line 384 in _read_def_net_section
+  File "klayout_tools/extract_spef_def.py", line 430 in def_net_instance_pins
+  File "klayout_tools/place_and_route_single_pin_nets.py", line 209 in stamp_single_pin_def_net_names
+  File "klayout_tools/place_and_route_gds_merge.py", line 340 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_post_route.py", line 327 in wrapper
+  File "klayout_tools/place_and_route_merge_only.py", line 379 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 326 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 219 in run
+  File "klayout_tools/cli/__init__.py", line 49 in main
+  File "/var/tmp/eda-job-rs-20261229T112131Z-31b17ea3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x000078d2eba296c0 (most recent call first):
+  File "/usr/lib/python3.12/threading.py", line 359 in wait
+  File "/usr/lib/python3.12/threading.py", line 655 in wait
+  File "klayout_tools/extract_progress.py", line 141 in _heartbeat
+  File "/usr/lib/python3.12/threading.py", line 1010 in run
+  File "/usr/lib/python3.12/threading.py", line 1073 in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1030 in _bootstrap
+
+Thread 0x000078d30326f080 (most recent call first):
+  File "klayout_tools/place_and_route_min_area.py", line 274 in _repair_one_layer
+  File "klayout_tools/place_and_route_min_area.py", line 425 in repair_min_area
+  File "klayout_tools/place_and_route_gds_merge.py", line 368 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_post_route.py", line 327 in wrapper
+  File "klayout_tools/place_and_route_merge_only.py", line 379 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 326 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 219 in run
+  File "klayout_tools/cli/__init__.py", line 49 in main
+  File "/var/tmp/eda-job-rs-20261229T112131Z-31b17ea3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x000078d2eba296c0 (most recent call first):
+  File "/usr/lib/python3.12/threading.py", line 359 in wait
+  File "/usr/lib/python3.12/threading.py", line 655 in wait
+  File "klayout_tools/extract_progress.py", line 141 in _heartbeat
+  File "/usr/lib/python3.12/threading.py", line 1010 in run
+  File "/usr/lib/python3.12/threading.py", line 1073 in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1030 in _bootstrap
+
+Thread 0x000078d30326f080 (most recent call first):
+  File "klayout_tools/_touching_region_index.py", line 93 in touching
+  File "klayout_tools/place_and_route_m4_grid.py", line 138 in interacting
+  File "klayout_tools/place_and_route_m4_grid.py", line 225 in <genexpr>
+  File "klayout_tools/place_and_route_m4_grid.py", line 224 in _repair_polygon
+  File "klayout_tools/place_and_route_m4_grid.py", line 290 in _repair_targets
+  File "klayout_tools/place_and_route_m4_grid.py", line 350 in repair_m4_grid
+  File "klayout_tools/place_and_route_gds_merge.py", line 398 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_post_route.py", line 327 in wrapper
+  File "klayout_tools/place_and_route_merge_only.py", line 379 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 326 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 219 in run
+  File "klayout_tools/cli/__init__.py", line 49 in main
+  File "/var/tmp/eda-job-rs-20261229T112131Z-31b17ea3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x000078d2eba296c0 (most recent call first):
+  File "/usr/lib/python3.12/threading.py", line 359 in wait
+  File "/usr/lib/python3.12/threading.py", line 655 in wait
+  File "klayout_tools/extract_progress.py", line 141 in _heartbeat
+  File "/usr/lib/python3.12/threading.py", line 1010 in run
+  File "/usr/lib/python3.12/threading.py", line 1073 in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1030 in _bootstrap
+
+Thread 0x000078d30326f080 (most recent call first):
+  File "klayout_tools/place_and_route_m4_grid_rules.py", line 219 in _strip_pieces
+  File "klayout_tools/place_and_route_m4_grid_rules.py", line 271 in _across_findings
+  File "klayout_tools/place_and_route_m4_grid_rules.py", line 327 in _family_violations
+  File "klayout_tools/place_and_route_m4_grid.py", line 184 in _adds_family_violation
+  File "klayout_tools/place_and_route_m4_grid.py", line 231 in _repair_polygon
+  File "klayout_tools/place_and_route_m4_grid.py", line 290 in _repair_targets
+  File "klayout_tools/place_and_route_m4_grid.py", line 350 in repair_m4_grid
+  File "klayout_tools/place_and_route_gds_merge.py", line 398 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_post_route.py", line 327 in wrapper
+  File "klayout_tools/place_and_route_merge_only.py", line 379 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 326 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 219 in run
+  File "klayout_tools/cli/__init__.py", line 49 in main
+  File "/var/tmp/eda-job-rs-20261229T112131Z-31b17ea3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x000078d2eba296c0 (most recent call first):
+  File "/usr/lib/python3.12/threading.py", line 359 in wait
+  File "/usr/lib/python3.12/threading.py", line 655 in wait
+  File "klayout_tools/extract_progress.py", line 141 in _heartbeat
+  File "/usr/lib/python3.12/threading.py", line 1010 in run
+  File "/usr/lib/python3.12/threading.py", line 1073 in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1030 in _bootstrap
+
+Thread 0x000078d30326f080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack_index.py", line 111 in near
+  File "klayout_tools/place_and_route_m4_grid.py", line 221 in _repair_polygon
+  File "klayout_tools/place_and_route_m4_grid.py", line 290 in _repair_targets
+  File "klayout_tools/place_and_route_m4_grid.py", line 350 in repair_m4_grid
+  File "klayout_tools/place_and_route_gds_merge.py", line 398 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_post_route.py", line 327 in wrapper
+  File "klayout_tools/place_and_route_merge_only.py", line 379 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 326 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 219 in run
+  File "klayout_tools/cli/__init__.py", line 49 in main
+  File "/var/tmp/eda-job-rs-20261229T112131Z-31b17ea3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x000078d2eba296c0 (most recent call first):
+  File "/usr/lib/python3.12/threading.py", line 359 in wait
+  File "/usr/lib/python3.12/threading.py", line 655 in wait
+  File "klayout_tools/extract_progress.py", line 141 in _heartbeat
+  File "/usr/lib/python3.12/threading.py", line 1010 in run
+  File "/usr/lib/python3.12/threading.py", line 1073 in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1030 in _bootstrap
+
+Thread 0x000078d30326f080 (most recent call first):
+  File "klayout_tools/place_and_route_m4_grid_rules.py", line 285 in _along_findings
+  File "klayout_tools/place_and_route_m4_grid_rules.py", line 330 in _family_violations
+  File "klayout_tools/place_and_route_m4_grid.py", line 183 in _adds_family_violation
+  File "klayout_tools/place_and_route_m4_grid.py", line 231 in _repair_polygon
+  File "klayout_tools/place_and_route_m4_grid.py", line 290 in _repair_targets
+  File "klayout_tools/place_and_route_m4_grid.py", line 350 in repair_m4_grid
+  File "klayout_tools/place_and_route_gds_merge.py", line 398 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_post_route.py", line 327 in wrapper
+  File "klayout_tools/place_and_route_merge_only.py", line 379 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 326 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 219 in run
+  File "klayout_tools/cli/__init__.py", line 49 in main
+  File "/var/tmp/eda-job-rs-20261229T112131Z-31b17ea3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x000078d2eba296c0 (most recent call first):
+  File "/usr/lib/python3.12/threading.py", line 359 in wait
+  File "/usr/lib/python3.12/threading.py", line 655 in wait
+  File "klayout_tools/extract_progress.py", line 141 in _heartbeat
+  File "/usr/lib/python3.12/threading.py", line 1010 in run
+  File "/usr/lib/python3.12/threading.py", line 1073 in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1030 in _bootstrap
+
+Thread 0x000078d30326f080 (most recent call first):
+  File "klayout_tools/_touching_region_index.py", line 89 in touching
+  File "klayout_tools/place_and_route_m4_grid.py", line 138 in interacting
+  File "klayout_tools/place_and_route_m4_grid.py", line 225 in <genexpr>
+  File "klayout_tools/place_and_route_m4_grid.py", line 228 in _repair_polygon
+  File "klayout_tools/place_and_route_m4_grid.py", line 290 in _repair_targets
+  File "klayout_tools/place_and_route_m4_grid.py", line 350 in repair_m4_grid
+  File "klayout_tools/place_and_route_gds_merge.py", line 398 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_post_route.py", line 327 in wrapper
+  File "klayout_tools/place_and_route_merge_only.py", line 379 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 326 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 219 in run
+  File "klayout_tools/cli/__init__.py", line 49 in main
+  File "/var/tmp/eda-job-rs-20261229T112131Z-31b17ea3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x000078d2eba296c0 (most recent call first):
+  File "/usr/lib/python3.12/threading.py", line 359 in wait
+  File "/usr/lib/python3.12/threading.py", line 655 in wait
+  File "klayout_tools/extract_progress.py", line 141 in _heartbeat
+  File "/usr/lib/python3.12/threading.py", line 1010 in run
+  File "/usr/lib/python3.12/threading.py", line 1073 in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1030 in _bootstrap
+
+Thread 0x000078d30326f080 (most recent call first):
+  File "klayout_tools/place_and_route_m4_grid.py", line 184 in _adds_family_violation
+  File "klayout_tools/place_and_route_m4_grid.py", line 231 in _repair_polygon
+  File "klayout_tools/place_and_route_m4_grid.py", line 290 in _repair_targets
+  File "klayout_tools/place_and_route_m4_grid.py", line 350 in repair_m4_grid
+  File "klayout_tools/place_and_route_gds_merge.py", line 398 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_post_route.py", line 327 in wrapper
+  File "klayout_tools/place_and_route_merge_only.py", line 379 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 326 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 219 in run
+  File "klayout_tools/cli/__init__.py", line 49 in main
+  File "/var/tmp/eda-job-rs-20261229T112131Z-31b17ea3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x000078d2eba296c0 (most recent call first):
+  File "/usr/lib/python3.12/threading.py", line 359 in wait
+  File "/usr/lib/python3.12/threading.py", line 655 in wait
+  File "klayout_tools/extract_progress.py", line 141 in _heartbeat
+  File "/usr/lib/python3.12/threading.py", line 1010 in run
+  File "/usr/lib/python3.12/threading.py", line 1073 in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1030 in _bootstrap
+
+Thread 0x000078d30326f080 (most recent call first):
+  File "klayout_tools/place_and_route_m4_grid.py", line 220 in _repair_polygon
+  File "klayout_tools/place_and_route_m4_grid.py", line 290 in _repair_targets
+  File "klayout_tools/place_and_route_m4_grid.py", line 350 in repair_m4_grid
+  File "klayout_tools/place_and_route_gds_merge.py", line 398 in _merge_def_to_gds
+  File "klayout_tools/place_and_route_post_route.py", line 327 in wrapper
+  File "klayout_tools/place_and_route_merge_only.py", line 379 in run_merge_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 326 in _run_from_def
+  File "klayout_tools/cli/place_and_route_cmd.py", line 219 in run
+  File "klayout_tools/cli/__init__.py", line 49 in main
+  File "/var/tmp/eda-job-rs-20261229T112131Z-31b17ea3-s00/venv/bin/klt", line 8 in <module>
+Timeout (0:00:30)!
+Thread 0x000078d2eba296c0 (most recent call first):
+  File "/usr/lib/python3.12/threading.py", line 359 in wait
+  File "/usr/lib/python3.12/threading.py", line 655 in wait
+  File "klayout_tools/extract_progress.py", line 141 in _heartbeat
+  File "/usr/lib/python3.12/threading.py", line 1010 in run
+  File "/usr/lib/python3.12/threading.py", line 1073 in _bootstrap_inner
+  File "/usr/lib/python3.12/threading.py", line 1030 in _bootstrap
+
+Thread 0x000078d30326f080 (most recent call first):
+  File "klayout_tools/place_and_route_power_stack_index.py"

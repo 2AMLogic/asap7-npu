@@ -1,0 +1,580 @@
+{
+  "schema": "layout-merge-record/1",
+  "record_id": "2026-12-29-from-def-asap7-n8",
+  "def_record": "layout/records/2026-12-28-rerun-asap7-n8",
+  "def_sha256": {
+    "committed_npu_top.def.gz": "f0ace984912b38ceffeefbb995838ed9f2decea6001276e29bc0623cbb7624f1",
+    "unpacked_npu_top.def": "e9319afc01be0cb705f3373d412d3ce5df1e1bb720309ff0a629fc362076d4d8"
+  },
+  "post_route_netlist": {
+    "path": "../2026-12-28-rerun-asap7-n8/npu_top_postroute.v",
+    "sha256": "b1dc65aea27425188f53de706cb6538f8928efe2a93bc2f21d617c76a30840d9"
+  },
+  "source_request_sha256": "ae86f9715a6dd1a24a637f3fb424750fdf7bcfa89a7dc7678c42fb3367196476",
+  "request_overrides": {
+    "via_pad_max_placements": 1000000
+  },
+  "outcome": "did_not_finish",
+  "klt_exit_code": 139,
+  "klt_version": "klt 0.10.16.dev6+g6d58cf55ed89",
+  "klt_commit": "6d58cf55ed89ca5180fa3491c66f56496bca5339",
+  "timeout_seconds": 6600,
+  "wall_seconds": 1392.93,
+  "peak_rss_kib": 3173840,
+  "peak_rss_source": "process-tree VmHWM sampler (layout/flow/sample-peak-rss.py)",
+  "started_utc": "2026-12-29T11:18:57Z",
+  "ended_utc": "2026-12-29T11:42:10Z",
+  "host": {
+    "id": "ip-172-31-17-71",
+    "cpu_cores": 16,
+    "load_avg_before": "1.16 0.44 0.17",
+    "load_avg_after": "1.04 1.01 0.87",
+    "note": "batch fleet repo-script job; this instance runs no other job"
+  },
+  "samples": {
+    "method": "faulthandler.dump_traceback_later watchdog thread inside the klt process (layout/flow/stack-sampler/sitecustomize.py)",
+    "interval_s": 30.0,
+    "count": 43,
+    "runs": [
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:340 _merge_def_to_gds",
+          "place_and_route_single_pin_nets.py:209 stamp_single_pin_def_net_names",
+          "extract_spef_def.py:430 def_net_instance_pins",
+          "extract_spef_def.py:388 _read_def_net_section",
+          "extract_spef_def.py:370 _file_def_net_record",
+          "extract_spef_def.py:285 _record_def_net_refs",
+          "extract_spef_def.py:204 __new__",
+          "extract_spef_def.py:234 _def_name_to_spef",
+          "extract_spef_def.py:50 _spef_name"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:368 _merge_def_to_gds",
+          "place_and_route_min_area.py:425 repair_min_area",
+          "place_and_route_min_area.py:274 _repair_one_layer"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:221 _repair_polygon",
+          "place_and_route_m4_grid.py:111 _adds_family_violation",
+          "place_and_route_m4_grid_rules.py:331 _family_violations",
+          "place_and_route_m4_grid_rules.py:306 _v3_exact_width_findings",
+          "place_and_route_m4_grid_rules.py:182 _sections"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:231 _repair_polygon",
+          "place_and_route_m4_grid.py:182 _adds_family_violation"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:221 _repair_polygon"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:231 _repair_polygon",
+          "place_and_route_m4_grid.py:183 _adds_family_violation",
+          "place_and_route_m4_grid_rules.py:327 _family_violations",
+          "place_and_route_m4_grid_rules.py:281 _along_findings",
+          "place_and_route_m4_grid_rules.py:209 _strip_pieces",
+          "place_and_route_m4_grid_rules.py:43 _nm_to_dbu"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:231 _repair_polygon",
+          "place_and_route_m4_grid.py:182 _adds_family_violation",
+          "place_and_route_power_stack_index.py:123 polygons"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:221 _repair_polygon",
+          "place_and_route_power_stack_index.py:111 near"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:221 _repair_polygon"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:231 _repair_polygon",
+          "place_and_route_m4_grid.py:184 _adds_family_violation",
+          "place_and_route_m4_grid_rules.py:326 _family_violations",
+          "place_and_route_m4_grid_rules.py:262 _across_findings",
+          "place_and_route_m4_grid_rules.py:219 _strip_pieces"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:221 _repair_polygon"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_m4_grid_rules.py:220 _strip_pieces"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:220 _repair_polygon"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:231 _repair_polygon",
+          "place_and_route_m4_grid.py:183 _adds_family_violation",
+          "place_and_route_m4_grid_rules.py:326 _family_violations",
+          "place_and_route_m4_grid_rules.py:258 _across_findings",
+          "place_and_route_m4_grid_rules.py:210 _strip_pieces"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:224 _repair_polygon",
+          "place_and_route_m4_grid.py:225 <genexpr>"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:221 _repair_polygon",
+          "place_and_route_power_stack_index.py:111 near",
+          "place_and_route_power_stack_index.py:87 _near"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_m4_grid_rules.py:219 _strip_pieces"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:221 _repair_polygon"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:221 _repair_polygon",
+          "place_and_route_m4_grid.py:185 _adds_family_violation",
+          "place_and_route_m4_grid_rules.py:331 _family_violations",
+          "place_and_route_m4_grid_rules.py:299 _v3_exact_width_findings"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:221 _repair_polygon"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:398 _merge_def_to_gds",
+          "place_and_route_m4_grid.py:350 repair_m4_grid",
+          "place_and_route_m4_grid.py:290 _repair_targets",
+          "place_and_route_m4_grid.py:231 _repair_polygon",
+          "place_and_route_m4_grid.py:183 _adds_family_violation",
+          "place_and_route_m4_grid_rules.py:326 _family_violations",
+          "place_and_route_m4_grid_rules.py:258 _across_findings",
+          "place_and_route_m4_grid_rules.py:209 _strip_pieces"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:389 _repair_placed_m1",
+          "place_and_route_via_tip_repair.py:350 repair_m1_landing_pairs",
+          "place_and_route_via_tip_repair.py:291 _repair_m1_pairs"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:389 _repair_placed_m1",
+          "place_and_route_via_tip_repair.py:350 repair_m1_landing_pairs",
+          "place_and_route_via_tip_repair.py:302 _repair_m1_pairs",
+          "place_and_route_via_tip_repair.py:44 _landing_edges"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:389 _repair_placed_m1",
+          "place_and_route_via_tip_repair.py:350 repair_m1_landing_pairs",
+          "place_and_route_via_tip_repair.py:318 _repair_m1_pairs",
+          "place_and_route_via_tip_repair.py:243 _repair_pair",
+          "place_and_route_via_tip_repair.py:210 _try_extensions"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:393 _repair_placed_m1",
+          "place_and_route_via_enclosure.py:136 repair_m1_v1_enclosures",
+          "place_and_route_via_index.py:91 merged_grid"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:393 _repair_placed_m1",
+          "place_and_route_via_enclosure.py:147 repair_m1_v1_enclosures",
+          "place_and_route_via_enclosure.py:94 _extension"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:393 _repair_placed_m1",
+          "place_and_route_via_enclosure.py:147 repair_m1_v1_enclosures",
+          "place_and_route_via_enclosure.py:98 _extension",
+          "place_and_route_via_tip_repair.py:85 _m1_spacing_clear",
+          "place_and_route_via_tip_repair.py:86 <genexpr>",
+          "place_and_route_via_tip_repair.py:79 _m1_spacing_pairs"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:393 _repair_placed_m1",
+          "place_and_route_via_enclosure.py:147 repair_m1_v1_enclosures",
+          "place_and_route_via_enclosure.py:87 _extension",
+          "place_and_route_via_index.py:85 items",
+          "place_and_route_via_index.py:80 touching"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:393 _repair_placed_m1",
+          "place_and_route_via_enclosure.py:147 repair_m1_v1_enclosures",
+          "place_and_route_via_enclosure.py:92 _extension",
+          "place_and_route_via_enclosure.py:134 protected",
+          "place_and_route_via_enclosure.py:50 _protected",
+          "place_and_route_via_index.py:126 cuts"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:393 _repair_placed_m1",
+          "place_and_route_via_enclosure.py:147 repair_m1_v1_enclosures",
+          "place_and_route_via_enclosure.py:98 _extension",
+          "place_and_route_via_tip_repair.py:85 _m1_spacing_clear",
+          "place_and_route_via_tip_repair.py:86 <genexpr>",
+          "place_and_route_via_tip_repair.py:77 _m1_spacing_pairs"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:393 _repair_placed_m1",
+          "place_and_route_via_enclosure.py:147 repair_m1_v1_enclosures",
+          "place_and_route_via_enclosure.py:92 _extension"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:393 _repair_placed_m1",
+          "place_and_route_via_enclosure.py:147 repair_m1_v1_enclosures",
+          "place_and_route_via_enclosure.py:94 _extension",
+          "place_and_route_via_enclosure.py:134 protected",
+          "place_and_route_via_enclosure.py:51 _protected",
+          "place_and_route_via_index.py:134 labelled"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_via_tip_repair.py:86 <genexpr>",
+          "place_and_route_via_tip_repair.py:80 _m1_spacing_pairs"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:389 _repair_placed_m1",
+          "place_and_route_via_tip_repair.py:350 repair_m1_landing_pairs",
+          "place_and_route_via_tip_repair.py:292 _repair_m1_pairs",
+          "place_and_route_via_tip.py:202 _edge_classes"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:389 _repair_placed_m1",
+          "place_and_route_via_tip_repair.py:350 repair_m1_landing_pairs",
+          "place_and_route_via_tip_repair.py:302 _repair_m1_pairs",
+          "place_and_route_via_tip_repair.py:45 _landing_edges"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:389 _repair_placed_m1",
+          "place_and_route_via_tip_repair.py:350 repair_m1_landing_pairs",
+          "place_and_route_via_tip_repair.py:318 _repair_m1_pairs",
+          "place_and_route_via_tip_repair.py:243 _repair_pair",
+          "place_and_route_via_tip_repair.py:210 _try_extensions"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:393 _repair_placed_m1",
+          "place_and_route_via_enclosure.py:138 repair_m1_v1_enclosures",
+          "place_and_route_via_enclosure.py:34 _placed_landings"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:393 _repair_placed_m1",
+          "place_and_route_via_enclosure.py:143 repair_m1_v1_enclosures",
+          "place_and_route_via_enclosure.py:56 _source"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:393 _repair_placed_m1",
+          "place_and_route_via_enclosure.py:147 repair_m1_v1_enclosures",
+          "place_and_route_via_enclosure.py:98 _extension",
+          "place_and_route_via_tip_repair.py:85 _m1_spacing_clear",
+          "place_and_route_via_tip_repair.py:85 <genexpr>",
+          "place_and_route_via_tip_repair.py:72 _m1_spacing_pairs"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:393 _repair_placed_m1",
+          "place_and_route_via_enclosure.py:143 repair_m1_v1_enclosures",
+          "place_and_route_via_enclosure.py:56 _source"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:389 _repair_placed_m1",
+          "place_and_route_via_tip_repair.py:350 repair_m1_landing_pairs",
+          "place_and_route_via_tip_repair.py:292 _repair_m1_pairs",
+          "place_and_route_via_tip.py:203 _edge_classes"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": [
+          "place_and_route_merge_only.py:379 run_merge_from_def",
+          "place_and_route_post_route.py:327 wrapper",
+          "place_and_route_gds_merge.py:411 _merge_def_to_gds",
+          "place_and_route_via_pad.py:478 trim_via_pads",
+          "place_and_route_via_pad.py:389 _repair_placed_m1",
+          "place_and_route_via_tip_repair.py:350 repair_m1_landing_pairs",
+          "place_and_route_via_tip_repair.py:302 _repair_m1_pairs",
+          "place_and_route_via_tip_repair.py:34 _landing_edges"
+        ]
+      },
+      {
+        "samples": 1,
+        "klayout_tools_frames": []
+      }
+    ]
+  },
+  "artifact_sha256": {},
+  "gds_raw_bytes": 0,
+  "source": {
+    "commit": "31b17ea3fef0aaa9403f46d18be09e8aaac62708",
+    "tarball_sha256": "38b363107aa0016bcc3390f6fd66c4f94811f135c1e5c0652a3d24e1f617e31e"
+  }
+}

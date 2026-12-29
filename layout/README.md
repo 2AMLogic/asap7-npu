@@ -2,13 +2,20 @@
 
 Predicted results against ASAP7, a predictive PDK. This block is never fabricated.
 
-**The routed `n8` stream exists, written with the layer map.**
-`records/2026-12-28-rerun-asap7-n8` holds the routed GDS, DEF and post-route
-netlist, and `records/2026-12-28-repro-asap7-n8` is a second run on its own
-instance whose three files are byte for byte the same. The GDS is attested for
-T1 item 2 (`manifests/attestations/item-2.json`). klt's `via_pad_trim` did not
-run on it (klayout-tools#11779) and it has no top-level pin text (#163); the
-record's README lists what else did not close. The earlier finished records,
+**The routed `n8` stream exists, written with the layer map and with klt's
+via-pad trim run.** `records/2026-12-28-rerun-asap7-n8` holds the routed GDS,
+DEF and post-route netlist, and `records/2026-12-28-repro-asap7-n8` is a second
+run on its own instance whose three files are byte for byte the same. Their
+DEF is replayed into `records/2026-12-29-nosampler-from-def-asap7-n8`
+(`flow/merge-def.sh`, `via_pad_max_placements: 1000000`), whose GDS is the one
+attested for T1 item 2 (`manifests/attestations/item-2.json`): `via_pad_trim`
+reports `trimmed` there and the top-level pin names are on the map's text
+layers (#163); its README lists what did not close (44,777 M4 grid targets and
+8,904 tip-rule hits left). The two replays of that DEF before it are kept as
+results in their own right, `records/2026-12-29-from-def-asap7-n8` and
+`records/2026-12-29-repro-from-def-asap7-n8`: both died with SIGSEGV while
+`merge-def.sh`'s stack sampler was writing a dump, which is why the sampler is
+off by default. The earlier finished records,
 `records/2026-12-08-asap7-n8` and `records/2026-12-08-rerun-asap7-n8`, were
 written without the map. The three
 `records/2026-12-07-*` records, `records/2026-12-08-r3-asap7-n8`,
@@ -27,8 +34,8 @@ the predicted clock targets with the routed DEF and its OpenRCX extraction.
 | Path | What |
 |---|---|
 | `flow/run.sh` | The one command: item 1's gate-level netlist -> routed GDS, via one `klt place-and-route` job. |
-| `flow/merge-def.sh` | The DEF-to-GDS merge alone on a committed routed DEF (`klt place-and-route --from-def`, no OpenROAD stage), with its own record `records/<date>-from-def-asap7-n<N>`. Arguments: the DEF record and the sha256 of its committed `npu_top.def.gz`. |
-| `flow/stack-sampler/sitecustomize.py`, `flow/write-merge-record.py`, `flow/record_common.py` | `merge-def.sh`'s Python stack sampler (a `faulthandler` watchdog thread inside klt, which reports while a native call holds the interpreter lock), its record writer, and the timing and copy code shared with `write-record.py`. `record_common.py` holds the one copy of the GNU `time -v` decoding: the record steps of `sta-preroute.sh` and `postroute-sdf.sh` call it from their heredocs too, and new SDF records inventory its source hash (`tests/test-record-common.py`). |
+| `flow/merge-def.sh` | The DEF-to-GDS merge alone on a committed routed DEF (`klt place-and-route --from-def`, no OpenROAD stage), with its own record `records/<date>-from-def-asap7-n<N>`. Pass a finished route record and the sha256 of its committed `npu_top.def.gz`. Before klt starts, the runner checks the DEF and post-route netlist against the route's `artifact_sha256`. The replay records both verified hashes and the source request's hash. It copies the request byte for byte unless `VIA_PAD_MAX_PLACEMENTS` adds `via_pad_max_placements` to the staged request (`request_overrides` in `run.json`) to raise klt's 100,000-placement bound. |
+| `flow/stack-sampler/sitecustomize.py`, `flow/write-merge-record.py`, `flow/record_common.py` | `merge-def.sh`'s Python stack sampler (a `faulthandler` watchdog thread inside klt, which reports while a native call holds the interpreter lock; **off by default** since two 2026-12-29 replays died with SIGSEGV at a dump, armed by a positive `KLT_STACK_INTERVAL_S`), its record writer, and the timing and copy code shared with `write-record.py`. `record_common.py` holds the one copy of the GNU `time -v` decoding: the record steps of `sta-preroute.sh` and `postroute-sdf.sh` call it from their heredocs too, and new SDF records inventory its source hash (`tests/test-record-common.py`). |
 | `flow/runner-setup.sh` | Shared synthesis-record validation, append-only guard, environment defaults, `klt` command selection and PDK-root setup. `check_macro_views` regenerates the macro LEF and three placeholder Liberty views in scratch and stops route and STA runners with exit 1 if the bytes differ from the committed views. The STA runners stage the validated views together under `sta-inputs/`. Route, DEF-to-GDS merge and pre-route STA each use one bounded `klt --version` probe for both `tool-versions.txt` and `run.json`. See `tests/test-runner-setup.py` and `tests/test-merge-def.py`. |
 | `flow/spef_common.py` | The one copy of the archived OpenRCX SPEF unpack-and-hash code, for the two flows that read a committed `npu_top.spef.gz` back: `postroute-sdf.sh` (from its heredoc) and `sta-postroute.py`. Each caller passes the `*DATE` lines it drops and keeps its own acceptance rule: the SDF export drops every `*DATE` line and asks only that the record's `without *DATE:` digests equal its normalized digest, STA replay drops OpenRCX's own `*DATE` line and also pins the raw first pass. The exporter unpacks the archive once and hands OpenROAD the file it checked; records of both flows inventory the module (`tests/test-postroute-sdf.py`, `tests/test-sta-postroute.py`). |
 | `flow/sta-postroute.sh`, `flow/sta-postroute.py`, `flow/sta-postroute-request.json`, `flow/sta-postroute-rcx.tcl` | Multi-corner STA on the routed DEF identified by `DEF_RECORD` and its recorded synthesis input. Set `PERIOD_NS` (default 2.0) and `STA_SPEF` (`extracted`, an extraction record directory, or `none`). Each run reserves `records/<RECORD_DATE>-sta-postroute[-nospef]-asap7-n<N>/`. |
@@ -40,8 +47,8 @@ the predicted clock targets with the routed DEF and its OpenRCX extraction.
 | `flow/write-record.py` | Writes the run record: outcome, wall time, peak memory, host and load, and copies the stream in (the GDS and the DEF gzip-compressed, as `npu_top.gds.gz` and `npu_top.def.gz`). A run that does **not** finish is recorded too, and `finished` requires klt exit 0, `status: ok` and all three artifacts copied into the record. |
 | `flow/sample-peak-rss.py` | Samples the peak resident set of the run's process tree (`VmHWM`) beside `/usr/bin/time -v`, which cannot see a process the timeout killed. |
 | `flow/bin/openroad` | PATH shim that caps `openroad` at `OPENROAD_THREADS` (this host is shared). Mode `755`; inert without `+x`. |
-| `flow/batch-route.sh`, `flow/batch-bin/uvx` | Run the same flow as a `repo-script` batch-fleet job, where one long P&R unit fits. |
-| `flow/tests/` | Regression tests for the steps that used to fail silently or misreport: the netlist prep post-conditions, the record written when `/usr/bin/time` left no output, the macro pins' track alignment and the memory sampler. Run by `.github/workflows/flow-tests.yml`, mostly plain `python3 -I` with the standard library. `tests/test-asap7-map.py` also needs the KLayout Python module: it reads the committed DEF's pins with `flow/asap7.map` and checks that the GDS keeps their names on texttype 251. |
+| `flow/batch-route.sh`, `flow/batch-bin/uvx` | Run the same flow as a `repo-script` batch-fleet job, where one long P&R unit fits. Verifies the installed klt is the pin in `flow/batch-requirements.txt` and refuses any other; with a DEF record and hash as arguments 3 and 4 it runs `merge-def.sh` instead, and argument 5 is that runner's via bound. |
+| `flow/tests/` | Regression tests for the steps that used to fail silently or misreport: the netlist prep post-conditions, the record written when `/usr/bin/time` left no output, the macro pins' track alignment and the memory sampler. Run by `.github/workflows/flow-tests.yml`, mostly plain `python3 -I` with the standard library. `tests/test-asap7-map.py` also needs the KLayout Python module: it reads the committed DEF's pins with `flow/asap7.map` and checks that the GDS keeps their names on texttype 251. `tests/test-record-pin-text.py` reads the attested record's `npu_top.gds.gz` back the same way and compares its top-level pin names, on every layer the map gives a `NAME` line, with the source DEF's `PINS`. |
 | `flow/smoke/` | Hand-written one-bank netlist for trying the flow on a small case; not a synthesis result. |
 | `macros/npu_sram_bank.lef` | Abstract macro view (`MACRO`/`PIN`/`OBS`) for the memory bank: no internal layout and no bitcell, per decision 0002. **Generated; do not hand-edit.** |
 | `studies/` | Comparison studies of outside flows. `studies/2026-12-26-arxiv-2612.36377-comparison.md` sets the released 262,144-MAC ASAP7 array (arXiv 2612.36377) against this flow, with a verdict per idea and the two silent-failure checks against `klt`. |
@@ -120,6 +127,9 @@ not committed.
 | [December 28 mapped n8 run](records/2026-12-28-asap7-n8/) | `37ef3e7f` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to the `main` merge of klt PR #11135 (`344c97a3`), which contains the power-stack fix | 6600 s | **Did not finish.** OpenROAD produced the DEF and netlist with 0 route DRC violations and completed the three-corner sweep. Six merge passes finished, including `power_stack_repair` in 16 s. The flow timed out in `m4_grid_repair` before GDS write (klayout-tools#11644). Exit 124, 1:50:00 wall, 10.0 GiB peak. The empty final report left no routed deliverables in the record. |
 | [December 28 mapped n8 finish](records/2026-12-28-rerun-asap7-n8/) | `a7f76fee` | klt's `asap7sc7p5t` preset | on-demand `m6i.4xlarge`, 16 threads, klt pinned to the `main` merge of klt PR #11660 (`bfd518a9`, the M4 grid repair fix) | 6600 s | **finished**: 27:26 wall, 10.2 GiB peak, 0 route DRC violations, `layer_map.resolution: exact`; `via_pad_trim` skipped by klt's via cap (klayout-tools#11779), `m4_grid_repair` reports `violations` |
 | [December 28 mapped n8 reproduction](records/2026-12-28-repro-asap7-n8/) | `a7f76fee` | klt's `asap7sc7p5t` preset | a second job of the same commit, on-demand `m6i.4xlarge` | 6600 s | **finished**: GDS, DEF and netlist byte for byte those of the record above |
+| [December 29 via-trimmed DEF replay](records/2026-12-29-from-def-asap7-n8/) | `31b17ea` | none: `flow/merge-def.sh` on the DEF of `records/2026-12-28-rerun-asap7-n8`, with `via_pad_max_placements: 1000000` | on-demand `m6i.4xlarge`, klt pinned to the `main` merge of klt PR #11821 (`6d58cf55`, the via-pad scale fix), stack sampler on | 6600 s | did not finish: klt exited 139 (SIGSEGV) 763 s into `via_pad_trim`, which ran on this block for the first time; every pass before it finished. 23:13 wall, 3.0 GiB peak, no GDS |
+| [December 29 via-trimmed DEF replay, second job](records/2026-12-29-repro-from-def-asap7-n8/) | `31b17ea` | the same replay, its own instance | as above, stack sampler on | 6600 s | did not finish: klt exited 139 (SIGSEGV) during `m4_grid_repair`. Last heartbeat at 193 s in the pass, 272 s overall. 345.85 s wall, 1.5 GiB peak. Both jobs died while the sampler's watchdog was writing a dump |
+| [December 29 via-trimmed DEF replay, sampler off](records/2026-12-29-nosampler-from-def-asap7-n8/) | `9f4e484` | the same replay, `KLT_STACK_INTERVAL_S=0` | on-demand `m6i.4xlarge`, klt `6d58cf55`, no stack sampler | 6600 s | **finished**: 29:20 wall, 3.3 GiB peak, `layer_map.resolution: exact`, `via_pad_trim` `trimmed` in 1,115 s, `tip_check` `violations` (8,904 left, 7,869 on via pads); the DEF's 94 pin names on 40/251, 50/251 and 60/251. **Attested for item 2.** |
 
 The three 2026-12-07 runs each stopped at its own flow timeout inside the
 detailed router, which runs up to 64 optimization iterations; each README has
@@ -128,8 +138,26 @@ turned the route is the PDN: the hand-written straps left M5 and M6 one
 0.248 um and one 0.288 um gap per pitch for signals, and klt's preset
 leaves 4.66 um and 4.70 um. `records/2026-12-08-asap7-n8/README.md` has the
 comparison and lists the limits of that stream, which was written without the
-layer map. The attested stream is now the mapped one in
-`records/2026-12-28-rerun-asap7-n8`, whose README lists its limits.
+layer map. The attested stream is the via-trimmed replay of the mapped
+December 28 route, `records/2026-12-29-nosampler-from-def-asap7-n8`, whose
+README lists its limits.
+
+### The stack sampler
+
+`flow/merge-def.sh` could sample klt's Python stacks with a
+`faulthandler.dump_traceback_later` watchdog thread inside the klt process.
+The watchdog dumps without taking the interpreter lock, which is what let
+`records/2026-12-25-from-def-asap7-n8` say where a 110-minute run was: its main
+thread sat in long native KLayout calls, and 219 dumps did no harm. At the
+December 29 pin the index-based repairs churn Python frames instead, and two
+replays of one DEF died with SIGSEGV at a dump, each cut mid-line, in two
+different passes (`records/2026-12-29-from-def-asap7-n8`, 763 s into
+`via_pad_trim`; `records/2026-12-29-repro-from-def-asap7-n8`, during
+`m4_grid_repair`). The second job's tenth dump followed the last heartbeat.
+The exact fault time is unknown. The same replay with the sampler off finished
+(`records/2026-12-29-nosampler-from-def-asap7-n8`). The sampler is therefore
+off by default; set `KLT_STACK_INTERVAL_S` to a positive number of seconds to
+arm it for a pass known to sit in native calls.
 
 ### Corner sweep
 

@@ -1,0 +1,40 @@
+{
+ "kind": "repo-script",
+ "repo": "2AMLogic/asap7-npu",
+ "commit": "9f4e48416040f69bfd911ff9a7af05b8c9f44ae2",
+ "script": "layout/flow/batch-route.sh",
+ "shard": "s00",
+ "exit_code": 0,
+ "requirements_exit_code": 0,
+ "started_at": "2026-12-29T11:52:29Z",
+ "wall_seconds": 1836,
+ "instance_type": "m6i.4xlarge",
+ "image_id": "ami-0acb2e711dd62cf72",
+ "retry_count": 0,
+ "input_sha256": {
+  "source_tarball": "9e1721bb73eee7e7d7f1cd9e3f9c5659afded9dabbb5b65598fa57ea78be0424",
+  "runner": "7027b3e7a749a0696d93af678f4cc78adaf5d430e6a8f7e4fcd203b95367694b"
+ },
+ "yosys": {
+  "requested": null,
+  "version": "Yosys 0.68+ (git sha1 a5af9d690, Release, GNU /usr/bin/c++ 13.3.0) [github.com/The-OpenROAD-Project/yosys at HEAD]",
+  "path": "/usr/local/bin/yosys",
+  "abc_path": "/usr/local/bin/yosys-abc",
+  "match": null
+ },
+ "outputs": {
+  "found": [
+   "layout/records/2026-12-29-nosampler-from-def-asap7-n8"
+  ],
+  "missing": [],
+  "provenance": {
+   "layout/records/2026-12-29-nosampler-from-def-asap7-n8": {
+    "status": "new",
+    "input_sha256": null,
+    "sha256": "2aadfaa4bcec5eec95d266a49cab3e44df020e1c8ef22d8a619f962ce954651f"
+   }
+  }
+ },
+ "expected_pin_digest": "a73cbede0577cca195e7d053467893d886e2bb1876d92d15bb1c612436f7f198",
+ "image_pin_digest": "47c3d107a417beff27327346a3d85ae7d7d046ddde2a7e4672d0ab9e36259b18"
+}
