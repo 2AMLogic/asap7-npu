@@ -2,7 +2,7 @@
 
 Append-only record. A tool result against a predictive model, not a measurement.
 
-**Outcome: `did_not_finish`.** `klt place-and-route` exited 1 after 9.5 s,
+**Outcome: `did_not_finish`.** `klt place-and-route` exited 1 after 9.67 s,
 before any OpenROAD stage. The request added `via_pad_max_placements: 1000000` and no `route_pin_access`
 to the current route's request (`request.json`).
 
@@ -17,7 +17,7 @@ stopped the same way. The netlist defect is filed as
 | klt | `6d58cf55ed89ca5180fa3491c66f56496bca5339` |
 | OpenROAD | `26Q4-1310-g98c6045c72` on the image (`tool-versions.txt`); not started |
 | Source | `bf49bdf4`, batch group `rs-20261229T170229Z-bf49bdf4` |
-| Run time / peak memory | 9.5 s / 383,708 KiB |
+| Run time / peak memory | 9.67 s / 383,664 KiB |
 
 No route, `via_pad_trim`, `tip_check`, `m4_grid_repair` or timing figures
 exist for this run. The routes that did run are

@@ -84,7 +84,7 @@ export KLT_COMMIT="${PIN}"
 export PATH="$(pwd)/layout/flow/batch-bin:${PATH}"   # uvx stand-in (the image has no uv)
 export OPENROAD_THREADS="${OPENROAD_THREADS:-$(nproc)}"
 export FLOW_TIMEOUT_S="${2:-${FLOW_TIMEOUT_S:-6600}}"
-if [[ "${3:-}" == *=* ]]; then
+if [[ "${3:-}" == VIA_IN_PIN=* || "${3:-}" == VIA_PAD_MAX_PLACEMENTS=* ]]; then
   for opt in "${@:3}"; do
     case "${opt}" in
       VIA_IN_PIN=?*|VIA_PAD_MAX_PLACEMENTS=?*) export "${opt?}" ;;
