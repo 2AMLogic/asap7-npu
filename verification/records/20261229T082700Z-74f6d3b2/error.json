@@ -1,0 +1,646 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "functional-verification",
+    "message": "SDF back-annotation of '<checkout>/verification/postroute/work/run.93ohmuTL/simulation.ns.sdf' did not fully apply: 51 diagnostic(s) in the icarus transcript -- SDF ERROR: <checkout>/verification/postroute/work/run.93ohmuTL/.klt/functional-verification/klt_sdf_safe.sdf:154785: Could not find intermodpath! | SDF ERROR: <checkout>/verification/postroute/work/run.93ohmuTL/.klt/functional-verification/klt_sdf_safe.sdf:154786: Could not find intermodpath! | SDF ERROR: <checkout>/verification/postroute/work/run.93ohmuTL/.klt/functional-verification/klt_sdf_safe.sdf:159513: Could not find intermodpath! | SDF ERROR: <checkout>/verification/postroute/work/run.93ohmuTL/.klt/functional-verification/klt_sdf_safe.sdf:159514: Could not find intermodpath! | SDF ERROR: <checkout>/verification/postroute/work/run.93ohmuTL/.klt/functional-verification/klt_sdf_safe.sdf:159516: Could not find intermodpath! (+46 more). The simulator exits 0 after skipping an annotation it cannot apply, so this run's verdict would have been a zero-delay one reported as if it were annotated. Confirmed rejected non-zero INTERCONNECT arc(s) from a bit-selected top-level input port: wb_sel_i[0] \u2192 u_host\\/_2182_.B, wb_sel_i[1] \u2192 u_host\\/_2181_.B, wb_sel_i[3] \u2192 u_host\\/_2188_.B. Icarus's $sdf_annotate inserts at most one interconnect modpath per such port net -- on physical fanout above 1 it annotates only the last-declared instance's destination and rejects every other load, so these entries cannot annotate in any order (issue #5705). Workaround, measured in #5705: insert a buffer on that net in the netlist so the regenerated SDF names the buffer's output pin as the INTERCONNECT source instead of the port bit -- every entry on the net then applies. These entries carry real delay, so they stay a hard failure rather than a dropped class: a drop must never change simulated timing.",
+    "sdf": {
+      "dropped": {
+        "iopath_cond_expression": {
+          "count": 133643,
+          "reason": "Icarus Verilog's SDF parser accepts only a bare signal or a simple equality as a conditional-path condition; an operator expression (e.g. '(COND ~CLK&~D&SETN (IOPATH ...))', OpenSTA's write_sdf shape for state-dependent arcs) is 'Invalid/malformed COND' and aborts the whole annotation. Those COND-wrapped IOPATH entries were removed before annotation and counted here, and 'arcs' names every affected cell arc. The cell's unconditional arcs are kept, but the state-dependent delay detail of the dropped arcs is NOT represented in this run. A dropped arc with no unconditional IOPATH on the same from/to in the same cell would run with no delay, so the run is refused before the build (issue #9513) and a refusal's 'count' and 'arcs' cover only those arcs. Simple 'COND D' / 'COND D==1'b1' and CONDELSE entries stay in the SDF, counted as 'iopath_cond_unsupported'",
+          "arcs": [
+            {
+              "celltype": "A2O1A1Ixp33_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "A2O1A1Ixp33_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "A2O1A1O1Ixp25_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "A2O1A1O1Ixp25_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "A2O1A1O1Ixp25_ASAP7_75t_R",
+              "from": "D",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO211x2_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO211x2_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO21x1_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO21x2_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO221x1_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO221x1_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO221x1_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO221x1_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO221x1_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO22x1_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO22x1_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO22x1_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO22x1_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO31x2_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO32x1_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO32x1_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO32x1_ASAP7_75t_R",
+              "from": "A3",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO32x1_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO32x1_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO33x2_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO33x2_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO33x2_ASAP7_75t_R",
+              "from": "A3",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO33x2_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO33x2_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "AO33x2_ASAP7_75t_R",
+              "from": "B3",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI211x1_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI211x1_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI211xp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI211xp5_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI21xp33_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI21xp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI221xp5_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI221xp5_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI221xp5_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI221xp5_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI221xp5_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI22xp33_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI22xp33_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI22xp33_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI22xp33_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI311xp33_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI311xp33_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI31xp33_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI32xp33_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI32xp33_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI32xp33_ASAP7_75t_R",
+              "from": "A3",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI32xp33_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "AOI32xp33_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "MAJIxp5_ASAP7_75t_R",
+              "from": "A",
+              "to": "Y"
+            },
+            {
+              "celltype": "MAJIxp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "MAJIxp5_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "MAJx2_ASAP7_75t_R",
+              "from": "A",
+              "to": "Y"
+            },
+            {
+              "celltype": "MAJx2_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "MAJx2_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "O2A1O1Ixp33_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "O2A1O1Ixp33_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "O2A1O1Ixp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "O2A1O1Ixp5_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA211x2_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA211x2_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA21x2_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA221x2_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA221x2_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA221x2_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA221x2_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA221x2_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA222x2_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA222x2_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA222x2_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA222x2_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA222x2_ASAP7_75t_R",
+              "from": "C1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA222x2_ASAP7_75t_R",
+              "from": "C2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA22x2_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA22x2_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA22x2_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA22x2_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OA31x2_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI211xp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI211xp5_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI21x1_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI21xp33_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI21xp5_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI221xp5_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI221xp5_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI221xp5_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI221xp5_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI221xp5_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI222xp33_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI222xp33_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI222xp33_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI222xp33_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI222xp33_ASAP7_75t_R",
+              "from": "C1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI222xp33_ASAP7_75t_R",
+              "from": "C2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22x1_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22x1_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22x1_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22x1_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22xp33_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22xp33_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22xp33_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22xp33_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22xp5_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22xp5_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22xp5_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI22xp5_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI311xp33_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI311xp33_ASAP7_75t_R",
+              "from": "C1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI31xp33_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI31xp67_ASAP7_75t_R",
+              "from": "B",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI321xp33_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI321xp33_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI321xp33_ASAP7_75t_R",
+              "from": "A3",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI321xp33_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI321xp33_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI321xp33_ASAP7_75t_R",
+              "from": "C",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI32xp33_ASAP7_75t_R",
+              "from": "A1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI32xp33_ASAP7_75t_R",
+              "from": "A2",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI32xp33_ASAP7_75t_R",
+              "from": "A3",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI32xp33_ASAP7_75t_R",
+              "from": "B1",
+              "to": "Y"
+            },
+            {
+              "celltype": "OAI32xp33_ASAP7_75t_R",
+              "from": "B2",
+              "to": "Y"
+            }
+          ]
+        },
+        "timingcheck": {
+          "count": 4585,
+          "reason": "Icarus Verilog implements SDF delay annotation (IOPATH/INTERCONNECT) but not SDF TIMINGCHECK -- every TIMINGCHECK section in the SDF is dropped, so $setup/$hold/$width checks run against the cell library's own placeholder timing, not the characterised limits in the SDF"
+        }
+      }
+    }
+  }
+}

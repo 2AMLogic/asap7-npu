@@ -4,10 +4,36 @@ The stamped bit-exact suite (`../tests/test_bitexact.py`, unmodified) run
 against the **post-route gate-level netlist** with **SS SDF back-annotation**
 through the pinned `klt functional-verification`: T1 item 7 (issue #82).
 
-**Item 7 remains unmet.** All six attempts used the December 8 post-route
+**Item 7 remains unmet.** All attempts used the December 8 post-route
 netlist. The manifest has no item 7 citation.
 
-- [klt 0.10.14, the current pin](../records/20261228T033742Z-74f6d3b2/). The
+- [klt 0.10.15, the current pin](../records/20261229T075234Z-74f6d3b2/). The
+  request **passes klt's pre-build gate** for the first time: both fixes of
+  v0.10.15 do what they claim against this design
+  ([klayout-tools#11653](https://github.com/2AMLogic/klayout-tools/issues/11653)
+  carries all 19,543 `COND`-only instances,
+  [#11654](https://github.com/2AMLogic/klayout-tools/issues/11654) makes
+  that pass take 24 s instead of 98 min). klt's own preparation reaches the
+  gate in 1 min 15 s, then writes nothing for the next 25 min: the #2363
+  physical-only pass classifies each of the retyped netlist's 19,631
+  distinct cell names with one regex scan of every source text
+  ([klayout-tools#11968](https://github.com/2AMLogic/klayout-tools/issues/11968)).
+  Stopped by hand. Zero of 11 tests started.
+- [Probe past that pass, klt 0.10.15 through a launcher](../records/20261229T082700Z-74f6d3b2/).
+  Not evidence: the same pin run with only that one predicate indexed.
+  The launch-to-shim interval was 179 s. `iverilog` built the annotated
+  design in 73 s, `vvp` spent about 85 min in `$sdf_annotate`, and then
+  **`test_workload_mm_smoke` passed bit-exactly**: the first bit-exact
+  result on the routed netlist with SS SDF. The December 26 GEMM mismatch
+  did not recur (cause still open). klt refused the report
+  (exit 1) because 28 nonzero `INTERCONNECT` entries did not annotate in
+  `vvp`: 24 onto internal bus bits
+  ([klayout-tools#11977](https://github.com/2AMLogic/klayout-tools/issues/11977))
+  and 4 from top-level input port bits with fanout
+  ([klayout-tools#11990](https://github.com/2AMLogic/klayout-tools/issues/11990)).
+  The 689 cycles took at most 3.5 min (at most 0.31 s per cycle on a loaded
+  host); the other ten tests did not run. One of 11 passed.
+- [klt 0.10.14](../records/20261228T033742Z-74f6d3b2/). The
   conditional-path wrapper of klayout-tools #11246 carries 15,232 of the
   19,543 `COND`-only XOR/XNOR instances; the other 4,311 are still refused
   because their SDF instance name is an escaped identifier with a single
@@ -37,9 +63,10 @@ netlist. The manifest has no item 7 citation.
   the arcs and counts both classes of conditional entries. No tests started.
 - [Original export, klt ce6583fe](../records/20261226T152400Z-503d327b/).
   The first bit-exact comparison failed and the run stopped during the
-  second test. Icarus reported 24 interconnect errors and ran at about
-  1.8 s per clock cycle. The original exporter used fF for a pF input.
-  Those observations apply to that attempt alone.
+  second test. Icarus reported 24 interconnect errors. On December 26 the
+  first test took about 21 min of total wall time for 689 cycles, or 1.8 s
+  per cycle. The annotation share is unknown. The original exporter used
+  fF for a pF input.
 
 | Path | Role |
 |---|---|
@@ -125,23 +152,37 @@ The full suite needs a simulator path that preserves the conditional
 `IOPATH` delays and finishes all 11 tests with `environment.sdf.annotated:
 true`. Selecting only interconnect would discard all cell delays. In order:
 
-1. **The request has to pass klt's pre-build gate.** At 0.10.14 it does not:
-   the 4,311 instances named `\u_rq/_N_`-style need klayout-tools#11653
-   (or a netlist whose flattened leaf names are plain identifiers, which is
-   the route's to change, not the SDF's).
-2. **klt's preparation has to finish in bounded time.** At the pin it is
-   107 min 51 s to the refusal, 98 min of it in one per-cell rescanning
-   lookup ([klayout-tools#11654](https://github.com/2AMLogic/klayout-tools/issues/11654));
-   the pass after the `COND` drop then ran 55 min without an artifact on
-   the folded probe. Icarus emits no progress during annotation either, so
-   none of this is visible while it runs.
-3. **Simulation throughput has to be re-measured** on a correct-unit,
-   nonzero-wire-delay SDF. The only figure (1.8 s per cycle, days for the
-   suite) is from the 1 ps-on-1 ns attempt and is not established for a run
-   that would annotate. The 15,232 wrappers add `timeprecision 1fs` paths,
-   whose cost is unknown.
-4. **The GEMM mismatch and the bank clock race** are still open, in that
-   order, once a run starts; see the 15:24 attempt's `memory_treatment`.
+1. **The request passes klt's pre-build gate** since klt 0.10.15
+   (klayout-tools#11653): all 19,543 `COND`-only instances are carried.
+2. **klt's preparation has to finish in bounded time.** It does not at the
+   pin: after the gate (1 min 15 s) the #2363 physical-only pass classifies
+   19,631 distinct cell names with one regex scan of every source text each,
+   several hours here, with no artifact meanwhile
+   ([klayout-tools#11968](https://github.com/2AMLogic/klayout-tools/issues/11968)).
+   The December 29 probe's launcher used an indexed lookup. The timed
+   steps after the gate, including that pass, took 61 of the 73 s to the shim.
+3. **Every `INTERCONNECT` has to annotate, with its delay.** Two separate
+   blockers fail in `vvp` 13 with `Could not insert/find intermodpath`, and
+   klt's diagnostic gate refuses a report that carries either:
+   - 24 nonzero entries onto internal bus bits
+     ([klayout-tools#11977](https://github.com/2AMLogic/klayout-tools/issues/11977)).
+     Renaming the bus does not help: a plain bus name fails too.
+   - 4 nonzero entries from the `wb_sel_i` input port bits, each of which
+     fans out to two pins
+     ([klayout-tools#11990](https://github.com/2AMLogic/klayout-tools/issues/11990)).
 
-The original [interconnect diagnostics](https://github.com/2AMLogic/klayout-tools/issues/11372)
-also need checking in a completed run.
+   The fix has to preserve the delays before a result is cited. Refusing
+   earlier, or dropping and counting the entries, is not enough.
+4. **Icarus's own annotation and simulation throughput have to fit the
+   budget.** On December 29, `vvp` spent about 85 min annotating the 49 MB
+   SDF before the first clock. The smoke test then took at most 0.31 s per
+   cycle. The [RTL suite](../records/20261226T130901Z-0730a2a6/fv.json)
+   ran for roughly 2.8 x 10^5 cycles. If the full suite averaged 0.31 s
+   per cycle on this host, simulation would take about a day plus one
+   annotation. The suite needs a long-running lane and a per-cycle figure
+   for a test that keeps the whole array busy.
+5. **The GEMM mismatch has no established cause.** It did not recur for
+   `mm-smoke` in the 08:27 record, which changed the SDF units, the wire
+   delays and klt at once; a controlled comparison would be needed to
+   attribute it. The other ten tests have not run on the netlist with these
+   changes.

@@ -20,11 +20,14 @@ manifest against the T1 evidence tiers; CI re-grades it on every PR and push.
 
 The `klt` pin is a full commit SHA recorded in one place:
 [`.github/workflows/signoff.yml`](../.github/workflows/signoff.yml). It is
-`06e558f0` (v0.10.14), the pin since issue #82: its `klt
+`1b91a1d1` (v0.10.15), the pin since issue #82: its `klt
 functional-verification` carries a `COND`-only cell arc by a generated
-conditional-path wrapper (klayout-tools #11246), where the previous pin
-`90e4f507` (v0.10.12, issue #81) refused the request before the build. Both
-envelopes are re-attested at this pin in the same change.
+conditional-path wrapper (klayout-tools #11246), and since v0.10.15 also
+the instances whose SDF name is an escaped identifier with a single `/`
+(klayout-tools #11653), where the previous pins `06e558f0` (v0.10.14)
+refused 4,311 of them before the build and `90e4f507` (v0.10.12, issue
+#81) refused the request outright. All four envelopes (items 1, 2, 9 and
+10) are re-attested at this pin in the same change.
 
 ## What `content_hash` cites
 
@@ -112,7 +115,7 @@ reader grades an envelope without them `unmet` /
 `provenance_narrower_than_attested`. So a pin bump from before 0.9.0 re-attests
 item 1 in the same change and re-pins its `content_hash` to the new input-set
 digest; that is what issue #81 did. The committed envelope is minted at
-`06e558f0`, and both pinned `--check` legs pass on it. Why the bump waited,
+`1b91a1d1`, and the pinned `--check` legs pass on it. Why the bump waited,
 with the full version-pair trace, is kept in
 [`item-1-provenance-compatibility.md`](item-1-provenance-compatibility.md).
 The freshness check no longer depends on which `klt` is on `PATH`: until #54

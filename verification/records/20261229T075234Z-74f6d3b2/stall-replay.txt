@@ -1,0 +1,61 @@
+# Instrumented replay of klt 0.10.15's prepare_sdf_annotation on the pin run's inputs (2026-12-29, shared worker at load 40-90)
+
+## Whole preparation, from the request's simulation.ns.sdf (profile-prepare.py)
+
+STEP _capture_sdf: 0.54s
+STEP _reject_unannotatable_sdf: 82.70s
+STEP _parse_toplevel_ports: 0.04s
+STEP _sdf_scope_and_ports: 0.05s
+STEP _parse_toplevel_parameters: 0.05s
+STEP _apply_sdf_escaped_divider_rename: 41.18s
+STEP _apply_sdf_header_normalization: 2.47s
+STEP _drop_sdf_bit_selected_bus_iopaths: 0.22s
+STEP _carry_cond_paths: 68.64s
+PREPARE FAILED: FunctionalVerificationError: SDF back-annotation refused before the build: 6 cell arc(s) carry a COND or CONDELSE IOPATH with delay operands but no unconditional IOPATH with delay operands on the same from/to in the same CELL -- XNOR2x2_ASAP7_75t_R A -> Y, XNOR2x2_ASAP7_75t_R B -> Y, XNOR2xp5_ASAP7_75t_R A -> Y, XNOR2xp5_ASAP7_75t_R B -> Y, XOR2xp5_ASAP7_75t_R A -> Y (+1 more). Icarus applies no COND- ... (truncated)
+TOTAL 201.58s
+
+(The replay's wrapper pass refused because the replay passed a Verilog-bench wrapper (`nested`) that the pin's own cocotb request does not have; the pin's run carried all 19,543. The step timings before that point match the pin's artifact timestamps: rename 07:52:42 -> 07:53:12, wrappers 07:53:37, COND drop 07:53:49.)
+
+## Steps after the COND drop, replayed from the pin run's own artifacts (profile-postcond.py), with faulthandler stack dumps every 60 s
+
+PORTS 12
+STEP _apply_sdf_iopath_syntax_drops: 14.32s
+STEP _apply_sdf_alias_port_drop: 39.65s
+
+### Stack dumps
+Timeout (0:01:00)!
+Thread 0x0000741f2fc42740 (most recent call first):
+  File "klayout_tools/_verilog_text.py", line 51 in split_top_level
+  File "klayout_tools/_verilog_netlist_parse.py", line 278 in _parse_module_chunk
+  File "klayout_tools/_verilog_netlist_parse.py", line 403 in _parse_with_names
+  File "klayout_tools/_verilog_netlist_parse.py", line 337 in parse_gate_level_verilog
+  File "klayout_tools/functional_verification_sdf_instance.py", line 48 in _parse_sdf_inventory_module
+  File "klayout_tools/functional_verification_sdf_instance.py", line 101 in _find_gate_level_module
+  File "klayout_tools/functional_verification_sdf.py", line 1322 in _find_gate_level_instances
+  File "klayout_tools/functional_verification_sdf.py", line 1355 in _collect_sdf_physical_only_instances
+  File "profile-postcond.py", line 60 in <module>
+Timeout (0:01:00)!
+Thread 0x0000741f2fc42740 (most recent call first):
+  File "klayout_tools/functional_verification_sdf.py", line 1285 in _sdf_cell_model_is_physical_only
+  File "klayout_tools/functional_verification_sdf.py", line 1362 in _collect_sdf_physical_only_instances
+  File "profile-postcond.py", line 60 in <module>
+Timeout (0:01:00)!
+Thread 0x0000741f2fc42740 (most recent call first):
+  File "klayout_tools/functional_verification_sdf.py", line 1285 in _sdf_cell_model_is_physical_only
+  File "klayout_tools/functional_verification_sdf.py", line 1362 in _collect_sdf_physical_only_instances
+  File "profile-postcond.py", line 60 in <module>
+Timeout (0:01:00)!
+Thread 0x0000741f2fc42740 (most recent call first):
+  File "klayout_tools/functional_verification_sdf.py", line 1285 in _sdf_cell_model_is_physical_only
+  File "klayout_tools/functional_verification_sdf.py", line 1362 in _collect_sdf_physical_only_instances
+  File "profile-postcond.py", line 60 in <module>
+Timeout (0:01:00)!
+Thread 0x0000741f2fc42740 (most recent call first):
+  File "klayout_tools/functional_verification_sdf.py", line 1285 in _sdf_cell_model_is_physical_only
+  File "klayout_tools/functional_verification_sdf.py", line 1362 in _collect_sdf_physical_only_instances
+  File "profile-postcond.py", line 60 in <module>
+Timeout (0:01:00)!
+Thread 0x0000741f2fc42740 (most recent call first):
+  File "klayout_tools/functional_verification_sdf.py", line 1285 in _sdf_cell_model_is_physical_only
+  File "klayout_tools/functional_verification_sdf.py", line 1362 in _collect_sdf_physical_only_instances
+  File "profile-postcond.py", line 60 in <module>

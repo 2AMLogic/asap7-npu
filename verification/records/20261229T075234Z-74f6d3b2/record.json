@@ -1,0 +1,173 @@
+{
+  "schema": "verification-postroute-record/1",
+  "id": "74f6d3b2",
+  "utc": "2026-12-29T07:52:34+00:00",
+  "issue": 82,
+  "kind": "klt-functional-verification",
+  "view": "post-route gate-level netlist, SS SDF requested",
+  "basis": "predicted ASAP7 timing model; no simulator started",
+  "toplevel": "npu_top",
+  "testcase": "test_workload_mm_smoke",
+  "outcome": "did_not_finish",
+  "previous_attempt": "verification/records/20261228T033742Z-74f6d3b2",
+  "sibling_record": "verification/records/20261229T082700Z-74f6d3b2",
+  "expected_tests": [
+    "test_workload_mm_smoke",
+    "test_workload_mm_fc",
+    "test_workload_conv_3x3_a",
+    "test_workload_conv_3x3_edge",
+    "test_requant_edges",
+    "test_k_extremes",
+    "test_back_to_back",
+    "test_reset_mid_run",
+    "test_errors_write_nothing",
+    "test_constrained_random",
+    "test_bank_window_does_not_alias_bias"
+  ],
+  "environment": {
+    "host": "shared 16-vCPU dispatch worker, load average 39 to 94 during the run, one klt process, Icarus 13.0 on PATH",
+    "icarus": "Icarus Verilog version 13.0 (stable) (v13_0)",
+    "klt": "0.10.15",
+    "klt_git_commit": "1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf",
+    "klt_reinstall_spec": "klayout-tools==0.10.15",
+    "klt_unmodified": true,
+    "random_seed": 1041897654,
+    "env": {
+      "ARRAY_N": "8",
+      "NPU_SEED": "1041897654",
+      "TESTCASE": "test_workload_mm_smoke"
+    },
+    "sdf": {
+      "annotated": null,
+      "annotated_note": "not established: no simulator started",
+      "file": "work/run.QmEip6ll/simulation.ns.sdf",
+      "library_corner": "RVT_SS (asap7sc7p5t_28_RVT_SS, 0.63 V / 100 C)",
+      "triplet_member": "max",
+      "timescale": "1ns",
+      "divider": ".",
+      "sha256_stream": "def5513c8fb2b10ed6644419ee64d08381ad4e606ab9e12c66426ee88d2de871",
+      "sha256_simulation_copy": "2cabf6a0a5b2fa72a060ea964d97ef8dd6c3aed7b85016748420a159424887fd"
+    }
+  },
+  "verdict": {
+    "item_7": "unmet",
+    "pre_build_gate": "passed: all 19,543 COND-only instances carried by generated conditional-path wrappers (klayout-tools#11653), no cond_wrapper_uncovered entry",
+    "klt_envelope": null,
+    "klt_exit_code": 143,
+    "exit_note": "SIGTERM sent by hand after 1597 s; klt did not exit by itself and wrote no error envelope",
+    "note": "klt 0.10.15 passed the #9513 gate in 75 s, then spent 25 min 22 s with no artifact in the #2363 physical-only pass, whose per-cell model lookup is O(distinct cell names x source bytes) and is run once per wrapped instance because the wrapper pass makes each one a module name. Stopped; see preparation_timing and stall-replay.txt.",
+    "tests_failed": 0,
+    "tests_not_started": 11,
+    "tests_passed": 0,
+    "tests_run": 0
+  },
+  "preparation_timing": {
+    "started_utc": "2026-12-29T07:52:34Z",
+    "stopped_utc": "2026-12-29T08:19:11Z",
+    "wall_s": 1597,
+    "cpu_s": 792,
+    "rss_kib_max_observed": 392728,
+    "snapshot_s": 8,
+    "rename_and_header_s": 31,
+    "cond_wrappers_19543_and_retyped_netlist_s": 24,
+    "cond_wrapper_sdf_and_cond_drop_s": 12,
+    "total_to_cond_expression_dropped_s": 75,
+    "total_note": "klt's own SDF preparation to the #9513 gate passing (klt_sdf_cond_expression_dropped.sdf at 07:53:49Z); compare 6471 s unmodified and 489 s indexed at klt 0.10.14",
+    "after_cond_expression_dropped_s": 1522,
+    "after_cond_expression_dropped_note": "no artifact; stopped by hand. An instrumented replay (stall-replay.txt) puts the first 14 s in the iopath syntax drops and 40 s in the alias-port drop, then the #2363 physical-only pass: _collect_sdf_physical_only_instances -> _sdf_cell_model_is_physical_only, one regex scan of every source text per distinct cell name",
+    "distinct_cell_names_in_retyped_netlist": 19631,
+    "distinct_cell_names_note": "88 library cells and the bank plus 19,543 generated wrapper modules, one per wrapped instance",
+    "predicate_s_per_call_no_match": {
+      "netlist_18MB": 0.37,
+      "wrappers_17MB": 0.73,
+      "netlist_without_leading_word_boundary": 0.03
+    },
+    "predicate_s_per_call_note": "shared worker under load; the leading \\b in the pattern denies re its literal-prefix skip",
+    "tool_issue": "https://github.com/2AMLogic/klayout-tools/issues/11968"
+  },
+  "cond_path_wrappers": {
+    "carried_instances": 19543,
+    "uncovered_instances": 0,
+    "carried_by_instance_prefix": {
+      "u_pe": 15232,
+      "u_rq": 4132,
+      "u_ctrl": 149,
+      "u_banks": 25,
+      "u_host": 5
+    },
+    "carried_by_celltype": {
+      "XNOR2xp5_ASAP7_75t_R": 12683,
+      "XOR2xp5_ASAP7_75t_R": 6856,
+      "XNOR2x2_ASAP7_75t_R": 4
+    },
+    "wrapper_unit": "timeunit 1ns; timeprecision 1fs",
+    "escaped_slash_instances_carried": 4311,
+    "source_of_counts": "module names in the run's klt_sdf_cond_wrappers.v"
+  },
+  "memory_treatment": {
+    "model": "rtl/pdk/asap7-sim/npu_sram_bank.v (decision 0006: behavioural flop array, simulation-only)",
+    "modeled_timing": "synchronous, read data valid one clock after the address, zero delay, no specify block",
+    "sdf_bank_iopath_entries": 0,
+    "sdf_bank_interconnect": {
+      "entries": 876,
+      "clock_pin_entries": 4,
+      "zero_delay": 0
+    },
+    "unannotated_memory_paths": "the banks have no internal Liberty IOPATH arcs (macros[].lib: null), so no arc through a bank is timed; separately, the SDF does carry INTERCONNECT entries to and from bank pins"
+  },
+  "extraction_coverage": {
+    "source": "layout/records/2026-12-26-spef-sta-postroute-n8/run.json annotation",
+    "unannotated_drivers": 864,
+    "partially_annotated_drivers": 0,
+    "interconnect_entries": 184548,
+    "interconnect_nonzero": 184548,
+    "note": "the STA extraction's read_spef coverage; no simulator ran in this attempt to add to it"
+  },
+  "simulation": {
+    "started": false,
+    "throughput_per_cycle_s": null,
+    "note": "not started at the pin; the sibling probe record (same inputs, one predicate indexed) measured about 85 min of vvp annotation and at most 0.31 s per clock cycle for 689 cycles"
+  },
+  "gemm_mismatch_recheck": "not done in this run (no simulator started); the sibling probe record ran test_workload_mm_smoke to a bit-exact pass under this SDF",
+  "inputs": {
+    "netlist": "layout/records/2026-12-08-asap7-n8/npu_top_postroute.v",
+    "netlist_sha256": "a7ed2b69b8acb5197361731cad4d5522187c1921c87dc43aa925f943a2711d5e",
+    "sdf_record": "layout/records/2026-12-26-spef-sta-postroute-n8",
+    "sdf_archive_sha256": "a40ea5edabc6cd77215d706479768c3feec9ad1836f009b8fd60d6e9ceea9eb4",
+    "sdf_stream_sha256": "def5513c8fb2b10ed6644419ee64d08381ad4e606ab9e12c66426ee88d2de871",
+    "simulation_sdf_sha256": "2cabf6a0a5b2fa72a060ea964d97ef8dd6c3aed7b85016748420a159424887fd",
+    "bank_model_sha256": "0c9f17c39e3c562acdc3512f9de2710a79d9e46942bdfa2b804134842813533b",
+    "bench_sha256": "05b060840692ff10d1566a40c4ad5451b125e4539eb2dc63e0d47d9b76ca0204",
+    "testbench_sha256": "7e76663bfb6e3b1e95e7883f1e26b95f8d2d97361e9d2ea9f0d192a9f61baeea",
+    "runner_sha256": "1ebe7a07f0b1916fb930e27085a1a409136be16fd71b4be8500b9dab8d8a8add",
+    "materializer_sha256": "1f482dad0c6972d648116e996eb75a9270bcfa79708009465c259830b2b005a1",
+    "request_template": "verification/postroute/functional-verification-request.json",
+    "request_template_sha256": "1c9ac69f75a981b19a4851a5cc75190c1133fbacbd3347744198e5c9b508c1a4",
+    "submitted_request_sha256": "f0cfc9e90f1568c1a0891e97723fafbc034e83cc0e356c01df943632d027ab0d",
+    "cell_models": {
+      "asap7sc7p5t_AO_RVT_TT_201020.v": "fdaceb42503410b3d329b54443c4957bc4a6cafb2f84743c53a10c2055e87515",
+      "asap7sc7p5t_INVBUF_RVT_TT_201020.v": "8804a647af1e2161c13fffcaef9ec50786494534872ec50adaae593967a3b459",
+      "asap7sc7p5t_OA_RVT_TT_201020.v": "d98d028cdc47061912c4dffe12af420b65d3ce3f89f728c5a03d9819967b77b4",
+      "asap7sc7p5t_SEQ_RVT_TT_220101.v": "6e63ff4b5587097a76bf395c6f2383035368d5c8d95dbf551ba324d3a9537fde",
+      "asap7sc7p5t_SIMPLE_RVT_TT_201020.v": "849946d9b648ef58f39a97027de5e7f24051f6ef4fded598dec861e3257ea4b6"
+    },
+    "portable_request": "request.json",
+    "portable_request_note": "Byte-identical to verification/records/20261228T033742Z-74f6d3b2/request.json (same request; paths relative to this record, SDF regenerated by the run and checked against environment.sdf.sha256_stream), hence the same record id. The submitted request had absolute paths."
+  },
+  "files": {
+    "README.md": "d72e997550ea8ade334c64343c9a8c2e69a28d4dc7ad55f5ff955da291830991",
+    "bench-physical-only.py": "7670605f2ddd441d99868764a9e0c1386ab274d1014e0c9587185b39d5a9faaa",
+    "check-cell-index.log.txt": "f7b7334e26d7bdd14f2e12da1fdd9f2edef893cee5f0fac6420561084f7a03ce",
+    "check-cell-index.py": "ef4df4ada6d07b88abc7cac013722a3ef87b57a3764cacf4cd38991adbd2fbe3",
+    "profile-postcond.py": "8eaa8808d9a3979757166a8fd8f19417a9dd1fd60b5519c97eb8b72a2da5242e",
+    "profile-prepare.py": "dbb89e02263ed20dc7ad8dfbddaf91818157d966513eeb3077d05e7c39ee005e",
+    "request.json": "74f6d3b2f70087cbce0b6c3743dad5a5a7b5836ca5da8f0f8a1bd71a8b2544c2",
+    "stall-replay.txt": "46a352e0f49b3c51dafe01e10bc8aaf0de6c8cecfb0e1cd9fa6fe0117aec07eb"
+  },
+  "replay": "From the repository root run TESTCASE=test_workload_mm_smoke SDF_RECORD=layout/records/2026-12-26-spef-sta-postroute-n8 verification/postroute/run.sh using the workflow pin (klt 0.10.15) and the recorded seed and ARRAY_N. Compare the checksum in the run directory with environment.sdf.sha256_simulation_copy. Expect klt_sdf_cond_expression_dropped.sdf about 75 s after klt starts and no further artifact for hours; stop it by hand. profile-postcond.py replays the post-gate steps from the run's own artifacts and dumps the stack every 60 s.",
+  "tool_issues": {
+    "physical_only_pass_per_cell_scan": "https://github.com/2AMLogic/klayout-tools/issues/11968",
+    "escaped_slash_instance_not_carried": "https://github.com/2AMLogic/klayout-tools/issues/11653 (fixed in klt 0.10.15)",
+    "cond_pass_scaling": "https://github.com/2AMLogic/klayout-tools/issues/11654 (fixed in klt 0.10.15)"
+  }
+}

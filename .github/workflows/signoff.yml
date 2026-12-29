@@ -20,13 +20,16 @@
 # so a floating install would churn the committed report. Bump the SHA
 # deliberately, in the same change as a regenerated report.
 #
-# 06e558f0 (v0.10.14) is the pin since issue #82. Its `klt
+# 1b91a1d1 (v0.10.15) is the pin since issue #82. Its `klt
 # functional-verification` carries a `COND`-only cell arc by a generated
 # conditional-path wrapper (klayout-tools #11246, PR #11469, merged as
-# 0032921e after v0.10.13), where 90e4f507 (v0.10.12) refused the request
-# before the build. The item-10 envelope is re-attested at this pin in the
-# same change (this file is an inventoried hygiene file), and item 1's with
-# it so both `--check` legs grade against one pin.
+# 0032921e after v0.10.13), and since v0.10.15 also the instances whose SDF
+# name is an escaped identifier with a single `/` (klayout-tools #11653, PR
+# #11691), 4,311 of which 06e558f0 (v0.10.14) still refused before the
+# build; v0.10.15 also indexes the per-cell lookup of that pass
+# (klayout-tools #11654, PR #11682). Every envelope that records the pin
+# (items 1, 2, 9 and 10) is re-attested at it in the same change (this file
+# is an inventoried hygiene file).
 
 name: signoff
 
@@ -50,7 +53,7 @@ jobs:
 
       - name: Install the pinned klt (klayout-tools)
         run: |
-          uv tool install "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@06e558f074904665748c3c4c62f544a0a5dba083"
+          uv tool install "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Re-run klt signoff and diff against the committed report

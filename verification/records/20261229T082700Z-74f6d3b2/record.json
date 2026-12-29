@@ -1,0 +1,216 @@
+{
+  "schema": "verification-postroute-record/1",
+  "id": "74f6d3b2",
+  "utc": "2026-12-29T08:27:00+00:00",
+  "issue": 82,
+  "kind": "klt-functional-verification-probe",
+  "view": "post-route gate-level netlist, SS SDF annotated in vvp (Icarus)",
+  "basis": "predicted ASAP7 timing model, simulated; one local change to the pinned klt",
+  "not_evidence_for_item_7": true,
+  "not_evidence_note": "the process is klt 0.10.15 with _sdf_cell_model_is_physical_only replaced by a one-pass index (cell-index-launcher.py); the manifest does not cite it and klt refused the report anyway (exit 1, error.json)",
+  "sibling_record": "verification/records/20261229T075234Z-74f6d3b2",
+  "previous_attempt": "verification/records/20261228T041952Z-dfaf2bc9",
+  "toplevel": "npu_top",
+  "testcase": "test_workload_mm_smoke",
+  "outcome": "test_passed_report_refused",
+  "expected_tests": [
+    "test_workload_mm_smoke",
+    "test_workload_mm_fc",
+    "test_workload_conv_3x3_a",
+    "test_workload_conv_3x3_edge",
+    "test_requant_edges",
+    "test_k_extremes",
+    "test_back_to_back",
+    "test_reset_mid_run",
+    "test_errors_write_nothing",
+    "test_constrained_random",
+    "test_bank_window_does_not_alias_bias"
+  ],
+  "environment": {
+    "host": "shared 16-vCPU dispatch worker, load average 40 to 90 during the run, one klt process, Icarus 13.0 on PATH",
+    "icarus": "Icarus Verilog version 13.0 (stable) (v13_0)",
+    "cocotb": "2.1.0",
+    "python": "3.13",
+    "klt": "0.10.15",
+    "klt_git_commit": "1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf",
+    "klt_reinstall_spec": "klayout-tools[functional-verification]==0.10.15",
+    "klt_unmodified": false,
+    "klt_launcher": "cell-index-launcher.py (klayout-tools#11968 work-around; cross-checked against the pin's predicate by ../20261229T075234Z-74f6d3b2/check-cell-index.py, 0 mismatches)",
+    "random_seed": 1041897654,
+    "env": {
+      "ARRAY_N": "8",
+      "NPU_SEED": "1041897654",
+      "TESTCASE": "test_workload_mm_smoke"
+    },
+    "sdf": {
+      "annotated": null,
+      "annotated_note": "no verdict: klt returned a refusal, not a report. vvp annotated partially (see interconnect_annotation) and the test ran to 6895 ns",
+      "file": "work/run.93ohmuTL/simulation.ns.sdf",
+      "library_corner": "RVT_SS (asap7sc7p5t_28_RVT_SS, 0.63 V / 100 C)",
+      "triplet_member": "max",
+      "timescale": "1ns",
+      "divider": ".",
+      "sha256_stream": "def5513c8fb2b10ed6644419ee64d08381ad4e606ab9e12c66426ee88d2de871",
+      "sha256_simulation_copy": "2cabf6a0a5b2fa72a060ea964d97ef8dd6c3aed7b85016748420a159424887fd",
+      "klt_dropped": {
+        "iopath_cond_expression": {
+          "count": 133643,
+          "arcs_listed": 125
+        },
+        "timingcheck": {
+          "count": 4585,
+          "arcs_listed": 0
+        }
+      },
+      "klt_dropped_note": "from error.json: iopath_cond_expression (operator COND expressions Icarus cannot parse, each with the unconditional twin the #9513 gate requires) and timingcheck (Icarus simulates no SETUP/HOLD)"
+    }
+  },
+  "verdict": {
+    "item_7": "unmet (unchanged: a probe, and one test of eleven)",
+    "klt_envelope": "error.json",
+    "klt_exit_code": 1,
+    "klt_message": "SDF back-annotation of '<checkout>/verification/postroute/work/run.93ohmuTL/simulation.ns.sdf' did not fully apply: 51 diagnostic(s) in the icarus transcript -- SDF ERROR: <checkout>/verification/post",
+    "tests": [
+      {
+        "name": "test_workload_mm_smoke",
+        "status": "passed",
+        "sim_time_ns": 6895.0,
+        "real_time_s": 5363.7,
+        "real_time_note": "cocotb's test wall time, which includes the $sdf_annotate call at time 0"
+      }
+    ],
+    "tests_failed": 0,
+    "tests_not_started": 10,
+    "tests_passed": 1,
+    "tests_run": 1,
+    "note": "The first bit-exact pass on the routed netlist with SS SDF: the GEMM of mm-smoke equals expected_out.hex and the live golden. klt refuses the report because 28 nonzero INTERCONNECT entries did not annotate: 24 onto internal bus bits (klayout-tools#11977) and 4 from top-level input port bits with fanout (klayout-tools#11990)."
+  },
+  "gemm_mismatch_recheck": {
+    "result": "did not recur; cause open",
+    "note": "mm-smoke vs expected_out.hex and vs live golden both passed. Against the 15:24 attempt (-128 for 19) this run changed the SDF units (1 ns conversion instead of 1 ps on 1 ns models), the wire delays (routed instead of zero) and klt (with conditional-path wrappers), so it does not attribute the old failure to any one of them; that needs a controlled comparison. The other ten tests did not run."
+  },
+  "interconnect_annotation": {
+    "entries_total_safe": 184297,
+    "entries_total_deferred": 251,
+    "refused_safe": 24,
+    "refused_deferred": 4,
+    "refused_total": 28,
+    "refused_all_nonzero": true,
+    "internal_bus_bit_blocker": {
+      "entries": 24,
+      "file": "klt_sdf_safe.sdf",
+      "shape": "nonzero INTERCONNECT between instance pins wired to a bit-select of an internal bus (20 onto D, 3 onto A, 1 onto C)",
+      "list": "failing-interconnects.txt",
+      "tool_issue": "https://github.com/2AMLogic/klayout-tools/issues/11977"
+    },
+    "top_level_port_fanout_blocker": {
+      "entries": 4,
+      "file": "klt_sdf_deferred_bus_ports.sdf",
+      "file_lines": [
+        221,
+        223,
+        225,
+        227
+      ],
+      "shape": "nonzero INTERCONNECT from a top-level input port bit (wb_sel_i[0] to [3], two sinks each) to the u_host gate's B pin; the entry to the hold buffer raises nothing",
+      "tool_issue": "https://github.com/2AMLogic/klayout-tools/issues/11990"
+    },
+    "diagnostic_count_klt": 51,
+    "diagnostic_count_note": "klt's own count. The transcript holds 28 'Could not insert intermodpath!' and 28 'Could not find intermodpath!' messages, partly interleaved mid-line",
+    "counts_by_file": {
+      "script": "count-interconnect.py (recounted on inputs regenerated with the pinned klt and the probe launcher)",
+      "sink_scope": "Scalar pins and individual vector bank-port bits wired to a bit-select of a net whose escaped name contains /. The safe file has 12021 scalar pins and 219 vector bits in this category. Five bank address bits wired to scalar nets are excluded.",
+      "klt_sdf_safe.sdf": {
+        "entries": 184297,
+        "no_diagnostic": 184273,
+        "escaped_divider_either_end": 52190,
+        "escaped_divider_either_end_no_diagnostic": 52166,
+        "sink_on_bit_of_escaped_divider_net": 12240,
+        "sink_on_bit_of_escaped_divider_net_no_diagnostic": 12216
+      },
+      "klt_sdf_deferred_bus_ports.sdf": {
+        "entries": 251,
+        "no_diagnostic": 247,
+        "escaped_divider_either_end": 249,
+        "escaped_divider_either_end_no_diagnostic": 245,
+        "sink_on_bit_of_escaped_divider_net": 0,
+        "sink_on_bit_of_escaped_divider_net_no_diagnostic": 0
+      }
+    }
+  },
+  "timing": {
+    "started_utc": "2026-12-29T08:27:00Z",
+    "ended_utc": "2026-12-29T10:01:59Z",
+    "wall_s": 5699,
+    "klt_preparation_s": 179,
+    "klt_preparation_note": "From run.sh start at 08:27:00 to the shim at 08:29:59, including launch and materialisation. The gate passed at 08:28:46. The timed steps including the indexed physical-only pass account for 61 of the 73 s from the gate to the shim. The other 12 s have no stage attribution.",
+    "iverilog_build_s": 73,
+    "cocotb_start_s": 54,
+    "vvp_annotation_s_estimated": 5100,
+    "vvp_annotation_note": "08:32 to about 09:58 at 99.9 % of klt_sdf_safe.sdf (1.08 M lines); no progress output; the first diagnostic 40 min in",
+    "simulation_s_max": 210,
+    "simulation_note": "689 clock cycles (6895 ns at the 10 ns bench clock) between the end of annotation (after 09:58:03) and the pass at 10:01:31",
+    "throughput_per_cycle_s_max": 0.31,
+    "throughput_note": "an upper bound for this test on a loaded host (about 80 % of a core); the per-cycle cost of a test that keeps the whole array busy longer is not measured",
+    "suite_estimate": "The 11 RTL tests in verification/records/20261226T130901Z-0730a2a6/fv.json total about 2.8e5 cycles at 10 ns. If they averaged the smoke test's upper bound of 0.31 s per cycle on this host, simulation would take about a day plus one annotation.",
+    "earlier_run_note": "The 1.8 s per cycle in verification/records/20261226T152400Z-503d327b/record.json comes from about 21 min of total wall time for 689 cycles on December 26. The annotation share of that run is unknown."
+  },
+  "memory_treatment": {
+    "model": "rtl/pdk/asap7-sim/npu_sram_bank.v (decision 0006: behavioural flop array, simulation-only)",
+    "modeled_timing": "synchronous, read data valid one clock after the address, zero delay, no specify block",
+    "sdf_bank_iopath_entries": 0,
+    "sdf_bank_interconnect": {
+      "entries": 876,
+      "clock_pin_entries": 4,
+      "zero_delay": 0
+    },
+    "unannotated_memory_paths": "the banks have no internal Liberty IOPATH arcs (macros[].lib: null), so no arc through a bank is timed; separately, the SDF does carry INTERCONNECT entries to and from bank pins"
+  },
+  "extraction_coverage": {
+    "source": "layout/records/2026-12-26-spef-sta-postroute-n8/run.json annotation",
+    "unannotated_drivers": 864,
+    "partially_annotated_drivers": 0,
+    "interconnect_entries": 184548,
+    "interconnect_nonzero": 184548,
+    "note": "the STA extraction's read_spef coverage, from that run, not from a simulator; this probe's simulator result is under interconnect_annotation"
+  },
+  "inputs": {
+    "netlist": "layout/records/2026-12-08-asap7-n8/npu_top_postroute.v",
+    "netlist_sha256": "a7ed2b69b8acb5197361731cad4d5522187c1921c87dc43aa925f943a2711d5e",
+    "sdf_record": "layout/records/2026-12-26-spef-sta-postroute-n8",
+    "sdf_archive_sha256": "a40ea5edabc6cd77215d706479768c3feec9ad1836f009b8fd60d6e9ceea9eb4",
+    "sdf_stream_sha256": "def5513c8fb2b10ed6644419ee64d08381ad4e606ab9e12c66426ee88d2de871",
+    "simulation_sdf_sha256": "2cabf6a0a5b2fa72a060ea964d97ef8dd6c3aed7b85016748420a159424887fd",
+    "bank_model_sha256": "0c9f17c39e3c562acdc3512f9de2710a79d9e46942bdfa2b804134842813533b",
+    "bench_sha256": "05b060840692ff10d1566a40c4ad5451b125e4539eb2dc63e0d47d9b76ca0204",
+    "testbench_sha256": "7e76663bfb6e3b1e95e7883f1e26b95f8d2d97361e9d2ea9f0d192a9f61baeea",
+    "runner_sha256": "1ebe7a07f0b1916fb930e27085a1a409136be16fd71b4be8500b9dab8d8a8add",
+    "materializer_sha256": "1f482dad0c6972d648116e996eb75a9270bcfa79708009465c259830b2b005a1",
+    "request_template": "verification/postroute/functional-verification-request.json",
+    "request_template_sha256": "1c9ac69f75a981b19a4851a5cc75190c1133fbacbd3347744198e5c9b508c1a4",
+    "submitted_request_sha256": "3ebc9bf612fd97b136a07b3cbcb7669e30e78c658bf2519f8af23b06d9c1aa97",
+    "cell_models": {
+      "asap7sc7p5t_AO_RVT_TT_201020.v": "fdaceb42503410b3d329b54443c4957bc4a6cafb2f84743c53a10c2055e87515",
+      "asap7sc7p5t_INVBUF_RVT_TT_201020.v": "8804a647af1e2161c13fffcaef9ec50786494534872ec50adaae593967a3b459",
+      "asap7sc7p5t_OA_RVT_TT_201020.v": "d98d028cdc47061912c4dffe12af420b65d3ce3f89f728c5a03d9819967b77b4",
+      "asap7sc7p5t_SEQ_RVT_TT_220101.v": "6e63ff4b5587097a76bf395c6f2383035368d5c8d95dbf551ba324d3a9537fde",
+      "asap7sc7p5t_SIMPLE_RVT_TT_201020.v": "849946d9b648ef58f39a97027de5e7f24051f6ef4fded598dec861e3257ea4b6"
+    },
+    "portable_request": "request.json",
+    "portable_request_note": "Byte-identical to verification/records/20261228T033742Z-74f6d3b2/request.json (same request; paths relative to this record, SDF regenerated by the run and checked against environment.sdf.sha256_stream), hence the same record id. The submitted request had absolute paths.",
+    "launcher_sha256": "d6431bc173be6fbe3b76d5e6679af7dc0626d68e3faa83652eb2c237b0c3b84b"
+  },
+  "files": {
+    "README.md": "026a4120fc20e60fdc453bc597548512a098d46adeb265704cbd902e3d163ae5",
+    "build_icarus.log": "6ef9e3ba7cea405a8bfd038377f590ba2488b8f36a7facd82d6e621887d8a99a",
+    "cell-index-launcher.py": "d6431bc173be6fbe3b76d5e6679af7dc0626d68e3faa83652eb2c237b0c3b84b",
+    "count-interconnect.py": "a034afb474df1a4a3801b058fd9c8d4519de4f8d038ed2b1347934edddf62b00",
+    "error.json": "958095e5e0707fae68769fa54d234419334cd5e3d03cd308bf39cf6cdef611d7",
+    "failing-interconnects.txt": "d3cc1c5a8baa81ad746df5197318e610d70890bbc3fc902f48a96ad557b246a5",
+    "request.json": "74f6d3b2f70087cbce0b6c3743dad5a5a7b5836ca5da8f0f8a1bd71a8b2544c2",
+    "results_icarus.xml": "318f19cd8f1f5c619bead8381a79a46471f43ba76462af69da6dc5737c7359bd",
+    "test_icarus.log.txt": "9b30b8f7f38d2aa53ba551b5a7d57dc1bec636789bc429cd78481c9732a6700f"
+  },
+  "transcript_note": "error.json, test_icarus.log.txt, results_icarus.xml and build_icarus.log carry the worktree's absolute path replaced by <checkout>, the launcher's venv path by <klt-venv>; in results_icarus.xml the placeholders are XML-escaped; nothing else was edited",
+  "replay": "See the README: a venv with the pin's functional-verification extra, KLT pointing at cell-index-launcher.py, then TESTCASE=test_workload_mm_smoke SDF_RECORD=layout/records/2026-12-26-spef-sta-postroute-n8 verification/postroute/run.sh. Expect about 95 min, exit 1 and stderr equal to error.json modulo the path replacement."
+}
