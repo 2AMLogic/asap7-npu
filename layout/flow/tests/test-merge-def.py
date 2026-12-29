@@ -4,10 +4,16 @@
     python3 -I layout/flow/tests/test-merge-def.py
 
 Pinned: the exact klt arguments; the refusals (missing DEF, wrong sha256,
-existing record), each before klt is called; a finished record; a non-zero and
-a timed-out klt recorded as did_not_finish with no GDS; and the stack sampler
-reporting while a native call holds the interpreter lock. The stub klt is a
-Python script, so the sampler reaches it as it reaches the real one.
+missing post-route netlist, bad via bound, existing record), each before klt is
+called; a finished record; a non-zero and a timed-out klt recorded as
+did_not_finish with no GDS; and the stack sampler reporting while a native call
+holds the interpreter lock. The stub klt is a Python script, so the sampler
+reaches it as it reaches the real one.
+
+The record names its routed input (the DEF, the post-route netlist beside it and
+the source record's request, by sha256). The staged request is the source
+record's byte for byte unless VIA_PAD_MAX_PLACEMENTS adds `via_pad_max_placements`
+to it, and run.json `request_overrides` says which.
 
 The record's klt version is one `--version` probe of the same klt, counted
 apart from the stage call: tool-versions.txt and run.json agree although the
@@ -33,6 +39,8 @@ REAL = ("merge-def.sh", "runner-setup.sh", "write-merge-record.py", "record_comm
 SYNTH = "rtl/synth/records/2026-10-27-asap7-n8"
 DEF_REC = "layout/records/2026-12-08-asap7-n8"
 DEF = b"DESIGN npu_top ;\n"
+NETLIST = b"module npu_top (clk); endmodule\n"
+REQUEST = '{\n  "schema": "klt.place_and_route.request/1",\n  "seed": 1\n}\n'
 # The stub is installed as .../site-packages/klayout_tools/stub.py so that its
 # frames are the ones the record summarizes. A version call is counted in
 # STUB_VERSIONS and answered with its number; STUB_VERSION_MODE: empty, fail or
@@ -87,7 +95,8 @@ def main():
         rec = repo / DEF_REC
         rec.mkdir(parents=True)
         (rec / "npu_top.def.gz").write_bytes(gzip.compress(DEF, mtime=0))
-        (rec / "request.json").write_text("{}\n")
+        (rec / "request.json").write_text(REQUEST)
+        (rec / "npu_top_postroute.v").write_bytes(NETLIST)
         (rec / "run.json").write_text(json.dumps({"synth_record": SYNTH}))
         sha = hashlib.sha256((rec / "npu_top.def.gz").read_bytes()).hexdigest()
 
@@ -130,6 +139,11 @@ def main():
         refused(run("layout/records/none", sha), "no routed DEF")
         refused(run(DEF_REC, "0" * 64), f"is {sha}, not {'0' * 64}")
         refused(run(DEF_REC, hashlib.sha256(DEF).hexdigest()), "not ")  # the unpacked hash
+        for bound in ("0", "-5", "1e6", "abc"):
+            refused(run(DEF_REC, sha, VIA_PAD_MAX_PLACEMENTS=bound), "must be a positive integer")
+        (rec / "npu_top_postroute.v").unlink()
+        refused(run(DEF_REC, sha), "no post-route netlist beside the DEF")
+        (rec / "npu_top_postroute.v").write_bytes(NETLIST)
         (repo / "layout/records/2027-01-01-from-def-asap7-n8").mkdir()
         refused(run(DEF_REC, sha, RECORD_DATE="2027-01-01"), "records are append-only")
         assert "COMPRESSED" in run("--help").stdout
@@ -147,10 +161,28 @@ def main():
         assert meta["def_sha256"] == {"committed_npu_top.def.gz": sha,
                                       "unpacked_npu_top.def": hashlib.sha256(DEF).hexdigest()}
         assert meta["klt_commit"] == "c" * 40
+        assert meta["gds_raw_bytes"] == len(b"gds bytes"), meta
+        # the routed input: the source request as it is, nothing overridden
+        assert (out / "request.json").read_bytes() == REQUEST.encode()
+        assert meta["request_overrides"] == {} and meta["source_request_sha256"] == hashlib.sha256(REQUEST.encode()).hexdigest()
+        assert meta["post_route_netlist"] == {"path": "../2026-12-08-asap7-n8/npu_top_postroute.v",
+                                              "sha256": hashlib.sha256(NETLIST).hexdigest()}
+        inputs = (out / "inputs.sha256").read_text()
+        assert "../2026-12-08-asap7-n8/npu_top_postroute.v" in inputs and "request.json" in inputs, inputs
         check_version(out, meta, "stub-klt 0.0.1")
         assert gzip.decompress((out / "npu_top.gds.gz").read_bytes()) == b"gds bytes"
         report = json.loads((out / "report.json").read_text())
         assert report["gds_path"] == "npu_top.gds.gz" and report["via_pad_trim"] == {"status": "stub"}
+
+        # VIA_PAD_MAX_PLACEMENTS adds the bound to the staged request and nothing else
+        result = run(DEF_REC, sha, RECORD_DATE="2027-01-07", VIA_PAD_MAX_PLACEMENTS="1000000")
+        assert result.returncode == 0, result.stderr
+        out, meta = record("2027-01-07")
+        assert json.loads((out / "request.json").read_text())
+        assert (out / "request.json").read_text() == REQUEST[:-3] + ',\n  "via_pad_max_placements": 1000000\n}\n'
+        assert meta["request_overrides"] == {"via_pad_max_placements": 1000000}
+        assert meta["source_request_sha256"] == hashlib.sha256(REQUEST.encode()).hexdigest()
+        assert meta["outcome"] == "finished", meta
 
         # negative controls: non-zero exit, and outliving the timeout; the
         # version reaches both outputs of each record as it did the finished one
@@ -160,7 +192,8 @@ def main():
             assert result.returncode == rc, result
             out, meta = record(date)
             assert meta["outcome"] == "did_not_finish" and meta["klt_exit_code"] == rc, meta
-            assert meta["artifact_sha256"] == {} and not (out / "npu_top.gds.gz").exists()
+            assert meta["artifact_sha256"] == {} and meta["gds_raw_bytes"] == 0, meta
+            assert not (out / "npu_top.gds.gz").exists()
             assert not json.loads((out / "report.json").read_text()).get("gds_path")
             check_version(out, meta, "stub-klt 0.0.1")
 

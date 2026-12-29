@@ -5,7 +5,7 @@
 # fits and a shared dispatch worker is not occupied for hours. Submit with:
 #
 #   <2am>/infra/aws/repo-script-submit.py --source-dir . --script layout/flow/batch-route.sh \
-#       --shard "<RECORD_DATE> <FLOW_TIMEOUT_S>" \
+#       --shard "<RECORD_DATE> <FLOW_TIMEOUT_S> [<DEF_RECORD> <DEF_GZ_SHA256> <VIA_PAD_MAX_PLACEMENTS>]" \
 #       --shard-output 0:layout/records/<RECORD_DATE>-asap7-n8 \
 #       --output layout/records/<RECORD_DATE>-asap7-n8 --issue 105 --capacity on-demand --pip py7zr \
 #       --requirements layout/flow/batch-requirements.txt --wait-for-capacity 600
@@ -18,6 +18,10 @@
 # With arguments 3 and 4 (a routed-DEF record and the sha256 of its committed
 # npu_top.def.gz) the job runs merge-def.sh, the DEF->GDS merge alone, instead
 # of run.sh; its record is layout/records/<RECORD_DATE>-from-def-asap7-n8.
+# Argument 5, optional, is merge-def.sh's VIA_PAD_MAX_PLACEMENTS: the bound on
+# top-level via placements at which klt's ASAP7 via_pad_trim pass stops
+# (klayout-tools#11779). The n8 block has 782,073 against a default of 100,000,
+# so a DEF replay that wants the trim run names it.
 #
 # With hand-written PDN straps the route stage alone ran past 105 minutes on
 # 16 vCPU for the n8 netlist (layout/records/2026-12-07-asap7-n8), more than
@@ -31,7 +35,7 @@
 # worker only).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
-export RECORD_DATE="${1:?usage: batch-route.sh RECORD_DATE [FLOW_TIMEOUT_S [DEF_RECORD DEF_GZ_SHA256]]}"
+export RECORD_DATE="${1:?usage: batch-route.sh RECORD_DATE [FLOW_TIMEOUT_S [DEF_RECORD DEF_GZ_SHA256 [VIA_PAD_MAX_PLACEMENTS]]]}"
 for t in openroad yosys python3 git /usr/bin/time; do
   if command -v "$t" >/dev/null 2>&1; then echo "batch-route: $t -> $(command -v "$t")"
   else echo "batch-route: MISSING tool: $t" >&2; fi
@@ -75,6 +79,7 @@ export PATH="$(pwd)/layout/flow/batch-bin:${PATH}"   # uvx stand-in (the image h
 export OPENROAD_THREADS="${OPENROAD_THREADS:-$(nproc)}"
 export FLOW_TIMEOUT_S="${2:-${FLOW_TIMEOUT_S:-6600}}"
 if [[ -n "${3:-}" ]]; then
+  if [[ -n "${5:-}" ]]; then export VIA_PAD_MAX_PLACEMENTS="${5}"; fi
   exec layout/flow/merge-def.sh "$3" "${4:?argument 4 is the sha256 of the DEF record npu_top.def.gz}"
 fi
 exec layout/flow/run.sh

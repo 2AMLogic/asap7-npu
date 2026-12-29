@@ -6,30 +6,41 @@
 #   layout/flow/merge-def.sh layout/records/2026-12-08-asap7-n8 \
 #       5a60d5592403033baf2d89e0c2d4016d4da9f36efb5beb88f7029c9400e9cb87
 #
-# DEF_RECORD is a record directory under layout/records/ holding npu_top.def.gz,
-# request.json and run.json. DEF_GZ_SHA256 is the sha256 of the COMMITTED,
-# COMPRESSED file npu_top.def.gz, not of the unpacked DEF (run.json records
-# both; klt's report `from_def.def_content_hash` is the unpacked one).
+# DEF_RECORD is a finished route record directory under layout/records/ holding
+# npu_top.def.gz, npu_top_postroute.v, request.json and run.json. DEF_GZ_SHA256
+# is the sha256 of the COMMITTED, COMPRESSED file npu_top.def.gz, not of the
+# unpacked DEF (run.json records both; klt's report `from_def.def_content_hash`
+# is the unpacked one). The record names that DEF, its matching post-route
+# netlist and the source record's request, each by sha256.
 #
 # Writes an append-only record layout/records/<RECORD_DATE>-from-def-asap7-n<N>/
 # and refuses an existing one, a missing DEF, or a DEF whose sha256 differs. A
 # run that does not finish is recorded too. While klt runs, its Python stacks are
 # sampled every KLT_STACK_INTERVAL_S seconds (stack-sampler/sitecustomize.py).
 #
+# The request is the source record's request.json. VIA_PAD_MAX_PLACEMENTS, when
+# set (a positive integer), adds `via_pad_max_placements` to the staged copy:
+# the bound klt's ASAP7 `via_pad_trim` pass stops at (klayout-tools#11779; the
+# n8 block has 782,073 top-level via placements against a default of 100,000).
+# The record's request.json is the staged one, run.json `request_overrides`
+# says what was added, and `source_request_sha256` is the source record's.
+#
 # Everything is a tool result against a predictive model (ASAP7); nothing here
 # is fabricated or measured on silicon.
 #
-# On the batch fleet, use batch-route.sh with these two as its arguments 3 and 4.
+# On the batch fleet, use batch-route.sh with these two as its arguments 3 and 4
+# and the via bound, if any, as argument 5.
 #
 # Environment: PDK_ROOT, KLT_CACHE_DIR, KLT, RECORD_DATE and FLOW_TIMEOUT_S
-# (default 6600) as in run.sh; KLT_STACK_INTERVAL_S (default 30).
+# (default 6600) as in run.sh; KLT_STACK_INTERVAL_S (default 30);
+# VIA_PAD_MAX_PLACEMENTS (default unset: the source request as it is).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "${HERE}/../.." && pwd)"
 cd "${REPO}"
 
-usage() { echo "usage: merge-def.sh DEF_RECORD DEF_GZ_SHA256 (sha256 of the committed npu_top.def.gz)" >&2; exit 2; }
+usage() { echo "usage: [VIA_PAD_MAX_PLACEMENTS=N] merge-def.sh DEF_RECORD DEF_GZ_SHA256 (sha256 of the committed npu_top.def.gz)" >&2; exit 2; }
 if [[ "${1:-}" == -h || "${1:-}" == --help ]]; then
   sed -n '3,/^set -euo/{/^set -euo/!p}' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
   exit 0
@@ -41,6 +52,11 @@ DEF_GZ="${DEF_REC}/npu_top.def.gz"
 refuse() { echo "merge-def.sh: $*" >&2; exit 2; }
 [[ -f "${DEF_GZ}" ]] || refuse "no routed DEF: ${DEF_GZ}"
 [[ -f "${DEF_REC}/request.json" && -f "${DEF_REC}/run.json" ]] || refuse "not a layout record: ${DEF_REC}"
+[[ -f "${DEF_REC}/npu_top_postroute.v" ]] || refuse "no post-route netlist beside the DEF: ${DEF_REC}"
+if [[ -n "${VIA_PAD_MAX_PLACEMENTS:-}" ]]; then
+  [[ "${VIA_PAD_MAX_PLACEMENTS}" =~ ^[1-9][0-9]*$ ]] \
+    || refuse "VIA_PAD_MAX_PLACEMENTS must be a positive integer: ${VIA_PAD_MAX_PLACEMENTS}"
+fi
 GOT_SHA="$(sha256sum "${DEF_GZ}" | cut -d' ' -f1)"
 [[ "${GOT_SHA}" == "${WANT_SHA}" ]] || refuse "sha256 of ${DEF_GZ} is ${GOT_SHA}, not ${WANT_SHA}"
 SYNTH="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["synth_record"])' "${DEF_REC}/run.json")"
@@ -57,7 +73,24 @@ mkdir -p "${WORK}"
 
 warm_pdk_root
 gzip -dc "${DEF_GZ}" >"${WORK}/npu_top.def"
-cp "${DEF_REC}/request.json" "${WORK}/request.json"
+# The staged request is the source record's (the same bytes when no bound is
+# given), plus the via bound when one is.
+VIA_PAD_MAX_PLACEMENTS="${VIA_PAD_MAX_PLACEMENTS:-}" python3 -I - "${DEF_REC}/request.json" "${WORK}" <<'PY'
+import json
+import os
+import sys
+
+source, work = sys.argv[1:3]
+request = json.load(open(source))
+overrides = {}
+bound = os.environ.get("VIA_PAD_MAX_PLACEMENTS")
+if bound:
+    overrides["via_pad_max_placements"] = request["via_pad_max_placements"] = int(bound)
+with open(os.path.join(work, "request.json"), "w") as fh:
+    json.dump(request, fh, indent=2)
+    fh.write("\n")
+json.dump(overrides, open(os.path.join(work, "request-overrides.json"), "w"), sort_keys=True)
+PY
 
 TIMEOUT_S="${FLOW_TIMEOUT_S:-6600}"
 export KLT_STACK_INTERVAL_S="${KLT_STACK_INTERVAL_S:-30}"
@@ -90,7 +123,9 @@ while IFS= read -r f; do cp "${f}" "${OUT}/"; done < <(find "${WORK}" -name '*_p
 if [[ -f /etc/eda-batch-image.json ]]; then cp /etc/eda-batch-image.json "${OUT}/batch-image.json"; fi
 python3 -I "${HERE}/write-merge-record.py" "${WORK}" "${OUT}" "${RC}" "${START}" "${END}" \
   "${LOAD_BEFORE}" "${LOAD_AFTER}" "${DEF_REC}" "${GOT_SHA}" "${KLT_VERSION}" "${TIMEOUT_S}"
-( cd "${OUT}" && sha256sum request.json ../../macros/npu_sram_bank.lef "../$(basename "${DEF_REC}")/npu_top.def.gz" >inputs.sha256 )
+( cd "${OUT}" && sha256sum request.json ../../macros/npu_sram_bank.lef \
+    "../$(basename "${DEF_REC}")/npu_top.def.gz" "../$(basename "${DEF_REC}")/npu_top_postroute.v" \
+    >inputs.sha256 )
 {
   echo "klt: ${KLT_VERSION}"
   for f in "${PDK_ROOT}"/asap7/asap7sc7p5t_28/views/*; do
