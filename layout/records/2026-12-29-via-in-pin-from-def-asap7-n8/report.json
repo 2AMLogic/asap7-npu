@@ -1,0 +1,450 @@
+{
+  "def_net_names": {
+    "single_pin_markers": 157,
+    "unresolved_single_pin_nets": []
+  },
+  "def_path": "../2026-12-29-via-in-pin-bfd518-asap7-n8/npu_top.def.gz",
+  "from_def": {
+    "cell_gds": "$PDK_ROOT/asap7/asap7sc7p5t_28/views/asap7sc7p5t_28_R.gds",
+    "cell_lef": "$PDK_ROOT/asap7/asap7sc7p5t_28/views/asap7sc7p5t_28_R.lef",
+    "def_content_hash": "sha256:c8bb1f11339cd4286bf1f60f890041844d0032a25b3a470b4d82e8919ae78096",
+    "def_path": {
+      "path": null,
+      "scope": "external"
+    },
+    "macro_gds": [],
+    "macro_lefs": [
+      {
+        "path": "layout/macros/npu_sram_bank.lef",
+        "scope": "repo"
+      },
+      {
+        "path": "layout/macros/npu_sram_bank.lef",
+        "scope": "repo"
+      },
+      {
+        "path": "layout/macros/npu_sram_bank.lef",
+        "scope": "repo"
+      },
+      {
+        "path": "layout/macros/npu_sram_bank.lef",
+        "scope": "repo"
+      }
+    ],
+    "tech_lef": "$PDK_ROOT/asap7/asap7sc7p5t_28/views/asap7_tech_1x.lef"
+  },
+  "gds_dbu_um": 0.001,
+  "gds_path": "npu_top.gds.gz",
+  "hdl_toplevel": "npu_top",
+  "layer_map": {
+    "path": "$PDK_ROOT/asap7/klayout/tech/asap7.map",
+    "resolution": "exact"
+  },
+  "m4_grid_repair": {
+    "left": 49211,
+    "patches": 1090,
+    "reason": null,
+    "repaired": 545,
+    "status": "violations",
+    "targets": 49756
+  },
+  "min_area_repair": {
+    "patches": 0,
+    "reason": null,
+    "remaining": 0,
+    "repaired": 0,
+    "rules": [],
+    "status": "clean",
+    "unrepaired": []
+  },
+  "pin_conductor": {
+    "layers": [],
+    "status": "unchanged"
+  },
+  "power": {
+    "endcap_master": "TAPCELL_ASAP7_75t_R",
+    "evidence": "def",
+    "ground_net": "VSS",
+    "pdn": true,
+    "placed": {
+      "components": 658959,
+      "def_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "endcaps": 3480,
+      "endcaps_in_blockage": 0,
+      "evidence": "def",
+      "fillers": 574575,
+      "missing": [],
+      "special_nets": [
+        {
+          "followpin_segments": 1761,
+          "name": "VDD",
+          "other_segments": 4718,
+          "stripe_layers": [
+            "M5",
+            "M6",
+            "M4",
+            "M3",
+            "M2"
+          ],
+          "stripe_segments": 19713,
+          "use": "POWER",
+          "vias": 20215
+        },
+        {
+          "followpin_segments": 1761,
+          "name": "VSS",
+          "other_segments": 4819,
+          "stripe_layers": [
+            "M5",
+            "M6",
+            "M4",
+            "M3",
+            "M2"
+          ],
+          "stripe_segments": 19685,
+          "use": "GROUND",
+          "vias": 20185
+        }
+      ],
+      "status": "complete",
+      "tapcells": 3480,
+      "tapcells_in_blockage": 0,
+      "unavailable_reason": null
+    },
+    "power_net": "VDD",
+    "straps": [
+      {
+        "layer": "M5"
+      },
+      {
+        "layer": "M6"
+      }
+    ],
+    "tapcell_master": "TAPCELL_ASAP7_75t_R",
+    "tapless": false
+  },
+  "power_stack_repair": {
+    "m3_stub_spacing": {
+      "left": 0,
+      "repaired": 3034,
+      "targets": 3034
+    },
+    "patches": 14690,
+    "reason": null,
+    "status": "repaired",
+    "v4_m4_enclosure": {
+      "left": 0,
+      "repaired": 11546,
+      "targets": 11546
+    },
+    "v4_m5_enclosure": {
+      "left": 0,
+      "repaired": 110,
+      "targets": 110
+    }
+  },
+  "schema_version": 1,
+  "stage_reached": "merge",
+  "status": "ok",
+  "via_pad_trim": {
+    "cells_touched": 3,
+    "layers": [
+      {
+        "layer": [
+          19,
+          0
+        ],
+        "layer_name": "M1",
+        "pads_left": 1,
+        "pads_shrunk": 0,
+        "pads_trimmed": 3
+      },
+      {
+        "layer": [
+          20,
+          0
+        ],
+        "layer_name": "M2",
+        "pads_left": 2,
+        "pads_shrunk": 0,
+        "pads_trimmed": 3
+      },
+      {
+        "layer": [
+          30,
+          0
+        ],
+        "layer_name": "M3",
+        "pads_left": 2,
+        "pads_shrunk": 0,
+        "pads_trimmed": 0
+      }
+    ],
+    "m1_landing_pad_wire_pairs_extended": 0,
+    "m1_landing_pairs_extended": 0,
+    "m1_landing_wire_tips_retracted": 0,
+    "m1_v1_enclosures_remaining": 0,
+    "m1_v1_enclosures_repaired": 0,
+    "pads_left": 5,
+    "pads_shrunk": 0,
+    "pads_trimmed": 6,
+    "reason": null,
+    "status": "trimmed",
+    "tip_check": {
+      "reason": null,
+      "router_fill_scan": {
+        "reason": null,
+        "status": "scanned",
+        "unresolved": 0
+      },
+      "router_fill_violations": 0,
+      "rules": [
+        {
+          "layer": [
+            19,
+            0
+          ],
+          "markers": [
+            {
+              "box_um": [
+                27.024,
+                127.911,
+                27.045,
+                127.919
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                31.344,
+                144.111,
+                31.365,
+                144.119
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                35.07,
+                125.881,
+                35.091,
+                125.889
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                42.036,
+                129.661,
+                42.057,
+                129.669
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                46.788,
+                118.861,
+                46.809,
+                118.869
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                58.722,
+                138.171,
+                58.743,
+                138.179
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                77.514,
+                35.701,
+                77.535,
+                35.709
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                83.67,
+                124.801,
+                83.691,
+                124.809
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                85.56,
+                49.741,
+                85.581,
+                49.749
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                95.064,
+                135.471,
+                95.085,
+                135.479
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                109.914,
+                138.171,
+                109.935,
+                138.179
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                116.232,
+                133.981,
+                116.253,
+                133.989
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                125.088,
+                42.591,
+                125.109,
+                42.599
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                127.302,
+                111.301,
+                127.323,
+                111.309
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                141.612,
+                126.831,
+                141.633,
+                126.839
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                143.88,
+                57.841,
+                143.901,
+                57.849
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                146.094,
+                43.131,
+                146.115,
+                43.139
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                146.526,
+                84.301,
+                146.547,
+                84.309
+              ],
+              "router_fill": false,
+              "via_pad": true
+            }
+          ],
+          "markers_truncated": false,
+          "router_fill": 0,
+          "rule": "M1.S.5",
+          "threshold_nm": 31.0,
+          "via_pads": 18,
+          "violations": 18
+        },
+        {
+          "layer": [
+            30,
+            0
+          ],
+          "markers": [
+            {
+              "box_um": [
+                40.041,
+                54.034,
+                40.059,
+                54.068
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                80.649,
+                54.238,
+                80.667,
+                54.26
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                120.393,
+                54.37,
+                120.411,
+                54.404
+              ],
+              "router_fill": false,
+              "via_pad": true
+            }
+          ],
+          "markers_truncated": false,
+          "router_fill": 0,
+          "rule": "M3.S.2",
+          "threshold_nm": 25.0,
+          "via_pads": 3,
+          "violations": 3
+        }
+      ],
+      "status": "violations",
+      "via_pad_violations": 21,
+      "violations": 21
+    }
+  },
+  "warnings": []
+}

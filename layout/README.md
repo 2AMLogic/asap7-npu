@@ -142,6 +142,31 @@ layer map. The attested stream is the via-trimmed replay of the mapped
 December 28 route, `records/2026-12-29-nosampler-from-def-asap7-n8`, whose
 README lists its limits.
 
+### Via-in-pin trial (#170)
+
+The router's `route_pin_access` via-in-pin range at M1-M2 was tried once. It is
+not the flow default and the attested stream is unchanged. Recommendation:
+keep it for the next stream.
+
+| Predicted, tool results | Current | Via-in-pin |
+|---|---|---|
+| `tip_check` hits after `via_pad_trim` | 8,904 | 21 |
+| V1 landings short of M1 enclosure | 6,594 | 0 |
+| `m4_grid_repair` targets left | 44,777 | 49,211 |
+| Extracted `RVT_SS` worst setup at 2.0 ns (ns) | -1.151 | -1.160 |
+
+Records: [comparison and limits](records/2026-12-29-via-in-pin-from-def-asap7-n8/),
+[route](records/2026-12-29-via-in-pin-bfd518-asap7-n8/),
+[control](records/2026-12-29-via-control-bfd518-asap7-n8/),
+[STA](records/2026-12-29-via-in-pin-sta-postroute-asap7-n8/). Two route attempts
+at klt `6d58cf55` stopped on undriven nets in the prepared netlist (#172):
+[with](records/2026-12-29-via-in-pin-asap7-n8/) and
+[without](records/2026-12-29-via-control-asap7-n8/) the setting. A fresh route
+at the pinned klt is blocked until that is fixed.
+
+A full route takes the setting from `VIA_IN_PIN=M1:M2` (`flow/run.sh`, or a
+`flow/batch-route.sh` argument).
+
 ### The stack sampler
 
 `flow/merge-def.sh` could sample klt's Python stacks with a
