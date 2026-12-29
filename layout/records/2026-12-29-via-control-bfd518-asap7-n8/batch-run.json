@@ -1,0 +1,40 @@
+{
+ "kind": "repo-script",
+ "repo": "2AMLogic/asap7-npu",
+ "commit": "7f9331a9d185cbf7da5710bee685b93ecf163dcb",
+ "script": "layout/flow/batch-route.sh",
+ "shard": "s01",
+ "exit_code": 0,
+ "requirements_exit_code": 0,
+ "started_at": "2026-12-29T17:22:19Z",
+ "wall_seconds": 1752,
+ "instance_type": "m6i.4xlarge",
+ "image_id": "ami-0b9d55da80622d603",
+ "retry_count": 0,
+ "input_sha256": {
+  "source_tarball": "b4e0a9153c0bbaba81dd65cc1e9aa977abe409eed045264bd3eddabd2714439a",
+  "runner": "7027b3e7a749a0696d93af678f4cc78adaf5d430e6a8f7e4fcd203b95367694b"
+ },
+ "yosys": {
+  "requested": null,
+  "version": "Yosys 0.68+ (git sha1 a5af9d690, Release, GNU /usr/bin/c++ 13.3.0) [github.com/The-OpenROAD-Project/yosys at HEAD]",
+  "path": "/usr/local/bin/yosys",
+  "abc_path": "/usr/local/bin/yosys-abc",
+  "match": null
+ },
+ "outputs": {
+  "found": [
+   "layout/records/2026-12-29-via-control-bfd518-asap7-n8"
+  ],
+  "missing": [],
+  "provenance": {
+   "layout/records/2026-12-29-via-control-bfd518-asap7-n8": {
+    "status": "new",
+    "input_sha256": null,
+    "sha256": "c34100ef45198b6a99346aaab1b9f8421186d8081529f3ff67a923bbc9bcd274"
+   }
+  }
+ },
+ "expected_pin_digest": "a73cbede0577cca195e7d053467893d886e2bb1876d92d15bb1c612436f7f198",
+ "image_pin_digest": "a73cbede0577cca195e7d053467893d886e2bb1876d92d15bb1c612436f7f198"
+}
