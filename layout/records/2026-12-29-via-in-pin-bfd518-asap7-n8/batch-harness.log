@@ -1,0 +1,26 @@
+[harness 2026-12-29T17:17:08Z] watchdog armed: unconditional poweroff in 90m
+[harness 2026-12-29T17:17:08Z] instance=i-0440feb3aace6f8cf type=m6i.4xlarge az=us-east-1c ami=ami-0b9d55da80622d603 lifecycle=on-demand
+[harness 2026-12-29T17:17:08Z] job=rs-20261229T171230Z-7f9331a9-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2026-12-29T17:17:08Z] watchdog armed: unconditional poweroff in 126m
+[harness 2026-12-29T17:17:08Z] profile=heavy
+[harness 2026-12-29T17:17:08Z] aws CLI already on the image
+[harness 2026-12-29T17:17:08Z] cpu: vcpus=16 physical_cores=8
+[harness 2026-12-29T17:17:17Z] concurrency: 8 (cores_per_job=1, physical_cores=8, vcpus=16)
+[harness 2026-12-29T17:17:17Z] status=running (fetching inputs)
+[harness 2026-12-29T17:17:19Z] inputs: 3 listed object(s) present (aws s3 cp exit 0)
+[harness 2026-12-29T17:17:20Z] status=running (executing)
+[harness 2026-12-29T17:17:20Z] running (timeout 7200s): RS_SRC_SHA256=b4e0a9153c0bbaba81dd65cc1e9aa977abe409eed045264bd3eddabd2714439a bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2026-12-29T17:18:00Z] running layout/flow/batch-route.sh (3 args)
+batch-route: openroad -> /usr/local/bin/openroad
+batch-route: yosys -> /usr/local/bin/yosys
+batch-route: python3 -> /var/tmp/eda-job-rs-20261229T171230Z-7f9331a9-s00/venv/bin/python3
+batch-route: git -> /usr/bin/git
+batch-route: /usr/bin/time -> /usr/bin/time
+batch-route: klt pin bfd518a91e1b48def95228b01c5c42181ff9eb13 (/var/tmp/eda-job-rs-20261229T171230Z-7f9331a9-s00/venv/bin/klt); klt 0.10.15.dev555+gbfd518a91e1b
+PDK root ready: /opt/pdk (pass --pdk asap7 --pdk-root /opt/pdk)
+physical views mapped in /opt/pdk/asap7/klt-pdk.json
+corner groups added to /opt/pdk/asap7/klt-pdk.json: RVT_FF: 5 libs, RVT_SS: 5 libs
+core 154.71 um square, die 159.03 um, 4 macros in 1 row(s)
+{"outcome": "finished", "wall_seconds": 2277.52, "peak_rss_kib": 10410616}
+run.sh: record layout/records/2026-12-29-via-in-pin-bfd518-asap7-n8 (klt exit 0)
+[repo-script-run 2026-12-29T17:57:19Z] complete: all 1 declared output(s) present

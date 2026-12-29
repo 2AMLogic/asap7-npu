@@ -28,7 +28,7 @@ def main():
             f"klayout-tools @ git+https://example.invalid/klayout-tools@{pin}\n",
             encoding="utf-8",
         )
-        executable(flow / "run.sh", '"${KLT:-klt}" place-and-route\n')
+        executable(flow / "run.sh", '"${KLT:-klt}" place-and-route\necho "opts=${VIA_IN_PIN-unset},${VIA_PAD_MAX_PLACEMENTS-unset}"\n')
         executable(flow / "merge-def.sh", 'echo "merge-def $* $KLT_COMMIT $FLOW_TIMEOUT_S ${VIA_PAD_MAX_PLACEMENTS-} ${KLT_STACK_INTERVAL_S-}"\n')
 
         job_venv = root / "job venv"
@@ -57,8 +57,8 @@ def main():
 
         def route(*args, **overrides):
             env = {**os.environ, "PATH": f"{shadow}:{scripts}:{os.environ['PATH']}"}
-            env.pop("KLT", None)
-            env.pop("KLT_PIN_CHECK", None)
+            for key in ("KLT", "KLT_PIN_CHECK", "VIA_IN_PIN", "VIA_PAD_MAX_PLACEMENTS", "KLT_STACK_INTERVAL_S"):
+                env.pop(key, None)
             return subprocess.run(
                 [batch, "fixture", *args], env={**env, **overrides},
                 capture_output=True, text=True, timeout=20,
@@ -74,10 +74,12 @@ def main():
             assert "pinned-klt place-and-route" in result.stdout, result.stdout
             assert "shadow-klt" not in result.stdout, result.stdout
 
-        result = route("42", "a-record", "a-sha")
-        assert result.returncode == 0, result.stderr
-        assert f"merge-def a-record a-sha {pin} 42  " in result.stdout, result.stdout
-        assert "place-and-route" not in result.stdout, result.stdout
+        def_sha = "c" * 64
+        for def_record in ("a-record", "layout/records/2026-12-29-cap=1000000-asap7-n8"):
+            result = route("42", def_record, def_sha)
+            assert result.returncode == 0, result.stderr
+            assert f"merge-def {def_record} {def_sha} {pin} 42  " in result.stdout, result.stdout
+            assert "place-and-route" not in result.stdout, result.stdout
         # argument 5 is merge-def.sh's via bound, passed as its environment variable
         result = route("42", "a-record", "a-sha", "1000000")
         assert result.returncode == 0, result.stderr
@@ -86,6 +88,18 @@ def main():
         result = route("42", "a-record", "a-sha", "1000000", "0")
         assert result.returncode == 0, result.stderr
         assert f"merge-def a-record a-sha {pin} 42 1000000 0" in result.stdout, result.stdout
+
+        # a full route with no options, then with request options (issue #170)
+        result = route("42")
+        assert result.returncode == 0 and "opts=unset,unset" in result.stdout, result
+        result = route("42", "VIA_PAD_MAX_PLACEMENTS=1000000")
+        assert result.returncode == 0 and "opts=unset,1000000" in result.stdout, result
+        result = route("42", "VIA_IN_PIN=M1:M2", "VIA_PAD_MAX_PLACEMENTS=1000000")
+        assert result.returncode == 0 and "opts=M1:M2,1000000" in result.stdout, result
+        assert "merge-def" not in result.stdout, result.stdout
+        result = route("42", "VIA_IN_PIN=M1:M2", "KLT=/bin/true")
+        assert result.returncode == 2 and "unknown route option" in result.stderr, result
+        assert "place-and-route" not in result.stdout, result.stdout
 
         set_commit(wrong_pin)
         result = route(KLT_PIN_CHECK="0")

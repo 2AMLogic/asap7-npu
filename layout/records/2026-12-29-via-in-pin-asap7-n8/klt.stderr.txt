@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "place-and-route",
+    "message": "netlist '/var/tmp/eda-job-rs-20261229T170229Z-bf49bdf4-s00/src/layout/flow/work/npu_top_pnr.v' has 14 net(s) that cells read and nothing drives:\n  module '$paramod$e7fd8e0eca7ce7b6416f60123ae2344f347f40c4\\npu_host', net 'a_lo' (bits 13; line 29484)\n  module 'npu_requant', net '_14465_' (bits 31; line 134563)\n  module 'npu_requant', net '_14466_' (bits 36; line 134563)\n  module 'npu_requant', net '_14469_' (bits 31; line 134561)\n  module 'npu_requant', net '_14470_' (bits 36; line 134561)\n  module 'npu_requant', net '_14473_' (bits 31; line 134559)\n  module 'npu_requant', net '_14474_' (bits 36; line 134559)\n  module 'npu_requant', net '_14477_' (bits 31; line 134557)\n  module 'npu_requant', net '_14478_' (bits 36; line 134557)\n  module 'npu_requant', net 'p_q[0]' (bits 47; line 134556)\n  (+4 more)\nAn input pin nothing connects has no net: OpenROAD routes every other net and reports no unrouted nets while the pin floats, and every reader of a net nothing drives is X in a four-state gate simulation. Connect the port in the RTL, or tie it on purpose in the RTL so the intent is in the source, then re-run `klt synthesize` (its `structural.open_inputs` names the same findings); in a hand-edited netlist, connect or tie each pin and drive each net in the netlist itself."
+  }
+}
