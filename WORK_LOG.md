@@ -4,6 +4,17 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-29
+
+- #169 replayed the mapped route with via-pad trimming and refreshed the layout attestation (#105).
+- #168 recorded the first SDF-annotated smoke test. The test passed bit-exactly, but 28 unapplied nonzero delays still prevent a report (#82).
+- #167 attested the shipped testbenches (#166).
+
+### 2026-12-28
+
+- #165 completed the mapped 8 × 8 route after #164 preserved pin names during DEF import.
+- #161 consolidated OpenRCX digest calculation (#153).
+
 ## Archives
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
