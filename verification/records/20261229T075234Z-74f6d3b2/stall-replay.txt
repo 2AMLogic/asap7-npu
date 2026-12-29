@@ -33,29 +33,29 @@ Thread 0x0000741f2fc42740 (most recent call first):
   File "klayout_tools/functional_verification_sdf_instance.py", line 101 in _find_gate_level_module
   File "klayout_tools/functional_verification_sdf.py", line 1322 in _find_gate_level_instances
   File "klayout_tools/functional_verification_sdf.py", line 1355 in _collect_sdf_physical_only_instances
-  File "/tmp/issue-82/profile-postcond.py", line 60 in <module>
+  File "profile-postcond.py", line 60 in <module>
 Timeout (0:01:00)!
 Thread 0x0000741f2fc42740 (most recent call first):
   File "klayout_tools/functional_verification_sdf.py", line 1285 in _sdf_cell_model_is_physical_only
   File "klayout_tools/functional_verification_sdf.py", line 1362 in _collect_sdf_physical_only_instances
-  File "/tmp/issue-82/profile-postcond.py", line 60 in <module>
+  File "profile-postcond.py", line 60 in <module>
 Timeout (0:01:00)!
 Thread 0x0000741f2fc42740 (most recent call first):
   File "klayout_tools/functional_verification_sdf.py", line 1285 in _sdf_cell_model_is_physical_only
   File "klayout_tools/functional_verification_sdf.py", line 1362 in _collect_sdf_physical_only_instances
-  File "/tmp/issue-82/profile-postcond.py", line 60 in <module>
+  File "profile-postcond.py", line 60 in <module>
 Timeout (0:01:00)!
 Thread 0x0000741f2fc42740 (most recent call first):
   File "klayout_tools/functional_verification_sdf.py", line 1285 in _sdf_cell_model_is_physical_only
   File "klayout_tools/functional_verification_sdf.py", line 1362 in _collect_sdf_physical_only_instances
-  File "/tmp/issue-82/profile-postcond.py", line 60 in <module>
+  File "profile-postcond.py", line 60 in <module>
 Timeout (0:01:00)!
 Thread 0x0000741f2fc42740 (most recent call first):
   File "klayout_tools/functional_verification_sdf.py", line 1285 in _sdf_cell_model_is_physical_only
   File "klayout_tools/functional_verification_sdf.py", line 1362 in _collect_sdf_physical_only_instances
-  File "/tmp/issue-82/profile-postcond.py", line 60 in <module>
+  File "profile-postcond.py", line 60 in <module>
 Timeout (0:01:00)!
 Thread 0x0000741f2fc42740 (most recent call first):
   File "klayout_tools/functional_verification_sdf.py", line 1285 in _sdf_cell_model_is_physical_only
   File "klayout_tools/functional_verification_sdf.py", line 1362 in _collect_sdf_physical_only_instances
-  File "/tmp/issue-82/profile-postcond.py", line 60 in <module>
+  File "profile-postcond.py", line 60 in <module>

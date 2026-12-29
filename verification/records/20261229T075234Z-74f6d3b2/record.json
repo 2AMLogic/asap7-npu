@@ -157,11 +157,12 @@
   "files": {
     "README.md": "7b067d8afda1ea917357a746f3ff0fe2fe68168dd622a3e14a28dd12de669946",
     "bench-physical-only.py": "fd8328821b7d18dadd318d891da4c45e46ccb7832cea5a1654e3d0ee4c5330c5",
-    "check-cell-index.py": "8b3f46740fe246889b7922f7b6a5ca1a93b432a05ec0652efcacc7186cc783f9",
+    "check-cell-index.log.txt": "f7b7334e26d7bdd14f2e12da1fdd9f2edef893cee5f0fac6420561084f7a03ce",
+    "check-cell-index.py": "ef4df4ada6d07b88abc7cac013722a3ef87b57a3764cacf4cd38991adbd2fbe3",
     "profile-postcond.py": "8eaa8808d9a3979757166a8fd8f19417a9dd1fd60b5519c97eb8b72a2da5242e",
     "profile-prepare.py": "dbb89e02263ed20dc7ad8dfbddaf91818157d966513eeb3077d05e7c39ee005e",
     "request.json": "74f6d3b2f70087cbce0b6c3743dad5a5a7b5836ca5da8f0f8a1bd71a8b2544c2",
-    "stall-replay.txt": "4c18451da3fefb075474d3e24ebb4b035bb54e166009f27620d178c82bb70b53"
+    "stall-replay.txt": "46a352e0f49b3c51dafe01e10bc8aaf0de6c8cecfb0e1cd9fa6fe0117aec07eb"
   },
   "replay": "From the repository root run TESTCASE=test_workload_mm_smoke SDF_RECORD=layout/records/2026-12-26-spef-sta-postroute-n8 verification/postroute/run.sh using the workflow pin (klt 0.10.15) and the recorded seed and ARRAY_N. Compare the checksum in the run directory with environment.sdf.sha256_simulation_copy. Expect klt_sdf_cond_expression_dropped.sdf about 75 s after klt starts and no further artifact for hours; stop it by hand. profile-postcond.py replays the post-gate steps from the run's own artifacts and dumps the stack every 60 s.",
   "tool_issues": {

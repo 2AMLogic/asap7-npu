@@ -35,7 +35,7 @@
     "klt_git_commit": "1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf",
     "klt_reinstall_spec": "klayout-tools[functional-verification]==0.10.15",
     "klt_unmodified": false,
-    "klt_launcher": "cell-index-launcher.py (klayout-tools#11968 work-around; cross-checked against the pin's predicate, 0 mismatches)",
+    "klt_launcher": "cell-index-launcher.py (klayout-tools#11968 work-around; cross-checked against the pin's predicate by ../20261229T075234Z-74f6d3b2/check-cell-index.py, 0 mismatches)",
     "random_seed": 1041897654,
     "env": {
       "ARRAY_N": "8",
@@ -43,8 +43,8 @@
       "TESTCASE": "test_workload_mm_smoke"
     },
     "sdf": {
-      "annotated": true,
-      "annotated_note": "vvp applied the annotation and the test ran to 6895 ns; 27 of 184,548 INTERCONNECT entries (safe + deferred) were refused, so klt's diagnostic gate reports the annotation as not fully applied",
+      "annotated": null,
+      "annotated_note": "no verdict: klt returned a refusal, not a report. vvp annotated partially (see interconnect_annotation) and the test ran to 6895 ns",
       "file": "work/run.93ohmuTL/simulation.ns.sdf",
       "library_corner": "RVT_SS (asap7sc7p5t_28_RVT_SS, 0.63 V / 100 C)",
       "triplet_member": "max",
@@ -83,27 +83,44 @@
     "tests_not_started": 10,
     "tests_passed": 1,
     "tests_run": 1,
-    "note": "The first bit-exact pass on the routed netlist with SS SDF: the GEMM of mm-smoke equals expected_out.hex and the live golden. klt refuses the report because 27 INTERCONNECT entries did not annotate (klayout-tools#11977)."
+    "note": "The first bit-exact pass on the routed netlist with SS SDF: the GEMM of mm-smoke equals expected_out.hex and the live golden. klt refuses the report because 28 nonzero INTERCONNECT entries did not annotate: 24 onto internal bus bits (klayout-tools#11977) and 4 from top-level input port bits with fanout (klayout-tools#11990)."
   },
   "gemm_mismatch_recheck": {
-    "result": "not reproduced",
-    "note": "mm-smoke vs expected_out.hex and vs live golden both passed under the converted-unit (ns) SDF with routed, nonzero wire delays. The 15:24 attempt's -128 for 19 was under a 1 ps SDF on 1 ns models with zero wire delays; the units explain it as far as this test shows. A bank clock skew race is not excluded for the other ten tests, which did not run."
+    "result": "did not recur; cause open",
+    "note": "mm-smoke vs expected_out.hex and vs live golden both passed. Against the 15:24 attempt (-128 for 19) this run changed the SDF units (1 ns conversion instead of 1 ps on 1 ns models), the wire delays (routed instead of zero) and klt (with conditional-path wrappers), so it does not attribute the old failure to any one of them; that needs a controlled comparison. The other ten tests did not run."
   },
   "interconnect_annotation": {
     "entries_total_safe": 184297,
     "entries_total_deferred": 251,
     "refused_safe": 24,
-    "refused_deferred": 3,
-    "refused_shape_safe": "nonzero INTERCONNECT whose sink pin is a bit-select of an escaped-divider-named bus, escaped-divider instance names on both ends (17 onto D, 3 onto A, 1 onto C)",
-    "refused_shape_deferred": "nonzero INTERCONNECT from a bit-selected top-level input port (wb_sel_i[0], [1], [3]) to an escaped-divider instance pin",
-    "diagnostic_lines": 51,
-    "diagnostic_lines_note": "25 'VPI error: Could not insert intermodpath!' and 26 'SDF ERROR: ... Could not find intermodpath!'",
+    "refused_deferred": 4,
+    "refused_total": 28,
+    "refused_all_nonzero": true,
+    "internal_bus_bit_blocker": {
+      "entries": 24,
+      "file": "klt_sdf_safe.sdf",
+      "shape": "nonzero INTERCONNECT between instance pins wired to a bit-select of an internal bus (20 onto D, 3 onto A, 1 onto C)",
+      "list": "failing-interconnects.txt",
+      "tool_issue": "https://github.com/2AMLogic/klayout-tools/issues/11977"
+    },
+    "top_level_port_fanout_blocker": {
+      "entries": 4,
+      "file": "klt_sdf_deferred_bus_ports.sdf",
+      "file_lines": [
+        221,
+        223,
+        225,
+        227
+      ],
+      "shape": "nonzero INTERCONNECT from a top-level input port bit (wb_sel_i[0] to [3], two sinks each) to the u_host gate's B pin; the entry to the hold buffer raises nothing",
+      "tool_issue": "https://github.com/2AMLogic/klayout-tools/issues/11990"
+    },
+    "diagnostic_count_klt": 51,
+    "diagnostic_count_note": "klt's own count. The transcript holds 28 'Could not insert intermodpath!' and 28 'Could not find intermodpath!' messages, partly interleaved mid-line",
     "same_shape_that_annotated": {
       "escaped_divider_instance_name_either_end": 52190,
       "sink_on_bit_select_of_escaped_divider_net": 12021
-    },
-    "tool_issue": "https://github.com/2AMLogic/klayout-tools/issues/11977",
-    "list": "failing-interconnects.txt (the 24 safe-file entries)"
+    }
   },
   "timing": {
     "started_utc": "2026-12-29T08:27:00Z",
@@ -167,15 +184,15 @@
     "launcher_sha256": "d6431bc173be6fbe3b76d5e6679af7dc0626d68e3faa83652eb2c237b0c3b84b"
   },
   "files": {
-    "README.md": "75582432a36aa723bcd3c661df3b6e34f02fe337801cc33e98b03adffc6e4f19",
+    "README.md": "508fea273a060fbbcd96d077f9d7d3ff44a231e766e2b97b4737bbbfc1503c0f",
     "build_icarus.log": "6ef9e3ba7cea405a8bfd038377f590ba2488b8f36a7facd82d6e621887d8a99a",
     "cell-index-launcher.py": "d6431bc173be6fbe3b76d5e6679af7dc0626d68e3faa83652eb2c237b0c3b84b",
     "error.json": "958095e5e0707fae68769fa54d234419334cd5e3d03cd308bf39cf6cdef611d7",
-    "failing-interconnects.txt": "e7c37f1745f19245978540f8df84974d3ba6a0d1e47930479d27e1e10529a11e",
+    "failing-interconnects.txt": "d3cc1c5a8baa81ad746df5197318e610d70890bbc3fc902f48a96ad557b246a5",
     "request.json": "74f6d3b2f70087cbce0b6c3743dad5a5a7b5836ca5da8f0f8a1bd71a8b2544c2",
-    "results_icarus.xml": "3464d600cbf832fe90b68084c3823c98608615c0065d01f513bfe4c70f2d987f",
+    "results_icarus.xml": "318f19cd8f1f5c619bead8381a79a46471f43ba76462af69da6dc5737c7359bd",
     "test_icarus.log.txt": "9b30b8f7f38d2aa53ba551b5a7d57dc1bec636789bc429cd78481c9732a6700f"
   },
-  "transcript_note": "error.json, test_icarus.log.txt, results_icarus.xml and build_icarus.log carry the worktree's absolute path replaced by <checkout>, the launcher's venv path by <klt-venv>; nothing else was edited",
+  "transcript_note": "error.json, test_icarus.log.txt, results_icarus.xml and build_icarus.log carry the worktree's absolute path replaced by <checkout>, the launcher's venv path by <klt-venv>; in results_icarus.xml the placeholders are XML-escaped; nothing else was edited",
   "replay": "See the README: a venv with the pin's functional-verification extra, KLT pointing at cell-index-launcher.py, then TESTCASE=test_workload_mm_smoke SDF_RECORD=layout/records/2026-12-26-spef-sta-postroute-n8 verification/postroute/run.sh. Expect about 95 min, exit 1 and stderr equal to error.json modulo the path replacement."
 }

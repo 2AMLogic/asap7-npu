@@ -1,0 +1,24 @@
+synthetic-0: 8 cells, 0 mismatches
+synthetic-1: 8 cells, 0 mismatches
+synthetic-2: 8 cells, 0 mismatches
+synthetic-3: 8 cells, 0 mismatches
+synthetic-4: 8 cells, 0 mismatches
+synthetic-5: 8 cells, 0 mismatches
+synthetic-6: 8 cells, 0 mismatches
+synthetic-7: 8 cells, 0 mismatches
+synthetic-8: 8 cells, 0 mismatches
+synthetic-9: 8 cells, 0 mismatches
+synthetic-10: 8 cells, 0 mismatches
+synthetic-11: 8 cells, 0 mismatches
+synthetic-12: 8 cells, 0 mismatches
+synthetic-13: 8 cells, 0 mismatches
+synthetic-all: 8 cells, 0 mismatches
+synthetic-multi-text: 2 cells, 0 mismatches
+random: 15000 cases (seed 82; klt true 3049, false 11951), 0 mismatches
+real: 19631 distinct cells, 88 library, 19543 wrappers
+real-library: 88 cells, 0 mismatches
+  klt predicate on 88 library cells: 50.8s
+real-wrapper-sample: 24 cells, 0 mismatches
+  klt predicate on 24 wrapper cells: 10.6s
+  indexed predicate on all 19631 cells: 1.1s
+total mismatches: 0

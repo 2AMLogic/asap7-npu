@@ -25,10 +25,12 @@ netlist. The manifest has no item 7 citation.
   design in 73 s, `vvp` spent about 85 min in `$sdf_annotate`, and then
   **`test_workload_mm_smoke` passed bit-exactly**: the first bit-exact
   result on the routed netlist with SS SDF, and the 15:24 GEMM mismatch is
-  not reproduced under the converted-unit SDF. klt refused the report
-  (exit 1) because 27 nonzero `INTERCONNECT` entries, on a bit-select of an
-  escaped-divider-named bus, did not annotate in `vvp`
-  ([klayout-tools#11977](https://github.com/2AMLogic/klayout-tools/issues/11977)).
+  did not recur (cause still open). klt refused the report
+  (exit 1) because 28 nonzero `INTERCONNECT` entries did not annotate in
+  `vvp`: 24 onto internal bus bits
+  ([klayout-tools#11977](https://github.com/2AMLogic/klayout-tools/issues/11977))
+  and 4 from top-level input port bits with fanout
+  ([klayout-tools#11990](https://github.com/2AMLogic/klayout-tools/issues/11990)).
   The 689 cycles took at most 3.5 min (at most 0.3 s per cycle on a loaded
   host); the other ten tests did not run. One of 11 passed.
 - [klt 0.10.14](../records/20261228T033742Z-74f6d3b2/). The
@@ -158,13 +160,18 @@ true`. Selecting only interconnect would discard all cell delays. In order:
    ([klayout-tools#11968](https://github.com/2AMLogic/klayout-tools/issues/11968)).
    The launcher of the 08:27 record gets past it in 61 s and is a probe, not
    the pin's report.
-3. **Every `INTERCONNECT` has to annotate.** 24 nonzero entries on a
-   bit-select of an escaped-divider-named bus fail in `vvp` 13 with `Could
-   not insert/find intermodpath`
-   ([klayout-tools#11977](https://github.com/2AMLogic/klayout-tools/issues/11977);
-   the class of #11372, which was closed as fixed). klt's diagnostic gate
-   refuses a report that carries them. The fix is klt's (respell or count
-   the drop) or the route's (plain net names), not this SDF's.
+3. **Every `INTERCONNECT` has to annotate, with its delay.** Two separate
+   blockers fail in `vvp` 13 with `Could not insert/find intermodpath`, and
+   klt's diagnostic gate refuses a report that carries either:
+   - 24 nonzero entries onto internal bus bits
+     ([klayout-tools#11977](https://github.com/2AMLogic/klayout-tools/issues/11977)).
+     Renaming the bus does not help: a plain bus name fails too.
+   - 4 nonzero entries from the `wb_sel_i` input port bits, each of which
+     fans out to two pins
+     ([klayout-tools#11990](https://github.com/2AMLogic/klayout-tools/issues/11990)).
+
+   The fix has to preserve the delays before a result is cited. Refusing
+   earlier, or dropping and counting the entries, is not enough.
 4. **Icarus's own annotation and simulation throughput have to fit the
    budget.** Annotating the 49 MB SDF took about 85 min of `vvp` on the
    shared worker before the first clock, once per run; the suite is about
@@ -173,7 +180,8 @@ true`. Selecting only interconnect would discard all cell delays. In order:
    order of a day on that host, which a Builder step cannot hold; it needs
    a long-running lane and a per-cycle figure for a test that keeps the
    whole array busy.
-5. **The GEMM mismatch is not reproduced** for `mm-smoke` under the
-   converted-unit SDF with routed wire delays (the 08:27 record); a bank
-   clock skew race is not excluded for the nine tests that have not run on
-   the netlist. The 1 ps-on-1 ns units explain the 15:24 result.
+5. **The GEMM mismatch has no established cause.** It did not recur for
+   `mm-smoke` in the 08:27 record, which changed the SDF units, the wire
+   delays and klt at once; a controlled comparison would be needed to
+   attribute it. The other ten tests have not run on the netlist with these
+   changes.

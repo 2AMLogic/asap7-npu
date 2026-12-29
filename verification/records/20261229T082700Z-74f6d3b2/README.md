@@ -11,29 +11,34 @@ manifest does not cite it. Item 7 stays `unmet`.
 
 **Outcome: `test_workload_mm_smoke` passed bit-exactly on the routed
 netlist with SS SDF back-annotation, and klt refused the report (exit 1)
-because 27 `INTERCONNECT` entries did not annotate.** klt's preparation
+because 28 nonzero `INTERCONNECT` entries did not annotate.** klt's preparation
 took 3 min, `iverilog` 73 s, and `vvp` about 85 min in `$sdf_annotate`
 before the first clock; the 689 clock cycles of the test then took at most
 about 3.5 min. One of 11 tests ran and passed; the suite was not run.
 
 ## What this settles, and what it does not
 
-- **The GEMM mismatch is not reproduced.** The first bit-exact comparison
-  (`mm-smoke vs expected_out.hex`, then `vs live golden`) passed: the
-  output of the 8 x 8 x 64 GEMM on the routed, annotated netlist equals the
-  committed vectors. In the [15:24 attempt](../20261226T152400Z-503d327b/)
-  the same test returned -128 for 19 under a 1 ps SDF on 1 ns models with
-  zero wire delays. With the converted-unit SDF and routed wire delays the
-  mismatch is gone, so it was the units, not a bank clock skew race, as far
-  as this one test shows. The other ten tests, including the random ones,
-  have not run.
+- **The GEMM mismatch did not recur; its cause stays open.** The first
+  bit-exact comparison (`mm-smoke vs expected_out.hex`, then `vs live
+  golden`) passed: the output of the 8 x 8 x 64 GEMM on the routed,
+  annotated netlist equals the committed vectors. In the
+  [15:24 attempt](../20261226T152400Z-503d327b/) the same test returned
+  -128 for 19. This run differs from that one in three ways at once: the
+  SDF units (1 ns conversion instead of 1 ps on 1 ns models), the wire
+  delays (routed instead of zero) and the klt version (with the
+  conditional-path wrappers). It does not show which of these removed the
+  mismatch; attributing it to the units, or ruling out a bank clock skew
+  race, would need a controlled comparison. The other ten tests, including
+  the random ones, have not run.
 - **Annotation of the conditional paths works.** 19,543 `if` module paths
-  in the generated wrappers and 184,273 of 184,297 `INTERCONNECT` entries
+  in the generated wrappers and 184,520 of 184,548 `INTERCONNECT` entries
   raised no diagnostic; the design ran and produced the right numbers.
-- **27 `INTERCONNECT` entries do not annotate** and klt's diagnostic gate
-  refuses the report for it ([below](#what-vvp-said)). Until that is fixed
-  (in klt or by a route with plain net names) no run on this netlist can be
-  cited, however its tests go.
+- **28 nonzero `INTERCONNECT` entries do not annotate** and klt's
+  diagnostic gate refuses the report for them ([below](#what-vvp-said)).
+  They are two separate blockers: 24 onto internal bus bits and 4 from
+  top-level input port bits with fanout. No run on this netlist can be
+  cited, however its tests go, until a fix annotates them with their
+  delays preserved.
 - **Runtime, first figures for a correct-unit run**: about 85 min of
   `vvp` annotation once per run, then at most about 0.3 s per clock cycle
   for this test on a loaded shared host (689 cycles in at most 3.5 min).
@@ -54,12 +59,18 @@ a cell name that is not a plain identifier falls through to klt's
 predicate. It is the same idea as the 0.10.14 record's
 `locate-index-launcher.py`, for the next quadratic pass
 ([klayout-tools#11968](https://github.com/2AMLogic/klayout-tools/issues/11968)).
-It was cross-checked against klt's predicate before use
-([`check-cell-index.py`](../20261229T075234Z-74f6d3b2/check-cell-index.py)):
-15,000 random multi-text synthetic cases, 0 mismatches; on this run's
-sources, every library cell name (58) and a 24-name sample of the wrappers,
-0 mismatches. klt's predicate took 166 s for the 58 and 49 s for the 24;
-the indexed one 2.0 s for all 15,290 names tried.
+It was cross-checked against klt's predicate before use, on synthetic cases
+and on 58 library cell names and 24 wrapper names matched by a regex over the
+netlist, with 0 mismatches. That check missed 30 of the 88 library cell names
+and every escaped-instance wrapper, and ignored its multi-text result in the
+exit status. The corrected
+[`check-cell-index.py`](../20261229T075234Z-74f6d3b2/check-cell-index.py) was
+run after the probe on regenerated sources
+([log](../20261229T075234Z-74f6d3b2/check-cell-index.log.txt)): 15,000 seeded
+random multi-text cases, all 88 library cell names and a 24-name sample of
+the 19,543 wrapper names from klt's parsed inventory, 0 mismatches. klt's
+predicate took 51 s for the 88 and 11 s for the 24; the indexed one 1.1 s for
+all 19,631 names.
 
 ## Stage timing (shared 16-vCPU worker at load 40 to 90, one process)
 
@@ -82,26 +93,37 @@ seconds, so the whole of klt's preparation is 3 min 05 s here.
 
 ## What `vvp` said, and what klt did with it
 
-- **27 `INTERCONNECT` entries refused**, 51 diagnostic lines: 25 `VPI
-  error: Could not insert intermodpath!` and 26 `SDF ERROR: ...: Could not
-  find intermodpath!`. Twenty-four of the entries are in
-  `klt_sdf_safe.sdf`: nonzero, sink pin wired to a bit-select of an
-  escaped-divider-named bus (`\u_rq/_14471_ [2]`), escaped-divider instance
-  names on both ends: 17 onto a `D` pin, 3 onto an `A`, 1 onto a `C`
-  ([`failing-interconnects.txt`](failing-interconnects.txt)). Three are in
-  `klt_sdf_deferred_bus_ports.sdf`: from a bit-selected top-level input
-  port (`wb_sel_i[0]`, `[1]`, `[3]`) to an escaped-divider sink. The other
-  184,273 `INTERCONNECT` entries raised nothing, including 52,190 with an
-  escaped-divider instance name and 12,021 ending on a bit-select of an
-  escaped-divider net, so the shape is necessary but not sufficient; the
-  further property was not isolated. This is the class of
-  [klayout-tools#11372](https://github.com/2AMLogic/klayout-tools/issues/11372)
-  (closed as fixed), filed afresh as
-  [klayout-tools#11977](https://github.com/2AMLogic/klayout-tools/issues/11977).
+- **28 distinct `INTERCONNECT` entries refused**, all with nonzero delays.
+  The transcript holds 28 `VPI error: Could not insert intermodpath!` and
+  28 `SDF ERROR: ...: Could not find intermodpath!` messages, partly
+  interleaved mid-line (the one for `wb_sel_i[2]` is split); klt's own
+  diagnostic count is 51. `vvp` numbers the lines of the second annotate
+  file on from the first (1,082,213 lines), so transcript line 1,082,434 is
+  line 221 of that file.
+  - **Internal bus bits, 24 entries** in `klt_sdf_safe.sdf`: both pins are
+    instance pins wired to a bit-select of a bus (`\u_rq/_14471_ [2]`):
+    20 onto a `D` pin, 3 onto an `A`, 1 onto a `C`
+    ([`failing-interconnects.txt`](failing-interconnects.txt)). Another
+    12,021 entries ending on such a bit raised nothing; what separates the
+    two sets was not isolated. The escaped names are not needed to
+    reproduce it: the
+    [upstream reproduction](https://github.com/2AMLogic/klayout-tools/issues/11977)
+    fails the same way with a plain bus name. This is the class of
+    [klayout-tools#11372](https://github.com/2AMLogic/klayout-tools/issues/11372)
+    (closed as fixed for zero delays), filed afresh as
+    [klayout-tools#11977](https://github.com/2AMLogic/klayout-tools/issues/11977).
+  - **Top-level input port fanout, 4 entries** in
+    `klt_sdf_deferred_bus_ports.sdf`: `wb_sel_i[0]` to `[3]`, each bit
+    feeding two pins; the entry to the `u_host` gate's `B` pin fails and the
+    one to the hold buffer's `A` pin raises nothing. #11977 does not cover
+    port bits; filed as
+    [klayout-tools#11990](https://github.com/2AMLogic/klayout-tools/issues/11990).
+
+  Dropping or merely counting these entries would discard routed delay, so
+  neither is a fix.
 - **klt's gate**: `error.json` is klt's stderr envelope with
   `SDF back-annotation ... did not fully apply: 51 diagnostic(s) in the
-  icarus transcript` (the 51 lines above), and its
-  own accounting: `iopath_cond_expression` 133,643 entries dropped (operator
+  icarus transcript`, and its own accounting: `iopath_cond_expression` 133,643 entries dropped (operator
   `COND` expressions Icarus cannot parse; each has an unconditional twin
   the #9513 gate checked for, which carries the arc) and `timingcheck`
   4,585 dropped (Icarus does not simulate `SETUP`/`HOLD`). Absolute host
