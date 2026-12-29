@@ -16,14 +16,19 @@ env:
 jobs:
   bitexact:
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: cold start
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: cold start
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: verification/requirements.txt
+          cache-dependency-path: cold start/verification/requirements.txt
 
       - name: Cache Icarus
         id: icarus-cache
@@ -44,20 +49,15 @@ jobs:
           make -j2
           make install
 
-      - name: Bit-exact suite, ARRAY_N 8 and 4
+      - name: Cold start and one-bit negative controls at ARRAY_N 8 and 4
+        # The attested entry point must run the full suite in this checkout
+        # even when the caller has set a cocotb filter or workload override.
+        env:
+          COCOTB_TEST_FILTER: test_workload_mm_smoke
+          NPU_RANDOM_RUNS: "0"
         run: |
           export PATH="$HOME/icarus/bin:$PATH"
-          python -m venv .venv
-          .venv/bin/pip install -r verification/requirements.txt
-          EXPECT_ICARUS=13.0 .venv/bin/python verification/runner.py --param ARRAY_N=8
-          EXPECT_ICARUS=13.0 .venv/bin/python verification/runner.py --param ARRAY_N=4
-
-      - name: One-bit RTL corruption is caught
-        if: ${{ !cancelled() }}
-        run: |
-          export PATH="$HOME/icarus/bin:$PATH"
-          ./verification/check_mutation.sh 8
-          ./verification/check_mutation.sh 4
+          ./verification/port/cold_start.sh
 
   golden:
     runs-on: ubuntu-24.04
