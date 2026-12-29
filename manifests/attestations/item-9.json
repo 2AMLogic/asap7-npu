@@ -31,7 +31,7 @@
         "role": "documentation",
         "path": "verification/port/COLD_START.md",
         "passed": true,
-        "content_hash": "sha256:c7dbf78b6dacaaf4f9059a7f107f3667491358959d1ebde5431e2f68fcd90128"
+        "content_hash": "sha256:38e56898e33de60c7aaa8e88d89bd7c7af5d0778d8d6f5aad3e1d10c67f69e4a"
       },
       {
         "check": "present",
@@ -47,7 +47,7 @@
         "testbench": "verification/check_mutation.sh",
         "path": "verification/port/cold_start.sh",
         "passed": true,
-        "content_hash": "sha256:47633fbd1b3a2e09fcc2d8343fe0fb29ac582d70ae9382d8277403d3d4440276"
+        "content_hash": "sha256:97eeef52ac86de54187e457f58bb44eb8db0e6c454eb14a99257e5dc1c013778"
       },
       {
         "check": "present",
@@ -143,7 +143,7 @@
         "testbench": "verification/tests/test_bitexact.py",
         "path": "verification/port/cold_start.sh",
         "passed": true,
-        "content_hash": "sha256:47633fbd1b3a2e09fcc2d8343fe0fb29ac582d70ae9382d8277403d3d4440276"
+        "content_hash": "sha256:97eeef52ac86de54187e457f58bb44eb8db0e6c454eb14a99257e5dc1c013778"
       },
       {
         "check": "present",
