@@ -183,10 +183,11 @@ are append-only and still name the original commits, which the tag
 
 `attestations/item-2.json` is the `klt signoff --attest 2 --input` envelope
 for the routed GDS of the newest finished layout record,
-`2026-12-29-from-def-asap7-n8` as of 2026-12-29: the DEF-to-GDS replay
-(`layout/flow/merge-def.sh`) of the `2026-12-28-rerun-asap7-n8` route, at a
-klt that runs `via_pad_trim` on this block; the flow and its records are
-described in [`layout/README.md`](../layout/README.md). Records keep the GDS
+`2026-12-29-nosampler-from-def-asap7-n8` as of 2026-12-29: the DEF-to-GDS
+replay (`layout/flow/merge-def.sh`, its stack sampler off) of the
+`2026-12-28-rerun-asap7-n8` route at a klt that runs `via_pad_trim` on this
+block; the flow and its records are described in
+[`layout/README.md`](../layout/README.md). Records keep the GDS
 gzip-compressed (`npu_top.gds.gz`; the n8 stream is over GitHub's per-file
 limit raw), and the envelope pins that committed file's sha256 -- KLayout
 reads the compressed stream, so the input is the `.gz` path. Mint it from the
@@ -202,19 +203,21 @@ klt signoff --attest 2 --input layout/records/<record>/npu_top.gds.gz \
 that a clean-clone rerun of the flow reproduced the committed stream, and the
 grader renders a `regenerated_hash` that differs from the committed stream's
 own sha256 as `unmet`/`stale_artifact`; leave both out when no rerun
-reproduced the stream byte for byte. The committed envelope carries the claim:
-`layout/records/2026-12-29-repro-from-def-asap7-n8` is a second DEF replay of
-the same commit and the same source DEF on its own instance, whose GDS is
-byte for byte that of `2026-12-29-from-def-asap7-n8`. Either
-way, item 2's `content_hash` in `asap7-npu.json` is the stream's sha256, and
-the report is regenerated last.
+reproduced the stream byte for byte. The committed envelope leaves them out:
+the two earlier replays of the same DEF and request
+(`2026-12-29-from-def-asap7-n8`, `2026-12-29-repro-from-def-asap7-n8`) died
+with SIGSEGV at a stack-sampler dump and wrote no GDS, so no second run of
+this stream exists. The claim the previous envelope carried was for the
+December 28 stream (`2026-12-28-rerun-asap7-n8` and `-repro-`, byte for byte
+the same; `layout/flow/run.sh`). Either way, item 2's `content_hash` in
+`asap7-npu.json` is the stream's sha256, and the report is regenerated last.
 
 A `--check` of an envelope that carries the claim must repeat the two flags:
 at this pin a flag-less `--check` reads the absent claim as drift.
 
 ```
 klt signoff --attest 2 --input layout/records/<record>/npu_top.gds.gz \
-  --generator "layout/flow/merge-def.sh" --regenerated-hash sha256:<hex> \
+  [--generator "<flow script>" --regenerated-hash sha256:<hex>] \
   --check manifests/attestations/item-2.json
 ```
 

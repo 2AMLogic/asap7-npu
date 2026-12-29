@@ -171,29 +171,24 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:1f64df8aa99f5366364b7b8fcd20e1488ccfafa98c502c14914ed05745cabf53",
+        "content_hash": "sha256:2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 2,
           "path": {
-            "path": "layout/records/2026-12-28-rerun-asap7-n8/npu_top.gds.gz",
+            "path": "layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz",
             "scope": "repo"
           },
-          "content_hash": "sha256:1f64df8aa99f5366364b7b8fcd20e1488ccfafa98c502c14914ed05745cabf53",
+          "content_hash": "sha256:2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
-          "source": "layout/records/2026-12-28-rerun-asap7-n8/npu_top.gds.gz",
+          "source": "layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": null,
             "check_count": 3,
             "passed_count": 3
-          },
-          "regeneration": {
-            "generator": "layout/flow/run.sh",
-            "regenerated_hash": "sha256:1f64df8aa99f5366364b7b8fcd20e1488ccfafa98c502c14914ed05745cabf53",
-            "executed_by_klt": false
           }
         }
       }

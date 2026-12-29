@@ -15,9 +15,13 @@
 #
 # Writes an append-only record layout/records/<RECORD_DATE>-from-def-asap7-n<N>/
 # and refuses an existing one, a missing DEF, or a DEF whose sha256 differs. A
-# run that does not finish is recorded too. While klt runs, its Python stacks are
-# sampled every KLT_STACK_INTERVAL_S seconds (stack-sampler/sitecustomize.py);
-# 0 runs klt without the sampler, and run.json then says the sampler was off.
+# run that does not finish is recorded too. With KLT_STACK_INTERVAL_S set to a
+# positive number of seconds, klt's Python stacks are sampled at that interval
+# (stack-sampler/sitecustomize.py). The sampler is off by default: its watchdog
+# dumps without taking the interpreter lock, and two replays whose main thread
+# was churning through the index-based repairs died with SIGSEGV while a dump
+# was being written (records/2026-12-29-from-def-asap7-n8 and
+# records/2026-12-29-repro-from-def-asap7-n8). run.json says whether it ran.
 #
 # The request is the source record's request.json. VIA_PAD_MAX_PLACEMENTS, when
 # set (a positive integer), adds `via_pad_max_placements` to the staged copy:
@@ -33,8 +37,9 @@
 # and the via bound, if any, as argument 5.
 #
 # Environment: PDK_ROOT, KLT_CACHE_DIR, KLT, RECORD_DATE and FLOW_TIMEOUT_S
-# (default 6600) as in run.sh; KLT_STACK_INTERVAL_S (default 30, 0 for no
-# sampler); VIA_PAD_MAX_PLACEMENTS (default unset: the source request as it is).
+# (default 6600) as in run.sh; KLT_STACK_INTERVAL_S (default 0, no sampler; a
+# positive number of seconds arms it); VIA_PAD_MAX_PLACEMENTS (default unset:
+# the source request as it is).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -94,7 +99,7 @@ json.dump(overrides, open(os.path.join(work, "request-overrides.json"), "w"), so
 PY
 
 TIMEOUT_S="${FLOW_TIMEOUT_S:-6600}"
-export KLT_STACK_INTERVAL_S="${KLT_STACK_INTERVAL_S:-30}"
+export KLT_STACK_INTERVAL_S="${KLT_STACK_INTERVAL_S:-0}"
 [[ "${KLT_STACK_INTERVAL_S}" =~ ^[0-9]+([.][0-9]+)?$ ]] || refuse "KLT_STACK_INTERVAL_S must be a number of seconds: ${KLT_STACK_INTERVAL_S}"
 # The stack sampler's environment for the klt command; empty with an interval of 0.
 if [[ "${KLT_STACK_INTERVAL_S}" == 0 ]]; then

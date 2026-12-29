@@ -33,9 +33,9 @@ v0.10.14): 4 met, 1 not applicable, 6 unmet of 11.
 | Item | State | Evidence or owner |
 |---|---|---|
 | 1 Design sources | met | `manifests/attestations/item-1.json`; stamped RTL in `rtl/common/` (pin in `reuse.lock.json`), netlist in `rtl/synth/records/2026-10-27-asap7-n8/`; re-attested in CI (#71) |
-| 2 Layout | met | `manifests/attestations/item-2.json`, bound to `layout/records/2026-12-28-rerun-asap7-n8/npu_top.gds.gz`, written with the layer map (#105) |
-| 3 DRC clean | unmet | #24; the mapped stream is committed, `via_pad_trim` did not run on it (#105) |
-| 4 LVS clean | unmet | #25; the mapped stream has no top-level pin text (#163) |
+| 2 Layout | met | `manifests/attestations/item-2.json`, bound to `layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz`: the mapped December 28 route replayed through the DEF-to-GDS merge with klt's via-pad trim run, its pin names on the map's text layers (#105) |
+| 3 DRC clean | unmet | #24; the via-trimmed stream is committed, `tip_check` leaves 8,904 hits and `m4_grid_repair` 44,777 targets (#105) |
+| 4 LVS clean | unmet | #25; the attested stream carries the DEF's 94 top-level pin names on 40/251, 50/251 and 60/251 (#163) |
 | 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The routed n8 design fails predicted timing at both the [1.0 ns target](layout/records/2026-12-28-target-sta-postroute-asap7-n8/) and [2.0 ns fallback](layout/records/2026-12-28-fallback-sta-postroute-asap7-n8/). #81 remains open. |
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
 | 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the merged suite on the routed netlist. At the `klt` 0.10.14 pin the request is still refused before the build: 15,232 of 19,543 `COND`-only XOR/XNOR instances are carried by wrappers, 4,311 are not ([klayout-tools#11653](https://github.com/2AMLogic/klayout-tools/issues/11653)); klt's own preparation took 108 min to reach that refusal ([klayout-tools#11654](https://github.com/2AMLogic/klayout-tools/issues/11654)); no simulator has started on a correct-unit SDF ([record](verification/records/20261228T033742Z-74f6d3b2/)) |
@@ -71,19 +71,23 @@ The first DRC, LVS and ERC runs are still pending. The proposed
 [tool-scaling record format](spec/tool-scaling-record.md) has no record yet.
 
 **The limits of the committed stream.** The attested GDS is written with the
-layer map (`layer_map.resolution: exact`), but klt's `via_pad_trim` was
-skipped on it
-([klayout-tools#11779](https://github.com/2AMLogic/klayout-tools/issues/11779)),
-`m4_grid_repair` reports `violations`, and it has no top-level pin text (#163).
-See the [record](layout/records/2026-12-28-rerun-asap7-n8/README.md).
+layer map (`layer_map.resolution: exact`), carries the DEF's top-level pin
+names, and klt's `via_pad_trim` ran on it (`trimmed`, 1,115 s on 782,073 via
+placements, after [klayout-tools#11779](https://github.com/2AMLogic/klayout-tools/issues/11779)).
+What the trim left is counted, not cleared: its `tip_check` reports 8,904
+tip-rule hits (7,869 on via landing geometry) and `m4_grid_repair` reports
+`violations` with 44,777 targets left. No second run has reproduced this
+stream byte for byte. See the
+[record](layout/records/2026-12-29-nosampler-from-def-asap7-n8/README.md).
 
 ## Now
 
-1. **Run `via_pad_trim` on the mapped 8 x 8 route** (#105,
-   `loom:important`). The mapped route finished and item 2 cites it
-   (`2026-12-28-rerun-asap7-n8`: 27:26 wall, 10.2 GiB peak). One acceptance
-   check is open: klt skips `via_pad_trim` on this block
-   ([klayout-tools#11779](https://github.com/2AMLogic/klayout-tools/issues/11779)).
+1. **Item 3, DRC on the via-trimmed stream** (#24, `loom:important`), next
+   below. #105 is done: the mapped December 28 route's DEF is replayed with
+   klt's via-pad trim (`2026-12-29-nosampler-from-def-asap7-n8`: 29:20 wall,
+   3.3 GiB peak, sampler off) and item 2 cites that stream. A fresh route at
+   the new pin (`batch-requirements.txt` now `6d58cf55`) has not been run; the
+   replay carries the December 28 DEF and netlist.
 
 ## Next
 

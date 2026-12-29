@@ -22,7 +22,8 @@
 # top-level via placements at which klt's ASAP7 via_pad_trim pass stops
 # (klayout-tools#11779). The n8 block has 782,073 against a default of 100,000,
 # so a DEF replay that wants the trim run names it. Argument 6, optional, is
-# that runner's KLT_STACK_INTERVAL_S (default 30; 0 for no stack sampler).
+# that runner's KLT_STACK_INTERVAL_S, the interval of its Python stack sampler
+# (default 0: no sampler; a number of seconds arms it).
 #
 # With hand-written PDN straps the route stage alone ran past 105 minutes on
 # 16 vCPU for the n8 netlist (layout/records/2026-12-07-asap7-n8), more than

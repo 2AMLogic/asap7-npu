@@ -22,7 +22,8 @@ was; the record's own `request.json` is the staged one).
 `samples` in run.json summarizes the stack samples (stack-sampler/): for each
 sample the chain of klayout_tools functions of the main thread, outermost
 first, run-length encoded over time. It says where the samples were, not why.
-With KLT_STACK_INTERVAL_S=0 the sampler is off: `enabled` is false, the count 0.
+The sampler is off unless KLT_STACK_INTERVAL_S is a positive number of
+seconds: `enabled` is false and the count 0.
 """
 import json
 import os
@@ -92,7 +93,7 @@ def main():
     # Drop the host's install prefix: it names a throwaway venv.
     text = re.sub(r'File "[^"]*/site-packages/', 'File "', text)
     open(os.path.join(out, "stack-samples.txt"), "w").write(text)
-    interval = float(os.environ.get("KLT_STACK_INTERVAL_S", "30"))
+    interval = float(os.environ.get("KLT_STACK_INTERVAL_S", "0"))
 
     batch = os.environ.get("RS_SYNTHETIC_HEAD") == "1"
     try:
