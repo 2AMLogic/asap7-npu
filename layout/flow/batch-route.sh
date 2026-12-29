@@ -5,7 +5,7 @@
 # fits and a shared dispatch worker is not occupied for hours. Submit with:
 #
 #   <2am>/infra/aws/repo-script-submit.py --source-dir . --script layout/flow/batch-route.sh \
-#       --shard "<RECORD_DATE> <FLOW_TIMEOUT_S> [<DEF_RECORD> <DEF_GZ_SHA256> <VIA_PAD_MAX_PLACEMENTS>]" \
+#       --shard "<RECORD_DATE> <FLOW_TIMEOUT_S> [<DEF_RECORD> <DEF_GZ_SHA256> <VIA_PAD_MAX_PLACEMENTS> <KLT_STACK_INTERVAL_S>]" \
 #       --shard-output 0:layout/records/<RECORD_DATE>-asap7-n8 \
 #       --output layout/records/<RECORD_DATE>-asap7-n8 --issue 105 --capacity on-demand --pip py7zr \
 #       --requirements layout/flow/batch-requirements.txt --wait-for-capacity 600
@@ -21,7 +21,8 @@
 # Argument 5, optional, is merge-def.sh's VIA_PAD_MAX_PLACEMENTS: the bound on
 # top-level via placements at which klt's ASAP7 via_pad_trim pass stops
 # (klayout-tools#11779). The n8 block has 782,073 against a default of 100,000,
-# so a DEF replay that wants the trim run names it.
+# so a DEF replay that wants the trim run names it. Argument 6, optional, is
+# that runner's KLT_STACK_INTERVAL_S (default 30; 0 for no stack sampler).
 #
 # With hand-written PDN straps the route stage alone ran past 105 minutes on
 # 16 vCPU for the n8 netlist (layout/records/2026-12-07-asap7-n8), more than
@@ -35,7 +36,7 @@
 # worker only).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
-export RECORD_DATE="${1:?usage: batch-route.sh RECORD_DATE [FLOW_TIMEOUT_S [DEF_RECORD DEF_GZ_SHA256 [VIA_PAD_MAX_PLACEMENTS]]]}"
+export RECORD_DATE="${1:?usage: batch-route.sh RECORD_DATE [FLOW_TIMEOUT_S [DEF_RECORD DEF_GZ_SHA256 [VIA_PAD_MAX_PLACEMENTS [KLT_STACK_INTERVAL_S]]]]}"
 for t in openroad yosys python3 git /usr/bin/time; do
   if command -v "$t" >/dev/null 2>&1; then echo "batch-route: $t -> $(command -v "$t")"
   else echo "batch-route: MISSING tool: $t" >&2; fi
@@ -80,6 +81,7 @@ export OPENROAD_THREADS="${OPENROAD_THREADS:-$(nproc)}"
 export FLOW_TIMEOUT_S="${2:-${FLOW_TIMEOUT_S:-6600}}"
 if [[ -n "${3:-}" ]]; then
   if [[ -n "${5:-}" ]]; then export VIA_PAD_MAX_PLACEMENTS="${5}"; fi
+  if [[ -n "${6:-}" ]]; then export KLT_STACK_INTERVAL_S="${6}"; fi
   exec layout/flow/merge-def.sh "$3" "${4:?argument 4 is the sha256 of the DEF record npu_top.def.gz}"
 fi
 exec layout/flow/run.sh

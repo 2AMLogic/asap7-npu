@@ -16,7 +16,8 @@
 # Writes an append-only record layout/records/<RECORD_DATE>-from-def-asap7-n<N>/
 # and refuses an existing one, a missing DEF, or a DEF whose sha256 differs. A
 # run that does not finish is recorded too. While klt runs, its Python stacks are
-# sampled every KLT_STACK_INTERVAL_S seconds (stack-sampler/sitecustomize.py).
+# sampled every KLT_STACK_INTERVAL_S seconds (stack-sampler/sitecustomize.py);
+# 0 runs klt without the sampler, and run.json then says the sampler was off.
 #
 # The request is the source record's request.json. VIA_PAD_MAX_PLACEMENTS, when
 # set (a positive integer), adds `via_pad_max_placements` to the staged copy:
@@ -32,8 +33,8 @@
 # and the via bound, if any, as argument 5.
 #
 # Environment: PDK_ROOT, KLT_CACHE_DIR, KLT, RECORD_DATE and FLOW_TIMEOUT_S
-# (default 6600) as in run.sh; KLT_STACK_INTERVAL_S (default 30);
-# VIA_PAD_MAX_PLACEMENTS (default unset: the source request as it is).
+# (default 6600) as in run.sh; KLT_STACK_INTERVAL_S (default 30, 0 for no
+# sampler); VIA_PAD_MAX_PLACEMENTS (default unset: the source request as it is).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -94,13 +95,19 @@ PY
 
 TIMEOUT_S="${FLOW_TIMEOUT_S:-6600}"
 export KLT_STACK_INTERVAL_S="${KLT_STACK_INTERVAL_S:-30}"
+[[ "${KLT_STACK_INTERVAL_S}" =~ ^[0-9]+([.][0-9]+)?$ ]] || refuse "KLT_STACK_INTERVAL_S must be a number of seconds: ${KLT_STACK_INTERVAL_S}"
+# The stack sampler's environment for the klt command; empty with an interval of 0.
+if [[ "${KLT_STACK_INTERVAL_S}" == 0 ]]; then
+  STACK_SAMPLER_ENV=()
+else
+  STACK_SAMPLER_ENV=(env "PYTHONPATH=${HERE}/stack-sampler${PYTHONPATH:+:${PYTHONPATH}}" "KLT_STACK_SAMPLES=${WORK}/stack-samples.txt")
+fi
 LOAD_BEFORE="$(cut -d' ' -f1-3 /proc/loadavg)"
 START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 python3 -I "${HERE}/sample-peak-rss.py" $$ "${WORK}/peak-rss.txt" 2 & SAMPLER=$!
 RC=0
 /usr/bin/time -v -o "${WORK}/time-v.txt" timeout --kill-after=60 "${TIMEOUT_S}" \
-  env PYTHONPATH="${HERE}/stack-sampler${PYTHONPATH:+:${PYTHONPATH}}" PYTHONDONTWRITEBYTECODE=1 \
-  KLT_STACK_SAMPLES="${WORK}/stack-samples.txt" \
+  "${STACK_SAMPLER_ENV[@]}" env PYTHONDONTWRITEBYTECODE=1 \
   "${KLT[@]}" place-and-route "${WORK}/request.json" --from-def "${WORK}/npu_top.def" \
   --pdk asap7 --pdk-root "${PDK_ROOT}" --format json \
   >"${WORK}/report.json" 2>"${WORK}/klt.stderr" || RC=$?

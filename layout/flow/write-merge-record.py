@@ -22,6 +22,7 @@ was; the record's own `request.json` is the staged one).
 `samples` in run.json summarizes the stack samples (stack-sampler/): for each
 sample the chain of klayout_tools functions of the main thread, outermost
 first, run-length encoded over time. It says where the samples were, not why.
+With KLT_STACK_INTERVAL_S=0 the sampler is off: `enabled` is false, the count 0.
 """
 import json
 import os
@@ -58,6 +59,7 @@ def summarize(samples, interval):
             runs.append({"samples": 1, "klayout_tools_frames": chain})
     return {"method": "faulthandler.dump_traceback_later watchdog thread inside the klt process "
                       "(layout/flow/stack-sampler/sitecustomize.py)",
+            "enabled": interval > 0,
             "interval_s": interval, "count": len(samples), "runs": runs}
 
 

@@ -29,7 +29,7 @@ def main():
             encoding="utf-8",
         )
         executable(flow / "run.sh", '"${KLT:-klt}" place-and-route\n')
-        executable(flow / "merge-def.sh", 'echo "merge-def $* $KLT_COMMIT $FLOW_TIMEOUT_S ${VIA_PAD_MAX_PLACEMENTS-}"\n')
+        executable(flow / "merge-def.sh", 'echo "merge-def $* $KLT_COMMIT $FLOW_TIMEOUT_S ${VIA_PAD_MAX_PLACEMENTS-} ${KLT_STACK_INTERVAL_S-}"\n')
 
         job_venv = root / "job venv"
         venv.EnvBuilder(with_pip=False).create(job_venv)
@@ -76,12 +76,16 @@ def main():
 
         result = route("42", "a-record", "a-sha")
         assert result.returncode == 0, result.stderr
-        assert f"merge-def a-record a-sha {pin} 42 " in result.stdout, result.stdout
+        assert f"merge-def a-record a-sha {pin} 42  " in result.stdout, result.stdout
         assert "place-and-route" not in result.stdout, result.stdout
         # argument 5 is merge-def.sh's via bound, passed as its environment variable
         result = route("42", "a-record", "a-sha", "1000000")
         assert result.returncode == 0, result.stderr
-        assert f"merge-def a-record a-sha {pin} 42 1000000" in result.stdout, result.stdout
+        assert f"merge-def a-record a-sha {pin} 42 1000000 " in result.stdout, result.stdout
+        # argument 6 is the stack sampler's interval, 0 for none
+        result = route("42", "a-record", "a-sha", "1000000", "0")
+        assert result.returncode == 0, result.stderr
+        assert f"merge-def a-record a-sha {pin} 42 1000000 0" in result.stdout, result.stdout
 
         set_commit(wrong_pin)
         result = route(KLT_PIN_CHECK="0")

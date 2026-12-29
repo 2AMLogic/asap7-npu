@@ -184,6 +184,18 @@ def main():
         assert meta["source_request_sha256"] == hashlib.sha256(REQUEST.encode()).hexdigest()
         assert meta["outcome"] == "finished", meta
 
+        # KLT_STACK_INTERVAL_S=0 runs klt with no sampler: no sample file, and the record says so
+        result = run(DEF_REC, sha, RECORD_DATE="2027-01-08", KLT_STACK_INTERVAL_S="0", STUB_MODE="hang", FLOW_TIMEOUT_S="4")
+        assert result.returncode == 124, result.stderr
+        out, meta = record("2027-01-08")
+        assert meta["outcome"] == "did_not_finish", meta
+        assert (out / "stack-samples.txt").read_text() == "" and meta["samples"] == {
+            "method": "faulthandler.dump_traceback_later watchdog thread inside the klt process "
+                      "(layout/flow/stack-sampler/sitecustomize.py)",
+            "enabled": False, "interval_s": 0.0, "count": 0, "runs": []}, meta["samples"]
+        for bad in ("-1", "x"):
+            refused(run(DEF_REC, sha, KLT_STACK_INTERVAL_S=bad), "must be a number of seconds")
+
         # negative controls: non-zero exit, and outliving the timeout; the
         # version reaches both outputs of each record as it did the finished one
         for date, mode, rc, extra in (("2027-01-03", "fail", 3, {}),
