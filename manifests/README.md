@@ -157,8 +157,12 @@ klt signoff --attest 9 --inventory manifests/inventories/item-9.json \
 ```
 
 The cold start is `local_only`, so `--check` (and CI) re-hashes every bound
-file and carries the recorded command outcome; it does not simulate. The suite
-itself runs in CI in `verification.yml`. Do not refresh this envelope with
+file and carries the recorded command outcome; it does not simulate. CI runs
+the cold start itself in the locally authored
+[`port-cold-start.yml`](../.github/workflows/port-cold-start.yml), from a
+checkout path containing a space and with an inherited test filter and a zero
+random-run count set; the stamped `verification.yml` runs the suite separately.
+Do not refresh this envelope with
 `--skip-local-only` after a harness or RTL change: that would carry an outcome
 the change may have invalidated. A new file the suite comes to depend on must
 be added to the inventory by hand; `klt` does not discover dependencies.
