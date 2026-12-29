@@ -1,0 +1,5 @@
+rules: 32a117e5e866d3de1406e8f18d65b6f1857781f156638941a4769e25ef5252cc  rcx_patterns.rules (/workspace/cache/builder-81.995e8f62/rcx_patterns.rules)
+pass 1: e80947ce03cf75f8dade04f14af52fe655c3f9f62aa5e7880ca7806220f50ffb  npu_top.spef
+pass 1 without *DATE: 654e2da9d07647a610c53078e2d18c5b817ec80d1759a9917523c25327f04412
+pass 2: d35a5ae23931aa9460f30062be443cb625ea43caba44cff682df9c212fd888bc  npu_top.spef
+pass 2 without *DATE: 654e2da9d07647a610c53078e2d18c5b817ec80d1759a9917523c25327f04412

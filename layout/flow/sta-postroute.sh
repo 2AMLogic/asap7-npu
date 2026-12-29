@@ -14,7 +14,8 @@
 # sta-postroute-rcx.tcl on the committed routed DEF and the LEF views alone
 # (no GDS and no DEF-to-GDS merge, so it does not need a layer-mapped stream):
 # the DEF is decompressed from DEF_RECORD and its gzip verified against the
-# record's run.json. Docker supplies the pinned ORFS rules file. The OpenROAD
+# record's run.json. Docker supplies the pinned ORFS rules file, or STA_RCX_RULES can
+# name a local copy with the same required SHA-256. The OpenROAD
 # executable on PATH runs extraction twice; STA requires matching SPEFs
 # (byte for byte apart from OpenROAD's *DATE line). A run that does not finish
 # inside FLOW_TIMEOUT_S is recorded too. A failed or cancelled stage removes the

@@ -1,0 +1,45 @@
+{
+  "invocation_id": "ffadd1dcdef3480cbd8fd325474b6eaf",
+  "script_name": "sta_npu_top__RVT_TT.tcl",
+  "script_path": {
+    "path": null,
+    "scope": "external"
+  },
+  "script_sha256": "cce7e6a80944aa5e9f3c9f781fb3de9118c535aeac5920fed70332f1cc927ab4",
+  "metrics_path": {
+    "path": null,
+    "scope": "external"
+  },
+  "argv": [
+    "openroad",
+    "-no_init",
+    "-exit",
+    "-metrics",
+    "<external>",
+    "<external>"
+  ],
+  "env_overrides": {
+    "KLT_OPENROAD_INVOCATION_ID": "ffadd1dcdef3480cbd8fd325474b6eaf",
+    "KLT_OPENROAD_CIDFILE": "<external>"
+  },
+  "outcome": "exited",
+  "returncode": 0,
+  "container_id": null,
+  "directory": {
+    "path": null,
+    "scope": "external"
+  },
+  "stdout_path": {
+    "path": null,
+    "scope": "external"
+  },
+  "stderr_path": {
+    "path": null,
+    "scope": "external"
+  },
+  "metadata_path": {
+    "path": null,
+    "scope": "external"
+  },
+  "retention_errors": []
+}

@@ -248,6 +248,21 @@ class RunnerTest(unittest.TestCase):
     def record(self, label, kind="sta-postroute", size=8):
         return self.root / f"layout/records/{label}-{kind}-asap7-n{size}"
 
+    def test_native_extraction_requires_the_pinned_rules(self):
+        (self.root / "tools/docker").unlink()
+        rules = self.root / "local rules"
+        rules.write_bytes(RULES)
+        self.finish(self.start("native", STA_RCX_RULES=str(rules)))
+        out = self.record("native")
+        self.assertIn(f"rcx-rules-file: {rules}", (out / "tool-versions.txt").read_text())
+        self.assertIn(str(rules), (out / "spef-derivation/determinism.txt").read_text())
+        rules.write_bytes(RULES + b"changed")
+        self.finish(self.start("wrong-rules", STA_RCX_RULES=str(rules)), 1)
+        failed = json.loads((self.record("wrong-rules") / "run.json").read_text())
+        self.assertEqual(failed["failed_stage"], "rcx-rules")
+        self.assertIn("sha256", failed["failure_reason"])
+        self.assertEqual(self.calls.read_text().splitlines(), ["rcx", "rcx", "sta"])
+
     def test_reuse_extracted_spef(self):
         self.finish(self.start("source"))
         source = self.record("source")
