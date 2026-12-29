@@ -130,6 +130,8 @@ not committed.
 | [December 29 via-trimmed DEF replay](records/2026-12-29-from-def-asap7-n8/) | `31b17ea` | none: `flow/merge-def.sh` on the DEF of `records/2026-12-28-rerun-asap7-n8`, with `via_pad_max_placements: 1000000` | on-demand `m6i.4xlarge`, klt pinned to the `main` merge of klt PR #11821 (`6d58cf55`, the via-pad scale fix), stack sampler on | 6600 s | did not finish: klt exited 139 (SIGSEGV) 763 s into `via_pad_trim`, which ran on this block for the first time; every pass before it finished. 23:13 wall, 3.0 GiB peak, no GDS |
 | [December 29 via-trimmed DEF replay, second job](records/2026-12-29-repro-from-def-asap7-n8/) | `31b17ea` | the same replay, its own instance | as above, stack sampler on | 6600 s | did not finish: klt exited 139 (SIGSEGV) during `m4_grid_repair`. Last heartbeat at 193 s in the pass, 272 s overall. 345.85 s wall, 1.5 GiB peak. Both jobs died while the sampler's watchdog was writing a dump |
 | [December 29 via-trimmed DEF replay, sampler off](records/2026-12-29-nosampler-from-def-asap7-n8/) | `9f4e484` | the same replay, `KLT_STACK_INTERVAL_S=0` | on-demand `m6i.4xlarge`, klt `6d58cf55`, no stack sampler | 6600 s | **finished**: 29:20 wall, 3.3 GiB peak, `layer_map.resolution: exact`, `via_pad_trim` `trimmed` in 1,115 s, `tip_check` `violations` (8,904 left, 7,869 on via pads); the DEF's 94 pin names on 40/251, 50/251 and 60/251. **Attested for item 2.** |
+| [December 29 mapped target STA](records/2026-12-29-mapped-target-sta-postroute-asap7-n8/) | klt 0.10.15 | December 28 routed DEF, two-pass OpenRCX extraction, 1.0 ns | native OpenROAD, 2 threads | 1800 s/stage | STA finished in 1,264.66 s. Annotation complete. Predicted setup fails at all three corners, hold at FF. |
+| [December 29 mapped fallback STA](records/2026-12-29-mapped-fallback-sta-postroute-asap7-n8/) | klt 0.10.15 | Same DEF and SPEF, 2.0 ns | native OpenROAD, 2 threads | 2700 s/stage | STA finished in 984.01 s. Annotation complete. Predicted setup fails at SS and TT, hold at FF. |
 
 The three 2026-12-07 runs each stopped at its own flow timeout inside the
 detailed router, which runs up to 64 optimization iterations; each README has
@@ -174,10 +176,13 @@ before it, and the sweep adds to its wall time.
 ### Post-route STA
 
 The runner verifies the compressed DEF against the route's recorded hash.
-In extracted mode it reads hash-pinned ASAP7 RCX rules from ORFS and runs
-OpenROAD from PATH twice. STA starts only when both nonempty SPEFs match
-after removing the `*DATE` header. Each attempted extraction pass leaves a
-log and GNU time report in `spef-derivation/`. On failure, `run.json`
+In extracted mode it reads the ASAP7 RCX rules from the pinned ORFS image.
+For a native run, set `STA_RCX_RULES` to a local copy of
+`flow/platforms/asap7/rcx_patterns.rules` from ORFS. The runner checks the
+same SHA-256 from either source, then runs OpenROAD from PATH twice. STA
+starts only when both nonempty SPEFs match after removing the `*DATE` header.
+Each attempted extraction pass leaves a log and GNU time report in
+`spef-derivation/`. On failure, `run.json`
 identifies the stage and exit code. Use a fresh `RECORD_DATE` to retry.
 
 To sweep periods using one extraction, set `STA_SPEF` to its record
@@ -188,15 +193,19 @@ It also checks the decompressed SPEF against pass 1 and its digest without
 `*DATE` against both passes. The new timing record pins the source archive,
 input hashes, tool versions and derivation in `inputs.sha256`.
 
-The December 26 [SPEF run](records/2026-12-26-sta-postroute-asap7-n8/)
-timed out in the first corner. With the upstream name-correlation fix,
-the runner reads the same SPEF and matches all 80,118 of its net names.
-The predicted 1.0 ns target and 2.0 ns fallback both fail timing. The
-strict annotation verdict also flags four design nets absent from the
-extraction. The new records include constrained setup and hold paths
-with the bank placeholder Liberty arcs. [Target](records/2026-12-28-target-sta-postroute-asap7-n8/) ·
-[Fallback](records/2026-12-28-fallback-sta-postroute-asap7-n8/) ·
-[Earlier no-SPEF comparison](records/2026-12-26-sta-postroute-nospef-asap7-n8/)
+The first [December 8 DEF extraction](records/2026-12-26-sta-postroute-asap7-n8/)
+completed, but STA timed out during name correlation. A later run matched all
+80,118 SPEF names and reported four missing design nets. The predicted
+[1.0 ns target](records/2026-12-28-target-sta-postroute-asap7-n8/) and
+[2.0 ns fallback](records/2026-12-28-fallback-sta-postroute-asap7-n8/)
+both failed on that DEF. [Earlier no-SPEF comparison](records/2026-12-26-sta-postroute-nospef-asap7-n8/)
+
+The December 29 STA records use the mapped December 28 DEF that supplied
+the attested GDS replay. With `klt` 0.10.15, all 80,338 eligible nets match
+and annotation is complete at all three corners. The controller-to-requantizer
+path still misses predicted SS setup at both periods.
+[1.0 ns target and extraction](records/2026-12-29-mapped-target-sta-postroute-asap7-n8/)
+· [2.0 ns fallback](records/2026-12-29-mapped-fallback-sta-postroute-asap7-n8/)
 
 ### Artifact paths and the scratch directory
 

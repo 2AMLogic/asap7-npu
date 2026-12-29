@@ -73,7 +73,10 @@ def record_inputs(stages, work, out, def_rec, synth, pdk, klt, mode, source):
         if launcher:
             print("openroad-launcher-sha256:", sha256(launcher), file=log)
         if mode == "extracted":
-            print("rcx-rules-image:", RULES_IMAGE, file=log)
+            if os.environ.get("STA_RCX_RULES"):
+                print("rcx-rules-file:", os.environ["STA_RCX_RULES"], file=log)
+            else:
+                print("rcx-rules-image:", RULES_IMAGE, file=log)
             print("rcx-rules-expected-sha256:", RULES_SHA, file=log)
         for label, pattern in (("pdk-liberty", "lib/*.lib"), ("pdk-lef", "views/*.lef")):
             for path in sorted(pdk.glob(pattern)):
@@ -240,8 +243,10 @@ def extract_spef(stages, work, out, pdk):
     logs.mkdir()
     rules = work / "rcx_patterns.rules"
     time_log = logs / "time-v-rules.txt"
-    stages.run("rcx-rules", ["docker", "run", "--rm", "--platform", "linux/amd64", RULES_IMAGE, "cat", RULES_PATH],
-               time_log, rules, logs / "rules.stderr.txt")
+    local_rules = os.environ.get("STA_RCX_RULES")
+    command = (["cat", "--", local_rules] if local_rules else
+               ["docker", "run", "--rm", "--platform", "linux/amd64", RULES_IMAGE, "cat", RULES_PATH])
+    stages.run("rcx-rules", command, time_log, rules, logs / "rules.stderr.txt")
     actual = sha256(rules)
     if actual != RULES_SHA:
         raise ValueError(f"rcx_patterns.rules sha256 {actual}, expected {RULES_SHA}")
@@ -252,7 +257,7 @@ def extract_spef(stages, work, out, pdk):
                OPENROAD_RCX_DEF=str(inputs / "npu_top.def"), OPENROAD_RCX_RULES=str(rules))
     hashes = []
     with (logs / "determinism.txt").open("w") as log:
-        print(f"rules: {actual}  rcx_patterns.rules ({RULES_IMAGE})", file=log)
+        print(f"rules: {actual}  rcx_patterns.rules ({local_rules or RULES_IMAGE})", file=log)
         for i in (1, 2):
             spef = work / f"npu_top-pass{i}.spef"
             env["OPENROAD_RCX_SPEF"] = str(spef)
