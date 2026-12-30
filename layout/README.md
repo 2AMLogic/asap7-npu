@@ -257,7 +257,7 @@ by issue #179). A tool result against a predictive PDK.
 | Record | [`tool-scaling/2026-12-30-drc-8x8-flat-1.json`](tool-scaling/2026-12-30-drc-8x8-flat-1.json) |
 | Stream | `records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz`, sha256 `2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14`; 24,271,766 flattened polygons, 109 cells |
 | Deck | the one decision 0003 adopts, `sha256:08dba3ee047a3ec68b3cd761f982809c62a0d128b8d34ef4e76a28f61221aa6a`, 263 rule categories |
-| Writer | klt 0.10.15 (`1b91a1d1`) with KLayout 0.30.12. klt was tested against 0.30.14 and warns that counts may differ. [Decision 0007](../spec/decisions/0007-flat-drc-report-writer.md) proposes this flat DRC writer in place of the ratified `7ee09483b748`. |
+| Writer | klt 0.10.15 (`1b91a1d1`) with KLayout 0.30.12. klt was tested against 0.30.14 and warns that counts may differ. The counts are provisional pending comparison with the ratified writer. [Decision 0007](../spec/decisions/0007-flat-drc-report-writer.md) proposes this writer. |
 | Cost | 1,379 s (22:59) wall on one core, 10,000,944 KiB (9.54 GiB) peak, on-demand `m6i.4xlarge`, the only job on its instance |
 
 Per rule: `GATE.S.3` 1,935,663; `M4.AUX.2` 179,108; `M4.AUX.1` 179,092;
@@ -272,13 +272,31 @@ rule or deck edit was used.
 
 | Field | Value |
 |---|---|
+| `deck_layers` | `[]` |
+| `layers_checked` | `[]` |
 | `layers_in_stream_without_rules` | `[]` |
 | `rules_skipped` | `[]` |
 | `deck_scope` | `[]` |
+| `unmodeled_rules` | `[]` |
 
-All three are present. The empty `deck_scope` means the report names no chapter
-of a design rule manual, not that the deck transcribes all of one; no such claim
-is made.
+The pinned native engine leaves `deck_layers`, `layers_checked` and
+`layers_in_stream_without_rules` uncomputed. The report names no manual
+chapters in `deck_scope`. Comparing `klt stats --per-layer` and the stream's shape
+types with the adopted deck's `input()` pairs identifies these unread layers.
+
+| Layer/datatype | Stream contents outside the deck inputs |
+|---|---|
+| `100/0` | 658,956 flattened polygons or boxes |
+| `1/251`, `3/251`, `19/251`, `40/251`, `50/251`, `60/251` | Text only |
+
+The adopted deck declares 67 unimplemented DRM rule IDs in
+`NOT_IMPLEMENTED`. The pinned writer recognizes gap metadata for its packaged
+deck hash only, so this run's `unmodeled_rules` is empty. New records take the
+67 IDs from `flow/asap7-drc-deck.json`, which pins them to the adopted deck's
+hash, and keep the run's `rules_skipped` separately.
+[Pinned coverage writer](https://github.com/2AMLogic/klayout-tools/blob/1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf/src/klayout_tools/drc_klayout_coverage.py#L138-L149) ·
+[Adopted deck inputs](https://github.com/2AMLogic/klayout-tools/blob/7ee09483b74867a47a05eb353015c2cf5ca33ef3/src/klayout_tools/decks/asap7.drc#L70-L103) ·
+[Declared rule gaps](https://github.com/2AMLogic/klayout-tools/blob/7ee09483b74867a47a05eb353015c2cf5ca33ef3/src/klayout_tools/decks/asap7_rules.py#L578-L635)
 
 **Memory macros are black boxes** (decision 0002). `npu_sram_bank` is in the
 stream as an empty cell (0 shapes, 0 instances): neither its interior nor any
@@ -306,6 +324,12 @@ The signoff report marks this citation's `deck_drift` as `stale`: the pinned
 grader packages deck `82a03bff…`. The batch runner downloads and verifies the
 adopted deck in a temporary directory for each invocation.
 
+The first record was captured by the runner at `11a4fbc7`. Its command names
+the deck location used on that run, and its GNU time sidecar carries exit 3.
+New records include `exit_code` and a portable command with placeholders for
+external inputs. The writer uses klt's pseudonymous host ID and removes
+machine paths and hostnames from published sidecars.
+
 **Repeating a run.** `flow/batch-drc.sh` takes the first unused sequence on
 the given date. Any existing file for a sequence reserves it, including logs
 from an interrupted run. For batch jobs starting from separate copies of the
@@ -327,7 +351,10 @@ python3 -I layout/flow/write-drc-record.py finalize layout/tool-scaling/<stem>.p
 ```
 
 The command writes `<stem>.json` with the URL. Commit it with the report or
-diagnostic output and timing log. A timeout records the configured seconds.
+diagnostic output and any timing log. A completed record requires a GNU time
+sidecar with the matching exit status, wall time and positive peak RSS.
+Incomplete measurements are retained with the diagnostics in the pending
+record. A timeout records the configured seconds.
 For an OOM with a confirmed memory ceiling, pass `--memory-limit-gib <GiB>`.
 An unknown ceiling is `null`. The record gives host capacity separately in `host.ram_gib`.
 

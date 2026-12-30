@@ -15,6 +15,13 @@ before running its 263 rule categories. The batch runner checks the writer
 against `layout/flow/batch-drc-requirements.txt`. The signoff workflow pins its
 grader separately.
 
+Keeping the 263-category deck makes this a writer change within the ratified
+DRC scope. The ASAP7 bring-up origin adopted the 272-category `82a03bff…`
+deck in its decision 0022. That deck is bundled with the proposed writer
+and accounts for the grader's `deck_drift: stale` on this citation. Its
+adoption here needs a separate decision because it changes rule coverage.
+[Origin decision 0022](https://github.com/2AMLogic/asap7-riscv-core/blob/14a2dcb7b4584c820f5b8bdc3b51f3c77009ea76/spec/decisions/0022-pin-klt-0-10-0-and-ratify-asap7-drc-deck.md)
+
 The earlier writer serializes every marker. Version 0.10.15 can serialize the
 first 1,000 with `--max-violations 1000` and retain the full per-rule counts
 and total. Its `--portable-paths` option lets another checkout verify the
@@ -27,8 +34,8 @@ The [flat report](../../layout/tool-scaling/2026-12-30-drc-8x8-flat-1.report.jso
 identifies the writer commit, the adopted deck hash and the item 2 stream.
 It records 2,369,295 violations and item 3 grades `unmet / check_failed`.
 KLayout 0.30.12 ran the deck. The writer reports a version mismatch with its
-tested KLayout 0.30.14. There is no comparison run establishing equivalent
-counts between the two writers.
+tested KLayout 0.30.14. The counts are provisional pending comparison with
+the ratified writer.
 
 The ratified writer for DRC acceptance is `7ee09483b748` until a human
 accepts this change. The failing run can be cited and preserved under the

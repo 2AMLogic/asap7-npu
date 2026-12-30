@@ -6,6 +6,8 @@ import filecmp
 import json
 import math
 import os
+import re
+import shlex
 import socket
 import sys
 import tempfile
@@ -14,6 +16,12 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I
 from record_common import parse_gnu_time
+
+
+DECK_SPEC = Path(__file__).with_name("asap7-drc-deck.json")
+SIDECARS = (".report.json", ".stdout.txt", ".stderr.txt", ".time-v.txt")
+ABSOLUTE_PATH = re.compile(r"""(?<![\w/.:~>-])/(?!/)[^\s"'<>:,;()]+""")
+JSON_STRING = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 
 
 def read_json(path):
@@ -61,6 +69,77 @@ def outcome_of(rc, report, error_text, klayout_version=None):
     return "tool_error"
 
 
+def read_timing(path):
+    text = path.read_text() if path.is_file() else ""
+    wall, rss = parse_gnu_time(text)
+    # GNU time prints Exit status: 0 when its child dies by signal.
+    signal = re.search(r"^Command terminated by signal (\d+)$", text, re.M)
+    status = re.search(r"^\s*Exit status: (\d+)$", text, re.M)
+    if signal:
+        return wall, rss, 128 + int(signal[1])
+    rc = int(status[1]) if status else None
+    return wall, rss, rc
+
+
+def timing_error(rc, timing):
+    wall, rss, timed_exit = timing
+    if timed_exit is not None and timed_exit != rc:
+        return "GNU time exit status disagrees with the runner"
+    if timed_exit is None or wall is None or not math.isfinite(wall) or wall < 0 or not rss:
+        return "GNU time did not record exit status, elapsed wall time and positive peak RSS"
+    return None
+
+
+def publish_sidecars(args, prefix, layout_path, hostname, host_id):
+    """Publish portable copies and show the same portable invocation in GNU time."""
+    scratch = args.scratch
+    aliases = dict(zip(args.executables, ("time", "klt", "klayout")))
+    aliases[str(scratch / "asap7.drc")] = "<external-deck>/asap7.drc"
+    aliases[args.gds] = layout_path or "<external-layout>"
+    aliases.update({str(scratch / suffix[1:]): str(prefix.with_suffix(suffix)) for suffix in SIDECARS})
+    command = shlex.join(aliases.get(arg, arg) for arg in args.command)
+
+    # The pinned tool emits portable report fields. Its free-form diagnostics,
+    # including messages from KLayout and GNU time, can still name local paths.
+    paths = {str(Path(path).resolve()): alias for path, alias in aliases.items()}
+    paths.update({path: alias for path, alias in aliases.items() if Path(path).is_absolute()})
+    paths[str(scratch.resolve())] = "<scratch>"
+    paths = sorted(paths.items(), key=lambda item: -len(item[0]))
+    checkout = f"{Path.cwd()}/"
+    host = re.compile(rf"(?<![\w-]){re.escape(hostname)}(?![\w-])", re.I) if hostname else None
+
+    def portable(text):
+        for path, alias in paths:
+            text = text.replace(path, alias)
+        text = ABSOLUTE_PATH.sub("<external-path>", text.replace(checkout, ""))
+        return host.sub(host_id, text) if host else text
+
+    def portable_json_string(match):
+        original = json.loads(match[0])
+        sanitized = portable(original)
+        return match[0] if sanitized == original else json.dumps(sanitized)
+
+    for suffix in SIDECARS:
+        raw = scratch / suffix[1:]
+        if not raw.is_file():
+            continue
+        text = raw.read_text(errors="replace")
+        # Decode JSON strings before replacing paths so escaping in a filename
+        # cannot break the portable envelope. Fall back to text for partial logs.
+        if text.lstrip().startswith("{"):
+            try:
+                text = JSON_STRING.sub(portable_json_string, text)
+            except ValueError:
+                text = portable(text)
+        else:
+            text = portable(text)
+        if suffix == ".time-v.txt":
+            text = re.sub(r"^[ \t]*Command being timed: [^\n]*", lambda _: f'\tCommand being timed: "{command}"',
+                          text, flags=re.M)
+        prefix.with_suffix(suffix).write_text(text)
+    return command
+
+
 def write_new(path, record):
     """Publish complete JSON without replacing any previous run."""
     with tempfile.NamedTemporaryFile(mode="w", dir=path.parent) as tmp:
@@ -102,17 +181,36 @@ def finalize(argv):
 
 
 def capture():
+    # Imported in the pinned job environment; finalize needs only the stdlib.
+    from klayout_tools.env_provenance import opaque_host_id
+
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ("out", "stem", "gds", "gds-sha256", "deck-sha256", "stats", "cells",
-                 "klt-version", "klayout-version", "load", "command"):
+    for name in ("out", "stem", "gds", "gds-sha256", "deck-sha256",
+                 "klt-version", "klayout-version", "load"):
         p.add_argument(f"--{name}", required=True)
+    p.add_argument("--scratch", type=Path, required=True)
+    p.add_argument("--executables", nargs=3, required=True)
     p.add_argument("--rc", type=int, required=True)
     p.add_argument("--timeout-s", type=int, required=True)
+    p.add_argument("--command", nargs=argparse.REMAINDER, required=True)
     a = p.parse_args()
+    deck = read_json(DECK_SPEC)
+    if deck["sha256"] != a.deck_sha256:
+        p.error("the deck hash does not match the adopted deck metadata")
     prefix = Path(a.out) / a.stem
     for suffix in (".json", ".pending.json"):
         if prefix.with_suffix(suffix).exists():
             sys.exit(f"record already exists: {prefix.with_suffix(suffix)}")
+    try:
+        layout_path = str(Path(a.gds).resolve().relative_to(Path.cwd()))
+    except ValueError:
+        layout_path = None
+    try:
+        hostname = socket.gethostname()
+    except OSError:
+        hostname = ""
+    host_id = opaque_host_id(hostname)
+    command = publish_sidecars(a, prefix, layout_path, hostname, host_id)
     report_path = prefix.with_suffix(".report.json")
     report = read_json(report_path)
     stdout = prefix.with_suffix(".stdout.txt")
@@ -123,10 +221,15 @@ def capture():
     else:
         report_path = stdout if stdout.is_file() and stdout.stat().st_size else stderr
     outcome = outcome_of(a.rc, report, diagnostics(prefix, report), a.klayout_version)
+    timing = read_timing(prefix.with_suffix(".time-v.txt"))
+    wall, rss, _ = timing
+    error = timing_error(a.rc, timing) if outcome.startswith("finished_") else None
+    if error:
+        with stderr.open("a") as log:
+            log.write(f"\nwrite-drc-record: {error}\n")
+        outcome = "tool_error"
     finished = outcome.startswith("finished_")
-    timing = prefix.with_suffix(".time-v.txt")
-    wall, rss = parse_gnu_time(timing.read_text() if timing.is_file() else "")
-    stats, cells = read_json(a.stats), read_json(a.cells)
+    stats, cells = read_json(a.scratch / "stats.json"), read_json(a.scratch / "cells.json")
     mem_kib = next(int(l.split()[1]) for l in Path("/proc/meminfo").read_text().splitlines()
                    if l.startswith("MemTotal:"))
     record = {
@@ -137,7 +240,7 @@ def capture():
         "array_size": "8x8",
         "mode": "flat",
         "layout": {
-            "path": a.gds,
+            "path": layout_path,
             "sha256": a.gds_sha256,
             "shape_count": (stats.get("total") or {}).get("flattened_polygon_count"),
             "cell_count": cells.get("cell_count"),
@@ -145,17 +248,18 @@ def capture():
         "deck": {
             "name": "asap7.drc",
             "content_hash": f"sha256:{a.deck_sha256}",
-            "rules_missing": (report.get("coverage") or {}).get("rules_skipped", []),
+            "rules_missing": deck["rules_missing"],
+            "rules_skipped": (report.get("coverage") or {}).get("rules_skipped", []),
         },
         "klt_version": a.klt_version,
         "klayout_version": a.klayout_version,
         "host": {
-            "id": os.environ.get("RECORD_HOST_ID", socket.gethostname()),
+            "id": host_id,
             "cpu_cores": os.cpu_count(),
             "ram_gib": round(mem_kib / 1048576, 1),
             "load": a.load,
         },
-        "command": a.command,
+        "command": command,
         "exit_code": a.rc,
         "wall_seconds": wall,
         "peak_rss_kib": rss,

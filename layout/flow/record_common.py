@@ -47,11 +47,12 @@ def parse_gnu_time(tv):
         m = re.search(pattern, tv)
         return m.group(1) if m else None
 
-    wall = label(r"Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): (\S+)")
+    duration = r"([0-9]+(?::[0-9]{2}){1,2}(?:\.[0-9]+)?)(?=\s|$)"
+    wall = label(r"Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): " + duration)
     secs = None
     if wall:
         secs = sum(float(v) * 60 ** i for i, v in enumerate(reversed(wall.split(":"))))
-    peak = label(r"Maximum resident set size \(kbytes\): (\d+)")
+    peak = label(r"Maximum resident set size \(kbytes\): ([0-9]+)(?=\s|$)")
     return secs, None if peak is None else int(peak)
 
 

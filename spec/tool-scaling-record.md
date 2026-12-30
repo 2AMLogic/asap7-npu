@@ -24,15 +24,15 @@ run, committed with the run's report. Do not rewrite an existing file.
 | `tool` | `"drc"` or `"lvs"` | |
 | `array_size` | string | `"8x8"`, `"16x16"`, `"32x32"` or `"64x64"` (larger values are legal record values, not targets) |
 | `mode` | `"flat"` or `"hierarchical"` | |
-| `layout` | object | `path`, `sha256`, `shape_count`, `cell_count` (from `klt stats` / `klt cells`) |
-| `deck` | object | `name`, `content_hash` (from `klt deck info`), `rules_missing` (list, may be empty) |
+| `layout` | object | Repo-relative `path` (null for external layouts), `sha256`, `shape_count` and `cell_count` (from `klt stats` / `klt cells`) |
+| `deck` | object | `name`, `content_hash`, `rules_missing` (declared unimplemented IDs), and `rules_skipped` when available (implemented checks the report says were skipped) |
 | `klt_version` | string | output of `klt --version` |
 | `klayout_version` | string | |
-| `host` | object | `id`, `cpu_cores`, `ram_gib`, and the concurrent load noted (the host is shared) |
-| `command` | string | exact command line |
+| `host` | object | Pseudonymous `id` from klt, `cpu_cores`, `ram_gib` and concurrent load |
+| `command` | string | Shell-quoted invocation with executable names, repo-relative paths and placeholders for external paths |
 | `exit_code` | integer, optional | exit of the timed tool (the first flat DRC record carries it in the GNU time log) |
-| `wall_seconds` | number or null | elapsed wall clock; null only when the run was killed before any timing |
-| `peak_rss_kib` | number or null | maximum resident set size, e.g. from `/usr/bin/time -v` |
+| `wall_seconds` | number or null | elapsed wall clock, when measured |
+| `peak_rss_kib` | number or null | maximum resident set size, e.g. from `/usr/bin/time -v`, when measured |
 | `outcome` | enum | `finished_clean`, `finished_violations`, `did_not_finish_timeout`, `did_not_finish_oom`, `did_not_finish_other`, `tool_error` |
 | `violations` | number or null | count; null when not finished |
 | `waivers` | number | waivers applied (0 if none) |
@@ -41,10 +41,10 @@ run, committed with the run's report. Do not rewrite an existing file.
 | `report` | string | path of the committed `klt` report |
 | `notes` | string | free text; no claim beyond the measured numbers |
 
-A did-not-finish record still carries every field it can: the elapsed time at
-the kill and the last observed peak memory. All timing in a record is of the
-tool, not of the design; design timing figures are separate and labelled
-"predicted".
+A finished record carries the elapsed time and positive peak RSS measured
+by its timing sidecar. A did-not-finish record still carries every
+measurement the sidecar captured. The scaling records time the tool runs.
+Design timing figures are labelled "predicted".
 
 ## Sweep
 

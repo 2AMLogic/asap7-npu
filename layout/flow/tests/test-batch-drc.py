@@ -4,9 +4,12 @@
 import hashlib
 import json
 import os
+import re
 import runpy
+import shlex
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -33,13 +36,13 @@ def sha(path):
 
 def main():
     with tempfile.TemporaryDirectory() as tmp:
-        root = Path(tmp)
+        root = Path(tmp) / "checkout"
         flow = root / "layout/flow"
         out = root / "layout/tool-scaling"
-        scratch = root / "scratch"
+        scratch = Path(tmp) / "private scratch"
         for directory in (flow, out, scratch):
             directory.mkdir(parents=True)
-        for name in ("batch-drc.sh", "batch-klt.sh", "batch-drc-requirements.txt",
+        for name in ("asap7-drc-deck.json", "batch-drc.sh", "batch-klt.sh", "batch-drc-requirements.txt",
                      "write-drc-record.py", "record_common.py"):
             shutil.copy2(FLOW / name, flow)
         batch = flow / "batch-drc.sh"
@@ -49,12 +52,14 @@ def main():
         # checksum verification and change only its expected fixture digest.
         deck = root / "fixture.drc"
         deck.write_text("fixture deck\n")
-        adopted_hash = "08dba3ee047a3ec68b3cd761f982809c62a0d128b8d34ef4e76a28f61221aa6a"
-        assert adopted_hash in batch.read_text()
-        batch.write_text(batch.read_text().replace(adopted_hash, sha(deck)))
+        metadata = flow / "asap7-drc-deck.json"
+        spec = json.loads(metadata.read_text())
+        assert len(set(spec["rules_missing"])) == 67 and "V1.M1.EN.1" in spec["rules_missing"]
+        spec["sha256"] = sha(deck)
+        metadata.write_text(json.dumps(spec))
 
-        venv.EnvBuilder(with_pip=False).create(root / "venv")
-        bin_dir = root / "venv/bin"
+        venv.EnvBuilder(with_pip=False).create(Path(tmp) / "private tools")
+        bin_dir = Path(tmp) / "private tools/bin"
         site = Path(subprocess.check_output([bin_dir / "python3", "-Ic",
                     "import sysconfig; print(sysconfig.get_path('purelib'))"], text=True).strip())
         dist = site / "klayout_tools-1.dist-info"
@@ -63,7 +68,17 @@ def main():
         (dist / "METADATA").write_text("Name: klayout-tools\nVersion: 1\n")
         (dist / "direct_url.json").write_text(json.dumps({"vcs_info": {"commit_id": pin}}))
         (dist / "RECORD").write_text(os.path.relpath(bin_dir / "klt", site) + ",,\n")
-        env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "TMPDIR": str(scratch)}
+        private_host = socket.gethostname()
+        env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "TMPDIR": str(scratch),
+               "PRIVATE_HOST": private_host, "RECORD_HOST_ID": private_host}
+        package = site / "klayout_tools"
+        package.mkdir()
+        (package / "env_provenance.py").write_text(
+            'import os\n'
+            'def opaque_host_id(hostname):\n'
+            '    assert hostname == os.environ["PRIVATE_HOST"]\n'
+            '    return "host-1234abcd"\n'
+        )
         env.pop("KLT_KLAYOUT_BINARY", None)
         executable(bin_dir / "klayout", 'echo "KLayout fixture"\n')
         executable(bin_dir / "curl", '[[ "${@: -2:1}" == -o ]]\ncp fixture.drc "${@: -1}"\n')
@@ -73,11 +88,15 @@ log=$3
 shift 3
 rc=0
 "$@" || rc=$?
-cat > "$log" <<EOF
+if [[ $SCENARIO == missing_timing ]]; then exit "$rc"; fi
+printf '	Command being timed: "%s"\\n' "$*" > "$log"
+cat >> "$log" <<EOF
 Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.50
-Maximum resident set size (kbytes): 456
 Exit status: $rc
 EOF
+if [[ $SCENARIO != partial_timing ]]; then
+    echo 'Maximum resident set size (kbytes): 456' >> "$log"
+fi
 exit "$rc"
 ''')
         executable(bin_dir / "klt", '''case "$1" in
@@ -89,9 +108,10 @@ drc)
     while [[ $1 != --deck-file ]]; do shift; done
     deck=$2
     [[ -f $deck ]]
+    echo "engine on $PRIVATE_HOST read $deck using $KLT_KLAYOUT_BINARY (log /opt/private-run/trace)" >&2
     case "$SCENARIO" in
         timeout)
-            echo '{"error":{"message":"klayout did not complete within 5.0s (raise --timeout-s)"}}'
+            printf '{"error":{"message":"klayout did not complete within 5.0s on %s (deck %s)"}}\\n' "$PRIVATE_HOST" "$deck"
             exit 1 ;;
         oom) echo "std::bad_alloc" >&2; exit 1 ;;
         slow|hang) : > started; if [[ $SCENARIO == slow ]]; then sleep 1; else sleep 15; fi ;;
@@ -101,7 +121,7 @@ drc)
     input_hash=$(sha256sum "$gds" | cut -d' ' -f1)
     deck_hash=$(sha256sum "$deck" | cut -d' ' -f1)
     cat > "$report" <<EOF
-{"status":"clean","violation_count":0,"rule_counts":{},"provenance":{"input":{"content_hash":"sha256:$input_hash"},"deck":{"content_hash":"sha256:$deck_hash"}}}
+{"status":"clean","violation_count":0,"rule_counts":{},"message":"$PRIVATE_HOST read $deck","coverage":{"rules_skipped":["FIXTURE.SKIPPED"]},"provenance":{"input":{"content_hash":"sha256:$input_hash"},"deck":{"content_hash":"sha256:$deck_hash"}}}
 EOF
     if [[ $SCENARIO == contradiction ]]; then exit 3; fi ;;
 *) exit 99 ;;
@@ -110,7 +130,8 @@ esac
 
         def run(scenario, gds, seq=None):
             args = ["--seq", str(seq)] if seq else []
-            return subprocess.run([batch, *args, DATE, "5", gds.name, sha(gds)],
+            operand = str(gds.relative_to(root)) if gds.is_relative_to(root) else str(gds)
+            return subprocess.run([batch, *args, DATE, "5", operand, sha(gds)],
                                   cwd=root, env={**env, "SCENARIO": scenario},
                                   text=True, capture_output=True, timeout=20)
 
@@ -122,7 +143,7 @@ esac
                                   cwd=root, text=True, capture_output=True, timeout=10)
 
         first = root / "first stream.gds"
-        second = root / "second.gds"
+        second = Path(tmp) / "private input.gds"
         first.write_bytes(b"one")
         second.write_bytes(b"two")
         # A grouped artifact from an interrupted run, with no final JSON.
@@ -137,8 +158,17 @@ esac
         for n in (2, 3):
             record = json.loads(path(n, "json").read_text())
             check_record(root, path(n, "json"), record)
+            assert record["host"]["id"] == "host-1234abcd", record
+            assert record["deck"]["rules_missing"] == spec["rules_missing"], record
+            assert record["deck"]["rules_skipped"] == ["FIXTURE.SKIPPED"], record
+            command = shlex.split(record["command"])
+            assert command[0] == "time" and command[4:6] == ["klt", "drc"], command
+            assert command[6] == (record["layout"]["path"] or "<external-layout>"), command
+            assert command[command.index("--deck-file") + 1] == "<external-deck>/asap7.drc", command
+            assert record["command"] in path(n, "time-v.txt").read_text()
             records.append(record)
         assert {r["layout"]["sha256"] for r in records} == {sha(first), sha(second)}
+        assert {r["layout"]["path"] for r in records} == {first.name, None}
         assert all(r["outcome"] == "finished_clean" for r in records)
         assert run("clean", first, seq=2).returncode == 2
 
@@ -214,6 +244,30 @@ esac
         env["KLT_KLAYOUT_BINARY"] = str(bin_dir / "other-klayout")
         assert run("clean", first, seq=10).returncode == 0
         assert json.loads(path(10, "json").read_text())["klayout_version"] == "KLayout override"
+
+        # A valid clean report without both measurements stays pending. Keep
+        # the partial wall reading and diagnostics for the issue and record.
+        for n, scenario, wall in ((11, "missing_timing", None), (12, "partial_timing", 1.5)):
+            result = run(scenario, first, seq=n)
+            assert result.returncode == 0, result
+            assert not path(n, "json").exists()
+            pending = path(n, "pending.json")
+            record = json.loads(pending.read_text())
+            assert record["outcome"] == "tool_error", record
+            assert record["wall_seconds"] == wall and record["peak_rss_kib"] is None, record
+            assert "GNU time did not record" in path(n, "stderr.txt").read_text()
+            assert finish(pending, "--gap-issue", "https://example.org/issues/11").returncode == 0
+            check_record(root, path(n, "json"), json.loads(path(n, "json").read_text()))
+
+        # Inspect all new artifacts, including diagnostics and GNU time's
+        # command echo. The checkout, external layout, scratch and tool paths
+        # are distinct; only the repo-relative layout name is published.
+        for artifact in out.iterdir():
+            text = artifact.read_text()
+            assert not re.search(rf"(?<![\w-]){re.escape(private_host)}(?![\w-])", text, re.I), artifact
+            assert str(tmp) not in text and "/opt/private-run" not in text, artifact
+        assert "<external-deck>/asap7.drc" in path(4, "stdout.txt").read_text()
+        assert "engine on host-1234abcd" in path(12, "stderr.txt").read_text()
 
         # The committed-record check rejects a run that left only sidecars.
         orphans = root / "orphans"

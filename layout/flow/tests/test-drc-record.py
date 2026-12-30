@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check committed flat DRC records against the tool's verdict and timed exit."""
+"""Check committed flat DRC records against the report and GNU time sidecar."""
 
 import importlib.util
 import json
@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[3]
+FIRST_RECORD = "2026-12-30-drc-8x8-flat-1"
 spec = importlib.util.spec_from_file_location("writer", ROOT / "layout/flow/write-drc-record.py")
 writer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(writer)
@@ -24,20 +25,31 @@ def check_record(root, path, record):
 
     # The first record predates the structured exit_code. GNU time captured
     # the exit independently; when signalled, its trailing "Exit status" is 0.
-    timing = path.with_suffix(".time-v.txt")
-    rc = record.get("exit_code")
-    if timing.exists():
-        raw = timing.read_text()
-        signal = re.search(r"^Command terminated by signal (\d+)$", raw, re.M)
-        exit_status = re.search(r"^\s*Exit status: (\d+)$", raw, re.M)
-        if signal or exit_status:
-            observed = 128 + int(signal[1]) if signal else int(exit_status[1])
-            assert rc is None or rc == observed, path
-            rc = observed
+    timing = writer.read_timing(path.with_suffix(".time-v.txt"))
+    wall, rss, observed = timing
+    rc = record.get("exit_code", observed)
     assert type(rc) is int, f"{path}: missing exit code"
+    assert record["wall_seconds"] == wall and type(record["wall_seconds"]) in (int, float, type(None)), (
+        f"{path}: wall_seconds disagrees with GNU time"
+    )
+    assert record["peak_rss_kib"] == rss and type(record["peak_rss_kib"]) in (int, type(None)), (
+        f"{path}: peak_rss_kib disagrees with GNU time"
+    )
     expected = writer.outcome_of(rc, report, writer.diagnostics(path, report),
                                  record["klayout_version"])
+    if expected.startswith("finished_") and writer.timing_error(rc, timing):
+        expected = "tool_error"
+    else:
+        assert observed is None or rc == observed, f"{path}: exit code disagrees with GNU time"
     assert record["outcome"] == expected, f"{path}: expected {expected}, got {record['outcome']}"
+    deck = record["deck"]
+    if record["record_id"] != FIRST_RECORD:
+        assert deck["rules_skipped"] == (report.get("coverage") or {}).get("rules_skipped", []), path
+        metadata = writer.read_json(root / "layout/flow/asap7-drc-deck.json")
+        if deck["content_hash"] == f"sha256:{metadata['sha256']}":
+            assert deck["rules_missing"] == metadata["rules_missing"], path
+        assert re.fullmatch(r"host-(?:[0-9a-f]{8}|unknown)", record["host"]["id"]), path
+        assert not any(Path(arg).is_absolute() for arg in shlex.split(record["command"])), path
     if expected.startswith("finished_"):
         assert report_path == path.with_suffix(".report.json"), path
         provenance = report["provenance"]
@@ -102,13 +114,18 @@ def main():
         record = json.loads(path.read_text())
         check_record(ROOT, path, record)
         if record["outcome"] == "finished_violations":
-            # The review's negative control: change only the claimed outcome.
-            try:
-                check_record(ROOT, path, {**record, "outcome": "finished_clean"})
-            except AssertionError as exc:
-                assert "expected finished_violations, got finished_clean" in str(exc), exc
-            else:
-                raise AssertionError(f"{path}: accepted a false clean result")
+            # The review's negative controls change only the published JSON.
+            for field, value, message in (
+                ("outcome", "finished_clean", "expected finished_violations, got finished_clean"),
+                ("wall_seconds", None, "wall_seconds disagrees with GNU time"),
+                ("peak_rss_kib", 0, "peak_rss_kib disagrees with GNU time"),
+            ):
+                try:
+                    check_record(ROOT, path, {**record, field: value})
+                except AssertionError as exc:
+                    assert message in str(exc), exc
+                else:
+                    raise AssertionError(f"{path}: accepted a false {field}")
     print(f"PASS: verdict controls and {len(records)} flat DRC record(s)")
 
 

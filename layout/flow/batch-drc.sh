@@ -25,8 +25,14 @@ TIMEOUT_S="${2:-6000}"
 [[ ${TIMEOUT_S} =~ ^[1-9][0-9]*$ ]] || { echo "batch-drc: TIMEOUT_S must be whole seconds: ${TIMEOUT_S}" >&2; exit 2; }
 GDS="${3:-layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz}"
 GDS_SHA256="${4:-2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14}"
-DECK_COMMIT=7ee09483b74867a47a05eb353015c2cf5ca33ef3
-DECK_SHA256=08dba3ee047a3ec68b3cd761f982809c62a0d128b8d34ef4e76a28f61221aa6a
+read -r DECK_COMMIT DECK_SHA256 RULE_CATEGORIES < <(python3 -I - <<'PY'
+import json
+from pathlib import Path
+
+deck = json.loads(Path("layout/flow/asap7-drc-deck.json").read_text())
+print(deck["revision"], deck["sha256"], deck["rule_categories"])
+PY
+)
 OUT=layout/tool-scaling
 
 source layout/flow/batch-klt.sh layout/flow/batch-drc-requirements.txt
@@ -42,6 +48,7 @@ trap 'rm -rf -- "${SCRATCH}"' EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
+export TMPDIR="${SCRATCH}"
 DECK="${SCRATCH}/asap7.drc"
 curl --fail --silent --show-error --location \
     "https://raw.githubusercontent.com/2AMLogic/klayout-tools/${DECK_COMMIT}/src/klayout_tools/decks/asap7.drc" -o "${DECK}"
@@ -69,13 +76,15 @@ while true; do
 done
 
 CMD=("${KLT}" drc "${GDS}" --engine klayout --deck-file "${DECK}"
-     --timeout-s "${TIMEOUT_S}" --expect-rule-categories 263 --max-violations 1000
-     --portable-paths --format json -o "${prefix}.report.json")
+     --timeout-s "${TIMEOUT_S}" --expect-rule-categories "${RULE_CATEGORIES}" --max-violations 1000
+     --portable-paths --format json -o "${SCRATCH}/report.json")
 LOAD_BEFORE="$(cut -d' ' -f1-3 /proc/loadavg)"
-TIMED_CMD=("${GNU_TIME}" -v -o "${prefix}.time-v.txt" "${CMD[@]}")
+# Keep raw output outside the batch output tree until the writer removes
+# machine identifiers. The empty stderr reservation remains visible on loss.
+TIMED_CMD=("${GNU_TIME}" -v -o "${SCRATCH}/time-v.txt" "${CMD[@]}")
 rc=0
 if [[ -z "${INTERRUPTED}" ]]; then
-    "${TIMED_CMD[@]}" > "${prefix}.stdout.txt" 2>> "${prefix}.stderr.txt" || rc=$?
+    LC_ALL=C "${TIMED_CMD[@]}" > "${SCRATCH}/stdout.txt" 2> "${SCRATCH}/stderr.txt" || rc=$?
 else
     rc="${INTERRUPTED}"  # signalled before launch: do not start the run
 fi
@@ -91,12 +100,11 @@ fi
 # Children inherit the ignore, so a second signal cannot cut off publication.
 trap '' HUP INT TERM
 
-printf -v command '%q ' "${TIMED_CMD[@]}"
 python3 -I layout/flow/write-drc-record.py \
   --out "${OUT}" --stem "${STEM}" --rc "${rc}" --timeout-s "${TIMEOUT_S}" \
   --gds "${GDS}" --gds-sha256 "${GDS_SHA256}" --deck-sha256 "${DECK_SHA256}" \
-  --stats "${SCRATCH}/stats.json" --cells "${SCRATCH}/cells.json" \
+  --scratch "${SCRATCH}" --executables "${GNU_TIME}" "${KLT}" "${KLT_KLAYOUT_BINARY}" \
   --klt-version "${KLT_VERSION}" --klayout-version "${KLAYOUT_VERSION}" \
   --load "load average before ${LOAD_BEFORE}, after ${LOAD_AFTER}" \
-  --command "${command% }"
+  --command "${TIMED_CMD[@]}"
 exit "${INTERRUPTED:-0}"
