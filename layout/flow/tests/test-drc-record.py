@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check committed flat DRC records against the report and GNU time sidecar."""
+"""Check committed DRC records against the report and GNU time sidecar."""
 
 import importlib.util
 import json
@@ -49,11 +49,16 @@ def check_record(root, path, record):
     assert record["peak_rss_kib"] == rss and type(record["peak_rss_kib"]) in (int, type(None)), (
         f"{path}: peak_rss_kib disagrees with the timing sidecars"
     )
-    expected = writer.outcome_of(rc, report, writer.diagnostics(run, report),
-                                 record["klayout_version"])
-    if expected.startswith("finished_") and writer.finished_run_error(rc, timing, report, record["layout"]["sha256"]):
-        expected = "tool_error"
-    else:
+    # The requested mode is in the command and the record ID, report or no report.
+    cmd = shlex.split(record["command"])
+    requested = [arg.split("=", 1)[1] for arg in cmd if arg.startswith("execution_mode=")]
+    assert (requested or ["flat"]) == [record["mode"]] and re.fullmatch(
+        rf".+-drc-8x8-{record['mode']}-[1-9][0-9]*", record["record_id"]), (
+        f"{path}: mode disagrees with the command or record ID"
+    )
+    expected, error = writer.classify(record["mode"], rc, report, writer.diagnostics(run, report),
+                                      record["klayout_version"], timing, record["layout"]["sha256"])
+    if not error:
         assert observed is None or rc == observed, f"{path}: exit code disagrees with GNU time"
     assert record["outcome"] == expected, f"{path}: expected {expected}, got {record['outcome']}"
     deck = record["deck"]
@@ -63,11 +68,13 @@ def check_record(root, path, record):
         assert deck.get("rules_skipped") == skipped and ("rules_skipped" in deck) == (skipped is not None), (
             f"{path}: rules_skipped disagrees with the run report"
         )
-        metadata = writer.read_json(root / "layout/flow/asap7-drc-deck.json")
-        if deck["content_hash"] == f"sha256:{metadata['sha256']}":
-            assert deck["rules_missing"] == metadata["rules_missing"], (
-                f"{path}: rules_missing disagrees with the adopted deck"
-            )
+        # Every recorded deck, adopted or candidate, keeps its pinned spec.
+        specs = [writer.read_json(p) for p in sorted((root / "layout/flow").glob("asap7-drc-deck*.json"))]
+        pinned = [s for s in specs if deck["content_hash"] == f"sha256:{s.get('sha256')}"]
+        assert pinned, f"{path}: no pinned spec for this deck"
+        assert all(deck["rules_missing"] == s["rules_missing"] for s in pinned), (
+            f"{path}: rules_missing disagrees with the deck spec"
+        )
         assert re.fullmatch(r"host-(?:[0-9a-f]{8}|unknown)", record["host"]["id"]), path
         assert not any(Path(arg).is_absolute() for arg in shlex.split(record["command"])), path
     if expected.startswith("finished_"):
@@ -83,7 +90,6 @@ def check_record(root, path, record):
         assert gap.scheme in ("http", "https") and gap.hostname and gap.path.strip("/"), path
         limit = record["limit_hit"]
         if expected == "did_not_finish_timeout":
-            cmd = shlex.split(record["command"])
             assert limit == {"timeout_s": int(cmd[cmd.index("--timeout-s") + 1])}, path
         elif expected == "did_not_finish_oom" and limit is not None:
             assert set(limit) == {"ram_gib"} and limit["ram_gib"] > 0, path
@@ -93,9 +99,20 @@ def check_record(root, path, record):
 
 def check_no_orphans(directory):
     """Every file of a run belongs to a published record."""
-    for path in sorted(directory.glob("*-drc-*-flat-*")):
+    for path in sorted(directory.glob("*-drc-*")):
         stem = path.name.split(".", 1)[0]
         assert (directory / f"{stem}.json").is_file(), f"orphaned run file, no {stem}.json: {path}"
+
+
+def check_rejects(path, record, mutations):
+    """Negative controls: each change to the published JSON alone must be refused."""
+    for field, value, message in mutations:
+        try:
+            check_record(ROOT, path, {**record, field: value})
+        except AssertionError as exc:
+            assert message in str(exc), exc
+        else:
+            raise AssertionError(f"{path}: accepted a false {field}")
 
 
 def check_outcomes():
@@ -120,13 +137,19 @@ def check_outcomes():
     assert outcome(3, ran, "", "KLayout 0.30.12") == "finished_violations"
     assert outcome(3, ran, "", "KLayout 0.28.5") == "tool_error"
     assert outcome(1, {}, "std::bad_alloc") == "did_not_finish_oom"
+    deep = {"deck_execution": {"mode": "hierarchical"}}
+    assert writer.mode_error("hierarchical", deep) is None and writer.mode_error("flat", {}) is None
+    # A deck with no execution_mode, or one that fell back, ran flat.
+    for fell_back in ({}, {"deck_execution": {"mode": "flat"}}):
+        assert "ran flat" in writer.mode_error("hierarchical", fell_back)
+    assert "ran hierarchical" in writer.mode_error("flat", deep)
 
 
 def main():
     check_outcomes()
-    paths = sorted((ROOT / "layout/tool-scaling").glob("*-drc-*-flat-*.json"))
+    paths = sorted((ROOT / "layout/tool-scaling").glob("*-drc-*.json"))
     records = [p for p in paths if not p.name.endswith((".report.json", ".batch-run.json"))]
-    assert records, "no flat DRC records"
+    assert records, "no DRC records"
     for path in records:
         assert not path.name.endswith(".pending.json"), f"finalize {path} with the filed gap URL"
     check_no_orphans(ROOT / "layout/tool-scaling")
@@ -150,14 +173,14 @@ def main():
                     ("deck", {**deck, "rules_missing": []}, "rules_missing disagrees"),
                     ("deck", {**deck, "rules_skipped": deck["rules_missing"]}, "rules_skipped disagrees"),
                 ])
-            for field, value, message in mutations:
-                try:
-                    check_record(ROOT, path, {**record, field: value})
-                except AssertionError as exc:
-                    assert message in str(exc), exc
-                else:
-                    raise AssertionError(f"{path}: accepted a false {field}")
-    print(f"PASS: verdict controls and {len(records)} flat DRC record(s)")
+            check_rejects(path, record, mutations)
+        elif record["outcome"] == "did_not_finish_timeout":
+            other = "flat" if record["mode"] == "hierarchical" else "hierarchical"
+            check_rejects(path, record, [
+                ("mode", other, "mode disagrees with the command or record ID"),
+                ("deck", {**record["deck"], "rules_missing": []}, "rules_missing disagrees"),
+            ])
+    print(f"PASS: verdict controls and {len(records)} DRC record(s)")
 
 
 if __name__ == "__main__":

@@ -126,14 +126,17 @@ drc)
             wait ;;
         killed) exit 137 ;;
     esac
-    report="${@: -1}"
+    while [[ $1 != -o ]]; do shift; done  # a --deck-var may follow it
+    report=$2
     input_hash=$(sha256sum "$gds" | cut -d' ' -f1)
     skipped='["FIXTURE.SKIPPED"]'
     if [[ $SCENARIO == none_skipped ]]; then skipped='[]'; fi
+    ran=
+    if [[ $SCENARIO == fallback ]]; then ran='"deck_execution":{"requested_mode":"hierarchical","mode":"flat"},'; fi
     if [[ $SCENARIO == wrong_report_input ]]; then input_hash=$(printf other | sha256sum | cut -d' ' -f1); fi
     deck_hash=$(sha256sum "$deck" | cut -d' ' -f1)
     cat > "$report" <<EOF
-{"status":"clean","violation_count":0,"rule_counts":{},"message":"$PRIVATE_HOST read $deck","coverage":{"rules_skipped":$skipped},"provenance":{"input":{"content_hash":"sha256:$input_hash"},"deck":{"content_hash":"sha256:$deck_hash"}}}
+{$ran"status":"clean","violation_count":0,"rule_counts":{},"message":"$PRIVATE_HOST read $deck","coverage":{"rules_skipped":$skipped},"provenance":{"input":{"content_hash":"sha256:$input_hash"},"deck":{"content_hash":"sha256:$deck_hash"}}}
 EOF
     if [[ $SCENARIO == contradiction ]]; then exit 3; fi ;;
 *) exit 99 ;;
@@ -356,6 +359,30 @@ esac
             assert "GNU time did not record" in path(n, "stderr.txt").read_text()
             assert finish(pending, "--gap-issue", "https://example.org/issues/11").returncode == 0
             check_record(root, path(n, "json"), json.loads(path(n, "json").read_text()))
+
+        # A hierarchical request whose deck fell back to flat is no verdict,
+        # and the record published for it passes the committed-record check.
+        result = subprocess.run([batch, "--seq", "19", "--mode", "hierarchical", DATE, "5", first.name, sha(first)],
+                                cwd=root, env={**env, "SCENARIO": "fallback"},
+                                text=True, capture_output=True, timeout=20)
+        stem = f"{DATE}-drc-8x8-hierarchical-19"
+        assert result.returncode == 0 and not (out / f"{stem}.json").exists(), result
+        pending = out / f"{stem}.pending.json"
+        draft = json.loads(pending.read_text())
+        assert draft["outcome"] == "tool_error" and draft["violations"] is None, draft
+        assert "the deck ran flat" in (out / f"{stem}.stderr.txt").read_text()
+        assert finish(pending, "--gap-issue", "https://example.org/issues/19").returncode == 0
+        check_record(root, out / f"{stem}.json", json.loads((out / f"{stem}.json").read_text()))
+
+        # A deck spec lacking what the record needs is refused before anything runs.
+        broken = root / "broken-spec.json"
+        broken.write_text(json.dumps({k: v for k, v in spec.items() if k != "rules_missing"}))
+        before = sorted(out.iterdir())
+        result = subprocess.run([batch, "--deck-spec", broken.name, DATE, "5", first.name, sha(first)],
+                                cwd=root, env={**env, "SCENARIO": "clean"},
+                                text=True, capture_output=True, timeout=20)
+        assert result.returncode != 0 and "rules_missing" in result.stderr, result
+        assert sorted(out.iterdir()) == before, result
 
         # The default input is the recorded layout. A report identifying
         # other bytes cannot publish a finished run even after preflight.

@@ -1,0 +1,58 @@
+== gate
+RULE GATE.S.1 count=5393
+  layer=7 drawn_by=stdcell markers_touching=5393
+RULE GATE.S.3 count=1935663
+  layer=7 drawn_by=stdcell markers_touching=1935663
+== sdt
+RULE SDT.ACTIVE.AUX.2 count=8435
+  layer=88 drawn_by=stdcell markers_touching=8435
+  layer=11 drawn_by=stdcell markers_touching=0
+== m1
+RULE M1.S.2 count=0
+RULE M1.S.4 count=0
+RULE M1.S.5 count=18
+  layer=19 drawn_by=top markers_touching=0
+  layer=19 drawn_by=via markers_touching=18
+  layer=19 drawn_by=stdcell markers_touching=18
+== m3
+RULE M3.S.2 count=3
+  layer=30 drawn_by=top markers_touching=3
+  layer=30 drawn_by=via markers_touching=3
+RULE M3.S.4 count=0
+RULE M3.S.5 count=0
+== m4
+RULE M4.AUX.1 count=196812
+  on_power_straps=0
+  layer=40 drawn_by=top markers_touching=52480
+  layer=40 drawn_by=via markers_touching=144378
+RULE M4.AUX.2 count=196844
+  on_power_straps=0
+  layer=40 drawn_by=top markers_touching=51424
+  layer=40 drawn_by=via markers_touching=73175
+== m5
+RULE M5.AUX.1 count=26784
+  on_power_straps=7780
+  layer=50 drawn_by=top markers_touching=2286
+  layer=50 drawn_by=via markers_touching=24518
+RULE M5.AUX.2 count=19004
+  on_power_straps=0
+  layer=50 drawn_by=top markers_touching=2080
+  layer=50 drawn_by=via markers_touching=8682
+== m6
+RULE M6.AUX.1 count=5760
+  on_power_straps=232
+  layer=60 drawn_by=top markers_touching=556
+  layer=60 drawn_by=via markers_touching=5204
+RULE M6.AUX.2 count=5528
+  on_power_straps=0
+  layer=60 drawn_by=top markers_touching=520
+  layer=60 drawn_by=via markers_touching=2608
+== m7
+RULE M7.AUX.1 count=996
+  on_power_straps=0
+  layer=70 drawn_by=top markers_touching=0
+  layer=70 drawn_by=via markers_touching=996
+RULE M7.AUX.2 count=996
+  on_power_straps=0
+  layer=70 drawn_by=top markers_touching=50
+  layer=70 drawn_by=via markers_touching=498

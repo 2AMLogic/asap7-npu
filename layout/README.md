@@ -263,8 +263,18 @@ by issue #179). A tool result against a predictive PDK.
 Per rule: `GATE.S.3` 1,935,663; `M4.AUX.2` 179,108; `M4.AUX.1` 179,092;
 `M5.AUX.1` 24,312; `M5.AUX.2` 16,532; `SDT.ACTIVE.AUX.2` 8,435; `M1.S.4` 7,487;
 `GATE.S.1` 5,393; `M6.AUX.1` 5,120; `M6.AUX.2` 4,888; `M1.S.2` 1,409;
-`M7.AUX.1` 924; `M7.AUX.2` 924; `M1.S.5` 6; `M3.S.2` 2. The causes have not
-been traced. The report lists the first 1,000 violations only
+`M7.AUX.1` 924; `M7.AUX.2` 924; `M1.S.5` 6; `M3.S.2` 2. Each rule's cause and
+next step are in the
+[attribution record](drc-attribution/records/2026-12-30-asap7-n8/README.md)
+(#179): the gate rules from the 1 nm database unit (#175), `M4`-`M7.AUX.*` from
+our track offsets and, probably, PDN strap position (their split is not
+established), and `M1`/`M3` tips from routing, mostly at router pin access
+(#190), and `SDT.ACTIVE.AUX.2` from five shipped library cells (#191).
+T1 item 3 stays `unmet`. A newer deck did not finish on this stream in 6,000 s,
+[flat](tool-scaling/2026-12-30-drc-8x8-flat-4.json) or
+[hierarchical](tool-scaling/2026-12-30-drc-8x8-hierarchical-1.json)
+([decision 0009](../spec/decisions/0009-decline-newer-asap7-deck-and-hierarchical-mode.md)
+proposes not adopting it). The report lists the first 1,000 violations only
 (`violations_truncated: true`); the counts are full totals. No waiver, disabled
 rule or deck edit was used.
 
@@ -275,9 +285,9 @@ has a 34 nm gap between two 20 nm gates, which is the specified 54 nm pitch.
 With the same writer, deck and KLayout 0.30.12, two such rectangles on the
 stream's 1 nm grid give one `GATE.S.1` and two `GATE.S.3` hits; the same
 rectangles on a 0.25 nm grid give no gate hits. The gate counts therefore
-include hits that depend on the database grid. How much of the 1,935,663
-`GATE.S.3` total this explains has not been measured and needs evidence under
-#179. [Upstream reproducer](https://github.com/2AMLogic/klayout-tools/issues/12232)
+include hits that depend on the database grid. The same geometry on a 0.25 nm
+grid gives 0 `GATE.S.1` and 0 `GATE.S.3`, so the grid explains both totals
+(attribution record above). [Upstream reproducer](https://github.com/2AMLogic/klayout-tools/issues/12232)
 
 **Coverage, quoted from the report's `coverage` block:**
 
@@ -317,14 +327,18 @@ stream as an empty cell (0 shapes, 0 instances): neither its interior nor any
 geometry of its own is checked. The routing around it is. No DRC result here
 says anything about memory internals.
 
-**Hierarchy.** Only the flat run has a record. The adopted `08dba3ee…` deck
-checks the whole layout flat. Upstream closed its hierarchy gap with a newer
-deck (`978720e3…`) that accepts `--deck-var execution_mode=hierarchical`.
-Item 3 follow-up #179 tracks the deck and writer adoption decision and a
-flat/hierarchical pair on the same attested stream after adoption.
+**Hierarchy.** The adopted `08dba3ee…` deck checks the whole layout flat; its
+run is the only one with a verdict. Upstream closed the hierarchy gap with a
+newer deck (`978720e3…`) that accepts `--deck-var execution_mode=hierarchical`.
+#179 asks for a flat/hierarchical pair with that deck. The pair on record uses
+its successor `6368c0a0…` instead, and both runs timed out
+([flat](tool-scaling/2026-12-30-drc-8x8-flat-4.json),
+[hierarchical](tool-scaling/2026-12-30-drc-8x8-hierarchical-1.json)).
+`978720e3…` itself has not been run, so that criterion stays open on #179 until
+the substitution is accepted or the named pair is recorded.
 [Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/12088) ·
 [Implementation](https://github.com/2AMLogic/klayout-tools/pull/12149) ·
-[Decision 0007](../spec/decisions/0007-flat-drc-report-writer.md)
+[Decision 0009](../spec/decisions/0009-decline-newer-asap7-deck-and-hierarchical-mode.md)
 
 **Re-check the report.** The deck file is not committed. Take
 `src/klayout_tools/decks/asap7.drc` from klayout-tools at `7ee09483b748`, then,

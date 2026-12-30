@@ -1,0 +1,96 @@
+# The 15 rules that fail in the flat DRC of the routed 8 x 8 stream, one group
+# per run, with the expressions of the adopted asap7 deck (sha256 08dba3ee...).
+# Each run reads only its group's layers from the whole block, prints the count
+# of every rule and splits the markers by which cells draw the geometry under
+# them. A diagnostic for attribution: not a DRC verdict (see README.md).
+#
+#   klayout -b -r attribute.drc -rd input=<stream.gds> -rd group=<name>
+#
+# group: gate, sdt, m1, m3, m4, m5, m6, m7
+source($input)
+def vert(l); l.edges.with_angle(90); end
+def horz(l); l.edges.with_angle(0); end
+def hspace(l, d); vert(l).space(d, projection); end
+
+$ly = RBA::Layout.new
+$ly.read($input)
+$top = $ly.top_cell
+
+# Shapes of one layer drawn by one family of cells, in top-cell coordinates.
+def family(num, fam)
+  li = $ly.find_layer(num, 0)
+  r = RBA::Region.new
+  return r if li.nil?
+  it = $top.begin_shapes_rec(li)
+  case fam
+  when "top"
+    it.max_depth = 0
+  else
+    it.unselect_cells("*")
+    it.select_cells(fam == "via" ? "VIA*" : fam == "stdcell" ? "*_ASAP7_75t_*" : "npu_sram_bank*")
+    it.min_depth = 1
+  end
+  r.insert(it)
+  r.merged_semantics = false
+  r
+end
+
+def report_rule(name, layer, nums, straps = nil)
+  data = layer.data
+  marks = RBA::Region.new
+  marks.merged_semantics = false
+  data.each do |item|
+    b = item.respond_to?(:bbox) ? item.bbox : item.first.bbox + item.second.bbox
+    marks.insert(b.enlarged(RBA::Vector.new(b.width == 0 ? 1 : 0, b.height == 0 ? 1 : 0)))
+  end
+  total = marks.count
+  puts "RULE #{name} count=#{data.count}"
+  return if total == 0
+  puts "  on_power_straps=#{marks.interacting(straps).count}" if straps
+  nums.each do |num|
+    %w[top via stdcell sram].each do |fam|
+      shapes = family(num, fam)
+      next if shapes.is_empty?
+      hit = marks.interacting(shapes).count
+      puts "  layer=#{num} drawn_by=#{fam} markers_touching=#{hit}"
+    end
+  end
+end
+
+case $group
+when "gate"
+  gate = input(7, 0); gcut = input(10, 0); sramdrc = input(99, 0)
+  gate_nc = gate - gcut
+  report_rule("GATE.S.1", hspace(gate, 88.nm).with_distance(34.25.nm, nil), [7])
+  nb = hspace(gate, 34.25.nm).polygons
+  report_rule("GATE.S.3", gate_nc.not_interacting(sramdrc).not_interacting(nb), [7])
+when "sdt"
+  sdt = input(88, 0); active = input(11, 0); sramdrc = input(99, 0)
+  sdt_ns = sdt.not_interacting(sramdrc)
+  report_rule("SDT.ACTIVE.AUX.2", horz(sdt_ns).not_interacting(horz(active)), [88, 11])
+when "m1", "m3"
+  num = $group == "m1" ? 19 : 30
+  n = $group.upcase
+  m = input(num, 0)
+  m_long = m.edges.with_length(36.25.nm, nil)
+  m_short = m.edges.with_length(nil, 36.25.nm)
+  m_tip = m.edges.with_length(24.nm, 36.25.nm)
+  m_narrow = m.edges.with_length(nil, 24.nm)
+  report_rule("#{n}.S.2", m_short.separation(m_long, 25.nm, projection), [num])
+  report_rule("#{n}.S.4", m_narrow.space(31.nm, projection), [num])
+  report_rule("#{n}.S.5", m_tip.separation(m_narrow, 31.nm, projection), [num])
+else
+  num, dir, g = { "m4" => [40, :h, 24], "m5" => [50, :v, 24],
+                  "m6" => [60, :h, 32], "m7" => [70, :v, 32] }.fetch($group)
+  n = $group.upcase
+  m = input(num, 0)
+  ongrid = lambda { |l, grid| dir == :h ? l.ongrid(0.25.nm, grid.nm) : l.ongrid(grid.nm, 0.25.nm) }
+  # Power straps: merged polygons more than 80 nm wide across the track.
+  core = dir == :h ? m.sized(0, -40.nm).sized(0, 40.nm) : m.sized(-40.nm, 0).sized(40.nm, 0)
+  straps = m.interacting(core).data
+  report_rule("#{n}.AUX.1", ongrid.call(m, g), [num], straps)
+  min_w = dir == :h ? m.rectangles.with_bbox_height(g.nm) : m.rectangles.with_bbox_width(g.nm)
+  stretched = dir == :h ? min_w.sized(0, (g / 2).nm).moved(0, (g / 2).nm) :
+                          min_w.sized((g / 2).nm, 0).moved((g / 2).nm, 0)
+  report_rule("#{n}.AUX.2", ongrid.call(stretched, 2 * g), [num], straps)
+end
