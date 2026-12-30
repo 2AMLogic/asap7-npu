@@ -149,9 +149,9 @@ README lists its limits.
 
 ### Timing-closure trials, December 30 (#81)
 
-Prefix adders in synthesis and timing repair at `RVT_SS` (`REPAIR_CORNER`,
-`SETUP_MARGIN_NS`, `HOLD_MARGIN_NS` in `flow/run.sh`) brought the 2.0 ns
-fallback close, but it still fails. Neither setting is the flow default.
+The Sklansky trial used a 1.0 ns ABC delay target and timing repair at
+`RVT_SS` (`REPAIR_CORNER`, `SETUP_MARGIN_NS`, `HOLD_MARGIN_NS` in
+`flow/run.sh`). Predicted setup and hold still fail at the 2.0 ns fallback.
 [Comparison of the routes](records/2026-12-30-sk-sta-postroute-asap7-n8/).
 
 ### Via-in-pin trial (#170)

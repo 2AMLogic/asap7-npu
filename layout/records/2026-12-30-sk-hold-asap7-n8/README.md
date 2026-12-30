@@ -10,8 +10,9 @@ A predicted result against ASAP7, a predictive PDK. This block is never fabricat
 | Router-estimate SS slack, setup / hold (ns) | +0.087 / −0.096 |
 | Wall / peak RSS | 47:27 / 10,800,488 KiB, `m6i.4xlarge` |
 
-The GDS, DEF, post-route netlist and router input netlist are **not committed**, to keep the
-repository small. Their sha256 are in [run.json](run.json) and [inputs.sha256](inputs.sha256),
-so `inputs.sha256` does not check clean in this directory. To get them back, rerun the job.
+The prepared netlist is committed. Run `sha256sum -c inputs.sha256` here to
+verify all route inputs. [run.json](run.json) retains the output hashes for
+the omitted GDS, DEF and post-route netlist. This trial used a 1.0 ns ABC
+delay target and has no extracted STA record.
 [Batch run](batch-run.json) (source commit) · [Request](request.json) · [Report](report.json)
 · [Comparison of the routes](../2026-12-30-sk-sta-postroute-asap7-n8/)

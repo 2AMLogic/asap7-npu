@@ -5,7 +5,8 @@ A timing-closure trial (#81). Item 1 still cites the October 27 record.
 
 | | |
 |---|---|
-| Sources | unchanged; the request adds `arithmetic.adders` ([request](synth-request.json)) |
+| Sources | unchanged ([request](synth-request.json)) |
+| Mapping | `arithmetic.adders: kogge-stone` and `clock_period_ns: null` leave ABC without an explicit delay target ([Yosys script](synth_npu_top.ys)) |
 | Result | 78,767 instances; area 7,553.50 um^2 (black-boxed banks excluded) |
 | Adder proofs | widths 9, 10, 13, 32, 34, 50 each `equivalent` ([envelope](envelope.json)) |
 | Not run | whole-netlist equivalence; gate-level simulation |

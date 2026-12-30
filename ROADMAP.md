@@ -109,9 +109,9 @@ stream byte for byte. See the
 - **Item 11, power delivery** (#26) after item 4: `klt erc` supply evidence on
   the routed block, cited with the P&R `power` block and item 4's
   `power_connectivity`.
-- **Item 5, corner verification** (#81). The closest route maps the adders as
-  Sklansky prefix adders and aims timing repair at `RVT_SS`. At the 2.0 ns
-  fallback its predicted SS setup slack is −0.175 ns (controller to
+- **Item 5, corner verification** (#81). The closest route uses Sklansky
+  prefix adders, a 1.0 ns ABC delay target and timing repair at `RVT_SS`.
+  At the 2.0 ns fallback its predicted SS setup slack is −0.175 ns (controller to
   requantizer) and hold misses by at most 0.023 ns at all three corners, from
   Wishbone address bit 13 to a bank-side register. The checks include the bank
   placeholder Liberty arcs, a propagated clock and 0 ns I/O delays.
@@ -131,10 +131,12 @@ stream byte for byte. See the
 
 ## Blocked and waiting
 
-- **#81 needs a route that closes timing.** Prefix adders and slow-corner
-  repair cut the fallback's predicted SS setup miss from 1.151 ns to 0.175 ns.
-  It still fails, so item 5 has no STA citation. Items 1 and 2 still cite the
-  earlier netlist and stream.
+- **#81 needs a route that closes timing.** At the 2.0 ns fallback the
+  predicted SS setup miss fell from 1.151 ns on December 28 to 0.175 ns
+  on the Sklansky route. The trials also changed the ABC delay target and
+  repair settings, so the comparison cannot isolate the effect of the adders.
+  Item 5 still lacks a passing STA citation. Items 1 and 2 cite the earlier
+  netlist and stream.
   [Comparison](layout/records/2026-12-30-sk-sta-postroute-asap7-n8/)
 
 ## Not planned

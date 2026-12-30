@@ -2,6 +2,8 @@
 
 Fails. A predicted result against ASAP7. Numbers and comparison:
 [the Sklansky record](../2026-12-30-sk-sta-postroute-asap7-n8/). Route:
-[ssrepair](../2026-12-30-ssrepair-asap7-n8/run.json). `npu_top.spef.gz` is not committed;
-its digests are in [spef-derivation](spef-derivation/determinism.txt), and the DEF
-it came from is not committed either.
+[ssrepair](../2026-12-30-ssrepair-asap7-n8/run.json). [Restore the original DEF and verify
+the inputs](../2026-12-30-sk-sta-postroute-asap7-n8/#restore-the-two-comparison-defs)
+before running [extraction](../2026-12-30-sk-sta-postroute-asap7-n8/#extract-and-run-sta).
+Compare the new SPEF digest excluding `*DATE` with the two recorded passes in
+[spef-derivation](spef-derivation/determinism.txt).
