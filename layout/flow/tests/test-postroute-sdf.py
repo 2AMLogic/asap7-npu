@@ -306,6 +306,49 @@ def check_committed_spef():
     print(f"ok   committed archive unpacks to its pass 1 digest {raw} at both entry points")
 
 
+def check_sdf_digests():
+    # The stream digest is of the exact decompressed bytes (CRLF and a missing
+    # final newline included), and a truncated archive leaves no run.json.
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        flow, route, artifacts, env = prepare_export(root)
+        payload = PS.replace("\n", "\r\n").rstrip().encode()
+        (root / "example.sdf").write_bytes(payload)
+        spef = root / "layout/records/spef"
+        (spef / "spef-derivation").mkdir(parents=True)
+        (spef / "npu_top.spef.gz").write_bytes(gzip.compress(b"spef"))
+        (spef / "inputs.sha256").write_text(f"{artifacts['npu_top.def.gz']}  {ROUTE}/npu_top.def.gz\n")
+        (spef / "spef-derivation/determinism.txt").write_text(
+            f"without *DATE: {hashlib.sha256(b'spef').hexdigest()}\n")
+        env["SPEF_RECORD"] = "./layout/records/spef"
+
+        subprocess.run([flow / "postroute-sdf.sh"], env={**env, "RECORD_DATE": "whole"},
+                       check=True, stdout=subprocess.DEVNULL)
+        out = root / "layout/records/whole-sta-postroute-n8"
+        record = json.loads((out / "run.json").read_text())
+        archive = (out / "npu_top_RVT_SS.sdf.gz").read_bytes()
+        stream = hashlib.sha256(payload).hexdigest()
+        packed = hashlib.sha256(archive).hexdigest()
+        assert (record["sdf"]["sha256_stream"], record["sdf"]["sha256_gz"]) == (stream, packed)
+        assert (out / "inputs.sha256").read_text().endswith(
+            f"sha256 (gunzipped stream)  {stream}  npu_top_RVT_SS.sdf\n{packed}  npu_top_RVT_SS.sdf.gz\n")
+        assert record["annotation"]["interconnect_entries"] == 1, record
+
+        # Cut the footer off the exporter's archive only: gunzip also runs gzip.
+        gzip_stub = root / "gzip"
+        real = shutil.which("gzip")
+        gzip_stub.write_text(f'#!/bin/sh\n[ "$1" = "-n" ] || exec {real} "$@"\n'
+                             f'{real} "$@" | head -c -4\n')
+        gzip_stub.chmod(0o755)
+        result = subprocess.run([flow / "postroute-sdf.sh"], env={**env, "RECORD_DATE": "cut"},
+                                capture_output=True)
+        assert result.returncode != 0 and b"EOFError" in result.stderr, result.stderr
+        out = root / "layout/records/cut-sta-postroute-n8"
+        assert not (out / "run.json").exists()
+        assert "npu_top_RVT_SS.sdf" not in (out / "inputs.sha256").read_text()
+        print("ok   SDF digests cover the exact bytes; a truncated archive leaves no run.json")
+
+
 def check_round_trip():
     """Carry a selected route from the exporter through the real materializer."""
     # A developer-supplied KLT must never displace the runner fixture.
@@ -368,6 +411,7 @@ if __name__ == "__main__":
     check_route_digests()
     check_spef_rule()
     check_committed_spef()
+    check_sdf_digests()
     check_round_trip()
     check_runner()
     check_interconnect_sinks()

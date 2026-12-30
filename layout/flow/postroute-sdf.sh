@@ -175,8 +175,6 @@ cp "${WORK}/npu_top_ss.rpt" "${OUT}/"
   sha256sum "${VIEW}/asap7_tech_1x.lef" "${VIEW}/asap7sc7p5t_28_R.lef" "${LIB}"/*_RVT_SS_*.lib \
     | sed "s#  ${PDK_ROOT}/#  <PDK_ROOT>/#"
   echo "sha256 (merged, not committed)  $(sha256sum "${WORK}/asap7sc7p5t_RVT_SS.lib" | cut -d' ' -f1)  asap7sc7p5t_RVT_SS.lib"
-  echo "sha256 (gunzipped stream)  $(gunzip -c "${OUT}/npu_top_RVT_SS.sdf.gz" | sha256sum | cut -d' ' -f1)  npu_top_RVT_SS.sdf"
-  sha256sum "${OUT}/npu_top_RVT_SS.sdf.gz" | sed "s#  ${OUT}/#  #"
 } > "${OUT}/inputs.sha256"
 {
   echo "openroad: $(openroad -version 2>&1 | sed -n '1s/[[:space:]]*$//p')"
@@ -186,19 +184,18 @@ cp "${WORK}/npu_top_ss.rpt" "${OUT}/"
 } > "${OUT}/tool-versions.txt"
 python3 -I - "${OUT}" "${REC_IN}" "${RC}" "${START}" "${END}" "${PERIOD}" \
   "${OPENROAD_THREADS:-2}" "${SPEF_RECORD}" "${HERE}" <<'PY'
-import gzip, json, os, re, sys
+import gzip, hashlib, json, os, re, sys
 
 # `python3 -I` keeps the flow directory off sys.path, and a heredoc has no
 # __file__ to take it from: the script passes it.
 sys.path.insert(0, sys.argv[9])
-from record_common import parse_gnu_time
+from record_common import parse_gnu_time, sha256
 
 out, rec_in, rc, start, end, period, threads, spef_rec = sys.argv[1:9]
 tv = open(os.path.join(out, "time-v.txt")).read()
 secs, peak = parse_gnu_time(tv)
 hashes = {}
 for line in open(os.path.join(out, "inputs.sha256")):
-    line = line.removeprefix("sha256 (gunzipped stream)  ")
     parts = line.rstrip("\n").split(maxsplit=1)
     if len(parts) == 2 and len(parts[0]) == 64:
         hashes[parts[1]] = parts[0]
@@ -211,10 +208,16 @@ def drivers(kind):
 netlist = open(os.path.join(rec_in, "npu_top_postroute.v")).read()
 banks = re.findall(r"^ *npu_sram_bank \\(\S+)", netlist, re.M)
 total = nonzero = bank = bank_zero = bank_clk = 0
-with gzip.open(os.path.join(out, "npu_top_RVT_SS.sdf.gz"), "rt") as f:
-    for line in f:
-        if "(INTERCONNECT " not in line:
+# The one decompression of the SDF: hash the exact bytes while counting. A
+# damaged archive raises here, before its digests or run.json are written.
+archive = os.path.join(out, "npu_top_RVT_SS.sdf.gz")
+stream = hashlib.sha256()
+with gzip.open(archive, "rb") as f:
+    for raw in f:
+        stream.update(raw)
+        if b"(INTERCONNECT " not in raw:
             continue
+        line = raw.decode()
         zero = not any(float(v) for v in re.findall(r"-?\d+\.\d+", line.split(None, 3)[3]))
         total += 1
         nonzero += not zero
@@ -224,6 +227,10 @@ with gzip.open(os.path.join(out, "npu_top_RVT_SS.sdf.gz"), "rt") as f:
             bank += 1
             bank_zero += zero
             bank_clk += any(p.endswith(".clk") for p in hit)
+sha256_stream, sha256_gz = stream.hexdigest(), sha256(archive)
+with open(os.path.join(out, "inputs.sha256"), "a") as f:
+    f.write(f"sha256 (gunzipped stream)  {sha256_stream}  npu_top_RVT_SS.sdf\n"
+            f"{sha256_gz}  npu_top_RVT_SS.sdf.gz\n")
 annotation = {
     "unannotated_drivers": drivers("unannotated"),
     "partially_annotated_drivers": drivers("partially unannotated"),
@@ -250,8 +257,8 @@ meta = {
     "route_record_sha256": {k: v for k, v in hashes.items() if os.path.dirname(k) == rec_in},
     "sdf": {
         "file": "npu_top_RVT_SS.sdf.gz",
-        "sha256_gz": hashes["npu_top_RVT_SS.sdf.gz"],
-        "sha256_stream": hashes.get("npu_top_RVT_SS.sdf"),
+        "sha256_gz": sha256_gz,
+        "sha256_stream": sha256_stream,
     },
     "inputs": {
         "clock_period_ns": float(period),
