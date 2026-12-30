@@ -132,8 +132,11 @@ with tempfile.TemporaryDirectory() as d:
     req = make_request(renames)
     opted = make_request(renames, "--via-in-pin", "M1:M2", "--via-pad-max-placements", "1000000")
     pin_only = make_request(renames, "--via-in-pin", "M1:M2")
+    repair = make_request(renames, "--repair-corner", "RVT_SS", "--setup-margin-ns", "0.4",
+                          "--hold-margin-ns", "0")
     refused = []
-    for bad in (["--via-in-pin", "M1"], ["--via-in-pin", ":M2"], ["--via-pad-max-placements", "0"]):
+    for bad in (["--via-in-pin", "M1"], ["--via-in-pin", ":M2"], ["--via-pad-max-placements", "0"],
+                ["--repair-corner", "RVT_XX"], ["--setup-margin-ns", "-1"], ["--hold-margin-ns", "nan"]):
         try:
             make_request(renames, *bad)
         except RuntimeError:
@@ -145,7 +148,10 @@ check("the default request has neither opt-in key",
 check("--via-in-pin adds only route_pin_access", pin_only == {**req, "route_pin_access": field})
 check("both options add only their two keys",
       opted == {**req, "route_pin_access": field, "via_pad_max_placements": 1000000})
-check("malformed option values are refused", len(refused) == 3, refused)
+check("malformed option values are refused", len(refused) == 6, refused)
+check("the repair options change only pdk.corner and the two margins",
+      repair == {**req, "pdk": {**req["pdk"], "corner": "RVT_SS"},
+                 "constraints": {**req["constraints"], "setup_margin_ns": 0.4, "hold_margin_ns": 0.0}})
 # The default is the request the current route was run with.
 with open(os.path.join(REPO, "layout/records/2026-12-28-rerun-asap7-n8/request.json"), encoding="utf-8") as f:
     check("the default request is the December 28 route's", req == json.load(f))
