@@ -35,7 +35,7 @@ from pathlib import Path
 
 FLOW = Path(__file__).resolve().parents[1]
 REAL = ("merge-def.sh", "runner-setup.sh", "write-merge-record.py", "record_common.py",
-        "sample-peak-rss.py", "stack-sampler/sitecustomize.py")
+        "sample-peak-rss.py", "proc_scan.py", "stack-sampler/sitecustomize.py")
 SYNTH = "rtl/synth/records/2026-10-27-asap7-n8"
 DEF_REC = "layout/records/2026-12-08-asap7-n8"
 DEF = b"DESIGN npu_top ;\n"
@@ -155,6 +155,11 @@ def main():
             refused(run(DEF_REC, supplied_sha),
                     f"SHA-256 mismatch against {DEF_REC}/run.json: {path.relative_to(repo)}")
             path.write_bytes(original)
+        for missing in pins:
+            remaining = {name: digest for name, digest in pins.items() if name != missing}
+            (rec / "run.json").write_text(json.dumps({"synth_record": SYNTH, "artifact_sha256": remaining}))
+            refused(run(DEF_REC, sha), f"SHA-256 mismatch against {DEF_REC}/run.json: {DEF_REC}/{missing}")
+        (rec / "run.json").write_text(json.dumps({"synth_record": SYNTH, "artifact_sha256": pins}))
         (repo / "layout/records/2027-01-01-from-def-asap7-n8").mkdir()
         refused(run(DEF_REC, sha, RECORD_DATE="2027-01-01"), "records are append-only")
         assert "COMPRESSED" in run("--help").stdout
@@ -172,6 +177,8 @@ def main():
         assert meta["def_sha256"] == {"committed_npu_top.def.gz": sha,
                                       "unpacked_npu_top.def": hashlib.sha256(DEF).hexdigest()}
         assert meta["klt_commit"] == "c" * 40
+        assert meta["host"]["note"] == "shared dispatch host; other jobs run concurrently"
+        assert "source" not in meta
         assert meta["gds_raw_bytes"] == len(b"gds bytes"), meta
         # the routed input: the source request as it is, nothing overridden
         assert (work / "request.json").read_bytes() == (out / "request.json").read_bytes() == REQUEST
@@ -192,9 +199,12 @@ def main():
         assert report["gds_path"] == "npu_top.gds.gz" and report["via_pad_trim"] == {"status": "stub"}
 
         # VIA_PAD_MAX_PLACEMENTS adds the bound to the staged request and nothing else
-        result = run(DEF_REC, sha, RECORD_DATE="2027-01-07", VIA_PAD_MAX_PLACEMENTS="1000000")
+        result = run(DEF_REC, sha, RECORD_DATE="2027-01-07", VIA_PAD_MAX_PLACEMENTS="1000000",
+                     RS_SYNTHETIC_HEAD="1", RS_COMMIT="0123abcd", RS_SRC_SHA256="f" * 64)
         assert result.returncode == 0, result.stderr
         out, meta = record("2027-01-07")
+        assert meta["host"]["note"] == "batch fleet repo-script job; this instance runs no other job"
+        assert meta["source"] == {"commit": "0123abcd", "tarball_sha256": "f" * 64}
         assert json.loads((out / "request.json").read_text()) == {
             **json.loads(REQUEST), "via_pad_max_placements": 1000000}
         assert (rec / "request.json").read_bytes() == REQUEST
