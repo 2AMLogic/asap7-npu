@@ -54,7 +54,7 @@ the predicted clock targets with the routed DEF and its OpenRCX extraction.
 | `flow/tests/` | Regression tests for the steps that used to fail silently or misreport: the netlist prep post-conditions, the record written when `/usr/bin/time` left no output, the macro pins' track alignment and the memory sampler. Run by `.github/workflows/flow-tests.yml`, mostly plain `python3 -I` with the standard library. `tests/test-asap7-map.py` also needs the KLayout Python module: it reads the committed DEF's pins with `flow/asap7.map` and checks that the GDS keeps their names on texttype 251. `tests/test-record-pin-text.py` reads the attested record's `npu_top.gds.gz` back the same way and compares its top-level pin names, on every layer the map gives a `NAME` line, with the source DEF's `PINS`. |
 | `flow/smoke/` | Hand-written one-bank netlist for trying the flow on a small case; not a synthesis result. |
 | `macros/npu_sram_bank.lef` | Abstract macro view (`MACRO`/`PIN`/`OBS`) for the memory bank: no internal layout and no bitcell, per decision 0002. **Generated; do not hand-edit.** |
-| `studies/` | Comparison studies of outside flows. `studies/2026-12-26-arxiv-2612.36377-comparison.md` sets the released 262,144-MAC ASAP7 array (arXiv 2612.36377) against this flow, with a verdict per idea and the two silent-failure checks against `klt`. |
+| `studies/` | Comparison studies of outside flows. `studies/2026-12-26-arxiv-2612.36377-comparison.md` sets the released 262,144-MAC ASAP7 array (arXiv 2612.36377) against this flow, with a verdict per idea and the two silent-failure checks against `klt`. `studies/sdt-aux2-cell-counts.py` gives the per-master geometry count behind [decision 0008](../spec/decisions/0008-sdt-active-aux-2-library-cells.md). |
 
 ## Run it
 
@@ -273,7 +273,7 @@ established), and `M1`/`M3` tips from routing, mostly at router pin access
 T1 item 3 stays `unmet`. A newer deck did not finish on this stream in 6,000 s,
 [flat](tool-scaling/2026-12-30-drc-8x8-flat-4.json) or
 [hierarchical](tool-scaling/2026-12-30-drc-8x8-hierarchical-1.json)
-([decision 0008](../spec/decisions/0008-decline-newer-asap7-deck-and-hierarchical-mode.md)
+([decision 0009](../spec/decisions/0009-decline-newer-asap7-deck-and-hierarchical-mode.md)
 proposes not adopting it). The report lists the first 1,000 violations only
 (`violations_truncated: true`); the counts are full totals. No waiver, disabled
 rule or deck edit was used.
@@ -338,7 +338,7 @@ its successor `6368c0a0…` instead, and both runs timed out
 the substitution is accepted or the named pair is recorded.
 [Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/12088) ·
 [Implementation](https://github.com/2AMLogic/klayout-tools/pull/12149) ·
-[Decision 0008](../spec/decisions/0008-decline-newer-asap7-deck-and-hierarchical-mode.md)
+[Decision 0009](../spec/decisions/0009-decline-newer-asap7-deck-and-hierarchical-mode.md)
 
 **Re-check the report.** The deck file is not committed. Take
 `src/klayout_tools/decks/asap7.drc` from klayout-tools at `7ee09483b748`, then,

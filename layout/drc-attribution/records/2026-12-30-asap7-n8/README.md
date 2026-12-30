@@ -74,7 +74,7 @@ library, deck, other. "Flow setting" means our own request.
   not tried here.
 - Rules that now count 0 were not re-evaluated on the finer grid, and no newer
   deck gave a verdict: its flat and hierarchical fleet runs both timed out
-  ([decision 0008](../../../../spec/decisions/0008-decline-newer-asap7-deck-and-hierarchical-mode.md)).
+  ([decision 0009](../../../../spec/decisions/0009-decline-newer-asap7-deck-and-hierarchical-mode.md)).
 
 ## Also observed
 

@@ -1,4 +1,4 @@
-# 0008: do not adopt the hierarchical-mode ASAP7 DRC deck for item 3 yet
+# 0009: do not adopt the hierarchical-mode ASAP7 DRC deck for item 3 yet
 
 - Status: proposed
 - Date: 2026-12-30

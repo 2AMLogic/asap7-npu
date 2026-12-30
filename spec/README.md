@@ -14,7 +14,8 @@ not ratified by 0005. Ratification is a human act.
 | [`decisions/0004-interim-array-size-for-item-1.md`](decisions/0004-interim-array-size-for-item-1.md) | Interim array size (8 x 8). Proposed; not ratified by 0005. |
 | [`decisions/0005-ratify-npu-spec.md`](decisions/0005-ratify-npu-spec.md) | Ratifies `npu.md`. |
 | [`decisions/0007-flat-drc-report-writer.md`](decisions/0007-flat-drc-report-writer.md) | Proposed writer revision for flat DRC on the 8 × 8 stream. |
-| [`decisions/0008-decline-newer-asap7-deck-and-hierarchical-mode.md`](decisions/0008-decline-newer-asap7-deck-and-hierarchical-mode.md) | Proposed: keep the adopted DRC deck; the newer deck and its hierarchical mode did not finish. |
+| [`decisions/0008-sdt-active-aux-2-library-cells.md`](decisions/0008-sdt-active-aux-2-library-cells.md) | Proposed: avoid the library masters with `SDT.ACTIVE.AUX.2` geometry. |
+| [`decisions/0009-decline-newer-asap7-deck-and-hierarchical-mode.md`](decisions/0009-decline-newer-asap7-deck-and-hierarchical-mode.md) | Proposed: keep the adopted DRC deck; the newer deck and its hierarchical mode did not finish. |
 
 ASAP7 is a predictive PDK. This block is layout, DRC and timing only and is
 never fabricated.
