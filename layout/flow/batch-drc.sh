@@ -63,7 +63,17 @@ KLAYOUT_VERSION="$("${KLT_KLAYOUT_BINARY}" -v)"
 GNU_TIME="$(type -P time)" || { echo "batch-drc: GNU time is required" >&2; exit 2; }
 
 SCRATCH="$(mktemp -d)"
-trap 'rm -rf -- "${SCRATCH}"' EXIT
+# shellcheck disable=SC2317 # Invoked by the EXIT trap.
+cleanup() {
+    local artifacts="${SCRATCH}/deck-artifacts"
+    # klt can leave its directory unsearchable. Restore access for removal
+    # after the writer has collected whatever it could read.
+    if [[ ! -L ${artifacts} && -d ${artifacts} && -O ${artifacts} ]]; then
+        chmod u+rwx -- "${artifacts}"
+    fi
+    rm -rf -- "${SCRATCH}"
+}
+trap cleanup EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -98,7 +108,15 @@ CMD=("${KLT}" drc "${GDS}" --engine klayout --deck-file "${DECK}"
      --timeout-s "${TIMEOUT_S}" --expect-rule-categories "${RULE_CATEGORIES}" --max-violations 1000
      --portable-paths --format json -o "${SCRATCH}/report.json")
 # Flat is the deck's default, so a flat run's command names no mode.
-if [[ ${MODE} != flat ]]; then CMD+=(--deck-var "execution_mode=${MODE}"); fi
+if [[ ${MODE} != flat ]]; then
+    CMD+=(--deck-var "execution_mode=${MODE}")
+    # A run that times out writes no report. Keep the deck's own stdout, which
+    # names the mode it ran, and have klayout write it unbuffered so a kill
+    # does not take it.
+    CMD+=(--keep-deck-artifacts "${SCRATCH}/deck-artifacts")
+    export KLAYOUT_SYNC_REAL="${KLT_KLAYOUT_BINARY}"
+    export KLT_KLAYOUT_BINARY="${PWD}/layout/flow/klayout-sync/klayout"
+fi
 # Builtin reads: a forwarded signal cannot kill them and trip `set -e`.
 read -r load1 load5 load15 _ < /proc/loadavg
 LOAD_BEFORE="${load1} ${load5} ${load15}"

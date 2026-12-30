@@ -6,6 +6,7 @@ import json
 import re
 import shlex
 import sys
+import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -115,6 +116,23 @@ def check_rejects(path, record, mutations):
             raise AssertionError(f"{path}: accepted a false {field}")
 
 
+def check_mode_note():
+    """An unfinished hierarchical record claims only what the deck printed."""
+    with tempfile.TemporaryDirectory() as tmp:
+        prefix = Path(tmp) / "run"
+        assert writer.unfinished_mode_note("flat", {}, prefix) == ""
+        assert "does not establish" in writer.unfinished_mode_note("hierarchical", {}, prefix)
+        report = {"deck_execution": {"mode": "flat"}}
+        assert "report says the deck ran flat" in writer.unfinished_mode_note("hierarchical", report, prefix)
+        log = prefix.with_suffix(".deck-stdout.txt")
+        log.write_text("unrelated\n")
+        assert "does not establish" in writer.unfinished_mode_note("hierarchical", {}, prefix)
+        for line in ("asap7 execution_mode: hierarchical",
+                     "asap7 execution_mode: flat (magnified_or_non_orthogonal_placement)"):
+            log.write_text(line + "\n")
+            assert f"'{line}'" in writer.unfinished_mode_note("hierarchical", {}, prefix)
+
+
 def check_outcomes():
     clean = {"status": "clean", "violation_count": 0, "rule_counts": {}}
     hits = {"status": "violations", "violation_count": 2, "rule_counts": {"M1.S.4": 2}}
@@ -147,6 +165,7 @@ def check_outcomes():
 
 def main():
     check_outcomes()
+    check_mode_note()
     paths = sorted((ROOT / "layout/tool-scaling").glob("*-drc-*.json"))
     records = [p for p in paths if not p.name.endswith((".report.json", ".batch-run.json"))]
     assert records, "no DRC records"

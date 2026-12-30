@@ -46,6 +46,7 @@ def main():
                      "write-drc-record.py", "record_common.py",
                      "sample-peak-rss.py", "supervise.py"):
             shutil.copy2(FLOW / name, flow)
+        shutil.copytree(FLOW / "klayout-sync", flow / "klayout-sync")
         batch = flow / "batch-drc.sh"
         writer = flow / "write-drc-record.py"
 
@@ -113,10 +114,22 @@ drc)
     shift 2
     while [[ $1 != --deck-file ]]; do shift; done
     deck=$2
+    args=("$@")
+    for ((i = 0; i < ${#args[@]}; i++)); do
+        if [[ ${args[i]} == --keep-deck-artifacts ]]; then
+            mkdir -p "${args[i+1]}"
+            if [[ $SCENARIO == unreadable_log || $SCENARIO == unsearchable_artifacts ]]; then
+                ln -s /proc/self/mem "${args[i+1]}/deck-stdout.log"  # a file whose read fails
+            else
+                echo 'asap7 execution_mode: hierarchical (fixture)' > "${args[i+1]}/deck-stdout.log"
+            fi
+            if [[ $SCENARIO == unsearchable_artifacts ]]; then chmod 0600 "${args[i+1]}"; fi
+        fi
+    done
     [[ -f $deck ]]
     echo "engine on $PRIVATE_HOST read $deck using $KLT_KLAYOUT_BINARY (log /opt/private-run/trace)" >&2
     case "$SCENARIO" in
-        timeout)
+        timeout|unsearchable_artifacts)
             printf '{"error":{"message":"klayout did not complete within 5.0s on %s (deck %s)"}}\\n' "$PRIVATE_HOST" "$deck"
             exit 1 ;;
         oom) echo "std::bad_alloc" >&2; exit 1 ;;
@@ -371,8 +384,54 @@ esac
         draft = json.loads(pending.read_text())
         assert draft["outcome"] == "tool_error" and draft["violations"] is None, draft
         assert "the deck ran flat" in (out / f"{stem}.stderr.txt").read_text()
+        # The report outranks the deck log in the published note.
+        assert "the report says the deck ran flat." in draft["notes"], draft
         assert finish(pending, "--gap-issue", "https://example.org/issues/19").returncode == 0
         check_record(root, out / f"{stem}.json", json.loads((out / f"{stem}.json").read_text()))
+
+        # The optional deck stdout cannot cost the run its record: not by a
+        # copy step dying, a log that cannot be read, or a TERM arriving as the
+        # writer starts.
+        shims = Path(tmp) / "handoff shims"
+        shims.mkdir()
+        executable(shims / "cp", 'case "$*" in *deck-stdout*) exit 143 ;; esac\n'
+                                 f'exec {shlex.quote(shutil.which("cp"))} "$@"\n')
+        executable(shims / "python3", 'case "$*" in *write-drc-record.py\\ --out*) : > started; sleep 0.3 ;; esac\n'
+                                      f'exec {shlex.quote(str(bin_dir / "python3"))} "$@"\n')
+        handoff = {**env, "PATH": f"{shims}:{env['PATH']}"}
+        for n, scenario, outcome in (
+                (20, "timeout", "did_not_finish_timeout"),
+                (21, "unreadable_log", "tool_error"),
+                (22, "unsearchable_artifacts", "did_not_finish_timeout")):
+            (root / "started").unlink(missing_ok=True)
+            proc = subprocess.Popen([batch, "--seq", str(n), "--mode", "hierarchical", DATE, "5",
+                                     first.name, sha(first)], cwd=root, env={**handoff, "SCENARIO": scenario},
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+                                    start_new_session=True)
+            if scenario == "timeout":
+                deadline = time.monotonic() + 10
+                while not (root / "started").exists():
+                    assert time.monotonic() < deadline and proc.poll() is None, scenario
+                    time.sleep(0.01)
+                harness_term(proc)
+            _, stderr = proc.communicate(timeout=10)
+            assert proc.returncode == (143 if scenario == "timeout" else 0), (scenario, stderr)
+            assert not list(scratch.iterdir()), scenario
+            stem = f"{DATE}-drc-8x8-hierarchical-{n}"
+            pending = out / f"{stem}.pending.json"
+            record = json.loads(pending.read_text())
+            assert record["outcome"] == outcome, record
+            assert record["wall_seconds"] == 1.5 and record["peak_rss_kib"] >= 456, record
+            sidecar = out / f"{stem}.deck-stdout.txt"
+            if scenario == "timeout":
+                assert "asap7 execution_mode: hierarchical" in sidecar.read_text()
+                assert "the deck printed" in record["notes"], record
+            else:
+                assert not sidecar.exists(), sidecar
+                assert "does not establish whether the deck ran hierarchically" in record["notes"], record
+            assert finish(pending, "--gap-issue", f"https://example.org/issues/{n}").returncode == 0
+            final = out / f"{stem}.json"
+            check_record(root, final, json.loads(final.read_text()))
 
         # A deck spec lacking what the record needs is refused before anything runs.
         broken = root / "broken-spec.json"
