@@ -120,15 +120,17 @@ def check_mode_note():
     """An unfinished hierarchical record claims only what the deck printed."""
     with tempfile.TemporaryDirectory() as tmp:
         prefix = Path(tmp) / "run"
-        assert writer.unfinished_mode_note("flat", prefix) == ""
-        assert "does not establish" in writer.unfinished_mode_note("hierarchical", prefix)
+        assert writer.unfinished_mode_note("flat", {}, prefix) == ""
+        assert "does not establish" in writer.unfinished_mode_note("hierarchical", {}, prefix)
+        report = {"deck_execution": {"mode": "flat"}}
+        assert "report says the deck ran flat" in writer.unfinished_mode_note("hierarchical", report, prefix)
         log = prefix.with_suffix(".deck-stdout.txt")
         log.write_text("unrelated\n")
-        assert "does not establish" in writer.unfinished_mode_note("hierarchical", prefix)
+        assert "does not establish" in writer.unfinished_mode_note("hierarchical", {}, prefix)
         for line in ("asap7 execution_mode: hierarchical",
                      "asap7 execution_mode: flat (magnified_or_non_orthogonal_placement)"):
             log.write_text(line + "\n")
-            assert f"'{line}'" in writer.unfinished_mode_note("hierarchical", prefix)
+            assert f"'{line}'" in writer.unfinished_mode_note("hierarchical", {}, prefix)
 
 
 def check_outcomes():

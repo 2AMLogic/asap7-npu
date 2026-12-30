@@ -174,14 +174,17 @@ def mode_error(mode, report):
     return None
 
 
-def unfinished_mode_note(mode, prefix):
+def unfinished_mode_note(mode, report, prefix):
     """What an unfinished hierarchical run shows about the mode that ran.
 
-    `mode` in the record is the requested one. Only the deck's own line says
-    what it did, and a run without a report has nothing else to say it.
+    `mode` in the record is the requested one. A report that names the mode
+    says what ran; without one, only the deck's own line does.
     """
     if mode == "flat":
         return ""
+    reported = (report.get("deck_execution") or {}).get("mode")
+    if reported:
+        return f" mode is the requested one; the report says the deck ran {reported}."
     log = prefix.with_suffix(".deck-stdout.txt")
     text = log.read_text(errors="replace") if log.is_file() else ""
     ran = re.search(r"^asap7 execution_mode: (flat|hierarchical)\b.*$", text, re.M)
@@ -259,10 +262,19 @@ def publish_sidecars(args, prefix, layout_path, hostname, host_id):
         return match[0] if sanitized == original else json.dumps(sanitized)
 
     for suffix in SIDECARS:
-        raw = scratch / suffix[1:]
+        # The deck's stdout is read where klt left it: a copy step in the runner
+        # could be interrupted, and would take the record with it.
+        optional = suffix == ".deck-stdout.txt"
+        raw = scratch / ("deck-artifacts/deck-stdout.log" if optional else suffix[1:])
         if not raw.is_file():
             continue
-        text = raw.read_text(errors="replace")
+        try:
+            text = raw.read_text(errors="replace")
+        except OSError as exc:
+            if not optional:
+                raise
+            print(f"write-drc-record: deck stdout not published: {exc.strerror}", file=sys.stderr)
+            continue
         # Decode JSON strings before replacing paths so escaping in a filename
         # cannot break the portable envelope. Fall back to text for partial logs.
         if text.lstrip().startswith("{"):
@@ -441,7 +453,7 @@ def capture():
                   "cell_count the number of cells klt cells lists. peak_rss_kib is the largest "
                   "single process reported by GNU time; an unfinished run takes the larger of that "
                   "and the runner's process-tree sample. deck.content_hash identifies the deck file run."
-                  + ("" if finished else unfinished_mode_note(a.mode, prefix))),
+                  + ("" if finished else unfinished_mode_note(a.mode, report, prefix))),
     }
     path = prefix.with_suffix(".json" if finished else ".pending.json")
     write_new(path, record)

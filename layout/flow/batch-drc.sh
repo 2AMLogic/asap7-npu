@@ -131,9 +131,6 @@ else
 fi
 read -r load1 load5 load15 _ < /proc/loadavg
 LOAD_AFTER="${load1} ${load5} ${load15}"
-if [[ -f ${SCRATCH}/deck-artifacts/deck-stdout.log ]]; then
-    cp "${SCRATCH}/deck-artifacts/deck-stdout.log" "${SCRATCH}/deck-stdout.txt"
-fi
 echo "batch-drc: ${STEM}: klt drc exited ${rc}"
 
 # Publish the run before the optional size queries: after a signal the harness

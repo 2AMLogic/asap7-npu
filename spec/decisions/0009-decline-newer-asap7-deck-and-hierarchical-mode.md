@@ -22,10 +22,12 @@ the opt-in hierarchical mode in deck
 names. Its successor `6368c0a0…` (klt `f5b1a5d9…`) adds the 1 nm database-grid
 fix of
 [klayout-tools#12234](https://github.com/2AMLogic/klayout-tools/pull/12234).
-Both decks ran flat and hierarchical on the stream attested for item 2
-(`2490914d…`), one job each on the batch fleet, with a 6,000 s limit.
+Each deck was run with flat and with hierarchical mode requested on the stream
+attested for item 2 (`2490914d…`), one job each on the batch fleet, with a
+6,000 s limit. Which mode the deck executed is confirmed for `hierarchical-2`
+only among the hierarchical requests.
 
-| Record | Deck | Mode | Outcome | Wall | Peak RSS |
+| Record | Deck | Requested mode | Outcome | Wall | Peak RSS |
 |---|---|---|---|---|---|
 | [`flat-3`](../../layout/tool-scaling/2026-12-30-drc-8x8-flat-3.json) | `08dba3ee` | flat | finished, 2,369,295 violations | 1,379 s | 10,000,944 KiB |
 | [`flat-5`](../../layout/tool-scaling/2026-12-30-drc-8x8-flat-5.json) | `978720e3` | flat | did not finish (timeout) | 6,004 s | 10,226,520 KiB |
