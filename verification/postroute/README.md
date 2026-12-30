@@ -7,12 +7,14 @@ through the pinned `klt functional-verification`: T1 item 7 (issue #82).
 **Item 7 remains unmet.** All attempts used the December 8 post-route
 netlist. The manifest has no item 7 citation.
 
-- [klt 0.10.16, the current pin](../records/20261230T091817Z-b3d23587/).
-  The unmodified pin ran the request on the rewritten simulation copy (below):
-  `test_workload_mm_smoke` passed bit-exactly, and klt refused the report
-  because 29 `INTERCONNECT` entries from `wb_adr_i` and `wb_dat_i` bits did
-  not annotate. None of the 28 entries rejected on December 29 was rejected.
-  `prepare_sim.py` has since been extended to buffer those loads too.
+- [klt 0.10.16, the current pin](../records/20261230T105323Z-5c08ad68/).
+  On the rewritten simulation copy (below), klt returned a report with
+  `environment.sdf.annotated: true` (`partial: true`) and
+  `test_workload_mm_smoke` passing bit-exactly. The other ten tests have not
+  run.
+- [klt 0.10.16, first rewrite](../records/20261230T091817Z-b3d23587/). The
+  smoke test passed and klt refused the report: 29 `INTERCONNECT` entries from
+  `wb_adr_i` and `wb_dat_i` bits did not annotate.
 - [klt 0.10.15](../records/20261229T075234Z-74f6d3b2/). The
   request **passes klt's pre-build gate** for the first time: both fixes of
   v0.10.15 do what they claim against this design
@@ -176,11 +178,12 @@ current `run.sh` on the same record selects the 1 ns simulation copy.
 
 A report with `environment.sdf.annotated: true` and all 11 tests passing.
 
-1. **Every `INTERCONNECT` has to annotate.** Icarus reports a rejected arc only
-   during `$sdf_annotate`, which takes about an hour on the whole design.
+1. **The rewritten inputs clear the `INTERCONNECT` rejection.** The December
+   30 run had no `intermodpath` diagnostic. Its report is still
+   `partial: true`, with 4,585 unsupported timing checks dropped. Annotation
+   takes about an hour.
 2. **The full suite has to fit a lane.** On December 30 the smoke test took
-   68 min of test wall time, almost all of it annotation (load 20 to 32 on 16
-   vCPUs). On December 29 the 689 cycles after annotation took at most 0.31 s
+   49 to 68 min of test wall time, mostly annotation, on a shared host. On December 29 the 689 cycles after annotation took at most 0.31 s
    per cycle. The [RTL suite](../records/20261226T130901Z-0730a2a6/fv.json) ran
    for roughly 2.8 x 10^5 cycles, so at that rate the full suite needs about a
    day. The suite needs a long-running lane.
