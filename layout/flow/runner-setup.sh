@@ -58,16 +58,12 @@ warm_pdk_root() {
       && [ -f "${PDK_ROOT}/asap7/klayout/tech/asap7.map" ]; } || "${HERE}/make-pdk-root.sh" "${PDK_ROOT}"
 }
 
-# The macro LEF and its three placeholder Liberty views are generated
-# (gen-macro-lef.py, gen-macro-lib.py) and committed under layout/macros. A
-# runner that hands a tool those views first regenerates them into the scratch
-# destinations it passes -- the LEF written to LEF, the Liberty views to the
-# existing directory LIB_DIR -- and requires each to match the committed
-# bytes, so a view no generator produces stops the runner before any tool
-# runs instead of pinning it in a record. The route's request then names the
-# committed files; each STA runner copies the validated Liberty views into
-# sta-inputs/ beside the LEF, where its request reads all four. Refuses in
-# the order LEF, SS, TT, FF: exit 1 with the runner's own diagnostic.
+# Write the macro LEF to the supplied path and the three placeholder Liberty
+# views to the supplied directory. Compare them with layout/macros in order
+# (LEF, SS, TT, FF), exiting 1 with the runner's diagnostic on the first
+# mismatch. The route checks scratch copies and uses the committed files.
+# The STA runners generate and check all four views where their requests
+# read them, in sta-inputs/.
 check_macro_views() {
   local lef="${1}" lib_dir="${2}" c
   python3 -I "${HERE}/gen-macro-lef.py" >"${lef}"

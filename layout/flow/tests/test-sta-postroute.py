@@ -54,8 +54,8 @@ if os.environ.get("MODE") == "sta-fail":
     sys.exit(3)
 req = json.loads(request.read_text())
 assert (request.parent / req["def"]).read_bytes() == b"routed design"
-# The macro views the request names are the LEF regenerated into sta-inputs/
-# and the validated Liberty files staged beside it: the committed bytes.
+# Check the LEF and three Liberty views generated in sta-inputs/ at the
+# paths the post-route STA request reads.
 for view in (req["macros"][0]["lef"], *req["macros"][0]["lib"].values()):
     assert (request.parent / view).read_bytes() == (Path(os.environ["MACROS"]) / Path(view).name).read_bytes(), view
 if "spef" in req:
