@@ -46,7 +46,7 @@ the predicted clock targets with the routed DEF and its OpenRCX extraction.
 | `flow/postroute-sdf.sh`, `flow/postroute-sdf.tcl` | The post-route SS SDF of a committed routed DEF (issue #82): one `openroad` run that reads the DEF and its committed OpenRCX SPEF (`read_spef`), after checking both against their records' hashes, written as record `records/<date>-sta-postroute-n<N>`. Predicted timing against ASAP7; no arc through a memory bank is timed. |
 | `flow/gen-macro-lef.py` | Deterministic generator for `macros/npu_sram_bank.lef`. Writes to stdout; parses no arguments. |
 | `flow/write-record.py` | Writes the run record: outcome, wall time, peak memory, host and load, and copies the stream in (the GDS and the DEF gzip-compressed, as `npu_top.gds.gz` and `npu_top.def.gz`). A run that does **not** finish is recorded too, and `finished` requires klt exit 0, `status: ok` and all three artifacts copied into the record. |
-| `flow/batch-drc.sh`, `flow/write-drc-record.py`, `flow/supervise.py`, `flow/batch-drc-requirements.txt` | One flat `klt drc` of a committed stream as a batch-fleet job, with the deck decision 0003 adopts; writes one tool-scaling record under `tool-scaling/`, finished or not (`tests/test-drc-record.py`). See [DRC](#drc). |
+| `flow/batch-drc.sh`, `flow/write-drc-record.py`, `flow/supervise.py`, `flow/batch-drc-requirements.txt` | One flat `klt drc` of a committed stream as a batch-fleet job, with the deck decision 0003 adopts (`--deck-spec` and `--mode` select another deck and hierarchical execution; `flow/klayout-sync/` keeps the deck's mode line through a timeout); writes one tool-scaling record under `tool-scaling/`, finished or not (`tests/test-drc-record.py`). See [DRC](#drc). |
 | `tool-scaling/` | Append-only records of DRC runs (`../spec/tool-scaling-record.md`), each with its report. |
 | `flow/sample-peak-rss.py` | Samples the peak resident set of the run's process tree (`VmHWM`) beside `/usr/bin/time -v`, which cannot see a process the timeout killed. |
 | `flow/bin/openroad` | PATH shim that caps `openroad` at `OPENROAD_THREADS` (this host is shared). Mode `755`; inert without `+x`. |
@@ -270,11 +270,10 @@ next step are in the
 our track offsets and, probably, PDN strap position (their split is not
 established), and `M1`/`M3` tips from routing, mostly at router pin access
 (#190), and `SDT.ACTIVE.AUX.2` from five shipped library cells (#191).
-T1 item 3 stays `unmet`. A newer deck did not finish on this stream in 6,000 s,
-[flat](tool-scaling/2026-12-30-drc-8x8-flat-4.json) or
-[hierarchical](tool-scaling/2026-12-30-drc-8x8-hierarchical-1.json)
+T1 item 3 stays `unmet`. Two newer decks did not finish on this stream in
+6,000 s, flat or hierarchical (see **Hierarchy** below)
 ([decision 0009](../spec/decisions/0009-decline-newer-asap7-deck-and-hierarchical-mode.md)
-proposes not adopting it). The report lists the first 1,000 violations only
+proposes not adopting them). The report lists the first 1,000 violations only
 (`violations_truncated: true`); the counts are full totals. No waiver, disabled
 rule or deck edit was used.
 
@@ -330,12 +329,14 @@ says anything about memory internals.
 **Hierarchy.** The adopted `08dba3ee…` deck checks the whole layout flat; its
 run is the only one with a verdict. Upstream closed the hierarchy gap with a
 newer deck (`978720e3…`) that accepts `--deck-var execution_mode=hierarchical`.
-#179 asks for a flat/hierarchical pair with that deck. The pair on record uses
-its successor `6368c0a0…` instead, and both runs timed out
+Both runs of that deck timed out at 6,000 s
+([flat](tool-scaling/2026-12-30-drc-8x8-flat-5.json),
+[hierarchical](tool-scaling/2026-12-30-drc-8x8-hierarchical-2.json), whose
+[deck stdout](tool-scaling/2026-12-30-drc-8x8-hierarchical-2.deck-stdout.txt)
+shows it ran hierarchically), as did both runs of its successor `6368c0a0…`
 ([flat](tool-scaling/2026-12-30-drc-8x8-flat-4.json),
-[hierarchical](tool-scaling/2026-12-30-drc-8x8-hierarchical-1.json)).
-`978720e3…` itself has not been run, so that criterion stays open on #179 until
-the substitution is accepted or the named pair is recorded.
+[hierarchical](tool-scaling/2026-12-30-drc-8x8-hierarchical-1.json)). No run of
+either newer deck has a verdict.
 [Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/12088) ·
 [Implementation](https://github.com/2AMLogic/klayout-tools/pull/12149) ·
 [Decision 0009](../spec/decisions/0009-decline-newer-asap7-deck-and-hierarchical-mode.md)
