@@ -30,6 +30,7 @@ merge-only `records/2026-12-25-from-def-asap7-n8`, which stopped in klt's
 `m4_grid_repair` pass; both are kept the same way. The P&R stage reports use
 estimated parasitics. The [post-route STA records](#post-route-sta) evaluate
 the predicted clock targets with the routed DEF and its OpenRCX extraction.
+**The stream is not DRC clean**: see [DRC](#drc).
 
 | Path | What |
 |---|---|
@@ -45,6 +46,8 @@ the predicted clock targets with the routed DEF and its OpenRCX extraction.
 | `flow/postroute-sdf.sh`, `flow/postroute-sdf.tcl` | The post-route SS SDF of a committed routed DEF (issue #82): one `openroad` run that reads the DEF and its committed OpenRCX SPEF (`read_spef`), after checking both against their records' hashes, written as record `records/<date>-sta-postroute-n<N>`. Predicted timing against ASAP7; no arc through a memory bank is timed. |
 | `flow/gen-macro-lef.py` | Deterministic generator for `macros/npu_sram_bank.lef`. Writes to stdout; parses no arguments. |
 | `flow/write-record.py` | Writes the run record: outcome, wall time, peak memory, host and load, and copies the stream in (the GDS and the DEF gzip-compressed, as `npu_top.gds.gz` and `npu_top.def.gz`). A run that does **not** finish is recorded too, and `finished` requires klt exit 0, `status: ok` and all three artifacts copied into the record. |
+| `flow/batch-drc.sh`, `flow/write-drc-record.py`, `flow/batch-drc-requirements.txt` | One flat `klt drc` of a committed stream as a batch-fleet job, with the deck decision 0003 adopts; writes one tool-scaling record under `tool-scaling/`, finished or not (`tests/test-drc-record.py`). See [DRC](#drc). |
+| `tool-scaling/` | Append-only records of DRC runs (`../spec/tool-scaling-record.md`), each with its report. |
 | `flow/sample-peak-rss.py` | Samples the peak resident set of the run's process tree (`VmHWM`) beside `/usr/bin/time -v`, which cannot see a process the timeout killed. |
 | `flow/bin/openroad` | PATH shim that caps `openroad` at `OPENROAD_THREADS` (this host is shared). Mode `755`; inert without `+x`. |
 | `flow/batch-route.sh`, `flow/batch-bin/uvx` | Run the same flow as a `repo-script` batch-fleet job, where one long P&R unit fits. Verifies the installed klt is the pin in `flow/batch-requirements.txt` and refuses any other; with a DEF record and hash as arguments 3 and 4 it runs `merge-def.sh` instead, and argument 5 is that runner's via bound. |
@@ -241,6 +244,63 @@ git excludes (klayout-tools#10993), so `.gitignore` ignores the files of
 `records/2026-12-25-workdir-smoke-asap7-n1` shows a smoke route recorded
 `finished` with its GDS, DEF and netlist. No n8 route has run this way, and the
 batch fleet has not been tried.
+
+## DRC
+
+**Not DRC clean.** One flat `klt drc` run of the stream attested for item 2
+finished with 2,369,295 violations (T1 item 3 `unmet` / `check_failed`, carried
+by issue #179). A tool result against a predictive PDK.
+
+| | |
+|---|---|
+| Report | [`tool-scaling/2026-12-30-drc-8x8-flat-1.report.json`](tool-scaling/2026-12-30-drc-8x8-flat-1.report.json) |
+| Record | [`tool-scaling/2026-12-30-drc-8x8-flat-1.json`](tool-scaling/2026-12-30-drc-8x8-flat-1.json) |
+| Stream | `records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz`, sha256 `2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14`; 24,271,766 flattened polygons, 109 cells |
+| Deck | the one decision 0003 adopts, `sha256:08dba3ee047a3ec68b3cd761f982809c62a0d128b8d34ef4e76a28f61221aa6a`, 263 rule categories |
+| Writer | klt 0.10.15 (`1b91a1d1`, the signoff pin), not decision 0003's klt pin; KLayout 0.30.12 (that klt was tested against 0.30.14 and warns that counts may differ) |
+| Cost | 1,379 s (22:59) wall on one core, 10,000,944 KiB (9.54 GiB) peak, on-demand `m6i.4xlarge`, the only job on its instance |
+
+Per rule: `GATE.S.3` 1,935,663; `M4.AUX.2` 179,108; `M4.AUX.1` 179,092;
+`M5.AUX.1` 24,312; `M5.AUX.2` 16,532; `SDT.ACTIVE.AUX.2` 8,435; `M1.S.4` 7,487;
+`GATE.S.1` 5,393; `M6.AUX.1` 5,120; `M6.AUX.2` 4,888; `M1.S.2` 1,409;
+`M7.AUX.1` 924; `M7.AUX.2` 924; `M1.S.5` 6; `M3.S.2` 2. The causes have not
+been traced. The report lists the first 1,000 violations only
+(`violations_truncated: true`); the counts are full totals. No waiver, disabled
+rule or deck edit was used.
+
+**Coverage, quoted from the report's `coverage` block:**
+
+| Field | Value |
+|---|---|
+| `layers_in_stream_without_rules` | `[]` |
+| `rules_skipped` | `[]` |
+| `deck_scope` | `[]` |
+
+All three are present. The empty `deck_scope` means the report names no chapter
+of a design rule manual, not that the deck transcribes all of one; no such claim
+is made.
+
+**Memory macros are black boxes** (decision 0002). `npu_sram_bank` is in the
+stream as an empty cell (0 shapes, 0 instances): neither its interior nor any
+geometry of its own is checked. The routing around it is. No DRC result here
+says anything about memory internals.
+
+**Hierarchical DRC was not run.** The packaged ASAP7 deck checks the whole
+layout flat and `klt` has no hierarchical mode for it
+([klayout-tools#12088](https://github.com/2AMLogic/klayout-tools/issues/12088),
+open). There is no hierarchical tool-scaling record.
+
+**Re-check the report.** The deck file is not committed. Take
+`src/klayout_tools/decks/asap7.drc` from klayout-tools at `7ee09483b748`, then,
+with the signoff pin:
+
+```
+klt drc --check layout/tool-scaling/2026-12-30-drc-8x8-flat-1.report.json --deck-file <asap7.drc>
+```
+
+The signoff report marks this citation's `deck_drift` as `stale`: the pinned
+klt packages a different deck (`82a03bff...`) than the adopted one. A new run
+is a new record: `flow/batch-drc.sh` (its header has the submit command).
 
 ## Regenerate the macro LEF
 

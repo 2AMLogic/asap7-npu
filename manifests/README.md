@@ -224,6 +224,19 @@ klt signoff --attest 2 --input layout/records/<record>/npu_top.gds.gz \
   --check manifests/attestations/item-2.json
 ```
 
+## Item 3 evidence (DRC)
+
+The manifest cites the flat `klt drc` report
+`layout/tool-scaling/2026-12-30-drc-8x8-flat-1.report.json` itself, with
+`content_hash` the report's `provenance.input.content_hash` (the stream's
+sha256, as item 2). It has 2,369,295 violations, so item 3 grades `unmet` /
+`check_failed` (issue #179). A new stream for item 2 needs a new DRC run and
+record here. The disclosure and re-check command are in
+[`layout/README.md`](../layout/README.md#drc). The deck file is not in the
+repo: do not regenerate the signoff report with a copy of it at
+`.drc-deck/asap7.drc`, or the grader reads it and writes `deck_drift: current`
+where CI writes `stale`.
+
 ## Item 6 evidence (`not_applicable`)
 
 The ratified spec has no statistical row, so item 6 is discharged by a recorded

@@ -10,6 +10,10 @@
       "file": "manifests/attestations/item-2.json",
       "content_hash": "sha256:2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14"
     },
+    "3": {
+      "file": "layout/tool-scaling/2026-12-30-drc-8x8-flat-1.report.json",
+      "content_hash": "sha256:2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14"
+    },
     "5": [
       {
         "file": "verification/records/20261226T130901Z-0730a2a6/fv.json",
