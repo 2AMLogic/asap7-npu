@@ -4,14 +4,13 @@
 
     python3 -I layout/flow/gen-macro-lib.py [OUT_DIR]
 
-OUT_DIR defaults to layout/macros, where the committed views live; the
-pre-route STA runner regenerates into a scratch dir and requires the bytes to
-match, the same freshness gate run.sh applies to the LEF. The output is
-deterministic: no timestamps, everything derives from
-layout/flow/macro-lib-params.json -- except the cell area, which the generator
-reads from the committed LEF abstract's SIZE (width x height,
-layout/macros/npu_sram_bank.lef), so the Liberty area mirrors the LEF
-footprint exactly and the two views cannot drift (issue #89).
+OUT_DIR defaults to layout/macros, where the committed views live. The STA
+runners regenerate the views in sta-inputs/ and compare them with the
+committed bytes. The output is deterministic and carries no timestamps.
+Parameters come from layout/flow/macro-lib-params.json except for the cell
+area. The generator takes the width and height from the SIZE statement in
+layout/macros/npu_sram_bank.lef, so the Liberty area matches the LEF
+footprint (issue #89).
 
 RULE lib-anchored-placeholder-v1 (stated once here, in the parameter table,
 and in every generated file's header): the macro has no bitcell and was never
@@ -46,11 +45,6 @@ PARAMS = os.path.join(HERE, "macro-lib-params.json")
 LEF = os.path.join(HERE, "..", "macros", "npu_sram_bank.lef")
 
 DEPTH_BITS = 10          # $clog2(1024)
-inputs = (["clk", "rw_en"] + [f"rw_we[{i}]" for i in range(4)]
-          + [f"rw_addr[{i}]" for i in range(DEPTH_BITS)]
-          + [f"rw_wdata[{i}]" for i in range(32)]
-          + ["r_en"] + [f"r_addr[{i}]" for i in range(DEPTH_BITS)])
-outputs = [f"rw_rdata[{i}]" for i in range(32)] + [f"r_rdata[{i}]" for i in range(32)]
 
 RULE_NAME = "lib-anchored-placeholder-v1"
 

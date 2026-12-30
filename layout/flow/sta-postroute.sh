@@ -68,7 +68,7 @@ refuse_existing_record
 mkdir -p "${HERE}/sta-postroute-work"
 WORK="$(mktemp -d "${HERE}/sta-postroute-work/${LABEL}.XXXXXXXX")"
 trap 'rm -rf -- "${WORK}"' EXIT
-mkdir -p "${WORK}/sta-inputs" "${WORK}/gen-libs"
+mkdir -p "${WORK}/sta-inputs"
 
 # mkdir reserves the label atomically. An input/setup refusal frees an empty
 # reservation. Once evidence has been written the record is append-only.
@@ -85,10 +85,8 @@ ln -s -- "$(realpath -m -- "${PDK_ROOT}.src")" "${WORK}/pdk.src"
 export PDK_ROOT="${WORK}/pdk"
 "${HERE}/sta-add-corners.sh" "${PDK_ROOT}"
 
-# 2. macro views: regenerate LEF and the three Liberty views, require them to
-#    match the committed bytes, and stage all four where the request reads them
-check_macro_views "${WORK}/sta-inputs/npu_sram_bank.lef" "${WORK}/gen-libs"
-cp "${WORK}/gen-libs/npu_sram_bank_"{ss,tt,ff}".lib" "${WORK}/sta-inputs/"
+# 2. Generate the macro views where STA reads them and compare with layout/macros.
+check_macro_views "${WORK}/sta-inputs/npu_sram_bank.lef" "${WORK}/sta-inputs"
 
 # 3. the routed DEF: decompress the committed stream and verify it against the
 #    record's own sha256

@@ -46,17 +46,15 @@ OUT="rtl/synth/records/${DATE}-sta-preroute-n${N}"
 refuse_existing_record
 WORK="${HERE}/sta-work"
 rm -rf "${WORK}"
-mkdir -p "${WORK}/sta-inputs" "${WORK}/gen-libs"
+mkdir -p "${WORK}/sta-inputs"
 
 # 1. PDK root: TT Liberty + physical views (layout flow's script, which builds
 #    on rtl/synth/make-pdk-root.sh), then the SS/FF corner groups
 warm_pdk_root
 "${HERE}/sta-add-corners.sh" "${PDK_ROOT}"
 
-# 2. macro views: regenerate LEF and the three Liberty views, require them to
-#    match the committed bytes, and stage all four where the request reads them
-check_macro_views "${WORK}/sta-inputs/npu_sram_bank.lef" "${WORK}/gen-libs"
-cp "${WORK}/gen-libs/npu_sram_bank_"{ss,tt,ff}".lib" "${WORK}/sta-inputs/"
+# 2. Generate the macro views where STA reads them and compare with layout/macros.
+check_macro_views "${WORK}/sta-inputs/npu_sram_bank.lef" "${WORK}/sta-inputs"
 
 # 3. netlist OpenSTA reads (derived; the attested netlist is not modified)
 "${HERE}/prep-netlist.sh" "${REPO}/${REC_IN}/npu_top_synth.v" "${PDK_ROOT}" "${WORK}"
