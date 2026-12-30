@@ -1,0 +1,51 @@
+klt place-and-route post-route: def_read started (0s total) -- the heartbeat may stay silent until it returns: KLayout calls hold the interpreter lock
+Warning: No mapping for purpose 'OUTLINE' - layer is ignored (line=6, cell=, file=npu_top.def)
+Warning: No mapping for purpose 'BLOCKAGE' - layer is ignored (line=628961, cell=, file=npu_top.def)
+klt place-and-route post-route: def_read finished in 12.5s (13s total)
+klt place-and-route post-route: library_merge started (13s total) -- the heartbeat may stay silent until it returns: KLayout calls hold the interpreter lock
+klt place-and-route post-route: library_merge finished in 1.0s (14s total)
+klt place-and-route post-route: single_pin_nets started (14s total)
+klt place-and-route post-route: single_pin_nets still running (16s in stage, 30s total)
+klt place-and-route post-route: single_pin_nets finished in 26.9s (40s total)
+klt place-and-route post-route: merge_checks started (40s total)
+klt place-and-route post-route: merge_checks finished in 0.2s (41s total)
+klt place-and-route post-route: min_area_repair started (41s total)
+klt place-and-route post-route: min_area_repair still running (21s in stage, 61s total)
+klt place-and-route post-route: min_area_repair finished in 21.8s (62s total)
+klt place-and-route post-route: power_stack_repair started (62s total)
+klt place-and-route post-route: power_stack_repair finished in 18.9s (81s total)
+klt place-and-route post-route: m4_grid_repair started (81s total)
+klt place-and-route post-route: m4_grid_repair found 62452 targets
+klt place-and-route post-route: m4_grid_repair still running (11s in stage, 92s total) -- 449/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (41s in stage, 122s total) -- 2475/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (71s in stage, 152s total) -- 4791/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (101s in stage, 182s total) -- 7616/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (131s in stage, 212s total) -- 10400/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (161s in stage, 242s total) -- 13354/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (191s in stage, 272s total) -- 16651/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (221s in stage, 302s total) -- 19984/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (251s in stage, 332s total) -- 23324/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (281s in stage, 362s total) -- 26752/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (311s in stage, 392s total) -- 29510/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (341s in stage, 422s total) -- 31897/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (371s in stage, 452s total) -- 35251/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (401s in stage, 482s total) -- 38509/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (431s in stage, 512s total) -- 41774/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (461s in stage, 542s total) -- 44865/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (491s in stage, 572s total) -- 48150/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (521s in stage, 602s total) -- 51578/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (551s in stage, 632s total) -- 54831/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (581s in stage, 662s total) -- 57514/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (611s in stage, 692s total) -- 59766/62452 targets
+klt place-and-route post-route: m4_grid_repair still running (641s in stage, 722s total) -- 61788/62452 targets
+klt place-and-route post-route: m4_grid_repair finished in 649.8s (731s total) -- 62452/62452 targets
+klt place-and-route post-route: via_pad_trim started (731s total)
+klt place-and-route post-route: via_pad_trim still running (21s in stage, 753s total)
+klt place-and-route post-route: via_pad_trim still running (54s in stage, 785s total)
+klt place-and-route post-route: via_pad_trim finished in 60.6s (792s total)
+klt place-and-route post-route: dbu_refine started (792s total) -- the heartbeat may stay silent until it returns: KLayout calls hold the interpreter lock
+klt place-and-route post-route: dbu_refine finished in 0.0s (792s total)
+klt place-and-route post-route: gds_write started (792s total) -- the heartbeat may stay silent until it returns: KLayout calls hold the interpreter lock
+klt place-and-route post-route: gds_write finished in 7.4s (799s total)
+klt place-and-route: warning: macro P/G pin (issue #11122): whether wiring touches the macro supply pins was not measured: the LEF reader resolved no pin geometry for instance u_banks/g_bank_0_u_bank
+klt place-and-route: warning: antenna repair did not run: the effective request.library.antenna_diode is null (the library has no antenna diode), so repair_antennas was not called; the antenna check still ran

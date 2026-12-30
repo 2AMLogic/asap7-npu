@@ -1,0 +1,13 @@
+{
+	"timing__setup__ws": 0.0732994,
+	"timing__hold__ws": -0.0613301,
+	"timing__setup__tns": 0,
+	"timing__hold__tns": -1.68581,
+	"flow__warnings__count": 103,
+	"flow__errors__count": 0,
+	"flow__warnings__count:EST-0026": 63,
+	"flow__warnings__count:GRT-0281": 1,
+	"flow__warnings__count:STA-1140": 9,
+	"flow__warnings__count:STA-1212": 30,
+	"flow__warnings__type_count": 4
+}

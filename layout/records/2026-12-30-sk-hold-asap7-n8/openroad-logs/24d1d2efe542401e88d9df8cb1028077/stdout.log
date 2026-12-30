@@ -1,0 +1,102 @@
+OpenROAD 26Q4-1310-g98c6045c72 
+Features included (+) or not (-): -GPU +GUI -Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 16 thread(s).
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903582, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903615, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903648, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903681, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903714, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903747, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903780, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905176, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905209, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905242, timing group from output port.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20261230T094829Z-cd572340-3d76e0051673c2861242fda9b4bd8771-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20261230T094829Z-cd572340-3d76e0051673c2861242fda9b4bd8771-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20261230T094829Z-cd572340-3d76e0051673c2861242fda9b4bd8771-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[1\].g_col\[6\].u_pe/_667_/B in net u_array/g_row\[1\].g_col\[6\].u_pe/_254_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[2\].g_col\[7\].u_pe/_630_/A in net u_array/g_row\[2\].g_col\[7\].u_pe/_166_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[6\].u_pe/_545_/A in net u_array/g_row\[0\].g_col\[6\].u_pe/_155_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[6\].u_pe/_544_/B in net u_array/g_row\[0\].g_col\[6\].u_pe/_157_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[2\].g_col\[7\].u_pe/_694_/B in net u_array/g_row\[2\].g_col\[7\].u_pe/_283_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[6\].u_pe/_564_/B in net u_array/g_row\[0\].g_col\[6\].u_pe/_177_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[6\].u_pe/_587_/A in net u_array/g_row\[0\].g_col\[6\].u_pe/_193_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[6\].u_pe/_667_/B in net u_array/g_row\[0\].g_col\[6\].u_pe/_253_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[6\].u_pe/_665_/A in net u_array/g_row\[0\].g_col\[6\].u_pe/_270_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[6\].u_pe/_669_/A in net u_array/g_row\[0\].g_col\[6\].u_pe/_280_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[6\].u_pe/_753_/A in net u_array/g_row\[0\].g_col\[6\].u_pe/_306_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[6\].u_pe/_725_/A in net u_array/g_row\[0\].g_col\[6\].u_pe/_321_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[6\].u_pe/_747_/A in net u_array/g_row\[0\].g_col\[6\].u_pe/_340_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[1\].g_col\[7\].u_pe/_630_/A in net u_array/g_row\[1\].g_col\[7\].u_pe/_166_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[4\].g_col\[0\].u_pe/_677_/A in net u_array/g_row\[4\].g_col\[0\].u_pe/_288_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[4\].g_col\[0\].u_pe/_783_/A in net u_array/g_row\[4\].g_col\[0\].u_pe/_376_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[1\].g_col\[7\].u_pe/_694_/A in net u_array/g_row\[1\].g_col\[7\].u_pe/_282_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[0\].u_pe/_667_/A in net u_array/g_row\[3\].g_col\[0\].u_pe/_253_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[0\].u_pe/_679_/A in net u_array/g_row\[3\].g_col\[0\].u_pe/_268_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[0\].u_pe/_753_/A in net u_array/g_row\[3\].g_col\[0\].u_pe/_306_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[7\].g_col\[3\].u_pe/_630_/A in net u_array/g_row\[7\].g_col\[3\].u_pe/_166_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[1\].u_pe/_630_/A in net u_array/g_row\[3\].g_col\[1\].u_pe/_166_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[7\].g_col\[3\].u_pe/_714_/A in net u_array/g_row\[7\].g_col\[3\].u_pe/_304_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[1\].u_pe/_709_/A in net u_array/g_row\[3\].g_col\[1\].u_pe/_300_.
+[WARNING EST-0026] Missing route to pin u_rq/_16166_/A in net u_rq/_07309_.
+[WARNING EST-0026] Missing route to pin u_rq/_24289_/A in net u_rq/_02407_.
+[WARNING EST-0026] Missing route to pin u_rq/_24389_/A in net u_rq/_02530_.
+[WARNING EST-0026] Missing route to pin u_rq/_24558_/A in net u_rq/_02747_.
+[WARNING EST-0026] Missing route to pin u_rq/_24674_/B in net u_rq/_02872_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[6\].g_col\[5\].u_pe/_839_/B in net u_array/g_row\[6\].g_col\[5\].u_pe/_365_.
+[WARNING EST-0026] Missing route to pin u_rq/_17437_/A in net u_rq/_08540_.
+[WARNING EST-0026] Missing route to pin u_rq/_17482_/A in net u_rq/_08544_.
+[WARNING EST-0026] Missing route to pin u_rq/_17484_/A in net u_rq/_08589_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[1\].g_col\[2\].u_pe/_876_/_256_/B in net u_array/g_row\[1\].g_col\[2\].u_pe/_876_/_115_.
+[WARNING EST-0026] Missing route to pin u_rq/_26843_/_312_/A in net u_rq/p_q\[2\]\[2\].
+[WARNING EST-0026] Missing route to pin u_array/g_row\[1\].g_col\[3\].u_pe/_630_/A in net u_array/g_row\[1\].g_col\[3\].u_pe/_166_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[1\].g_col\[3\].u_pe/_679_/B in net u_array/g_row\[1\].g_col\[3\].u_pe/_269_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[1\].g_col\[3\].u_pe/_665_/A in net u_array/g_row\[1\].g_col\[3\].u_pe/_270_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[4\].g_col\[5\].u_pe/_640_/A in net u_array/g_row\[4\].g_col\[5\].u_pe/_243_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[4\].g_col\[5\].u_pe/_667_/A in net u_array/g_row\[4\].g_col\[5\].u_pe/_254_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[4\].g_col\[5\].u_pe/_714_/A in net u_array/g_row\[4\].g_col\[5\].u_pe/_304_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[5\].u_pe/_552_/B in net u_array/g_row\[3\].g_col\[5\].u_pe/_165_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[5\].u_pe/_630_/B in net u_array/g_row\[3\].g_col\[5\].u_pe/_167_.
+[WARNING EST-0026] Missing route to pin u_rq/_26842_/_401_/A in net u_rq/_26842_/_173_.
+[WARNING EST-0026] Missing route to pin u_rq/_26842_/_401_/B in net u_rq/_26842_/_181_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[1\].g_col\[4\].u_pe/_552_/B in net u_array/g_row\[1\].g_col\[4\].u_pe/_165_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[5\].u_pe/_839_/B in net u_array/g_row\[3\].g_col\[5\].u_pe/_365_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[1\].g_col\[4\].u_pe/_694_/A in net u_array/g_row\[1\].g_col\[4\].u_pe/_282_.
+[WARNING EST-0026] Missing route to pin u_rq/_26843_/_409_/B in net u_rq/_26843_/_185_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[2\].g_col\[5\].u_pe/_553_/B in net u_array/g_row\[2\].g_col\[5\].u_pe/_159_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[6\].u_pe/_587_/A in net u_array/g_row\[3\].g_col\[6\].u_pe/_193_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[6\].u_pe/_587_/B in net u_array/g_row\[3\].g_col\[6\].u_pe/_200_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[6\].u_pe/_607_/B in net u_array/g_row\[3\].g_col\[6\].u_pe/_220_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[2\].g_col\[5\].u_pe/_876_/_181_/B in net u_array/g_row\[2\].g_col\[5\].u_pe/_448_\[12\].
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[6\].u_pe/_725_/A in net u_array/g_row\[3\].g_col\[6\].u_pe/_321_.
+[WARNING EST-0026] Missing route to pin _22436_/_200_/B in net _22571_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[2\].g_col\[6\].u_pe/_694_/A in net u_array/g_row\[2\].g_col\[6\].u_pe/_282_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[2\].g_col\[6\].u_pe/_694_/B in net u_array/g_row\[2\].g_col\[6\].u_pe/_283_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[2\].g_col\[6\].u_pe/_753_/A in net u_array/g_row\[2\].g_col\[6\].u_pe/_306_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[7\].u_pe/_587_/A in net u_array/g_row\[3\].g_col\[7\].u_pe/_193_.
+[WARNING EST-0026] Missing route to pin u_rq/_19318_/A in net u_rq/_10380_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[7\].u_pe/_679_/A in net u_array/g_row\[3\].g_col\[7\].u_pe/_268_.
+[WARNING EST-0026] Missing route to pin u_rq/_19404_/B in net u_rq/_10488_.
+[WARNING EST-0026] Missing route to pin u_rq/_19435_/A in net u_rq/_10517_.
+[WARNING EST-0026] Missing route to pin u_rq/_19470_/B in net u_rq/_10550_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[7\].u_pe/_876_/_181_/A in net acc_flat[1004].
+[WARNING EST-0026] Missing route to pin u_rq/_26842_/_315_/B in net u_rq/_26842_/net8466.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[2\].g_col\[7\].u_pe/_784_/A in net u_array/g_row\[2\].g_col\[7\].u_pe/net11133.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[6\].g_col\[5\].u_pe/_876_/_181_/A in net acc_flat[1708].
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[1\].u_pe/_801_/A in net u_array/g_row\[0\].g_col\[1\].u_pe/_397_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[1\].u_pe/_829_/A in net u_array/g_row\[0\].g_col\[1\].u_pe/_413_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[2\].u_pe/_753_/A in net u_array/g_row\[0\].g_col\[2\].u_pe/_306_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[2\].u_pe/_753_/B in net u_array/g_row\[0\].g_col\[2\].u_pe/_308_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[3\].u_pe/_753_/A in net u_array/g_row\[0\].g_col\[3\].u_pe/_306_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[0\].g_col\[3\].u_pe/_829_/B in net u_array/g_row\[0\].g_col\[3\].u_pe/_427_.
+[WARNING EST-0026] Missing route to pin u_array/g_row\[3\].g_col\[5\].u_pe/_784_/A in net u_array/g_row\[3\].g_col\[5\].u_pe/net10808.
+===KLT_MAX_TRANSITION_LIBRARY_VIOLATIONS_BEGIN===
+===KLT_MAX_TRANSITION_LIBRARY_VIOLATIONS_END===
+===KLT_MAX_CAPACITANCE_LIBRARY_VIOLATIONS_BEGIN===
+===KLT_MAX_CAPACITANCE_LIBRARY_VIOLATIONS_END===
+===KLT_MAX_TRANSITION_VIOLATIONS_BEGIN===
+===KLT_MAX_TRANSITION_VIOLATIONS_END===
+===KLT_MAX_CAPACITANCE_VIOLATIONS_BEGIN===
+===KLT_MAX_CAPACITANCE_VIOLATIONS_END===

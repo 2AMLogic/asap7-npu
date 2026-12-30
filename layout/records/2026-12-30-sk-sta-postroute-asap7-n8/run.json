@@ -1,0 +1,57 @@
+{
+  "clock_period_ns": 2.0,
+  "corners_requested": [
+    "RVT_SS",
+    "RVT_TT",
+    "RVT_FF"
+  ],
+  "def_record": "layout/records/2026-12-30-sk-asap7-n8",
+  "ended_utc": "2026-12-30T10:33:23Z",
+  "exit_code": 0,
+  "flow_timeout_s": 2700,
+  "host_peak_rss_kib": 2202940,
+  "klt_exit_code": 0,
+  "loadavg_after": "27.92 38.27 40.35",
+  "loadavg_before": "52.11 39.70 26.98",
+  "outcome": "finished",
+  "peak_rss_note": "GNU time measures the timed host process tree. Container memory is external.",
+  "record_id": "2026-12-30-sk-sta-postroute-asap7-n8",
+  "schema": "sta-postroute-record/1",
+  "spef": "extracted",
+  "stages": {
+    "klt-version": {
+      "exit_code": 0,
+      "host_peak_rss_kib": 156264,
+      "wall_seconds": 28.79
+    },
+    "openroad-version": {
+      "exit_code": 0,
+      "host_peak_rss_kib": 33832,
+      "wall_seconds": 0.06
+    },
+    "rcx-pass-1": {
+      "exit_code": 0,
+      "host_peak_rss_kib": 555316,
+      "wall_seconds": 52.73
+    },
+    "rcx-pass-2": {
+      "exit_code": 0,
+      "host_peak_rss_kib": 554780,
+      "wall_seconds": 59.96
+    },
+    "rcx-rules": {
+      "exit_code": 0,
+      "host_peak_rss_kib": 1664,
+      "wall_seconds": 0.01
+    },
+    "sta": {
+      "exit_code": 0,
+      "host_peak_rss_kib": 2202940,
+      "wall_seconds": 1354.72
+    }
+  },
+  "started_utc": "2026-12-30T10:07:31Z",
+  "synth_record": "rtl/synth/records/2026-12-30-sk-asap7-n8",
+  "timed_stage": "sta",
+  "wall_seconds": 1354.72
+}

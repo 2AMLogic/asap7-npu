@@ -36,7 +36,7 @@ v0.10.15): 4 met, 1 not applicable, 6 unmet of 11.
 | 2 Layout | met | `manifests/attestations/item-2.json`, bound to `layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz`: the mapped December 28 route replayed through the DEF-to-GDS merge with klt's via-pad trim run, its pin names on the map's text layers (#105) |
 | 3 DRC clean | unmet (`check_failed`) | Flat DRC reported 2,369,295 violations on the attested stream. #179 carries item 3. [Run and coverage](layout/README.md#drc) |
 | 4 LVS clean | unmet | #25; the attested stream carries the DEF's 94 top-level pin names on 40/251, 50/251 and 60/251 (#163) |
-| 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The mapped n8 route fails predicted timing at both the [1.0 ns target](layout/records/2026-12-29-mapped-target-sta-postroute-asap7-n8/) and [2.0 ns fallback](layout/records/2026-12-29-mapped-fallback-sta-postroute-asap7-n8/). #81 remains open. |
+| 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The closest n8 route still fails predicted timing at the [1.0 ns target](layout/records/2026-12-30-sk-target-sta-postroute-asap7-n8/) and the [2.0 ns fallback](layout/records/2026-12-30-sk-sta-postroute-asap7-n8/). #81 remains open. |
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
 | 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the merged suite on the routed netlist. At the `klt` 0.10.15 pin the request passes klt's pre-build gate (all 19,543 `COND`-only instances carried, in 1 min 15 s) but then stalls in klt's physical-only pass, O(distinct cells x source bytes) per wrapped instance ([klayout-tools#11968](https://github.com/2AMLogic/klayout-tools/issues/11968)). On December 29 a probe with an indexed lookup ran `test_workload_mm_smoke` to the first **bit-exact pass** on the annotated netlist. After about 85 min of `vvp` annotation the smoke test took at most 0.31 s per cycle. klt refused the report because 28 nonzero `INTERCONNECT` entries do not annotate: 24 onto internal bus bits ([klayout-tools#11977](https://github.com/2AMLogic/klayout-tools/issues/11977)) and 4 from fanned-out top-level input port bits ([klayout-tools#11990](https://github.com/2AMLogic/klayout-tools/issues/11990)); the other ten tests have not run ([record](verification/records/20261229T082700Z-74f6d3b2/)) |
 | 8 Characterization report | unmet | #83, needs items 3, 4, 5 and 7 |
@@ -109,13 +109,13 @@ stream byte for byte. See the
 - **Item 11, power delivery** (#26) after item 4: `klt erc` supply evidence on
   the routed block, cited with the P&R `power` block and item 4's
   `power_connectivity`.
-- **Item 5, corner verification** (#81). On the mapped route the 2.0 ns
-  fallback has predicted SS setup slack of −1.151 ns from the controller
-  to the requantizer. TT also misses setup (−0.079 ns). Provisional FF
-  misses hold (−0.00365 ns) from Wishbone select bit 0 to a host register.
-  The checks include the bank placeholder Liberty arcs, a propagated clock
-  and 0 ns I/O delays.
-  [Fallback evidence](layout/records/2026-12-29-mapped-fallback-sta-postroute-asap7-n8/)
+- **Item 5, corner verification** (#81). The closest route maps the adders as
+  Sklansky prefix adders and aims timing repair at `RVT_SS`. At the 2.0 ns
+  fallback its predicted SS setup slack is −0.175 ns (controller to
+  requantizer) and hold misses by at most 0.023 ns at all three corners, from
+  Wishbone address bit 13 to a bank-side register. The checks include the bank
+  placeholder Liberty arcs, a propagated clock and 0 ns I/O delays.
+  [Evidence](layout/records/2026-12-30-sk-sta-postroute-asap7-n8/)
 - **Item 7, post-layout verification** (#82). Run the suite with SS SDF
   annotation on the post-route netlist.
 - **Item 8, characterization report** (#83). Write a verdict for each spec row
@@ -131,11 +131,11 @@ stream byte for byte. See the
 
 ## Blocked and waiting
 
-- **#81 needs a route that closes timing.** The mapped DEF has complete
-  SPEF annotation at SS, TT and FF. The prepared 8 x 8 netlist now passes
-  the batch pin's open-input check for a fresh route (#172).
-  [Annotation record](layout/records/2026-12-29-mapped-target-sta-postroute-asap7-n8/)
-  · [Netlist preflight](layout/records/2026-12-30-prep-netlist-asap7-n8/)
+- **#81 needs a route that closes timing.** Prefix adders and slow-corner
+  repair cut the fallback's predicted SS setup miss from 1.151 ns to 0.175 ns.
+  It still fails, so item 5 has no STA citation. Items 1 and 2 still cite the
+  earlier netlist and stream.
+  [Comparison](layout/records/2026-12-30-sk-sta-postroute-asap7-n8/)
 
 ## Not planned
 

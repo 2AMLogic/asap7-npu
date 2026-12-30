@@ -1,0 +1,932 @@
+OpenROAD 26Q4-1310-g98c6045c72 
+Features included (+) or not (-): -GPU +GUI -Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 16 thread(s).
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903476, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903509, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903542, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903575, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903608, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903641, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 903674, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 905068, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 905101, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-51f4f80c15439813fd33502f.lib line 905134, timing group from output port.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20261230T094634Z-cd572340-387c5044fb3b9e21f67e9a2bcdb2fa87-s00/src/layout/macros/npu_sram_bank_ss.lib line 14, library npu_sram_bank_ss already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20261230T094634Z-cd572340-387c5044fb3b9e21f67e9a2bcdb2fa87-s00/src/layout/macros/npu_sram_bank_ss.lib line 14, library npu_sram_bank_ss already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20261230T094634Z-cd572340-387c5044fb3b9e21f67e9a2bcdb2fa87-s00/src/layout/macros/npu_sram_bank_ss.lib line 14, library npu_sram_bank_ss already exists.
+KLT_ROUTE_OP_BEGIN global_route t=1798624478
+[INFO GRT-0020] Min routing layer: M2
+[INFO GRT-0021] Max routing layer: M7
+[INFO GRT-0022] Global adjustment: 0%
+[INFO GRT-0023] Grid origin: (0, 0)
+[INFO GRT-0088] Layer M1      Track-Pitch = 0.0360  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M2      Track-Pitch = 0.0360  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M3      Track-Pitch = 0.0360  line-2-Via Pitch: 0.0360
+[INFO GRT-0088] Layer M4      Track-Pitch = 0.0480  line-2-Via Pitch: 0.0480
+[INFO GRT-0088] Layer M5      Track-Pitch = 0.0480  line-2-Via Pitch: 0.0480
+[INFO GRT-0088] Layer M6      Track-Pitch = 0.0640  line-2-Via Pitch: 0.0640
+[INFO GRT-0088] Layer M7      Track-Pitch = 0.0640  line-2-Via Pitch: 0.0640
+[INFO GRT-0003] Macros: 4
+[INFO GRT-0004] Blockages: 13771
+[INFO GRT-0019] Found 970 clock nets.
+[WARNING GRT-0281] Net _22571_ has a large fanout of 1019 terminals.
+[INFO GRT-0001] Minimum degree: 2
+[INFO GRT-0002] Maximum degree: 1019
+
+[INFO GRT-0053] Routing resources analysis:
+          Routing      Original      Derated      Resource
+Layer     Direction    Resources     Resources    Reduction (%)
+---------------------------------------------------------------
+M1         Vertical            0             0          0.00%
+M2         Horizontal     903661        903661          0.00%
+M3         Vertical       955417        955909          -0.05%
+M4         Horizontal     713694        713694          0.00%
+M5         Vertical       662127        662127          0.00%
+M6         Horizontal     545307        545307          0.00%
+M7         Vertical       713110        713110          0.00%
+---------------------------------------------------------------
+
+[INFO GRT-0101] Running extra iterations to remove congestion.
+[INFO GRT-0102] Start extra iteration 1/50
+[INFO GRT-0197] Via related to pin nodes: 470821
+[INFO GRT-0198] Via related Steiner nodes: 10349
+[INFO GRT-0199] Via filling finished.
+[INFO GRT-0111] Final number of vias: 594422
+[INFO GRT-0112] Final usage 3D: 2429638
+
+[INFO GRT-0096] Final congestion report:
+Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Congestion
+---------------------------------------------------------------------------------------
+M1                   0             0            0.00%             0 /  0 /  0
+M2              903661        296773           32.84%             0 /  0 /  0
+M3              955909        251045           26.26%             0 /  0 /  0
+M4              713694         49109            6.88%             0 /  0 /  0
+M5              662127         10389            1.57%             0 /  0 /  0
+M6              545307          3707            0.68%             0 /  0 /  0
+M7              713110         35349            4.96%             0 /  0 /  0
+---------------------------------------------------------------------------------------
+Total          4493808        646372           14.38%             0 /  0 /  0
+
+[INFO GRT-0018] Total wirelength: 456836 um
+[INFO GRT-0014] Routed nets: 83370
+[INFO GRT-0303] Global routing runtime = 00:00:06
+KLT_ROUTE_OP_END global_route t=1798624485
+KLT_ROUTE_OP_BEGIN detailed_route:0 t=1798624485
+[INFO DRT-0149] Reading tech and libs.
+
+Units:                1000
+Number of layers:     21
+Number of macros:     213
+Number of vias:       16
+Number of viarulegen: 11
+
+[INFO DRT-0150] Reading design.
+[WARNING DRT-0120] Large net _00001_ has 257 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _00004_ has 257 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _00007_ has 257 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _04392_ has 144 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _04394_ has 303 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _04398_ has 158 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _04702_ has 271 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _05620_ has 269 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _05622_ has 232 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _11090_\[26:0\][0] has 786 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _11090_\[26:0\][1] has 467 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _11091_\[26:0\][0] has 690 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _11091_\[26:0\][1] has 455 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _11092_\[26:0\][0] has 820 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _11092_\[26:0\][1] has 481 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net _22571_ has 1019 pins which may impact routing performance. Consider optimization.
+[WARNING DRT-0120] Large net err_code[3] has 758 pins which may impact routing performance. Consider optimization.
+
+Design:                   npu_top
+Die area:                 ( 0 0 ) ( 157410 157410 )
+Number of track patterns: 14
+Number of DEF vias:       0
+Number of components:     87687
+Number of terminals:      94
+Number of snets:          2
+Number of nets:           83809
+
+[INFO DRT-0167] List of default vias:
+  Layer V2
+    default via: VIA23
+  Layer V3
+    default via: VIA34
+  Layer V4
+    default via: VIA45
+  Layer V5
+    default via: VIA56
+  Layer V6
+    default via: VIA67
+  Layer V7
+    default via: VIA78
+  Layer V8
+    default via: VIA89
+  Layer V9
+    default via: VIA9Pad
+[INFO DRT-0162] Library cell analysis.
+[INFO DRT-0163] Instance analysis.
+[INFO DRT-0164] Number of unique instances = 411.
+[INFO DRT-0168] Init region query.
+[INFO DRT-0024]   Complete Active.
+[INFO DRT-0024]   Complete V0.
+[INFO DRT-0024]   Complete M1.
+[INFO DRT-0024]   Complete V1.
+[INFO DRT-0024]   Complete M2.
+[INFO DRT-0024]   Complete V2.
+[INFO DRT-0024]   Complete M3.
+[INFO DRT-0024]   Complete V3.
+[INFO DRT-0024]   Complete M4.
+[INFO DRT-0024]   Complete V4.
+[INFO DRT-0024]   Complete M5.
+[INFO DRT-0024]   Complete V5.
+[INFO DRT-0024]   Complete M6.
+[INFO DRT-0024]   Complete V6.
+[INFO DRT-0024]   Complete M7.
+[INFO DRT-0024]   Complete V7.
+[INFO DRT-0024]   Complete M8.
+[INFO DRT-0024]   Complete V8.
+[INFO DRT-0024]   Complete M9.
+[INFO DRT-0024]   Complete V9.
+[INFO DRT-0024]   Complete Pad.
+[INFO DRT-0033] Active shape region query size = 0.
+[INFO DRT-0033] V0 shape region query size = 0.
+[INFO DRT-0033] M1 shape region query size = 1238931.
+[INFO DRT-0033] V1 shape region query size = 1698689.
+[INFO DRT-0033] M2 shape region query size = 28121.
+[INFO DRT-0033] V2 shape region query size = 11882.
+[INFO DRT-0033] M3 shape region query size = 33171.
+[INFO DRT-0033] V3 shape region query size = 11882.
+[INFO DRT-0033] M4 shape region query size = 24368.
+[INFO DRT-0033] V4 shape region query size = 11882.
+[INFO DRT-0033] M5 shape region query size = 15264.
+[INFO DRT-0033] V5 shape region query size = 4894.
+[INFO DRT-0033] M6 shape region query size = 3174.
+[INFO DRT-0033] V6 shape region query size = 0.
+[INFO DRT-0033] M7 shape region query size = 0.
+[INFO DRT-0033] V7 shape region query size = 0.
+[INFO DRT-0033] M8 shape region query size = 0.
+[INFO DRT-0033] V8 shape region query size = 0.
+[INFO DRT-0033] M9 shape region query size = 0.
+[INFO DRT-0033] V9 shape region query size = 0.
+[INFO DRT-0033] Pad shape region query size = 0.
+[INFO DRT-0165] Start pin access.
+[INFO DRT-0076]   Complete 1000 pins.
+[INFO DRT-0076]   Complete 2000 pins.
+[INFO DRT-0078]   Complete 2553 pins.
+[INFO DRT-0079]   Complete 100 unique inst patterns.
+[INFO DRT-0079]   Complete 200 unique inst patterns.
+[INFO DRT-0079]   Complete 300 unique inst patterns.
+[INFO DRT-0079]   Complete 400 unique inst patterns.
+[INFO DRT-0081]   Complete 406 unique inst patterns.
+[INFO DRT-0082]   Complete 10000 groups.
+[INFO DRT-0082]   Complete 20000 groups.
+[INFO DRT-0082]   Complete 30000 groups.
+[INFO DRT-0082]   Complete 40000 groups.
+[INFO DRT-0082]   Complete 50000 groups.
+[INFO DRT-0084]   Complete 52517 groups.
+#scanned instances     = 87687
+#unique  instances     = 407
+#stdCellGenAp          = 12360
+#stdCellValidPlanarAp  = 0
+#stdCellValidViaAp     = 6516
+#stdCellPinNoAp        = 0
+#stdCellPinCnt         = 275351
+#instTermValidViaApCnt = 0
+#macroGenAp            = 1417
+#macroValidPlanarAp    = 1417
+#macroValidViaAp       = 1230
+#macroNoAp             = 0
+[INFO DRT-0166] Complete pin access.
+[INFO DRT-0267] cpu time = 00:10:21, elapsed time = 00:00:39, memory = 1104.46 (MB), peak = 1103.77 (MB)
+[INFO DRT-0156] guideIn read 100000 guides.
+[INFO DRT-0156] guideIn read 200000 guides.
+[INFO DRT-0156] guideIn read 300000 guides.
+[INFO DRT-0156] guideIn read 400000 guides.
+[INFO DRT-0156] guideIn read 500000 guides.
+[INFO DRT-0156] guideIn read 600000 guides.
+
+[INFO DRT-0157] Number of guides:     627295
+
+[INFO DRT-0169] Post process guides.
+[INFO DRT-0176] GCELLGRID X 0 DO 291 STEP 540 ;
+[INFO DRT-0177] GCELLGRID Y 0 DO 291 STEP 540 ;
+[INFO DRT-0026]   Complete 100000 origin guides.
+[INFO DRT-0026]   Complete 200000 origin guides.
+[INFO DRT-0026]   Complete 300000 origin guides.
+[INFO DRT-0026]   Complete 400000 origin guides.
+[INFO DRT-0026]   Complete 500000 origin guides.
+[INFO DRT-0026]   Complete 600000 origin guides.
+[INFO DRT-0028]   Complete Active.
+[INFO DRT-0028]   Complete V0.
+[INFO DRT-0028]   Complete M1.
+[INFO DRT-0028]   Complete V1.
+[INFO DRT-0028]   Complete M2.
+[INFO DRT-0028]   Complete V2.
+[INFO DRT-0028]   Complete M3.
+[INFO DRT-0028]   Complete V3.
+[INFO DRT-0028]   Complete M4.
+[INFO DRT-0028]   Complete V4.
+[INFO DRT-0028]   Complete M5.
+[INFO DRT-0028]   Complete V5.
+[INFO DRT-0028]   Complete M6.
+[INFO DRT-0028]   Complete V6.
+[INFO DRT-0028]   Complete M7.
+[INFO DRT-0028]   Complete V7.
+[INFO DRT-0028]   Complete M8.
+[INFO DRT-0028]   Complete V8.
+[INFO DRT-0028]   Complete M9.
+[INFO DRT-0028]   Complete V9.
+[INFO DRT-0028]   Complete Pad.
+[INFO DRT-0178] Init guide query.
+[INFO DRT-0035]   Complete Active (guide).
+[INFO DRT-0035]   Complete V0 (guide).
+[INFO DRT-0035]   Complete M1 (guide).
+[INFO DRT-0035]   Complete V1 (guide).
+[INFO DRT-0035]   Complete M2 (guide).
+[INFO DRT-0035]   Complete V2 (guide).
+[INFO DRT-0035]   Complete M3 (guide).
+[INFO DRT-0035]   Complete V3 (guide).
+[INFO DRT-0035]   Complete M4 (guide).
+[INFO DRT-0035]   Complete V4 (guide).
+[INFO DRT-0035]   Complete M5 (guide).
+[INFO DRT-0035]   Complete V5 (guide).
+[INFO DRT-0035]   Complete M6 (guide).
+[INFO DRT-0035]   Complete V6 (guide).
+[INFO DRT-0035]   Complete M7 (guide).
+[INFO DRT-0035]   Complete V7 (guide).
+[INFO DRT-0035]   Complete M8 (guide).
+[INFO DRT-0035]   Complete V8 (guide).
+[INFO DRT-0035]   Complete M9 (guide).
+[INFO DRT-0035]   Complete V9 (guide).
+[INFO DRT-0035]   Complete Pad (guide).
+[INFO DRT-0036] Active guide region query size = 0.
+[INFO DRT-0036] V0 guide region query size = 0.
+[INFO DRT-0036] M1 guide region query size = 233783.
+[INFO DRT-0036] V1 guide region query size = 0.
+[INFO DRT-0036] M2 guide region query size = 206096.
+[INFO DRT-0036] V2 guide region query size = 0.
+[INFO DRT-0036] M3 guide region query size = 101452.
+[INFO DRT-0036] V3 guide region query size = 0.
+[INFO DRT-0036] M4 guide region query size = 2114.
+[INFO DRT-0036] V4 guide region query size = 0.
+[INFO DRT-0036] M5 guide region query size = 867.
+[INFO DRT-0036] V5 guide region query size = 0.
+[INFO DRT-0036] M6 guide region query size = 614.
+[INFO DRT-0036] V6 guide region query size = 0.
+[INFO DRT-0036] M7 guide region query size = 288.
+[INFO DRT-0036] V7 guide region query size = 0.
+[INFO DRT-0036] M8 guide region query size = 0.
+[INFO DRT-0036] V8 guide region query size = 0.
+[INFO DRT-0036] M9 guide region query size = 0.
+[INFO DRT-0036] V9 guide region query size = 0.
+[INFO DRT-0036] Pad guide region query size = 0.
+[INFO DRT-0179] Init gr pin query.
+[INFO DRT-0267] cpu time = 00:00:03, elapsed time = 00:00:01, memory = 1312.18 (MB), peak = 1310.89 (MB)
+[INFO DRT-0245] skipped writing guide updates to database.
+[INFO DRT-0181] Start track assignment.
+[INFO DRT-0184] Done with 336390 vertical wires in 6 frboxes and 208824 horizontal wires in 6 frboxes.
+[INFO DRT-0186] Done with 43131 vertical wires in 6 frboxes and 81981 horizontal wires in 6 frboxes.
+[INFO DRT-0182] Complete track assignment.
+[INFO DRT-0267] cpu time = 00:00:39, elapsed time = 00:00:10, memory = 1618.07 (MB), peak = 2256.92 (MB)
+[INFO DRT-0187] Start routing data preparation.
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 1619.67 (MB), peak = 2256.92 (MB)
+[INFO DRT-0194] Start detail routing.
+[INFO DRT-0195] Start 0th optimization iteration.
+    Completing 10% with 0 violations.
+    elapsed time = 00:00:18, memory = 4393.78 (MB).
+    Completing 20% with 0 violations.
+    elapsed time = 00:00:41, memory = 6698.56 (MB).
+    Completing 30% with 8472 violations.
+    elapsed time = 00:01:07, memory = 5817.53 (MB).
+    Completing 40% with 8472 violations.
+    elapsed time = 00:01:32, memory = 6304.27 (MB).
+    Completing 50% with 8472 violations.
+    elapsed time = 00:01:59, memory = 8675.16 (MB).
+    Completing 60% with 16284 violations.
+    elapsed time = 00:02:29, memory = 7049.97 (MB).
+    Completing 70% with 16284 violations.
+    elapsed time = 00:02:57, memory = 8424.34 (MB).
+    Completing 80% with 24215 violations.
+    elapsed time = 00:03:29, memory = 8751.00 (MB).
+    Completing 90% with 24215 violations.
+    elapsed time = 00:03:59, memory = 8688.73 (MB).
+    Completing 100% with 31181 violations.
+    elapsed time = 00:04:38, memory = 9801.51 (MB).
+[INFO DRT-0199]   Number of violations = 41895.
+Viol/Layer          M1     V1     M2     V2     M3     V3     M4     V4     M5     V5     M6     V6     M7
+Corner Spacing       0      0      1      0      0      0      0      0      0      0      0      0      0
+CutSpcTbl            0      0      0      0      0    428      0     96      0     10      0      2      0
+EOL                  0      0   1824      0    533      0    304      0     10      0      0      0      1
+Metal Spacing     3716      0   2902      0   1223      0    140      0     12      0      2      0      1
+NS Metal             0      0      1      0      0      0      0      0      0      0      0      0      0
+Recheck              2      0   5332      0   4528      0    820      0     25      0      7      0      0
+Rect Only            0      0     11      0      0      0      0      0      0      0      0      0      0
+Short                0      2   4958    656    663    315    151      1     19      3      4      1      0
+eolKeepOut           0      0   9988      0   1914      0   1217      0     69      0      0      0      3
+[INFO DRT-0267] cpu time = 01:06:59, elapsed time = 00:04:41, memory = 8857.59 (MB), peak = 10721.18 (MB)
+Total wire length = 368373 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 122804 um.
+Total wire length on LAYER M3 = 145115 um.
+Total wire length on LAYER M4 = 67641 um.
+Total wire length on LAYER M5 = 9117 um.
+Total wire length on LAYER M6 = 4592 um.
+Total wire length on LAYER M7 = 19101 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 869274.
+Up-via summary (total 869274):
+
+-----------------
+ Active         0
+     M1    275047
+     M2    469731
+     M3    105473
+     M4     14494
+     M5      3804
+     M6       725
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       869274
+
+
+[INFO DRT-0195] Start 1st optimization iteration.
+    Completing 10% with 41895 violations.
+    elapsed time = 00:00:22, memory = 8757.12 (MB).
+    Completing 20% with 41895 violations.
+    elapsed time = 00:00:44, memory = 9232.93 (MB).
+    Completing 30% with 32186 violations.
+    elapsed time = 00:01:11, memory = 9739.99 (MB).
+    Completing 40% with 32186 violations.
+    elapsed time = 00:01:38, memory = 9723.38 (MB).
+    Completing 50% with 32186 violations.
+    elapsed time = 00:02:03, memory = 10674.83 (MB).
+    Completing 60% with 24658 violations.
+    elapsed time = 00:02:29, memory = 9775.59 (MB).
+    Completing 70% with 24658 violations.
+    elapsed time = 00:02:54, memory = 9772.14 (MB).
+    Completing 80% with 14395 violations.
+    elapsed time = 00:03:34, memory = 9965.88 (MB).
+    Completing 90% with 14395 violations.
+    elapsed time = 00:03:56, memory = 9956.37 (MB).
+    Completing 100% with 6392 violations.
+    elapsed time = 00:04:26, memory = 10153.16 (MB).
+[INFO DRT-0199]   Number of violations = 6393.
+Viol/Layer          M1     M2     V2     M3     V3     M4     V4     M5     V5     M6     V6
+CutSpcTbl            0      0      0      0     53      0     28      0      5      0      1
+EOL                  0    342      0     67      0     30      0      1      0      0      0
+Metal Spacing     2411    308      0    411      0     54      0      3      0      0      0
+Recheck              0      2      0      2      0      0      0      0      0      0      0
+Rect Only            0      4      0      0      0      0      0      0      0      0      0
+Short                0    548     11     54      0     22      0      0      0      0      0
+eolKeepOut           0   1648      0    216      0    166      0      3      0      3      0
+[INFO DRT-0267] cpu time = 01:00:26, elapsed time = 00:04:29, memory = 9751.23 (MB), peak = 10721.18 (MB)
+Total wire length = 366190 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 120581 um.
+Total wire length on LAYER M3 = 143444 um.
+Total wire length on LAYER M4 = 67592 um.
+Total wire length on LAYER M5 = 9521 um.
+Total wire length on LAYER M6 = 5893 um.
+Total wire length on LAYER M7 = 19156 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 828159.
+Up-via summary (total 828159):
+
+-----------------
+ Active         0
+     M1    274984
+     M2    441246
+     M3     93101
+     M4     13485
+     M5      4528
+     M6       815
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       828159
+
+
+[INFO DRT-0195] Start 2nd optimization iteration.
+    Completing 10% with 6393 violations.
+    elapsed time = 00:00:13, memory = 9652.99 (MB).
+    Completing 20% with 6393 violations.
+    elapsed time = 00:00:31, memory = 9653.06 (MB).
+    Completing 30% with 6249 violations.
+    elapsed time = 00:01:12, memory = 9707.30 (MB).
+    Completing 40% with 6249 violations.
+    elapsed time = 00:01:31, memory = 9697.30 (MB).
+    Completing 50% with 6249 violations.
+    elapsed time = 00:01:53, memory = 9887.94 (MB).
+    Completing 60% with 6207 violations.
+    elapsed time = 00:02:22, memory = 9851.86 (MB).
+    Completing 70% with 6207 violations.
+    elapsed time = 00:02:41, memory = 9848.30 (MB).
+    Completing 80% with 5914 violations.
+    elapsed time = 00:03:14, memory = 9685.14 (MB).
+    Completing 90% with 5914 violations.
+    elapsed time = 00:03:36, memory = 9681.26 (MB).
+    Completing 100% with 5754 violations.
+    elapsed time = 00:04:04, memory = 9960.04 (MB).
+[INFO DRT-0199]   Number of violations = 5767.
+Viol/Layer          M1     M2     V2     M3     V3     M4     V4     M5     V5     M6
+CutSpcTbl            0      0      0      0     29      0     14      0     15      0
+EOL                  0    303      0     58      0     45      0      1      0      1
+Metal Spacing     2244    278      0    360      0     43      0      1      0      1
+Recheck              0      2      0      8      0      3      0      0      0      0
+Rect Only            0      4      0      0      0      0      0      0      0      0
+Short                0    414      8     50      1     11      0      0      0      0
+eolKeepOut           0   1486      0    201      0    180      0      3      0      3
+[INFO DRT-0267] cpu time = 00:51:30, elapsed time = 00:04:07, memory = 9852.82 (MB), peak = 10721.18 (MB)
+Total wire length = 365218 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 121146 um.
+Total wire length on LAYER M3 = 142903 um.
+Total wire length on LAYER M4 = 66007 um.
+Total wire length on LAYER M5 = 9483 um.
+Total wire length on LAYER M6 = 6542 um.
+Total wire length on LAYER M7 = 19134 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 815384.
+Up-via summary (total 815384):
+
+-----------------
+ Active         0
+     M1    274984
+     M2    434649
+     M3     87573
+     M4     13043
+     M5      4383
+     M6       752
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       815384
+
+
+[INFO DRT-0195] Start 3rd optimization iteration.
+    Completing 10% with 5767 violations.
+    elapsed time = 00:00:08, memory = 9792.95 (MB).
+    Completing 20% with 5767 violations.
+    elapsed time = 00:00:16, memory = 9793.34 (MB).
+    Completing 30% with 4365 violations.
+    elapsed time = 00:00:32, memory = 9507.37 (MB).
+    Completing 40% with 4365 violations.
+    elapsed time = 00:00:42, memory = 9505.62 (MB).
+    Completing 50% with 4365 violations.
+    elapsed time = 00:00:52, memory = 9552.90 (MB).
+    Completing 60% with 3056 violations.
+    elapsed time = 00:01:04, memory = 9305.37 (MB).
+    Completing 70% with 3056 violations.
+    elapsed time = 00:01:14, memory = 9307.37 (MB).
+    Completing 80% with 1581 violations.
+    elapsed time = 00:01:29, memory = 9443.61 (MB).
+    Completing 90% with 1581 violations.
+    elapsed time = 00:01:37, memory = 9431.62 (MB).
+    Completing 100% with 254 violations.
+    elapsed time = 00:01:56, memory = 9255.62 (MB).
+[INFO DRT-0199]   Number of violations = 254.
+Viol/Layer          M1     M2     M3     V3     M4     V4
+CutSpcTbl            0      0      0      7      0      2
+EOL                  0     18      2      0      1      0
+Metal Spacing       41     17     22      0      6      0
+Short                0     27      5      0      2      0
+eolKeepOut           0     80     15      0      9      0
+[INFO DRT-0267] cpu time = 00:24:03, elapsed time = 00:01:58, memory = 9145.62 (MB), peak = 10721.18 (MB)
+Total wire length = 365584 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 118781 um.
+Total wire length on LAYER M3 = 142191 um.
+Total wire length on LAYER M4 = 68196 um.
+Total wire length on LAYER M5 = 10366 um.
+Total wire length on LAYER M6 = 6890 um.
+Total wire length on LAYER M7 = 19157 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 818793.
+Up-via summary (total 818793):
+
+-----------------
+ Active         0
+     M1    274984
+     M2    431214
+     M3     92240
+     M4     14765
+     M5      4774
+     M6       816
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       818793
+
+
+[INFO DRT-0195] Start 4th optimization iteration.
+    Completing 10% with 254 violations.
+    elapsed time = 00:00:00, memory = 9145.62 (MB).
+    Completing 20% with 254 violations.
+    elapsed time = 00:00:01, memory = 9107.62 (MB).
+    Completing 30% with 190 violations.
+    elapsed time = 00:00:05, memory = 9027.72 (MB).
+    Completing 40% with 190 violations.
+    elapsed time = 00:00:05, memory = 9011.72 (MB).
+    Completing 50% with 190 violations.
+    elapsed time = 00:00:10, memory = 8945.72 (MB).
+    Completing 60% with 118 violations.
+    elapsed time = 00:00:10, memory = 8905.72 (MB).
+    Completing 70% with 118 violations.
+    elapsed time = 00:00:10, memory = 8899.72 (MB).
+    Completing 80% with 83 violations.
+    elapsed time = 00:00:13, memory = 8851.72 (MB).
+    Completing 90% with 83 violations.
+    elapsed time = 00:00:13, memory = 8851.72 (MB).
+    Completing 100% with 18 violations.
+    elapsed time = 00:00:16, memory = 8847.38 (MB).
+[INFO DRT-0199]   Number of violations = 18.
+Viol/Layer          M1     M2     V2     M3     V3     M4
+CutSpcTbl            0      0      0      0      1      0
+Metal Spacing        3      0      0      0      0      6
+Short                0      3      1      2      0      1
+eolKeepOut           0      0      0      0      0      1
+[INFO DRT-0267] cpu time = 00:02:10, elapsed time = 00:00:17, memory = 8845.38 (MB), peak = 10721.18 (MB)
+Total wire length = 365605 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 118701 um.
+Total wire length on LAYER M3 = 142146 um.
+Total wire length on LAYER M4 = 68266 um.
+Total wire length on LAYER M5 = 10416 um.
+Total wire length on LAYER M6 = 6913 um.
+Total wire length on LAYER M7 = 19160 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 818920.
+Up-via summary (total 818920):
+
+-----------------
+ Active         0
+     M1    274984
+     M2    431107
+     M3     92372
+     M4     14831
+     M5      4804
+     M6       822
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       818920
+
+
+[INFO DRT-0195] Start 5th guides tiles iteration.
+    Completing 10% with 18 violations.
+    elapsed time = 00:00:00, memory = 8845.38 (MB).
+    Completing 20% with 18 violations.
+    elapsed time = 00:00:00, memory = 8845.38 (MB).
+    Completing 30% with 18 violations.
+    elapsed time = 00:00:00, memory = 8845.38 (MB).
+    Completing 40% with 18 violations.
+    elapsed time = 00:00:00, memory = 8845.38 (MB).
+    Completing 50% with 18 violations.
+    elapsed time = 00:00:00, memory = 8845.38 (MB).
+    Completing 60% with 13 violations.
+    elapsed time = 00:00:00, memory = 8845.38 (MB).
+    Completing 70% with 13 violations.
+    elapsed time = 00:00:00, memory = 8845.38 (MB).
+    Completing 80% with 13 violations.
+    elapsed time = 00:00:23, memory = 8839.38 (MB).
+    Completing 100% with 3 violations.
+    elapsed time = 00:00:40, memory = 8839.38 (MB).
+[INFO DRT-0199]   Number of violations = 3.
+Viol/Layer          M1     M2     M4
+Metal Spacing        1      1      1
+[INFO DRT-0267] cpu time = 00:00:42, elapsed time = 00:00:41, memory = 8839.38 (MB), peak = 10721.18 (MB)
+Total wire length = 365605 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 118536 um.
+Total wire length on LAYER M3 = 142140 um.
+Total wire length on LAYER M4 = 68312 um.
+Total wire length on LAYER M5 = 10422 um.
+Total wire length on LAYER M6 = 7034 um.
+Total wire length on LAYER M7 = 19159 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 818954.
+Up-via summary (total 818954):
+
+-----------------
+ Active         0
+     M1    274984
+     M2    431087
+     M3     92395
+     M4     14850
+     M5      4818
+     M6       820
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       818954
+
+
+[INFO DRT-0195] Start 6th guides tiles iteration.
+    Completing 20% with 3 violations.
+    elapsed time = 00:00:00, memory = 8839.38 (MB).
+    Completing 50% with 3 violations.
+    elapsed time = 00:00:13, memory = 8839.38 (MB).
+    Completing 70% with 3 violations.
+    elapsed time = 00:00:30, memory = 8837.38 (MB).
+    Completing 100% with 3 violations.
+    elapsed time = 00:00:48, memory = 8837.38 (MB).
+[INFO DRT-0199]   Number of violations = 3.
+Viol/Layer          M1     M2     M4
+Metal Spacing        1      1      1
+[INFO DRT-0267] cpu time = 00:00:49, elapsed time = 00:00:49, memory = 8837.38 (MB), peak = 10721.18 (MB)
+Total wire length = 365605 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 118536 um.
+Total wire length on LAYER M3 = 142140 um.
+Total wire length on LAYER M4 = 68312 um.
+Total wire length on LAYER M5 = 10422 um.
+Total wire length on LAYER M6 = 7034 um.
+Total wire length on LAYER M7 = 19159 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 818954.
+Up-via summary (total 818954):
+
+-----------------
+ Active         0
+     M1    274984
+     M2    431087
+     M3     92395
+     M4     14850
+     M5      4818
+     M6       820
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       818954
+
+
+[INFO DRT-0195] Start 7th stubborn tiles iteration.
+    Completing 10% with 3 violations.
+    elapsed time = 00:00:02, memory = 8835.38 (MB).
+    Completing 20% with 3 violations.
+    elapsed time = 00:00:02, memory = 8835.38 (MB).
+    Completing 30% with 3 violations.
+    elapsed time = 00:00:03, memory = 8835.38 (MB).
+    Completing 40% with 3 violations.
+    elapsed time = 00:00:04, memory = 8835.38 (MB).
+    Completing 50% with 3 violations.
+    elapsed time = 00:00:05, memory = 8835.38 (MB).
+    Completing 60% with 3 violations.
+    elapsed time = 00:00:07, memory = 8835.38 (MB).
+    Completing 70% with 3 violations.
+    elapsed time = 00:00:09, memory = 8835.38 (MB).
+    Completing 80% with 3 violations.
+    elapsed time = 00:00:11, memory = 8835.38 (MB).
+    Completing 90% with 3 violations.
+    elapsed time = 00:00:15, memory = 8835.38 (MB).
+    Completing 100% with 0 violations.
+    elapsed time = 00:00:23, memory = 8827.38 (MB).
+[INFO DRT-0199]   Number of violations = 0.
+[INFO DRT-0267] cpu time = 00:04:30, elapsed time = 00:00:24, memory = 8825.38 (MB), peak = 10721.18 (MB)
+Total wire length = 365613 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 118538 um.
+Total wire length on LAYER M3 = 142144 um.
+Total wire length on LAYER M4 = 68308 um.
+Total wire length on LAYER M5 = 10424 um.
+Total wire length on LAYER M6 = 7036 um.
+Total wire length on LAYER M7 = 19160 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 818954.
+Up-via summary (total 818954):
+
+-----------------
+ Active         0
+     M1    274984
+     M2    431085
+     M3     92397
+     M4     14850
+     M5      4816
+     M6       822
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       818954
+
+
+[INFO DRT-0198] Complete detail routing.
+Total wire length = 365613 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 118538 um.
+Total wire length on LAYER M3 = 142144 um.
+Total wire length on LAYER M4 = 68308 um.
+Total wire length on LAYER M5 = 10424 um.
+Total wire length on LAYER M6 = 7036 um.
+Total wire length on LAYER M7 = 19160 um.
+Total wire length on LAYER M8 = 0 um.
+Total wire length on LAYER M9 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 818954.
+Up-via summary (total 818954):
+
+-----------------
+ Active         0
+     M1    274984
+     M2    431085
+     M3     92397
+     M4     14850
+     M5      4816
+     M6       822
+     M7         0
+     M8         0
+     M9         0
+-----------------
+       818954
+
+
+[INFO DRT-0267] cpu time = 03:31:13, elapsed time = 00:17:30, memory = 8825.44 (MB), peak = 10721.18 (MB)
+
+[INFO DRT-0180] Post processing.
+[INFO DRT-0501] Runtime: 1103.79s
+KLT_ROUTE_OP_END detailed_route:0 t=1798625588
+===KLT_ANTENNA_VIOLATIONS_BEGIN===
+[INFO ANT-0002] Found 0 net violations.
+[INFO ANT-0001] Found 0 pin violations.
+===KLT_ANTENNA_VIOLATIONS_END===
+===KLT_ROUTING_COMPLETENESS_BEGIN===
+KLT_ROUTING_COMPLETENESS signal_nets=82400 unrouted=0
+===KLT_ROUTING_COMPLETENESS_END===
+[INFO DPL-0001] Placed 539621 filler instances.
+[WARNING STA-2402] power activity propagation through registers did not converge after 50 passes.
+===KLT_SETUP_VIOLATIONS_BEGIN===
+No paths found.
+
+===KLT_SETUP_VIOLATIONS_END===
+===KLT_HOLD_VIOLATIONS_BEGIN===
+min_delay/hold group clk
+
+                                     Required  Actual
+Endpoint                               Delay   Delay   Slack
+------------------------------------------------------------
+u_banks/g_bank_0_u_bank/rw_wdata[22] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[31] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[22] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[31] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[22] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[31] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[22] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[31] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[18] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[26] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[27] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[18] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[26] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[27] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[18] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[26] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[27] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[18] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[26] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[27] (npu_sram_bank)    0.40    0.27   -0.12 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[15] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[20] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[21] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[23] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[30] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[15] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[20] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[21] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[23] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[30] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[15] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[20] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[21] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[23] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[30] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[15] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[20] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[21] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[23] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[30] (npu_sram_bank)    0.40    0.29   -0.10 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[14] (npu_sram_bank)    0.40    0.30   -0.10 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[14] (npu_sram_bank)    0.40    0.30   -0.10 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[14] (npu_sram_bank)    0.40    0.30   -0.10 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[14] (npu_sram_bank)    0.40    0.30   -0.10 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[12] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[17] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[24] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[25] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[28] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[29] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[12] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[17] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[24] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[25] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[28] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[29] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[12] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[17] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[24] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[25] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[28] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[29] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[12] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[24] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[17] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[25] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[28] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[29] (npu_sram_bank)    0.40    0.35   -0.05 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[8] (npu_sram_bank)    0.40    0.35   -0.04 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[8] (npu_sram_bank)    0.40    0.35   -0.04 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[8] (npu_sram_bank)    0.40    0.35   -0.04 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[8] (npu_sram_bank)    0.40    0.35   -0.04 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[1] (npu_sram_bank)    0.40    0.36   -0.04 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[1] (npu_sram_bank)    0.40    0.36   -0.04 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[1] (npu_sram_bank)    0.40    0.36   -0.04 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[1] (npu_sram_bank)    0.40    0.36   -0.04 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[9] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[9] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[9] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[9] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[3] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[4] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[7] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[3] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[4] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[6] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[7] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[3] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[4] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[6] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[7] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[3] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[4] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[6] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[7] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[6] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[13] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[16] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[19] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[16] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[19] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[13] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[16] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[19] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[13] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[16] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[19] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[13] (npu_sram_bank)    0.40    0.38   -0.02 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_we[0] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_we[0] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_we[0] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_we[0] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_we[2] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_we[2] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_we[2] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_we[2] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_we[3] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_we[3] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_we[3] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_we[3] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_we[1] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_we[1] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_we[1] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_we[1] (npu_sram_bank)    0.40    0.39   -0.01 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[0] (npu_sram_bank)    0.40    0.39    0.00 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[2] (npu_sram_bank)    0.40    0.39    0.00 (VIOLATED)
+u_banks/g_bank_1_u_bank/rw_wdata[5] (npu_sram_bank)    0.40    0.39    0.00 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[0] (npu_sram_bank)    0.40    0.39    0.00 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[2] (npu_sram_bank)    0.40    0.39    0.00 (VIOLATED)
+u_banks/g_bank_2_u_bank/rw_wdata[5] (npu_sram_bank)    0.40    0.39    0.00 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[2] (npu_sram_bank)    0.40    0.39    0.00 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[5] (npu_sram_bank)    0.40    0.39    0.00 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[0] (npu_sram_bank)    0.40    0.39    0.00 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[2] (npu_sram_bank)    0.40    0.39    0.00 (VIOLATED)
+u_banks/g_bank_0_u_bank/rw_wdata[5] (npu_sram_bank)    0.40    0.39    0.00 (VIOLATED)
+u_banks/g_bank_3_u_bank/rw_wdata[0] (npu_sram_bank)    0.40    0.39    0.00 (VIOLATED)
+
+===KLT_HOLD_VIOLATIONS_END===
