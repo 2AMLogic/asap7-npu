@@ -1,0 +1,20 @@
+* Pin order from layout/macros/npu_sram_bank.lef. Abstract macro with no devices.
+.SUBCKT npu_sram_bank
++ clk rw_en rw_we[0] rw_we[1] rw_we[2] rw_we[3] rw_addr[0] rw_addr[1] rw_addr[2] rw_addr[3]
++ rw_addr[4] rw_addr[5] rw_addr[6] rw_addr[7] rw_addr[8] rw_addr[9] rw_wdata[0] rw_wdata[1]
++ rw_wdata[2] rw_wdata[3] rw_wdata[4] rw_wdata[5] rw_wdata[6] rw_wdata[7] rw_wdata[8]
++ rw_wdata[9] rw_wdata[10] rw_wdata[11] rw_wdata[12] rw_wdata[13] rw_wdata[14] rw_wdata[15]
++ rw_wdata[16] rw_wdata[17] rw_wdata[18] rw_wdata[19] rw_wdata[20] rw_wdata[21] rw_wdata[22]
++ rw_wdata[23] rw_wdata[24] rw_wdata[25] rw_wdata[26] rw_wdata[27] rw_wdata[28] rw_wdata[29]
++ rw_wdata[30] rw_wdata[31] r_en r_addr[0] r_addr[1] r_addr[2] r_addr[3] r_addr[4] r_addr[5]
++ r_addr[6] r_addr[7] r_addr[8] r_addr[9] rw_rdata[0] rw_rdata[1] rw_rdata[2] rw_rdata[3]
++ rw_rdata[4] rw_rdata[5] rw_rdata[6] rw_rdata[7] rw_rdata[8] rw_rdata[9] rw_rdata[10]
++ rw_rdata[11] rw_rdata[12] rw_rdata[13] rw_rdata[14] rw_rdata[15] rw_rdata[16] rw_rdata[17]
++ rw_rdata[18] rw_rdata[19] rw_rdata[20] rw_rdata[21] rw_rdata[22] rw_rdata[23] rw_rdata[24]
++ rw_rdata[25] rw_rdata[26] rw_rdata[27] rw_rdata[28] rw_rdata[29] rw_rdata[30] rw_rdata[31]
++ r_rdata[0] r_rdata[1] r_rdata[2] r_rdata[3] r_rdata[4] r_rdata[5] r_rdata[6] r_rdata[7]
++ r_rdata[8] r_rdata[9] r_rdata[10] r_rdata[11] r_rdata[12] r_rdata[13] r_rdata[14]
++ r_rdata[15] r_rdata[16] r_rdata[17] r_rdata[18] r_rdata[19] r_rdata[20] r_rdata[21]
++ r_rdata[22] r_rdata[23] r_rdata[24] r_rdata[25] r_rdata[26] r_rdata[27] r_rdata[28]
++ r_rdata[29] r_rdata[30] r_rdata[31] VDD VSS
+.ENDS npu_sram_bank

@@ -2,7 +2,8 @@
 
 The pinned batch runner ran on a shared dispatch worker at source commit
 `72a1f1dc8cfe4be55a76c375e190a00640ca6e0c`. GNU time recorded 1,014.64 s
-wall and 3,452,744 KiB peak RSS. The host and concurrent load are in
+wall and 3,448,596 KiB peak RSS. The process-tree sampler observed the
+higher peak of 3,452,744 KiB used in the record. The host and load are in
 [run.json](run.json). These are worker resource figures. The fleet submitter
 returned `aws not on PATH` before launch.
 

@@ -16,8 +16,8 @@ The record names its routed input: `def_record`, `def_sha256` (the committed
 `npu_top.def.gz` as checked against the argument and the route, and the unpacked DEF),
 `post_route_netlist` (the `npu_top_postroute.v` of that record, beside the DEF)
 and `source_request_sha256` (that record's `request.json`). `request_overrides`
-is what merge-def.sh added to the staged copy the run used (`{}` when nothing
-was; the record's own `request.json` is the staged one).
+lists the effective values of fields changed for this replay. The record's
+own `request.json` is the staged copy used by klt.
 
 `samples` in run.json summarizes the stack samples (stack-sampler/): for each
 sample the chain of klayout_tools functions of the main thread, outermost

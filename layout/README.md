@@ -142,6 +142,22 @@ comparison and lists the limits of that stream, which was written without the
 layer map. The attested stream is the via-trimmed replay of the mapped
 December 28 route on the FinFET grid. Its [record](records/2026-12-30-worker-grid-from-def-asap7-n8/) lists its limits.
 
+### Flat LVS on the FinFET grid (#25)
+
+The KLayout engine ran the packaged `asap7` deck on the December 30 stream
+against the matching December 28 post-route netlist. Both sides were
+flattened with stack normalization enabled. The assumed FinFET bulk ties
+were NMOS to `VSS` and PMOS to `VDD`. Power connectivity was requested for
+both supplies. The SRAM banks have empty reference bodies, so macro pin
+connections and interiors remain unverified.
+
+The deck passed its DBU guard and reached `l2n_extract_netlist`. The 3,600 s
+limit stopped the run during `device_extraction` at 4,566,704 KiB peak RSS.
+klt emitted extraction heartbeats. It produced no comparison report, warning
+list or power-connectivity status or reason. Item 4 remains unmet.
+[Request, inputs and log](lvs/2026-12-30-finfet-grid/) ·
+[Scaling record](tool-scaling/2026-12-30-lvs-8x8-flat-01.json).
+
 ### Via-in-pin trial (#170)
 
 The router's `route_pin_access` via-in-pin range at M1-M2 was tried once. It is
