@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+#
+# One flat DRC run of a committed stream. ASAP7 is a predictive PDK.
+# Submit from the repo root with:
+#
+#   <2am>/infra/aws/repo-script-submit.py --source-dir . --script layout/flow/batch-drc.sh \
+#       --shard "<RECORD_DATE> <TIMEOUT_S>" --output layout/tool-scaling \
+#       --issue <N> --capacity on-demand \
+#       --requirements layout/flow/batch-drc-requirements.txt --wait-for-capacity 600
+#
+# Each run takes a fresh sequence. Use --seq N at the start of the shard
+# arguments to assign distinct numbers to jobs submitted from separate clones.
+# HUP, INT or TERM after the sequence is reserved still writes the record.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+SEQ=
+if [[ ${1:-} == --seq ]]; then
+    SEQ="${2:?--seq requires a positive integer}"
+    [[ ${SEQ} =~ ^[1-9][0-9]*$ ]] || { echo "invalid sequence: ${SEQ}" >&2; exit 2; }
+    shift 2
+fi
+DATE="${1:?usage: batch-drc.sh [--seq N] RECORD_DATE [TIMEOUT_S [GDS GDS_SHA256]]}"
+[[ ${DATE} =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "expected YYYY-MM-DD" >&2; exit 2; }
+TIMEOUT_S="${2:-6000}"
+[[ ${TIMEOUT_S} =~ ^[1-9][0-9]*$ ]] || { echo "batch-drc: TIMEOUT_S must be whole seconds: ${TIMEOUT_S}" >&2; exit 2; }
+GDS="${3:-}"
+EXPECTED=("${@:4}")
+# With no GDS named, run the stream attested for item 2 and hold it to that digest.
+if [[ -z "${GDS}" ]]; then
+    ATTESTED="$(python3 -I layout/flow/write-drc-record.py default-layout)"
+    read -r GDS GDS_DIGEST <<<"${ATTESTED}"
+    EXPECTED=("${GDS_DIGEST}")
+fi
+# Verify the 8x8 design identity before reserving a sequence or running klt.
+GDS_SHA256="$(python3 -I layout/flow/write-drc-record.py verify-layout -- "${GDS}" "${EXPECTED[@]}")"
+read -r DECK_COMMIT DECK_SHA256 RULE_CATEGORIES < <(python3 -I - <<'PY'
+import json
+from pathlib import Path
+
+deck = json.loads(Path("layout/flow/asap7-drc-deck.json").read_text())
+print(deck["revision"], deck["sha256"], deck["rule_categories"])
+PY
+)
+OUT=layout/tool-scaling
+
+source layout/flow/batch-klt.sh layout/flow/batch-drc-requirements.txt
+# Probe the same engine klt will run: it honors KLT_KLAYOUT_BINARY over PATH.
+KLT_KLAYOUT_BINARY="${KLT_KLAYOUT_BINARY:-$(type -P klayout)}" || { echo "batch-drc: klayout is required" >&2; exit 2; }
+export KLT_KLAYOUT_BINARY
+KLAYOUT_VERSION="$("${KLT_KLAYOUT_BINARY}" -v)"
+GNU_TIME="$(type -P time)" || { echo "batch-drc: GNU time is required" >&2; exit 2; }
+
+SCRATCH="$(mktemp -d)"
+trap 'rm -rf -- "${SCRATCH}"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+export TMPDIR="${SCRATCH}"
+DECK="${SCRATCH}/asap7.drc"
+curl --fail --silent --show-error --location \
+    "https://raw.githubusercontent.com/2AMLogic/klayout-tools/${DECK_COMMIT}/src/klayout_tools/decks/asap7.drc" -o "${DECK}"
+echo "${DECK_SHA256}  ${DECK}" | sha256sum -c -
+
+mkdir -p "${OUT}"
+# From the reservation on, a catchable signal is noted and the record is still
+# written; exiting here would leave only sidecars.
+INTERRUPTED=
+trap 'INTERRUPTED=129' HUP
+trap 'INTERRUPTED=130' INT
+trap 'INTERRUPTED=143' TERM
+# The stderr file reserves the entire stem atomically and survives an
+# interruption. Skip legacy groups even if only one sidecar was recovered.
+n="${SEQ:-1}"
+while true; do
+    STEM="${DATE}-drc-8x8-flat-${n}"
+    prefix="${OUT}/${STEM}"
+    if ! compgen -G "${prefix}.*" >/dev/null; then
+        if (set -C; : > "${prefix}.stderr.txt"); then break; fi
+        [[ -e "${prefix}.stderr.txt" ]] || exit 2
+    fi
+    [[ -z "${SEQ}" ]] || { echo "batch-drc: ${prefix} is already in use" >&2; exit 2; }
+    n=$((n + 1))
+done
+
+CMD=("${KLT}" drc "${GDS}" --engine klayout --deck-file "${DECK}"
+     --timeout-s "${TIMEOUT_S}" --expect-rule-categories "${RULE_CATEGORIES}" --max-violations 1000
+     --portable-paths --format json -o "${SCRATCH}/report.json")
+# Builtin reads: a forwarded signal cannot kill them and trip `set -e`.
+read -r load1 load5 load15 _ < /proc/loadavg
+LOAD_BEFORE="${load1} ${load5} ${load15}"
+# Keep raw output outside the batch output tree until the writer removes
+# machine identifiers. The empty stderr reservation remains visible on loss.
+TIMED_CMD=("${GNU_TIME}" -v -o "${SCRATCH}/time-v.txt" "${CMD[@]}")
+# The batch harness signals this script and its immediate children only. The
+# supervisor takes down everything below it, so nothing outlives the record.
+SUPERVISE=(python3 -I layout/flow/supervise.py)
+rc=0
+if [[ -z "${INTERRUPTED}" ]]; then
+    # A signal to the process group takes GNU time down with the run, before it
+    # writes anything. Elapsed time and peak memory are also measured from here.
+    python3 -I layout/flow/sample-peak-rss.py "$$" "${SCRATCH}/peak-rss.txt" 1 &
+    SAMPLER=$!
+    LC_ALL=C "${SUPERVISE[@]}" --elapsed "${SCRATCH}/elapsed.txt" -- "${TIMED_CMD[@]}" \
+        > "${SCRATCH}/stdout.txt" 2> "${SCRATCH}/stderr.txt" || rc=$?
+    kill "${SAMPLER}" 2>/dev/null || true
+    wait "${SAMPLER}" 2>/dev/null || true
+else
+    rc="${INTERRUPTED}"  # signalled before launch: do not start the run
+fi
+read -r load1 load5 load15 _ < /proc/loadavg
+LOAD_AFTER="${load1} ${load5} ${load15}"
+echo "batch-drc: ${STEM}: klt drc exited ${rc}"
+
+# Publish the run before the optional size queries: after a signal the harness
+# collects the outputs within seconds. The writer ignores a forwarded signal,
+# while this shell still notes it and skips what is left.
+write_record() (
+    trap '' HUP INT TERM
+    exec python3 -I layout/flow/write-drc-record.py "$@"
+)
+write_record \
+  --out "${OUT}" --stem "${STEM}" --rc "${rc}" --timeout-s "${TIMEOUT_S}" \
+  --gds "${GDS}" --gds-sha256 "${GDS_SHA256}" --deck-sha256 "${DECK_SHA256}" \
+  --scratch "${SCRATCH}" --executables "${GNU_TIME}" "${KLT}" "${KLT_KLAYOUT_BINARY}" \
+  --klt-version "${KLT_VERSION}" --klayout-version "${KLAYOUT_VERSION}" \
+  --load "load average before ${LOAD_BEFORE}, after ${LOAD_AFTER}" \
+  --command "${TIMED_CMD[@]}"
+
+# Layout size facts, added to the published record. A failure or a signal here
+# leaves them null and the DRC run's record intact.
+for query in stats cells; do
+    [[ -z "${INTERRUPTED}" ]] || break
+    "${SUPERVISE[@]}" -- "${KLT}" "${query}" "${GDS}" --format json > "${SCRATCH}/${query}.json" || true
+done
+[[ -n "${INTERRUPTED}" ]] || write_record add-size "${prefix}" --scratch "${SCRATCH}"
+exit "${INTERRUPTED:-0}"

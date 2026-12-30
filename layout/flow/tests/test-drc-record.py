@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Check committed flat DRC records against the report and GNU time sidecar."""
+
+import importlib.util
+import json
+import re
+import shlex
+import sys
+from pathlib import Path
+from urllib.parse import urlsplit
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[3]
+FIRST_RECORD = "2026-12-30-drc-8x8-flat-1"
+spec = importlib.util.spec_from_file_location("writer", ROOT / "layout/flow/write-drc-record.py")
+writer = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(writer)
+
+
+def check_record(root, path, record):
+    assert record["record_id"] == path.stem, path
+    size = writer.recorded_array_size(root, record["layout"]["sha256"])
+    assert size is not None and record["array_size"] == size, f"{path}: unverified array size"
+    # A correction describes the same execution. Follow its record IDs back
+    # to the run that owns the report, diagnostics and GNU time sidecar.
+    run, entry = path, record
+    seen = {path}
+    while entry["corrects"] is not None:
+        run = run.with_name(entry["corrects"] + ".json")
+        assert run not in seen and run.is_file(), f"{path}: invalid correction link to {run}"
+        seen.add(run)
+        entry = json.loads(run.read_text())
+        assert entry["record_id"] == run.stem, run
+
+    report_path = root / record["report"]
+    assert report_path.is_file(), report_path
+    report = writer.read_json(run.with_suffix(".report.json"))
+
+    # The first record predates the structured exit_code. GNU time captured
+    # the exit independently; when signalled, its trailing "Exit status" is 0.
+    timing = writer.read_timing(run.with_suffix(".time-v.txt"))
+    observed = timing[2]
+    wall, rss = writer.measurements(run, record["outcome"].startswith("finished_"))
+    rc = record.get("exit_code", observed)
+    assert type(rc) is int, f"{path}: missing exit code"
+    assert record["wall_seconds"] == wall and type(record["wall_seconds"]) in (int, float, type(None)), (
+        f"{path}: wall_seconds disagrees with the timing sidecars"
+    )
+    assert record["peak_rss_kib"] == rss and type(record["peak_rss_kib"]) in (int, type(None)), (
+        f"{path}: peak_rss_kib disagrees with the timing sidecars"
+    )
+    expected = writer.outcome_of(rc, report, writer.diagnostics(run, report),
+                                 record["klayout_version"])
+    if expected.startswith("finished_") and writer.finished_run_error(rc, timing, report, record["layout"]["sha256"]):
+        expected = "tool_error"
+    else:
+        assert observed is None or rc == observed, f"{path}: exit code disagrees with GNU time"
+    assert record["outcome"] == expected, f"{path}: expected {expected}, got {record['outcome']}"
+    deck = record["deck"]
+    if record["record_id"] != FIRST_RECORD:
+        # A missing list is unknown, not empty.
+        skipped = (report.get("coverage") or {}).get("rules_skipped")
+        assert deck.get("rules_skipped") == skipped and ("rules_skipped" in deck) == (skipped is not None), (
+            f"{path}: rules_skipped disagrees with the run report"
+        )
+        metadata = writer.read_json(root / "layout/flow/asap7-drc-deck.json")
+        if deck["content_hash"] == f"sha256:{metadata['sha256']}":
+            assert deck["rules_missing"] == metadata["rules_missing"], (
+                f"{path}: rules_missing disagrees with the adopted deck"
+            )
+        assert re.fullmatch(r"host-(?:[0-9a-f]{8}|unknown)", record["host"]["id"]), path
+        assert not any(Path(arg).is_absolute() for arg in shlex.split(record["command"])), path
+    if expected.startswith("finished_"):
+        assert report_path == run.with_suffix(".report.json"), path
+        provenance = report["provenance"]
+        assert provenance["input"]["content_hash"] == f"sha256:{record['layout']['sha256']}", path
+        assert provenance["deck"]["content_hash"] == record["deck"]["content_hash"], path
+        assert report["violation_count"] == record["violations"], path
+        assert record["gap_issue"] is None and record["limit_hit"] is None, path
+    else:
+        assert record["violations"] is None, path
+        gap = urlsplit(record["gap_issue"] or "")
+        assert gap.scheme in ("http", "https") and gap.hostname and gap.path.strip("/"), path
+        limit = record["limit_hit"]
+        if expected == "did_not_finish_timeout":
+            cmd = shlex.split(record["command"])
+            assert limit == {"timeout_s": int(cmd[cmd.index("--timeout-s") + 1])}, path
+        elif expected == "did_not_finish_oom" and limit is not None:
+            assert set(limit) == {"ram_gib"} and limit["ram_gib"] > 0, path
+        else:
+            assert limit is None, path
+
+
+def check_no_orphans(directory):
+    """Every file of a run belongs to a published record."""
+    for path in sorted(directory.glob("*-drc-*-flat-*")):
+        stem = path.name.split(".", 1)[0]
+        assert (directory / f"{stem}.json").is_file(), f"orphaned run file, no {stem}.json: {path}"
+
+
+def check_outcomes():
+    clean = {"status": "clean", "violation_count": 0, "rule_counts": {}}
+    hits = {"status": "violations", "violation_count": 2, "rule_counts": {"M1.S.4": 2}}
+    outcome = writer.outcome_of
+    assert outcome(0, clean, "") == "finished_clean"
+    assert outcome(3, hits, "") == "finished_violations"
+    assert outcome(3, clean, "") == outcome(0, hits, "") == "tool_error"
+    assert outcome(0, {**hits, "status": "clean"}, "") == "tool_error"
+    assert outcome(3, {**clean, "status": "violations"}, "") == "tool_error"
+    for bad in (None, -1, False, 2.5, "2", 3):
+        assert outcome(3, {**hits, "violation_count": bad}, "") == "tool_error"
+    assert outcome(3, {**hits, "rule_counts": {"r": -1, "s": 3}}, "") == "tool_error"
+    assert outcome(0, {}, "") == outcome(4, {"status": "coverage_unknown"}, "") == "tool_error"
+    assert outcome(1, {}, "klayout did not complete within 1.0s") == "did_not_finish_timeout"
+    assert outcome(1, {}, "invalid --timeout-s argument") == "tool_error"
+    assert outcome(1, {}, "version probe timed out") == "tool_error"
+    for rc in (129, 130, 137, 143):
+        assert outcome(rc, {}, "") == "did_not_finish_other"
+    ran = {**hits, "provenance": {"klayout_version": "0.30.12"}}
+    assert outcome(3, ran, "", "KLayout 0.30.12") == "finished_violations"
+    assert outcome(3, ran, "", "KLayout 0.28.5") == "tool_error"
+    assert outcome(1, {}, "std::bad_alloc") == "did_not_finish_oom"
+
+
+def main():
+    check_outcomes()
+    paths = sorted((ROOT / "layout/tool-scaling").glob("*-drc-*-flat-*.json"))
+    records = [p for p in paths if not p.name.endswith((".report.json", ".batch-run.json"))]
+    assert records, "no flat DRC records"
+    for path in records:
+        assert not path.name.endswith(".pending.json"), f"finalize {path} with the filed gap URL"
+    check_no_orphans(ROOT / "layout/tool-scaling")
+    assert any(json.loads(path.read_text())["corrects"] == FIRST_RECORD for path in records), (
+        "missing coverage correction for the first run"
+    )
+    for path in records:
+        record = json.loads(path.read_text())
+        check_record(ROOT, path, record)
+        if record["outcome"] == "finished_violations":
+            # The review's negative controls change only the published JSON.
+            mutations = [
+                ("array_size", "16x16", "unverified array size"),
+                ("outcome", "finished_clean", "expected finished_violations, got finished_clean"),
+                ("wall_seconds", None, "wall_seconds disagrees with the timing sidecars"),
+                ("peak_rss_kib", 0, "peak_rss_kib disagrees with the timing sidecars"),
+            ]
+            if record["corrects"] == FIRST_RECORD:
+                deck = record["deck"]
+                mutations.extend([
+                    ("deck", {**deck, "rules_missing": []}, "rules_missing disagrees"),
+                    ("deck", {**deck, "rules_skipped": deck["rules_missing"]}, "rules_skipped disagrees"),
+                ])
+            for field, value, message in mutations:
+                try:
+                    check_record(ROOT, path, {**record, field: value})
+                except AssertionError as exc:
+                    assert message in str(exc), exc
+                else:
+                    raise AssertionError(f"{path}: accepted a false {field}")
+    print(f"PASS: verdict controls and {len(records)} flat DRC record(s)")
+
+
+if __name__ == "__main__":
+    main()

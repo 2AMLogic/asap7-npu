@@ -1,0 +1,412 @@
+#!/usr/bin/env python3
+"""Exercise reservation, scratch cleanup and failed-record publication without a fleet job."""
+
+import hashlib
+import json
+import os
+import re
+import runpy
+import shlex
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import venv
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+FLOW = Path(__file__).resolve().parents[1]
+record_test = runpy.run_path(str(FLOW / "tests/test-drc-record.py"))
+check_record, check_no_orphans = record_test["check_record"], record_test["check_no_orphans"]
+DATE = "2026-12-30"
+
+
+def executable(path, body):
+    path.write_text("#!/usr/bin/env bash\nset -eu\n" + body)
+    path.chmod(0o755)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "checkout"
+        flow = root / "layout/flow"
+        out = root / "layout/tool-scaling"
+        scratch = Path(tmp) / "private scratch"
+        for directory in (flow, out, scratch):
+            directory.mkdir(parents=True)
+        for name in ("asap7-drc-deck.json", "batch-drc.sh", "batch-klt.sh", "batch-drc-requirements.txt",
+                     "write-drc-record.py", "record_common.py",
+                     "sample-peak-rss.py", "supervise.py"):
+            shutil.copy2(FLOW / name, flow)
+        batch = flow / "batch-drc.sh"
+        writer = flow / "write-drc-record.py"
+
+        # A small deck stands in for the pinned download. Keep the real
+        # checksum verification and change only its expected fixture digest.
+        deck = root / "fixture.drc"
+        deck.write_text("fixture deck\n")
+        metadata = flow / "asap7-drc-deck.json"
+        spec = json.loads(metadata.read_text())
+        assert len(set(spec["rules_missing"])) == 67 and "V1.M1.EN.1" in spec["rules_missing"]
+        spec["sha256"] = sha(deck)
+        metadata.write_text(json.dumps(spec))
+
+        venv.EnvBuilder(with_pip=False).create(Path(tmp) / "private tools")
+        bin_dir = Path(tmp) / "private tools/bin"
+        site = Path(subprocess.check_output([bin_dir / "python3", "-Ic",
+                    "import sysconfig; print(sysconfig.get_path('purelib'))"], text=True).strip())
+        dist = site / "klayout_tools-1.dist-info"
+        dist.mkdir()
+        pin = (flow / "batch-drc-requirements.txt").read_text().strip().rsplit("@", 1)[1]
+        (dist / "METADATA").write_text("Name: klayout-tools\nVersion: 1\n")
+        (dist / "direct_url.json").write_text(json.dumps({"vcs_info": {"commit_id": pin}}))
+        (dist / "RECORD").write_text(os.path.relpath(bin_dir / "klt", site) + ",,\n")
+        private_host = socket.gethostname()
+        env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "TMPDIR": str(scratch),
+               "PRIVATE_HOST": private_host, "RECORD_HOST_ID": private_host}
+        package = site / "klayout_tools"
+        package.mkdir()
+        (package / "env_provenance.py").write_text(
+            'import os\n'
+            'def opaque_host_id(hostname):\n'
+            '    assert hostname == os.environ["PRIVATE_HOST"]\n'
+            '    return "host-1234abcd"\n'
+        )
+        env.pop("KLT_KLAYOUT_BINARY", None)
+        executable(bin_dir / "klayout", 'echo "KLayout fixture"\n')
+        executable(bin_dir / "curl", '[[ "${@: -2:1}" == -o ]]\ncp fixture.drc "${@: -1}"\n')
+        # Emit deterministic GNU time evidence for the child we actually ran.
+        executable(bin_dir / "time", '''[[ $1 == -v && $2 == -o ]]
+log=$3
+shift 3
+rc=0
+"$@" || rc=$?
+if [[ $SCENARIO == missing_timing ]]; then exit "$rc"; fi
+printf '	Command being timed: "%s"\\n' "$*" > "$log"
+cat >> "$log" <<EOF
+Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.50
+Exit status: $rc
+EOF
+if [[ $SCENARIO != partial_timing ]]; then
+    echo 'Maximum resident set size (kbytes): 456' >> "$log"
+fi
+exit "$rc"
+''')
+        executable(bin_dir / "klt", '''case "$1" in
+--version) echo "klt fixture" ;;
+stats)
+    if [[ $SCENARIO == slow_stats ]]; then
+        exec python3 -c 'import os, pathlib, time; pathlib.Path("started").write_text(str(os.getpid())); time.sleep(15)'
+    fi
+    echo '{"total":{"flattened_polygon_count":7}}' ;;
+cells) : > cells-called; echo '{"cell_count":3}' ;;
+drc)
+    gds=$2
+    shift 2
+    while [[ $1 != --deck-file ]]; do shift; done
+    deck=$2
+    [[ -f $deck ]]
+    echo "engine on $PRIVATE_HOST read $deck using $KLT_KLAYOUT_BINARY (log /opt/private-run/trace)" >&2
+    case "$SCENARIO" in
+        timeout)
+            printf '{"error":{"message":"klayout did not complete within 5.0s on %s (deck %s)"}}\\n' "$PRIVATE_HOST" "$deck"
+            exit 1 ;;
+        oom) echo "std::bad_alloc" >&2; exit 1 ;;
+        slow) : > started; sleep 1 ;;
+        hang)  # klt over an engine in its own session, holding 60 MB so the sampled peak is its own
+            python3 -c 'import os, pathlib, time; os.setsid(); hold = b"x" * 60_000_000; time.sleep(1.5); pathlib.Path("started").write_text(str(os.getpid())); time.sleep(15)' &
+            wait ;;
+        killed) exit 137 ;;
+    esac
+    report="${@: -1}"
+    input_hash=$(sha256sum "$gds" | cut -d' ' -f1)
+    skipped='["FIXTURE.SKIPPED"]'
+    if [[ $SCENARIO == none_skipped ]]; then skipped='[]'; fi
+    if [[ $SCENARIO == wrong_report_input ]]; then input_hash=$(printf other | sha256sum | cut -d' ' -f1); fi
+    deck_hash=$(sha256sum "$deck" | cut -d' ' -f1)
+    cat > "$report" <<EOF
+{"status":"clean","violation_count":0,"rule_counts":{},"message":"$PRIVATE_HOST read $deck","coverage":{"rules_skipped":$skipped},"provenance":{"input":{"content_hash":"sha256:$input_hash"},"deck":{"content_hash":"sha256:$deck_hash"}}}
+EOF
+    if [[ $SCENARIO == contradiction ]]; then exit 3; fi ;;
+*) exit 99 ;;
+esac
+''')
+
+        def run(scenario, gds, seq=None, expected_digest=None):
+            args = ["--seq", str(seq)] if seq else []
+            operand = str(gds.relative_to(root)) if gds.is_relative_to(root) else str(gds)
+            digest = sha(gds) if expected_digest is None else expected_digest
+            return subprocess.run([batch, *args, DATE, "5", operand, digest],
+                                  cwd=root, env={**env, "SCENARIO": scenario},
+                                  text=True, capture_output=True, timeout=20)
+
+        def path(n, suffix):
+            return out / f"{DATE}-drc-8x8-flat-{n}.{suffix}"
+
+        def finish(pending, *args):
+            return subprocess.run([sys.executable, "-I", writer, "finalize", pending, *args],
+                                  cwd=root, text=True, capture_output=True, timeout=10)
+
+        first = root / "first stream.gds"
+        second = Path(tmp) / "private input.gds"
+        first.write_bytes(b"one")
+        # The historical design record binds the 8x8 size to this one digest.
+        # Model that binding for the fixture without trusting the job's digest.
+        synth = root / "rtl/synth/records/fixture-n8"
+        synth.mkdir(parents=True)
+        (synth / "synth-request.json").write_text(json.dumps({"parameters": {"ARRAY_N": 8}}))
+        attestation = root / record_test["writer"].ATTESTED_LAYOUT
+        attestation.parent.mkdir(parents=True)
+
+        def publish(name, content, design):
+            """A layout record for `content`, attested as the item 2 stream."""
+            stream = root / "layout/records" / name / "npu_top.gds.gz"
+            stream.parent.mkdir(parents=True)
+            stream.write_bytes(content)
+            stream.with_name("run.json").write_text(json.dumps(
+                {"artifact_sha256": {stream.name: sha(stream)}, **design}))
+            attestation.write_text(json.dumps({
+                "source": str(stream.relative_to(root)),
+                "attestation": {"checks": [{"content_hash": f"sha256:{sha(stream)}"}]}}))
+            return stream
+
+        gds = publish("route", first.read_bytes(), {"synth_record": "rtl/synth/records/fixture-n8"})
+        second.write_bytes(b"different design")
+        wrong = run("clean", second)
+        assert wrong.returncode != 0 and "8x8" in wrong.stderr, wrong
+        forged = run("clean", second, expected_digest=sha(first))
+        assert forged.returncode != 0 and "8x8" in forged.stderr, forged
+        wrong_pin = run("clean", first, expected_digest=sha(second))
+        assert wrong_pin.returncode != 0 and "expected SHA-256" in wrong_pin.stderr, wrong_pin
+        assert not list(out.iterdir()) and not list(scratch.iterdir())
+        # A byte-identical copy at an external path is the same 8x8 design.
+        second.write_bytes(first.read_bytes())
+        # A grouped artifact from an interrupted run, with no final JSON.
+        partial = path(1, "report.json")
+        partial.write_bytes(b"partial output")
+        assert run("clean", first, seq=1).returncode == 2
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda gds: run("clean", gds), (first, second)))
+        assert all(r.returncode == 0 for r in results), results
+        assert partial.read_bytes() == b"partial output"
+        records = []
+        for n in (2, 3):
+            record = json.loads(path(n, "json").read_text())
+            check_record(root, path(n, "json"), record)
+            assert record["host"]["id"] == "host-1234abcd", record
+            assert record["deck"]["rules_missing"] == spec["rules_missing"], record
+            assert record["deck"]["rules_skipped"] == ["FIXTURE.SKIPPED"], record
+            assert (record["layout"]["shape_count"], record["layout"]["cell_count"]) == (7, 3), record
+            command = shlex.split(record["command"])
+            assert command[:2] == ["env", "time"] and command[5:7] == ["klt", "drc"], command
+            assert command[7] == (record["layout"]["path"] or "<external-layout>"), command
+            assert command[command.index("--deck-file") + 1] == "<external-deck>/asap7.drc", command
+            assert record["command"] in path(n, "time-v.txt").read_text()
+            records.append(record)
+        # The published command must reach an external `time` from Bash.
+        shell = Path(tmp) / "replay tools"
+        shell.mkdir()
+        executable(shell / "time", 'echo "external time $1"\n')
+        replay = subprocess.run(["bash", "-c", records[0]["command"]], text=True, capture_output=True,
+                                env={**env, "PATH": f"{shell}:{env['PATH']}"}, timeout=10)
+        assert replay.returncode == 0 and replay.stdout == "external time -v\n", replay
+        assert {r["layout"]["sha256"] for r in records} == {sha(first)}
+        assert {r["layout"]["path"] for r in records} == {first.name, None}
+        assert all(r["outcome"] == "finished_clean" for r in records)
+        assert run("clean", first, seq=2).returncode == 2
+
+        for n, (scenario, outcome, limit) in enumerate((
+                ("timeout", "did_not_finish_timeout", {"timeout_s": 5}),
+                ("contradiction", "tool_error", None),
+                ("oom", "did_not_finish_oom", None),
+                ("killed", "did_not_finish_other", None)), start=4):
+            result = run(scenario, first, seq=n)
+            assert result.returncode == 0, result
+            pending, final = path(n, "pending.json"), path(n, "json")
+            draft = json.loads(pending.read_text())
+            assert draft["outcome"] == outcome and draft["violations"] is None, draft
+            # A report with a coverage list keeps it; an error supplies none.
+            assert ("rules_skipped" in draft["deck"]) == (scenario == "contradiction"), draft
+            assert (draft["limit_hit"], draft["wall_seconds"]) == (limit, 1.5) and draft["peak_rss_kib"] >= 456, draft
+            assert (root / draft["report"]).exists()
+            assert not final.exists() and finish(pending).returncode != 0
+            assert finish(pending, "--gap-issue", "unknown").returncode != 0
+            url = "https://example.org/issues/123"
+            extra = ["--memory-limit-gib", "4"] if scenario == "oom" else []
+            saved = pending.read_bytes()
+            result = finish(pending, "--gap-issue", url, *extra)
+            assert result.returncode == 0 and not pending.exists(), result
+            record = json.loads(final.read_text())
+            assert record["gap_issue"] == url, record
+            if scenario == "oom":
+                assert record["limit_hit"] == {"ram_gib": 4}
+            check_record(root, final, record)
+            # A replay of the retrieved draft cannot replace a published record.
+            pending.write_bytes(saved)
+            assert finish(pending, "--gap-issue", url + "4").returncode != 0
+            assert json.loads(final.read_text()) == record
+            assert finish(pending, "--gap-issue", url, *extra).returncode == 0
+            assert not pending.exists()
+
+        # The historical grader probes this repo-relative path. Downloads must
+        # leave no copy there (or in the run's temporary directory), even on error.
+        deck.write_text("wrong deck\n")
+        assert run("clean", first).returncode != 0
+        assert not path(8, "stderr.txt").exists()
+        assert not (root / ".drc-deck/asap7.drc").exists()
+        assert not list(scratch.iterdir())
+        deck.write_text("fixture deck\n")
+
+        # A fractional timeout is refused before anything is reserved.
+        before = sorted(out.iterdir())
+        result = subprocess.run([batch, DATE, "0.5", first.name, sha(first)], cwd=root,
+                                env={**env, "SCENARIO": "clean"}, capture_output=True, timeout=20)
+        assert result.returncode == 2 and sorted(out.iterdir()) == before, result
+
+        # TERM to the wrapper alone lets the run finish; TERM to its process
+        # group kills the run too. Both leave a record.
+        for n, scenario, send, outcome, suffix in (
+                (8, "slow", os.kill, "finished_clean", "json"),
+                (9, "hang", os.killpg, "did_not_finish_other", "pending.json")):
+            (root / "started").unlink(missing_ok=True)
+            proc = subprocess.Popen([batch, "--seq", str(n), DATE, "5", first.name, sha(first)],
+                                    cwd=root, env={**env, "SCENARIO": scenario},
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    start_new_session=True)
+            deadline = time.monotonic() + 10
+            while not (root / "started").exists():
+                assert time.monotonic() < deadline and proc.poll() is None, scenario
+                time.sleep(0.05)
+            send(proc.pid, signal.SIGTERM)
+            assert proc.wait(timeout=10) == 143, (scenario, proc.returncode)
+            draft = json.loads(path(n, suffix).read_text())
+            assert draft["outcome"] == outcome, draft
+            if scenario == "hang":
+                # GNU time died with the group; the runner's own measurements stand.
+                assert not path(n, "time-v.txt").is_file() or not path(n, "time-v.txt").read_text(), draft
+                assert draft["wall_seconds"] >= 1.5 and draft["peak_rss_kib"] >= 58_000, draft
+        assert finish(path(9, "pending.json"), "--gap-issue", "https://example.org/issues/9").returncode == 0
+        check_record(root, path(9, "json"), json.loads(path(9, "json").read_text()))
+
+        # The batch harness signals the runner and its immediate children, then
+        # collects the outputs after at most 1.5 s. Nothing below the runner may
+        # survive, and a run that has finished DRC is already on disk.
+        def harness_term(proc):
+            os.kill(proc.pid, signal.SIGSTOP)
+            subprocess.run(["pkill", "-TERM", "-P", str(proc.pid)], check=False)
+            os.kill(proc.pid, signal.SIGTERM)
+            os.kill(proc.pid, signal.SIGCONT)
+
+        for n, scenario, suffix in ((16, "hang", "pending.json"), (17, "slow_stats", "json")):
+            for marker in ("started", "cells-called"):
+                (root / marker).unlink(missing_ok=True)
+            proc = subprocess.Popen([batch, "--seq", str(n), DATE, "5", first.name, sha(first)],
+                                    cwd=root, env={**env, "SCENARIO": scenario},
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    start_new_session=True)
+            deadline = time.monotonic() + 10
+            while not ((root / "started").is_file() and (root / "started").read_text()):
+                assert time.monotonic() < deadline and proc.poll() is None, scenario
+                time.sleep(0.05)
+            workload = int((root / "started").read_text())
+            assert path(n, "json").exists() == (scenario == "slow_stats"), scenario
+            harness_term(proc)
+            assert proc.wait(timeout=1.5) == 143, (scenario, proc.returncode)
+            assert not Path(f"/proc/{workload}").exists(), f"{scenario}: workload outlived the record"
+            assert not (root / "cells-called").exists(), scenario
+            record = json.loads(path(n, suffix).read_text())
+            assert record["layout"]["cell_count"] is None, record
+            if scenario == "hang":
+                assert record["outcome"] == "did_not_finish_other", record
+                assert record["wall_seconds"] >= 1.5 and record["peak_rss_kib"] >= 58_000, record
+                assert finish(path(n, suffix), "--gap-issue", "https://example.org/issues/16").returncode == 0
+            check_record(root, path(n, "json"), json.loads(path(n, "json").read_text()))
+
+        # A reported empty list is a measurement and stays one.
+        assert run("none_skipped", first, seq=18).returncode == 0
+        assert json.loads(path(18, "json").read_text())["deck"]["rules_skipped"] == []
+
+        # The recorded version comes from the engine KLT_KLAYOUT_BINARY selects.
+        executable(bin_dir / "other-klayout", 'echo "KLayout override"\n')
+        env["KLT_KLAYOUT_BINARY"] = str(bin_dir / "other-klayout")
+        assert run("clean", first, seq=10).returncode == 0
+        assert json.loads(path(10, "json").read_text())["klayout_version"] == "KLayout override"
+
+        # A valid clean report without both measurements stays pending. Keep
+        # the partial wall reading and diagnostics for the issue and record.
+        for n, scenario, wall in ((11, "missing_timing", None), (12, "partial_timing", 1.5)):
+            result = run(scenario, first, seq=n)
+            assert result.returncode == 0, result
+            assert not path(n, "json").exists()
+            pending = path(n, "pending.json")
+            record = json.loads(pending.read_text())
+            assert record["outcome"] == "tool_error", record
+            # What GNU time left out comes from the runner's own measurements.
+            assert record["wall_seconds"] == (wall or float(path(n, "elapsed.txt").read_text())), record
+            sampled = int(path(n, "peak-rss.txt").read_text()) if path(n, "peak-rss.txt").is_file() else 0
+            assert record["peak_rss_kib"] == (sampled or None), record
+            assert "GNU time did not record" in path(n, "stderr.txt").read_text()
+            assert finish(pending, "--gap-issue", "https://example.org/issues/11").returncode == 0
+            check_record(root, path(n, "json"), json.loads(path(n, "json").read_text()))
+
+        # The default input is the recorded layout. A report identifying
+        # other bytes cannot publish a finished run even after preflight.
+        result = subprocess.run([batch, "--seq", "13", DATE], cwd=root,
+                                env={**env, "SCENARIO": "wrong_report_input"},
+                                text=True, capture_output=True, timeout=20)
+        assert result.returncode == 0 and not path(13, "json").exists(), result
+        pending = path(13, "pending.json")
+        draft = json.loads(pending.read_text())
+        assert draft["outcome"] == "tool_error" and draft["violations"] is None, draft
+        assert root / draft["layout"]["path"] == gds, draft
+        assert "report input digest disagrees" in path(13, "stderr.txt").read_text()
+        assert finish(pending, "--gap-issue", "https://example.org/issues/13").returncode == 0
+        check_record(root, path(13, "json"), json.loads(path(13, "json").read_text()))
+
+        # Re-attesting a new stream moves the default. The new record takes its
+        # size through the DEF it replayed; the earlier ones still verify.
+        rotated = publish("merge", b"re-attested", {"def_record": "layout/records/route"})
+        result = subprocess.run([batch, "--seq", "14", DATE], cwd=root,
+                                env={**env, "SCENARIO": "clean"}, text=True, capture_output=True, timeout=20)
+        assert result.returncode == 0, result
+        newest = json.loads(path(14, "json").read_text())
+        assert newest["layout"]["sha256"] == sha(rotated) and newest["array_size"] == "8x8", newest
+        for n in (2, 14):
+            check_record(root, path(n, "json"), json.loads(path(n, "json").read_text()))
+        # An unrelated layout with its own checksum is still rejected.
+        second.write_bytes(b"different design")
+        assert "8x8" in run("clean", second, seq=15).stderr and not path(15, "stderr.txt").exists()
+
+        # Inspect all new artifacts, including diagnostics and GNU time's
+        # command echo. The checkout, external layout, scratch and tool paths
+        # are distinct; only the repo-relative layout name is published.
+        for artifact in out.iterdir():
+            text = artifact.read_text()
+            assert not re.search(rf"(?<![\w-]){re.escape(private_host)}(?![\w-])", text, re.I), artifact
+            assert str(tmp) not in text and "/opt/private-run" not in text, artifact
+        assert "<external-deck>/asap7.drc" in path(4, "stdout.txt").read_text()
+        assert "engine on host-1234abcd" in path(12, "stderr.txt").read_text()
+
+        # The committed-record check rejects a run that left only sidecars.
+        orphans = root / "orphans"
+        orphans.mkdir()
+        (orphans / f"{DATE}-drc-8x8-flat-1.stderr.txt").write_text("")
+        try:
+            check_no_orphans(orphans)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("accepted an orphaned run")
+    print("PASS: repeat and concurrent runs, partial outputs, gap finalization and deck cleanup")
+
+
+if __name__ == "__main__":
+    main()
