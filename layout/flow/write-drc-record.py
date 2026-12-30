@@ -174,6 +174,42 @@ def mode_error(mode, report):
     return None
 
 
+def classify(mode, rc, report, error_text, klayout_version, timing, input_digest):
+    """(outcome, why a verdict was refused or None). Capture and verification share this."""
+    outcome = outcome_of(rc, report, error_text, klayout_version)
+    if not outcome.startswith("finished_"):
+        return outcome, None
+    error = finished_run_error(rc, timing, report, input_digest) or mode_error(mode, report)
+    return ("tool_error" if error else outcome), error
+
+
+def load_deck_spec(path):
+    """A deck spec with every field a run and its record need; ValueError otherwise."""
+    deck = read_json(path)
+    checks = {
+        "revision": lambda v: isinstance(v, str) and re.fullmatch(r"[0-9a-f]{40}", v),
+        "sha256": lambda v: isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v),
+        "rule_categories": lambda v: type(v) is int and v > 0,
+        "rules_missing": lambda v: isinstance(v, list) and all(isinstance(r, str) for r in v),
+    }
+    bad = [name for name, ok in checks.items() if not ok(deck.get(name))]
+    requirements = deck.get("requirements", "layout/flow/batch-drc-requirements.txt")
+    if not isinstance(requirements, str) or not requirements or requirements.split() != [requirements]:
+        bad.append("requirements")
+    if bad:
+        raise ValueError(f"deck spec {path}: missing or invalid {', '.join(bad)}")
+    return {**deck, "requirements": requirements}
+
+
+def deck_spec(argv):
+    """Validate a deck spec and print the fields the runner needs."""
+    try:
+        deck = load_deck_spec(argv[0])
+    except ValueError as exc:
+        sys.exit(f"write-drc-record: {exc}")
+    print(deck["revision"], deck["sha256"], deck["rule_categories"], deck["requirements"])
+
+
 def publish_sidecars(args, prefix, layout_path, hostname, host_id):
     """Publish portable copies and show the same portable invocation in GNU time."""
     scratch = args.scratch
@@ -302,8 +338,11 @@ def capture():
     p.add_argument("--timeout-s", type=int, required=True)
     p.add_argument("--command", nargs=argparse.REMAINDER, required=True)
     a = p.parse_args()
-    deck = read_json(a.deck_spec)
-    if deck.get("sha256") != a.deck_sha256:
+    try:
+        deck = load_deck_spec(a.deck_spec)
+    except ValueError as exc:
+        p.error(str(exc))
+    if deck["sha256"] != a.deck_sha256:
         p.error("the deck hash does not match the deck spec")
     array_size = recorded_array_size(ROOT, a.gds_sha256)
     if array_size != "8x8":
@@ -331,19 +370,13 @@ def capture():
             stdout.unlink()
     else:
         report_path = stdout if stdout.is_file() and stdout.stat().st_size else stderr
-    outcome = outcome_of(a.rc, report, diagnostics(prefix, report), a.klayout_version)
     timing = read_timing(prefix.with_suffix(".time-v.txt"))
-    if outcome.startswith("finished_"):
-        error = finished_run_error(a.rc, timing, report, a.gds_sha256)
-        if error:
-            with stderr.open("a") as log:
-                log.write(f"\nwrite-drc-record: {error}\n")
-            outcome = "tool_error"
-    finished = outcome.startswith("finished_")
-    if finished and mode_error(a.mode, report):
+    outcome, error = classify(a.mode, a.rc, report, diagnostics(prefix, report), a.klayout_version,
+                              timing, a.gds_sha256)
+    if error:
         with stderr.open("a") as log:
-            log.write(f"\nwrite-drc-record: {mode_error(a.mode, report)}\n")
-        outcome, finished = "tool_error", False
+            log.write(f"\nwrite-drc-record: {error}\n")
+    finished = outcome.startswith("finished_")
     wall, rss = measurements(prefix, finished)
     mem_kib = next(int(l.split()[1]) for l in Path("/proc/meminfo").read_text().splitlines()
                    if l.startswith("MemTotal:"))
@@ -404,6 +437,8 @@ if __name__ == "__main__":
         default_layout()
     elif sys.argv[1:2] == ["verify-layout"]:
         verify_layout(sys.argv[2:])
+    elif sys.argv[1:2] == ["deck-spec"]:
+        deck_spec(sys.argv[2:])
     elif sys.argv[1:2] == ["add-size"]:
         add_size(sys.argv[2:])
     elif sys.argv[1:2] == ["finalize"]:

@@ -267,8 +267,9 @@ Per rule: `GATE.S.3` 1,935,663; `M4.AUX.2` 179,108; `M4.AUX.1` 179,092;
 next step are in the
 [attribution record](drc-attribution/records/2026-12-30-asap7-n8/README.md)
 (#179): the gate rules from the 1 nm database unit (#175), `M4`-`M7.AUX.*` from
-our track offsets and PDN strap position and `M1`/`M3` tips from router pin
-access (#190), and `SDT.ACTIVE.AUX.2` from five shipped library cells (#191).
+our track offsets and, probably, PDN strap position (their split is not
+established), and `M1`/`M3` tips from routing, mostly at router pin access
+(#190), and `SDT.ACTIVE.AUX.2` from five shipped library cells (#191).
 T1 item 3 stays `unmet`. A newer deck did not finish on this stream in 6,000 s,
 [flat](tool-scaling/2026-12-30-drc-8x8-flat-4.json) or
 [hierarchical](tool-scaling/2026-12-30-drc-8x8-hierarchical-1.json)
@@ -326,14 +327,18 @@ stream as an empty cell (0 shapes, 0 instances): neither its interior nor any
 geometry of its own is checked. The routing around it is. No DRC result here
 says anything about memory internals.
 
-**Hierarchy.** Only the flat run has a record. The adopted `08dba3ee…` deck
-checks the whole layout flat. Upstream closed its hierarchy gap with a newer
-deck (`978720e3…`) that accepts `--deck-var execution_mode=hierarchical`.
-Item 3 follow-up #179 tracks the deck and writer adoption decision and a
-flat/hierarchical pair on the same attested stream after adoption.
+**Hierarchy.** The adopted `08dba3ee…` deck checks the whole layout flat; its
+run is the only one with a verdict. Upstream closed the hierarchy gap with a
+newer deck (`978720e3…`) that accepts `--deck-var execution_mode=hierarchical`.
+#179 asks for a flat/hierarchical pair with that deck. The pair on record uses
+its successor `6368c0a0…` instead, and both runs timed out
+([flat](tool-scaling/2026-12-30-drc-8x8-flat-4.json),
+[hierarchical](tool-scaling/2026-12-30-drc-8x8-hierarchical-1.json)).
+`978720e3…` itself has not been run, so that criterion stays open on #179 until
+the substitution is accepted or the named pair is recorded.
 [Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/12088) ·
 [Implementation](https://github.com/2AMLogic/klayout-tools/pull/12149) ·
-[Decision 0007](../spec/decisions/0007-flat-drc-report-writer.md)
+[Decision 0008](../spec/decisions/0008-decline-newer-asap7-deck-and-hierarchical-mode.md)
 
 **Re-check the report.** The deck file is not committed. Take
 `src/klayout_tools/decks/asap7.drc` from klayout-tools at `7ee09483b748`, then,

@@ -50,16 +50,9 @@ if [[ -z "${GDS}" ]]; then
 fi
 # Verify the 8x8 design identity before reserving a sequence or running klt.
 GDS_SHA256="$(python3 -I layout/flow/write-drc-record.py verify-layout -- "${GDS}" "${EXPECTED[@]}")"
-read -r DECK_COMMIT DECK_SHA256 RULE_CATEGORIES REQUIREMENTS < <(python3 -I - "${DECK_SPEC}" <<'PY'
-import json
-import sys
-from pathlib import Path
-
-deck = json.loads(Path(sys.argv[1]).read_text())
-print(deck["revision"], deck["sha256"], deck["rule_categories"],
-      deck.get("requirements", "layout/flow/batch-drc-requirements.txt"))
-PY
-)
+# An incomplete spec is refused here, before a sequence is reserved or a run spent.
+DECK_FIELDS="$(python3 -I layout/flow/write-drc-record.py deck-spec "${DECK_SPEC}")"
+read -r DECK_COMMIT DECK_SHA256 RULE_CATEGORIES REQUIREMENTS <<<"${DECK_FIELDS}"
 OUT=layout/tool-scaling
 
 source layout/flow/batch-klt.sh "${REQUIREMENTS}"

@@ -24,6 +24,12 @@ carries the 1 nm database-grid fix of
 modes ran on the stream attested for item 2 (`2490914d…`), one job each on the
 batch fleet.
 
+This substitutes for the deck #179 names: `978720e3…` itself was not run. The
+successor also moves the engine grid on this 1 nm input to 0.25 nm, so its two
+timeouts do not tell how long `978720e3…` takes. That acceptance criterion of
+#179 stays open until the substitution is accepted or the named pair is
+recorded.
+
 | Record | Deck | Mode | Outcome | Wall | Peak RSS |
 |---|---|---|---|---|---|
 | [`flat-3`](../../layout/tool-scaling/2026-12-30-drc-8x8-flat-3.json) | `08dba3ee` | flat | finished, 2,369,295 violations | 1,379 s | 10,000,944 KiB |

@@ -27,6 +27,15 @@ in [`rules-attested.txt`](rules-attested.txt) equal the flat report's
 geometry of that cell family; one marker can touch several. Locations come from
 re-running the script, which holds every marker; no marker list is committed.
 
+`m4-residues.txt` is from a separate command (`run.sh` does not run it), on the
+attested stream decompressed, with
+[`m4_residues.py`](../../m4_residues.py), sha256
+`e60444a3a4774a3eeb2b51c931d98b6387783d2516fa5b56a740932a548a7a52`:
+
+```
+klayout -b -r layout/drc-attribution/m4_residues.py -rd input=<stream.gds>
+```
+
 ## Attribution
 
 Cause classes are the issue's: router, flow setting, stream merge, cell
@@ -37,11 +46,11 @@ library, deck, other. "Flow setting" means our own request.
 | `GATE.S.3` | 1,935,663 | flow setting (stream dbu 0.001 um), with a deck rounding defect | 0 on the same geometry at 0.00025 um ([fine grid](rules-attested-fine-grid.txt)); the deck's `34.25.nm` rounds to 34 nm at 1 nm | #175; deck fixed upstream in [klayout-tools#12232](https://github.com/2AMLogic/klayout-tools/issues/12232) (decision 0008) |
 | `GATE.S.1` | 5,393 | same | same | same |
 | `SDT.ACTIVE.AUX.2` | 8,435 | cell library | all markers on standard cells; SDT/ACTIVE identical to the library; library edges x placements = 8,435 ([`library-cells.txt`](library-cells.txt)) | #191 |
-| `M4.AUX.1` | 179,092 | flow setting (M4 track offset 0.003 um) | signal and via wires centred at 3 mod 48 nm, deck wants 12 ([`track-offsets.txt`](track-offsets.txt)) | #190 |
-| `M4.AUX.2` | 179,108 | same | same | #190 |
-| `M5.AUX.1` | 24,312 | flow setting: track offset (16,532) and PDN strap position (7,780) | signal centres at 0 mod 48, want 12; `on_power_straps=7780` | #190 |
-| `M5.AUX.2` | 16,532 | flow setting (M5 track offset) | same centres; no marker on straps | #190 |
-| `M6.AUX.1` | 5,120 | flow setting: track offset (4,888) and PDN strap position (232) | signal centres at 0 mod 64, want 16; `on_power_straps=232` | #190 |
+| `M4.AUX.1` | 179,092 | flow setting (M4 track offset 0.003 um) for 179,060; routing cause not established for 32 | 179,060 have off-grid edges at 15 mod 24 nm, from 24 nm wires centred at 3 mod 48 (deck wants 12); 32 are at 12 mod 24, on 8 rectangles centred at 24 mod 48 ([`m4-residues.txt`](m4-residues.txt)) | #190 |
+| `M4.AUX.2` | 179,108 | flow setting (M4 track offset), dominant population | most minimum-width wires are centred at 3 mod 48; 12 top-level and 24 via shapes are centred at 24 or 36 ([`track-offsets.txt`](track-offsets.txt)); markers not split by phase | #190 |
+| `M5.AUX.1` | 24,312 | flow setting: track offset, and probably PDN strap position; split not established | minimum-width centres at 0 mod 48, want 12; `on_power_straps=7780` marker boxes touch merged metal over 80 nm wide, 16,532 do not | #190 |
+| `M5.AUX.2` | 16,532 | flow setting (M5 track offset) | same centres; no marker touches wide metal | #190 |
+| `M6.AUX.1` | 5,120 | flow setting: track offset, and probably PDN strap position; split not established | minimum-width centres at 0 mod 64, want 16; `on_power_straps=232` marker boxes touch merged metal over 80 nm wide, 4,888 do not | #190 |
 | `M6.AUX.2` | 4,888 | flow setting (M6 track offset) | same centres | #190 |
 | `M7.AUX.1` | 924 | flow setting (M7 track offset) | same centres | #190 |
 | `M7.AUX.2` | 924 | flow setting (M7 track offset) | same centres | #190 |
@@ -52,6 +61,11 @@ library, deck, other. "Flow setting" means our own request.
 
 ## What these do not establish
 
+- **`on_power_straps` is not a count of strap violations.** It counts marker
+  boxes touching merged metal wider than 80 nm, which includes wide via
+  landings. The offending vertex and its net are not identified, so the
+  `M5.AUX.1` and `M6.AUX.1` totals are not split between track offset and PDN
+  strap position.
 - **No route with corrected settings was run.** The track and strap causes rest
   on the deck's grid predicate and the measured positions. What remains after
   such a route is unknown; klt documents router-chosen M4 line ends as a
