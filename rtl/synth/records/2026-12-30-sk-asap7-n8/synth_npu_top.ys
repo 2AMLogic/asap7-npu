@@ -1,0 +1,30 @@
+read_liberty -lib /home/ubuntu/.cache/klt/liberty-merged/merged-49e527505723cf0fe522ca0f.lib
+read_verilog -nowb rtl/common/npu_top.v
+read_verilog -nowb rtl/common/npu_host.v
+read_verilog -nowb rtl/common/npu_ctrl.v
+read_verilog -nowb rtl/common/npu_banks.v
+read_verilog -nowb rtl/common/npu_array.v
+read_verilog -nowb rtl/common/npu_pe.v
+read_verilog -nowb rtl/common/npu_requant.v
+read_verilog -nowb rtl/pdk/asap7/npu_sram_bank.v
+setattr -mod -unset whitebox =A:whitebox
+chparam -set ARRAY_N 8 npu_top
+hierarchy -check -top npu_top
+proc
+opt_expr
+opt_clean
+read_verilog rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/arith/sklansky/rtl/klt_add_sklansky_9.v
+read_verilog rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/arith/sklansky/rtl/klt_add_sklansky_10.v
+read_verilog rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/arith/sklansky/rtl/klt_add_sklansky_13.v
+read_verilog rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/arith/sklansky/rtl/klt_add_sklansky_32.v
+read_verilog rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/arith/sklansky/rtl/klt_add_sklansky_34.v
+read_verilog rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/arith/sklansky/rtl/klt_add_sklansky_50.v
+techmap -map rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/arith/sklansky/rtl/sklansky_add_techmap.v
+setattr -set keep 1 w:* a:keep %i %ci1:+[Q] c:* %i
+synth -top npu_top -encfile rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/npu_top_fsm.enc
+tee -q -o rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/npu_top_pre_map_stats.json stat -json -top npu_top
+dfflibmap -liberty /home/ubuntu/.cache/klt/liberty-merged/merged-49e527505723cf0fe522ca0f.lib
+abc -liberty /home/ubuntu/.cache/klt/liberty-merged/merged-49e527505723cf0fe522ca0f.lib -D 1000
+clean
+tee -q -o rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/npu_top_stats.json stat -liberty /home/ubuntu/.cache/klt/liberty-merged/merged-49e527505723cf0fe522ca0f.lib -json -top npu_top
+write_verilog -noattr rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/npu_top_synth.v
