@@ -44,8 +44,10 @@ report and sidecars. Count the execution once in a sweep.
 | `notes` | string | free text; no claim beyond the measured numbers |
 
 A finished record carries the elapsed time and positive peak RSS measured
-by its timing sidecar. A did-not-finish record still carries every
-measurement the sidecar captured. The scaling records time the tool runs.
+by its timing sidecar. A did-not-finish record still carries the elapsed time
+at the kill and the last observed peak memory, measured outside the timed
+process where the timing sidecar lost them; null only when the run ended
+before anything could be observed. The scaling records time the tool runs.
 Design timing figures are labelled "predicted".
 
 ## Sweep

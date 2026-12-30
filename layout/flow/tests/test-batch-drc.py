@@ -43,7 +43,8 @@ def main():
         for directory in (flow, out, scratch):
             directory.mkdir(parents=True)
         for name in ("asap7-drc-deck.json", "batch-drc.sh", "batch-klt.sh", "batch-drc-requirements.txt",
-                     "write-drc-record.py", "record_common.py"):
+                     "write-drc-record.py", "record_common.py",
+                     "sample-peak-rss.py"):
             shutil.copy2(FLOW / name, flow)
         batch = flow / "batch-drc.sh"
         writer = flow / "write-drc-record.py"
@@ -114,7 +115,9 @@ drc)
             printf '{"error":{"message":"klayout did not complete within 5.0s on %s (deck %s)"}}\\n' "$PRIVATE_HOST" "$deck"
             exit 1 ;;
         oom) echo "std::bad_alloc" >&2; exit 1 ;;
-        slow|hang) : > started; if [[ $SCENARIO == slow ]]; then sleep 1; else sleep 15; fi ;;
+        slow) : > started; sleep 1 ;;
+        hang)  # an engine holding 60 MB, so the sampled peak is unmistakably its own
+            exec python3 -c 'import pathlib, time; hold = b"x" * 60_000_000; time.sleep(1.5); pathlib.Path("started").touch(); time.sleep(15)' ;;
         killed) exit 137 ;;
     esac
     report="${@: -1}"
@@ -149,10 +152,25 @@ esac
         first.write_bytes(b"one")
         # The historical design record binds the 8x8 size to this one digest.
         # Model that binding for the fixture without trusting the job's digest.
-        gds = root / record_test["writer"].N8_STREAM
-        gds.parent.mkdir(parents=True)
-        gds.write_bytes(first.read_bytes())
-        gds.with_name("run.json").write_text(json.dumps({"artifact_sha256": {gds.name: sha(first)}}))
+        synth = root / "rtl/synth/records/fixture-n8"
+        synth.mkdir(parents=True)
+        (synth / "synth-request.json").write_text(json.dumps({"parameters": {"ARRAY_N": 8}}))
+        attestation = root / record_test["writer"].ATTESTED_LAYOUT
+        attestation.parent.mkdir(parents=True)
+
+        def publish(name, content, design):
+            """A layout record for `content`, attested as the item 2 stream."""
+            stream = root / "layout/records" / name / "npu_top.gds.gz"
+            stream.parent.mkdir(parents=True)
+            stream.write_bytes(content)
+            stream.with_name("run.json").write_text(json.dumps(
+                {"artifact_sha256": {stream.name: sha(stream)}, **design}))
+            attestation.write_text(json.dumps({
+                "source": str(stream.relative_to(root)),
+                "attestation": {"checks": [{"content_hash": f"sha256:{sha(stream)}"}]}}))
+            return stream
+
+        gds = publish("route", first.read_bytes(), {"synth_record": "rtl/synth/records/fixture-n8"})
         second.write_bytes(b"different design")
         wrong = run("clean", second)
         assert wrong.returncode != 0 and "8x8" in wrong.stderr, wrong
@@ -179,11 +197,18 @@ esac
             assert record["deck"]["rules_missing"] == spec["rules_missing"], record
             assert record["deck"]["rules_skipped"] == ["FIXTURE.SKIPPED"], record
             command = shlex.split(record["command"])
-            assert command[0] == "time" and command[4:6] == ["klt", "drc"], command
-            assert command[6] == (record["layout"]["path"] or "<external-layout>"), command
+            assert command[:2] == ["env", "time"] and command[5:7] == ["klt", "drc"], command
+            assert command[7] == (record["layout"]["path"] or "<external-layout>"), command
             assert command[command.index("--deck-file") + 1] == "<external-deck>/asap7.drc", command
             assert record["command"] in path(n, "time-v.txt").read_text()
             records.append(record)
+        # The published command must reach an external `time` from Bash.
+        shell = Path(tmp) / "replay tools"
+        shell.mkdir()
+        executable(shell / "time", 'echo "external time $1"\n')
+        replay = subprocess.run(["bash", "-c", records[0]["command"]], text=True, capture_output=True,
+                                env={**env, "PATH": f"{shell}:{env['PATH']}"}, timeout=10)
+        assert replay.returncode == 0 and replay.stdout == "external time -v\n", replay
         assert {r["layout"]["sha256"] for r in records} == {sha(first)}
         assert {r["layout"]["path"] for r in records} == {first.name, None}
         assert all(r["outcome"] == "finished_clean" for r in records)
@@ -199,7 +224,7 @@ esac
             pending, final = path(n, "pending.json"), path(n, "json")
             draft = json.loads(pending.read_text())
             assert draft["outcome"] == outcome and draft["violations"] is None, draft
-            assert (draft["limit_hit"], draft["wall_seconds"], draft["peak_rss_kib"]) == (limit, 1.5, 456)
+            assert (draft["limit_hit"], draft["wall_seconds"]) == (limit, 1.5) and draft["peak_rss_kib"] >= 456, draft
             assert (root / draft["report"]).exists()
             assert not final.exists() and finish(pending).returncode != 0
             assert finish(pending, "--gap-issue", "unknown").returncode != 0
@@ -253,6 +278,10 @@ esac
             assert proc.wait(timeout=10) == 143, (scenario, proc.returncode)
             draft = json.loads(path(n, suffix).read_text())
             assert draft["outcome"] == outcome, draft
+            if scenario == "hang":
+                # GNU time died with the group; the runner's own measurements stand.
+                assert not path(n, "time-v.txt").is_file() or not path(n, "time-v.txt").read_text(), draft
+                assert draft["wall_seconds"] >= 1.5 and draft["peak_rss_kib"] >= 58_000, draft
         assert finish(path(9, "pending.json"), "--gap-issue", "https://example.org/issues/9").returncode == 0
         check_record(root, path(9, "json"), json.loads(path(9, "json").read_text()))
 
@@ -271,7 +300,10 @@ esac
             pending = path(n, "pending.json")
             record = json.loads(pending.read_text())
             assert record["outcome"] == "tool_error", record
-            assert record["wall_seconds"] == wall and record["peak_rss_kib"] is None, record
+            # What GNU time left out comes from the runner's own measurements.
+            assert record["wall_seconds"] == (wall or float(path(n, "elapsed.txt").read_text())), record
+            sampled = int(path(n, "peak-rss.txt").read_text()) if path(n, "peak-rss.txt").is_file() else 0
+            assert record["peak_rss_kib"] == (sampled or None), record
             assert "GNU time did not record" in path(n, "stderr.txt").read_text()
             assert finish(pending, "--gap-issue", "https://example.org/issues/11").returncode == 0
             check_record(root, path(n, "json"), json.loads(path(n, "json").read_text()))
@@ -289,6 +321,20 @@ esac
         assert "report input digest disagrees" in path(13, "stderr.txt").read_text()
         assert finish(pending, "--gap-issue", "https://example.org/issues/13").returncode == 0
         check_record(root, path(13, "json"), json.loads(path(13, "json").read_text()))
+
+        # Re-attesting a new stream moves the default. The new record takes its
+        # size through the DEF it replayed; the earlier ones still verify.
+        rotated = publish("merge", b"re-attested", {"def_record": "layout/records/route"})
+        result = subprocess.run([batch, "--seq", "14", DATE], cwd=root,
+                                env={**env, "SCENARIO": "clean"}, text=True, capture_output=True, timeout=20)
+        assert result.returncode == 0, result
+        newest = json.loads(path(14, "json").read_text())
+        assert newest["layout"]["sha256"] == sha(rotated) and newest["array_size"] == "8x8", newest
+        for n in (2, 14):
+            check_record(root, path(n, "json"), json.loads(path(n, "json").read_text()))
+        # An unrelated layout with its own checksum is still rejected.
+        second.write_bytes(b"different design")
+        assert "8x8" in run("clean", second, seq=15).stderr and not path(15, "stderr.txt").exists()
 
         # Inspect all new artifacts, including diagnostics and GNU time's
         # command echo. The checkout, external layout, scratch and tool paths

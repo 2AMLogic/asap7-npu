@@ -37,6 +37,15 @@ KLayout 0.30.12 ran the deck. The writer reports a version mismatch with its
 tested KLayout 0.30.14. The counts are provisional pending comparison with
 the ratified writer.
 
+The 1,000 serialized markers are all `GATE.S.1`; the other 14 rules have
+counts and no locations. The gate counts also depend on the database grid.
+With this writer, deck and KLayout 0.30.12, two 20 nm gates at the specified
+54 nm pitch give one `GATE.S.1` and two `GATE.S.3` hits on a 1 nm grid, the
+stream's grid, and no gate hits on a 0.25 nm grid. The effect on the
+full-chip `GATE.S.3` count is unmeasured. The follow-up in #179 has to
+establish it.
+[Upstream reproducer](https://github.com/2AMLogic/klayout-tools/issues/12232)
+
 The ratified writer for DRC acceptance is `7ee09483b748` until a human
 accepts this change. The failing run can be cited and preserved under the
 tool-scaling protocol. A future clean claim needs an accepted writer, a clean

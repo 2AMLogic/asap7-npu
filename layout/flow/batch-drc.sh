@@ -23,9 +23,16 @@ DATE="${1:?usage: batch-drc.sh [--seq N] RECORD_DATE [TIMEOUT_S [GDS GDS_SHA256]
 [[ ${DATE} =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "expected YYYY-MM-DD" >&2; exit 2; }
 TIMEOUT_S="${2:-6000}"
 [[ ${TIMEOUT_S} =~ ^[1-9][0-9]*$ ]] || { echo "batch-drc: TIMEOUT_S must be whole seconds: ${TIMEOUT_S}" >&2; exit 2; }
-GDS="${3:-layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz}"
+GDS="${3:-}"
+EXPECTED=("${@:4}")
+# With no GDS named, run the stream attested for item 2 and hold it to that digest.
+if [[ -z "${GDS}" ]]; then
+    ATTESTED="$(python3 -I layout/flow/write-drc-record.py default-layout)"
+    read -r GDS GDS_DIGEST <<<"${ATTESTED}"
+    EXPECTED=("${GDS_DIGEST}")
+fi
 # Verify the 8x8 design identity before reserving a sequence or running klt.
-GDS_SHA256="$(python3 -I layout/flow/write-drc-record.py verify-layout -- "${GDS}" "${@:4}")"
+GDS_SHA256="$(python3 -I layout/flow/write-drc-record.py verify-layout -- "${GDS}" "${EXPECTED[@]}")"
 read -r DECK_COMMIT DECK_SHA256 RULE_CATEGORIES < <(python3 -I - <<'PY'
 import json
 from pathlib import Path
@@ -84,7 +91,16 @@ LOAD_BEFORE="$(cut -d' ' -f1-3 /proc/loadavg)"
 TIMED_CMD=("${GNU_TIME}" -v -o "${SCRATCH}/time-v.txt" "${CMD[@]}")
 rc=0
 if [[ -z "${INTERRUPTED}" ]]; then
+    # A signal to the process group takes GNU time down with the run, before it
+    # writes anything. Elapsed time and peak memory are also measured from here.
+    read -r STARTED _ < /proc/uptime
+    python3 -I layout/flow/sample-peak-rss.py "$$" "${SCRATCH}/peak-rss.txt" 1 &
+    SAMPLER=$!
     LC_ALL=C "${TIMED_CMD[@]}" > "${SCRATCH}/stdout.txt" 2> "${SCRATCH}/stderr.txt" || rc=$?
+    read -r ENDED _ < /proc/uptime
+    awk -v a="${STARTED}" -v b="${ENDED}" 'BEGIN { printf "%.2f\n", b - a }' > "${SCRATCH}/elapsed.txt"
+    kill "${SAMPLER}" 2>/dev/null || true
+    wait "${SAMPLER}" 2>/dev/null || true
 else
     rc="${INTERRUPTED}"  # signalled before launch: do not start the run
 fi

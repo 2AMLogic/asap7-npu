@@ -39,14 +39,15 @@ def check_record(root, path, record):
     # The first record predates the structured exit_code. GNU time captured
     # the exit independently; when signalled, its trailing "Exit status" is 0.
     timing = writer.read_timing(run.with_suffix(".time-v.txt"))
-    wall, rss, observed = timing
+    observed = timing[2]
+    wall, rss = writer.measurements(run, record["outcome"].startswith("finished_"))
     rc = record.get("exit_code", observed)
     assert type(rc) is int, f"{path}: missing exit code"
     assert record["wall_seconds"] == wall and type(record["wall_seconds"]) in (int, float, type(None)), (
-        f"{path}: wall_seconds disagrees with GNU time"
+        f"{path}: wall_seconds disagrees with the timing sidecars"
     )
     assert record["peak_rss_kib"] == rss and type(record["peak_rss_kib"]) in (int, type(None)), (
-        f"{path}: peak_rss_kib disagrees with GNU time"
+        f"{path}: peak_rss_kib disagrees with the timing sidecars"
     )
     expected = writer.outcome_of(rc, report, writer.diagnostics(run, report),
                                  record["klayout_version"])
@@ -138,8 +139,8 @@ def main():
             mutations = [
                 ("array_size", "16x16", "unverified array size"),
                 ("outcome", "finished_clean", "expected finished_violations, got finished_clean"),
-                ("wall_seconds", None, "wall_seconds disagrees with GNU time"),
-                ("peak_rss_kib", 0, "peak_rss_kib disagrees with GNU time"),
+                ("wall_seconds", None, "wall_seconds disagrees with the timing sidecars"),
+                ("peak_rss_kib", 0, "peak_rss_kib disagrees with the timing sidecars"),
             ]
             if record["corrects"] == FIRST_RECORD:
                 deck = record["deck"]

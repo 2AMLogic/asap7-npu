@@ -19,9 +19,10 @@ from record_common import parse_gnu_time, sha256
 
 
 ROOT = Path(__file__).resolve().parents[2]
-N8_STREAM = Path("layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz")
+ATTESTED_LAYOUT = Path("manifests/attestations/item-2.json")
 DECK_SPEC = Path(__file__).with_name("asap7-drc-deck.json")
-SIDECARS = (".report.json", ".stdout.txt", ".stderr.txt", ".time-v.txt")
+SIDECARS = (".report.json", ".stdout.txt", ".stderr.txt", ".time-v.txt",
+            ".elapsed.txt", ".peak-rss.txt")
 ABSOLUTE_PATH = re.compile(r"""(?<![\w/.:~>-])/(?!/)[^\s"'<>:,;()]+""")
 JSON_STRING = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 
@@ -34,12 +35,40 @@ def read_json(path):
     return value if isinstance(value, dict) else {}
 
 
+def design_array_size(root, record, seen=()):
+    """ARRAY_N of the design a layout record was built from, or None.
+
+    A route names its synthesis record; a DEF merge names the route it replayed.
+    """
+    synth = record.get("synth_record")
+    if synth:
+        n = (read_json(root / synth / "synth-request.json").get("parameters") or {}).get("ARRAY_N")
+        return f"{n}x{n}" if type(n) is int else None
+    source = record.get("def_record")
+    if not source or source in seen:
+        return None
+    return design_array_size(root, read_json(root / source / "run.json"), (*seen, source))
+
+
 def recorded_array_size(root, digest):
-    """Look up a stream's size in the published layout evidence."""
-    record = read_json(root / N8_STREAM.with_name("run.json"))
-    if digest == record["artifact_sha256"][N8_STREAM.name]:
-        return "8x8"
-    return None
+    """Look up a stream's size in the layout record that published its digest."""
+    sizes = set()
+    for path in (root / "layout/records").glob("*/run.json"):
+        record = read_json(path)
+        if digest in [value for name, value in (record.get("artifact_sha256") or {}).items()
+                      if name.endswith((".gds", ".gds.gz"))]:
+            sizes.add(design_array_size(root, record))
+    return sizes.pop() if len(sizes) == 1 else None
+
+
+def default_layout():
+    """The stream attested for T1 item 2, as `<path> <sha256>`."""
+    attestation = read_json(ROOT / ATTESTED_LAYOUT)
+    path = attestation.get("source")
+    digest = ((attestation.get("attestation") or {}).get("checks") or [{}])[0].get("content_hash", "")
+    if not path or not digest.startswith("sha256:"):
+        sys.exit(f"write-drc-record: no attested layout in {ATTESTED_LAYOUT}")
+    print(path, digest.removeprefix("sha256:"))
 
 
 def verify_layout(argv):
@@ -51,8 +80,8 @@ def verify_layout(argv):
         digest = sha256(a.gds)
     except OSError as exc:
         p.error(str(exc))
-    if recorded_array_size(ROOT, digest) is None:
-        p.error("input bytes do not match the recorded 8x8 layout")
+    if recorded_array_size(ROOT, digest) != "8x8":
+        p.error("input bytes do not match a recorded 8x8 layout")
     if a.expected_sha256 and digest != a.expected_sha256:
         p.error("input bytes do not match the caller's expected SHA-256")
     print(digest)
@@ -107,6 +136,24 @@ def read_timing(path):
     return wall, rss, rc
 
 
+def measurements(prefix, finished):
+    """Wall seconds and peak RSS of a run, from its sidecars.
+
+    A finished run uses GNU time alone. An unfinished one may have taken GNU
+    time down with it, and GNU time leaves out a child it never reaped, so the
+    runner's own elapsed time and process-tree peak fill in.
+    """
+    wall, rss, _ = read_timing(prefix.with_suffix(".time-v.txt"))
+    if finished:
+        return wall, rss
+    elapsed, sampled = (prefix.with_suffix(s) for s in (".elapsed.txt", ".peak-rss.txt"))
+    if wall is None and elapsed.is_file():
+        wall = float(elapsed.read_text())
+    if sampled.is_file():
+        rss = max(rss or 0, int(sampled.read_text())) or None
+    return wall, rss
+
+
 def finished_run_error(rc, timing, report, input_digest):
     provenance = report.get("provenance") or {}
     if (provenance.get("input") or {}).get("content_hash") != f"sha256:{input_digest}":
@@ -126,7 +173,8 @@ def publish_sidecars(args, prefix, layout_path, hostname, host_id):
     aliases[str(scratch / "asap7.drc")] = "<external-deck>/asap7.drc"
     aliases[args.gds] = layout_path or "<external-layout>"
     aliases.update({str(scratch / suffix[1:]): str(prefix.with_suffix(suffix)) for suffix in SIDECARS})
-    command = shlex.join(aliases.get(arg, arg) for arg in args.command)
+    # `env` keeps a shell from reading `time` as its keyword, which takes no -v.
+    command = shlex.join(["env", *(aliases.get(arg, arg) for arg in args.command)])
 
     # The pinned tool emits portable report fields. Its free-form diagnostics,
     # including messages from KLayout and GNU time, can still name local paths.
@@ -227,8 +275,8 @@ def capture():
     if deck["sha256"] != a.deck_sha256:
         p.error("the deck hash does not match the adopted deck metadata")
     array_size = recorded_array_size(ROOT, a.gds_sha256)
-    if array_size is None:
-        p.error("the input digest does not identify the recorded 8x8 layout")
+    if array_size != "8x8":
+        p.error("the input digest does not identify a recorded 8x8 layout")
     prefix = Path(a.out) / a.stem
     for suffix in (".json", ".pending.json"):
         if prefix.with_suffix(suffix).exists():
@@ -254,7 +302,6 @@ def capture():
         report_path = stdout if stdout.is_file() and stdout.stat().st_size else stderr
     outcome = outcome_of(a.rc, report, diagnostics(prefix, report), a.klayout_version)
     timing = read_timing(prefix.with_suffix(".time-v.txt"))
-    wall, rss, _ = timing
     if outcome.startswith("finished_"):
         error = finished_run_error(a.rc, timing, report, a.gds_sha256)
         if error:
@@ -262,6 +309,7 @@ def capture():
                 log.write(f"\nwrite-drc-record: {error}\n")
             outcome = "tool_error"
     finished = outcome.startswith("finished_")
+    wall, rss = measurements(prefix, finished)
     stats, cells = read_json(a.scratch / "stats.json"), read_json(a.scratch / "cells.json")
     mem_kib = next(int(l.split()[1]) for l in Path("/proc/meminfo").read_text().splitlines()
                    if l.startswith("MemTotal:"))
@@ -304,7 +352,8 @@ def capture():
         "report": str(report_path),
         "notes": ("shape_count is klt stats' flattened_polygon_count, "
                   "cell_count the number of cells klt cells lists. peak_rss_kib is the largest "
-                  "single process reported by GNU time. deck.content_hash identifies the deck file run."),
+                  "single process reported by GNU time; an unfinished run takes the larger of that "
+                  "and the runner's process-tree sample. deck.content_hash identifies the deck file run."),
     }
     path = prefix.with_suffix(".json" if finished else ".pending.json")
     write_new(path, record)
@@ -315,7 +364,9 @@ def capture():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["verify-layout"]:
+    if sys.argv[1:] == ["default-layout"]:
+        default_layout()
+    elif sys.argv[1:2] == ["verify-layout"]:
         verify_layout(sys.argv[2:])
     elif sys.argv[1:2] == ["finalize"]:
         finalize(sys.argv[2:])

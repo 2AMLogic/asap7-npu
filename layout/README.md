@@ -254,7 +254,7 @@ by issue #179). A tool result against a predictive PDK.
 | | |
 |---|---|
 | Report | [`tool-scaling/2026-12-30-drc-8x8-flat-1.report.json`](tool-scaling/2026-12-30-drc-8x8-flat-1.report.json) |
-| Scaling record | [Corrected coverage for the flat run](tool-scaling/2026-12-30-drc-8x8-flat-2.json) · [Original record](tool-scaling/2026-12-30-drc-8x8-flat-1.json) |
+| Scaling record | [Current record for the flat run](tool-scaling/2026-12-30-drc-8x8-flat-3.json) (corrects [coverage](tool-scaling/2026-12-30-drc-8x8-flat-2.json) of the [original](tool-scaling/2026-12-30-drc-8x8-flat-1.json)) |
 | Stream | `records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz`, sha256 `2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14`; 24,271,766 flattened polygons, 109 cells |
 | Deck | the one decision 0003 adopts, `sha256:08dba3ee047a3ec68b3cd761f982809c62a0d128b8d34ef4e76a28f61221aa6a`, 263 rule categories |
 | Writer | klt 0.10.15 (`1b91a1d1`) with KLayout 0.30.12. klt was tested against 0.30.14 and warns that counts may differ. The counts are provisional pending comparison with the ratified writer. [Decision 0007](../spec/decisions/0007-flat-drc-report-writer.md) proposes this writer. |
@@ -267,6 +267,17 @@ Per rule: `GATE.S.3` 1,935,663; `M4.AUX.2` 179,108; `M4.AUX.1` 179,092;
 been traced. The report lists the first 1,000 violations only
 (`violations_truncated: true`); the counts are full totals. No waiver, disabled
 rule or deck edit was used.
+
+**What the listed markers cover, and a grid limitation.** All 1,000 listed
+markers are `GATE.S.1`, so the report gives no location for the other 14
+rules, including `GATE.S.3`. In the stream, each marker's vertical midpoint
+has a 34 nm gap between two 20 nm gates, which is the specified 54 nm pitch.
+With the same writer, deck and KLayout 0.30.12, two such rectangles on the
+stream's 1 nm grid give one `GATE.S.1` and two `GATE.S.3` hits; the same
+rectangles on a 0.25 nm grid give no gate hits. The gate counts therefore
+include hits that depend on the database grid. How much of the 1,935,663
+`GATE.S.3` total this explains has not been measured and needs evidence under
+#179. [Upstream reproducer](https://github.com/2AMLogic/klayout-tools/issues/12232)
 
 **Coverage, quoted from the report's `coverage` block:**
 
@@ -331,7 +342,8 @@ The original record, captured at `11a4fbc7`, contains the batch machine's
 hostname in `host.id`. Its command names the time executable and deck paths
 used on that run. The correction uses klt's pseudonym for that host, names
 the executable as `time` and records exit 3 from the original GNU time
-sidecar. New runs use portable commands and scrub machine paths and
+sidecar. A second correction writes the command as `env time`, since a shell
+reads a bare `time` as its keyword. New runs use portable commands and scrub machine paths and
 hostnames from published sidecars.
 
 **Repeating a run.** `flow/batch-drc.sh` takes the first unused sequence on
@@ -340,15 +352,21 @@ from an interrupted run. For batch jobs starting from separate copies of the
 same checkout, pass distinct `--seq N` values before the date. The runner's
 header gives the batch submit command. `TIMEOUT_S` is whole seconds. The
 runner probes the engine `klt` will run (`KLT_KLAYOUT_BINARY`, else `PATH`).
-Before reserving a sequence it hashes the GDS and compares it with the
-compressed stream digest in the 8 × 8 layout record. Item 2 attests that
-digest. An alternate input path must contain those same bytes. A finished report must
-also identify that input digest.
-[8 × 8 layout record](records/2026-12-29-nosampler-from-def-asap7-n8/run.json)
+With no GDS argument it runs the stream that item 2 attests
+(`manifests/attestations/item-2.json`), held to the attested digest. Before
+reserving a sequence it hashes the GDS and requires a layout record under
+`records/` that publishes that digest and traces to an `ARRAY_N = 8`
+synthesis, directly or through the DEF it replayed. An alternate input path
+must contain those same bytes. A finished report must also identify that
+input digest.
+[Current item 2 layout record](records/2026-12-29-nosampler-from-def-asap7-n8/run.json)
 
 **Interrupted runs.** After HUP, INT or TERM the runner still writes the record
 (a killed run is `did_not_finish_other`, published as below) and exits with the
-signal's status. SIGKILL or a lost host cannot be caught: the files left behind
+signal's status. A signal to the whole process group also ends GNU time, so
+the runner keeps its own elapsed time (`<stem>.elapsed.txt`) and samples the
+peak memory of the run every second (`<stem>.peak-rss.txt`); an unfinished
+record takes what GNU time lost from these. SIGKILL or a lost host cannot be caught: the files left behind
 have no `<stem>.json`, and `tests/test-drc-record.py` rejects them if committed.
 
 **Publishing a failed run.** Collect the batch output, including the
