@@ -263,8 +263,13 @@ by issue #179). A tool result against a predictive PDK.
 Per rule: `GATE.S.3` 1,935,663; `M4.AUX.2` 179,108; `M4.AUX.1` 179,092;
 `M5.AUX.1` 24,312; `M5.AUX.2` 16,532; `SDT.ACTIVE.AUX.2` 8,435; `M1.S.4` 7,487;
 `GATE.S.1` 5,393; `M6.AUX.1` 5,120; `M6.AUX.2` 4,888; `M1.S.2` 1,409;
-`M7.AUX.1` 924; `M7.AUX.2` 924; `M1.S.5` 6; `M3.S.2` 2. The causes have not
-been traced. The report lists the first 1,000 violations only
+`M7.AUX.1` 924; `M7.AUX.2` 924; `M1.S.5` 6; `M3.S.2` 2. Each rule's cause and
+next step are in the
+[attribution record](drc-attribution/records/2026-12-30-asap7-n8/README.md)
+(#179): the gate rules from the 1 nm database unit (#175), `M4`-`M7.AUX.*` from
+our track offsets and PDN strap position and `M1`/`M3` tips from router pin
+access (#190), and `SDT.ACTIVE.AUX.2` from five shipped library cells (#191).
+T1 item 3 stays `unmet`. The report lists the first 1,000 violations only
 (`violations_truncated: true`); the counts are full totals. No waiver, disabled
 rule or deck edit was used.
 
@@ -275,9 +280,9 @@ has a 34 nm gap between two 20 nm gates, which is the specified 54 nm pitch.
 With the same writer, deck and KLayout 0.30.12, two such rectangles on the
 stream's 1 nm grid give one `GATE.S.1` and two `GATE.S.3` hits; the same
 rectangles on a 0.25 nm grid give no gate hits. The gate counts therefore
-include hits that depend on the database grid. How much of the 1,935,663
-`GATE.S.3` total this explains has not been measured and needs evidence under
-#179. [Upstream reproducer](https://github.com/2AMLogic/klayout-tools/issues/12232)
+include hits that depend on the database grid. The same geometry on a 0.25 nm
+grid gives 0 `GATE.S.1` and 0 `GATE.S.3`, so the grid explains both totals
+(attribution record above). [Upstream reproducer](https://github.com/2AMLogic/klayout-tools/issues/12232)
 
 **Coverage, quoted from the report's `coverage` block:**
 

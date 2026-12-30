@@ -1,0 +1,64 @@
+== gate
+RULE GATE.S.1 count=5393
+  layer=7 drawn_by=stdcell markers_touching=5393
+RULE GATE.S.3 count=1935663
+  layer=7 drawn_by=stdcell markers_touching=1935663
+== sdt
+RULE SDT.ACTIVE.AUX.2 count=8435
+  layer=88 drawn_by=stdcell markers_touching=8435
+  layer=11 drawn_by=stdcell markers_touching=0
+== m1
+RULE M1.S.2 count=1409
+  layer=19 drawn_by=top markers_touching=0
+  layer=19 drawn_by=via markers_touching=376
+  layer=19 drawn_by=stdcell markers_touching=1409
+RULE M1.S.4 count=7487
+  layer=19 drawn_by=top markers_touching=531
+  layer=19 drawn_by=via markers_touching=7487
+  layer=19 drawn_by=stdcell markers_touching=7487
+RULE M1.S.5 count=6
+  layer=19 drawn_by=top markers_touching=0
+  layer=19 drawn_by=via markers_touching=4
+  layer=19 drawn_by=stdcell markers_touching=6
+== m3
+RULE M3.S.2 count=2
+  layer=30 drawn_by=top markers_touching=2
+  layer=30 drawn_by=via markers_touching=2
+RULE M3.S.4 count=0
+RULE M3.S.5 count=0
+== m4
+RULE M4.AUX.1 count=179092
+  on_power_straps=0
+  layer=40 drawn_by=top markers_touching=51454
+  layer=40 drawn_by=via markers_touching=127656
+RULE M4.AUX.2 count=179108
+  on_power_straps=0
+  layer=40 drawn_by=top markers_touching=46992
+  layer=40 drawn_by=via markers_touching=64644
+== m5
+RULE M5.AUX.1 count=24312
+  on_power_straps=7780
+  layer=50 drawn_by=top markers_touching=2130
+  layer=50 drawn_by=via markers_touching=22206
+RULE M5.AUX.2 count=16532
+  on_power_straps=0
+  layer=50 drawn_by=top markers_touching=1664
+  layer=50 drawn_by=via markers_touching=7502
+== m6
+RULE M6.AUX.1 count=5120
+  on_power_straps=232
+  layer=60 drawn_by=top markers_touching=556
+  layer=60 drawn_by=via markers_touching=4564
+RULE M6.AUX.2 count=4888
+  on_power_straps=0
+  layer=60 drawn_by=top markers_touching=411
+  layer=60 drawn_by=via markers_touching=2285
+== m7
+RULE M7.AUX.1 count=924
+  on_power_straps=0
+  layer=70 drawn_by=top markers_touching=2
+  layer=70 drawn_by=via markers_touching=922
+RULE M7.AUX.2 count=924
+  on_power_straps=0
+  layer=70 drawn_by=top markers_touching=56
+  layer=70 drawn_by=via markers_touching=462

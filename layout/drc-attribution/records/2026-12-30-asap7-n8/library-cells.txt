@@ -1,0 +1,14 @@
+std cell masters=94 placements=658955 missing_from_library=0
+layer 7: masters differing from the library = 64
+layer 10: masters differing from the library = 0
+layer 11: masters differing from the library = 0
+layer 17: masters differing from the library = 0
+layer 18: masters differing from the library = 0
+layer 19: masters differing from the library = 0
+layer 88: masters differing from the library = 0
+SDT.ACTIVE.AUX.2 edges from library cells alone, times placements: 8435 (5 masters)
+  OAI22xp33_ASAP7_75t_R: 5 edges x 1273 placements = 6365
+  BUFx4_ASAP7_75t_R: 2 edges x 956 placements = 1912
+  BUFx4f_ASAP7_75t_R: 2 edges x 74 placements = 148
+  AO33x2_ASAP7_75t_R: 6 edges x 1 placements = 6
+  BUFx2_ASAP7_75t_R: 2 edges x 2 placements = 4

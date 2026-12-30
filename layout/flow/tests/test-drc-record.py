@@ -121,6 +121,12 @@ def check_outcomes():
     assert outcome(3, ran, "", "KLayout 0.30.12") == "finished_violations"
     assert outcome(3, ran, "", "KLayout 0.28.5") == "tool_error"
     assert outcome(1, {}, "std::bad_alloc") == "did_not_finish_oom"
+    deep = {"deck_execution": {"mode": "hierarchical"}}
+    assert writer.mode_error("hierarchical", deep) is None and writer.mode_error("flat", {}) is None
+    # A deck with no execution_mode, or one that fell back, ran flat.
+    for fell_back in ({}, {"deck_execution": {"mode": "flat"}}):
+        assert "ran flat" in writer.mode_error("hierarchical", fell_back)
+    assert "ran hierarchical" in writer.mode_error("flat", deep)
 
 
 def main():

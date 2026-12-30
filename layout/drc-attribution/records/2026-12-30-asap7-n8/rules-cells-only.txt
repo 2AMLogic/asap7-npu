@@ -1,0 +1,8 @@
+== m1
+RULE M1.S.2 count=0
+RULE M1.S.4 count=0
+RULE M1.S.5 count=0
+== m3
+RULE M3.S.2 count=0
+RULE M3.S.4 count=0
+RULE M3.S.5 count=0
