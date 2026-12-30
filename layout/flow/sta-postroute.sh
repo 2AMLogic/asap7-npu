@@ -41,7 +41,19 @@ if [[ ! -f "${DEF_RECORD}/npu_top.def.gz" || ! -f "${DEF_RECORD}/run.json" ]]; t
   exit 2
 fi
 DEF_RECORD="$(realpath --relative-to="${REPO}" -- "${DEF_RECORD}")"
-SYNTH="$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["synth_record"])' "${DEF_RECORD}/run.json")"
+SYNTH="$(python3 -I - "${HERE}" "${DEF_RECORD}" <<'PY'
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from record_common import verify_route_artifacts
+
+try:
+    route = verify_route_artifacts(sys.argv[2], ("npu_top.def.gz",))
+except ValueError as error:
+    sys.exit(f"sta-postroute.sh: {error}")
+print(route["synth_record"])
+PY
+)"
 [[ -n "${SYNTH}" ]] || { echo "Missing synth_record in ${DEF_RECORD}/run.json" >&2; exit 2; }
 . "${HERE}/runner-setup.sh" "${SYNTH}"
 [[ $# -le 1 && ( $# -eq 0 || "${1:-}" -ef "${REC_IN}" ) ]] \
@@ -90,15 +102,7 @@ export PDK_ROOT="${WORK}/pdk"
 check_macro_views "${WORK}/sta-inputs/npu_sram_bank.lef" "${WORK}/gen-libs"
 cp "${WORK}/gen-libs/npu_sram_bank_"{ss,tt,ff}".lib" "${WORK}/sta-inputs/"
 
-# 3. the routed DEF: decompress the committed stream and verify it against the
-#    record's own sha256
-DEF_GZ_SHA="$(python3 -I - "${DEF_RECORD}/run.json" <<'PY'
-import json, sys
-print(json.load(open(sys.argv[1]))["artifact_sha256"]["npu_top.def.gz"])
-PY
-)"
-echo "${DEF_GZ_SHA}  ${DEF_RECORD}/npu_top.def.gz" | sha256sum -c - >/dev/null \
-  || die "${DEF_RECORD}/npu_top.def.gz does not match its record's artifact_sha256" 1
+# 3. decompress the verified route archive
 gunzip -c "${DEF_RECORD}/npu_top.def.gz" >"${WORK}/sta-inputs/npu_top.def"
 
 # Transfer scratch ownership and the runner PID to the stage supervisor.

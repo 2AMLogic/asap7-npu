@@ -155,6 +155,11 @@ def main():
             refused(run(DEF_REC, supplied_sha),
                     f"SHA-256 mismatch against {DEF_REC}/run.json: {path.relative_to(repo)}")
             path.write_bytes(original)
+        for missing in pins:
+            remaining = {name: digest for name, digest in pins.items() if name != missing}
+            (rec / "run.json").write_text(json.dumps({"synth_record": SYNTH, "artifact_sha256": remaining}))
+            refused(run(DEF_REC, sha), f"SHA-256 mismatch against {DEF_REC}/run.json: {DEF_REC}/{missing}")
+        (rec / "run.json").write_text(json.dumps({"synth_record": SYNTH, "artifact_sha256": pins}))
         (repo / "layout/records/2027-01-01-from-def-asap7-n8").mkdir()
         refused(run(DEF_REC, sha, RECORD_DATE="2027-01-01"), "records are append-only")
         assert "COMPRESSED" in run("--help").stdout

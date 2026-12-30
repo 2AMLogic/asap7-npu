@@ -34,8 +34,7 @@ def check_parasitics():
 
 
 def check_route_digests():
-    # A DEF or netlist differing from the route's run.json stops the export
-    # before the PDK root is built or OpenROAD runs.
+    # Each artifact needs a matching pin before PDK setup or OpenROAD.
     for bad in ("npu_top.def.gz", "npu_top_postroute.v"):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -45,14 +44,25 @@ def check_route_digests():
             (root / ROUTE).mkdir(parents=True)
             for name in ("run.json", "npu_top.def.gz", "npu_top_postroute.v"):
                 shutil.copy(REPO / ROUTE / name, root / ROUTE)
+
+            def refused():
+                result = subprocess.run(
+                    [root / "layout/flow/postroute-sdf.sh"], capture_output=True,
+                    env={**os.environ, "PDK_ROOT": str(root / "pdk"), "RECORD_DATE": "test"})
+                assert result.returncode != 0, result.stdout
+                expected = f"SHA-256 mismatch against {ROUTE}/run.json: {ROUTE / bad}"
+                assert expected.encode() in result.stderr, result.stderr
+                assert not (root / "pdk").exists()
+                assert not (root / "layout/flow/postroute-sdf-work").exists()
+
+            run_json = root / ROUTE / "run.json"
+            record = json.loads(run_json.read_text())
+            del record["artifact_sha256"][bad]
+            run_json.write_text(json.dumps(record))
+            refused()
+            shutil.copy(REPO / ROUTE / "run.json", run_json)
             (root / ROUTE / bad).write_bytes(b"not the routed artifact\n")
-            result = subprocess.run(
-                [root / "layout/flow/postroute-sdf.sh"], capture_output=True,
-                env={**os.environ, "PDK_ROOT": str(root / "pdk"), "RECORD_DATE": "test"})
-            assert result.returncode != 0, result.stdout
-            assert b"SHA-256 mismatch" in result.stderr and bad.encode() in result.stderr, result.stderr
-            assert not (root / "pdk").exists()
-            assert not (root / "layout/flow/postroute-sdf-work").exists()
+            refused()
 
 
 def prepare_runner(root):

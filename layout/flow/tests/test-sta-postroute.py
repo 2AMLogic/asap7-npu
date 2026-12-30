@@ -244,9 +244,20 @@ class RunnerTest(unittest.TestCase):
     def finish(self, proc, code=0):
         stdout, stderr = proc.communicate(timeout=25)
         self.assertEqual(proc.returncode, code, stdout + stderr)
+        return stderr
 
     def record(self, label, kind="sta-postroute", size=8):
         return self.root / f"layout/records/{label}-{kind}-asap7-n{size}"
+
+    def test_route_def_pin(self):
+        for label, pins in (("missing-pin", {}), ("wrong-pin", {"npu_top.def.gz": "0" * 64})):
+            with self.subTest(label=label):
+                self.route["artifact_sha256"] = pins
+                (self.routed / "run.json").write_text(json.dumps(self.route))
+                stderr = self.finish(self.start(label), 1)
+                self.assertIn(f"SHA-256 mismatch against {DEF_RECORD}/run.json: {DEF_RECORD}/npu_top.def.gz", stderr)
+                self.assertFalse(self.calls.exists())
+                self.assertFalse(self.record(label).exists())
 
     def test_native_extraction_requires_the_pinned_rules(self):
         (self.root / "tools/docker").unlink()

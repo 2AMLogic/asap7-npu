@@ -50,18 +50,21 @@ fi
 # The route record pins the DEF and netlist; the SPEF record pins the DEF it
 # was extracted from. The SPEF's own digest is checked where it is unpacked.
 SPEF_RECORD="$(realpath --relative-to="${REPO}" -- "${SPEF_RECORD:-layout/records/2026-12-26-sta-postroute-asap7-n8}")"
-python3 -I - "${REC_IN}" "${SPEF_RECORD}" <<'PY'
-import hashlib, json, sys
+python3 -I - "${HERE}" "${REC_IN}" "${SPEF_RECORD}" <<'PY'
+import sys
 from pathlib import Path
 
-route, spef = map(Path, sys.argv[1:])
-pinned = json.loads((route / "run.json").read_text())["artifact_sha256"]
-for name in ("npu_top.def.gz", "npu_top_postroute.v"):
-    if hashlib.sha256((route / name).read_bytes()).hexdigest() != pinned[name]:
-        sys.exit(f"postroute-sdf.sh: SHA-256 mismatch against {route}/run.json: {route / name}")
+sys.path.insert(0, sys.argv[1])
+from record_common import verify_route_artifacts
+
+route, spef = map(Path, sys.argv[2:])
+try:
+    record = verify_route_artifacts(route, ("npu_top.def.gz", "npu_top_postroute.v"))
+except ValueError as error:
+    sys.exit(f"postroute-sdf.sh: {error}")
 sources = [l.split()[0] for l in (spef / "inputs.sha256").read_text().splitlines()
            if l.endswith("/npu_top.def.gz")]
-if sources != [pinned["npu_top.def.gz"]]:
+if sources != [record["artifact_sha256"]["npu_top.def.gz"]]:
     sys.exit(f"postroute-sdf.sh: {spef} was not extracted from the DEF of {route}")
 PY
 
