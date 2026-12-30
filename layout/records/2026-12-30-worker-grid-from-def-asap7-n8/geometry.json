@@ -1,0 +1,333 @@
+{
+  "label_anchors_equal": true,
+  "layers": {
+    "1/0": {
+      "bounds_um": [
+        2.16,
+        2.295,
+        156.87,
+        156.87
+      ],
+      "placed_polygons": 658956,
+      "placed_texts": 0
+    },
+    "1/251": {
+      "bounds_um": [
+        2.301,
+        2.359,
+        156.741,
+        156.818
+      ],
+      "placed_polygons": 0,
+      "placed_texts": 655475
+    },
+    "10/0": {
+      "bounds_um": [
+        2.16,
+        2.138,
+        156.87,
+        156.892
+      ],
+      "placed_polygons": 2086957,
+      "placed_texts": 0
+    },
+    "100/0": {
+      "bounds_um": [
+        2.16,
+        2.16,
+        156.87,
+        156.87
+      ],
+      "placed_polygons": 658956,
+      "placed_texts": 0
+    },
+    "11/0": {
+      "bounds_um": [
+        2.206,
+        2.187,
+        156.824,
+        156.843
+      ],
+      "placed_polygons": 247285,
+      "placed_texts": 0
+    },
+    "12/0": {
+      "bounds_um": [
+        2.16,
+        2.16,
+        156.87,
+        156.87
+      ],
+      "placed_polygons": 658956,
+      "placed_texts": 0
+    },
+    "13/0": {
+      "bounds_um": [
+        2.16,
+        2.16,
+        156.87,
+        156.87
+      ],
+      "placed_polygons": 658956,
+      "placed_texts": 0
+    },
+    "16/0": {
+      "bounds_um": [
+        2.16,
+        2.152,
+        156.87,
+        156.87800000000001
+      ],
+      "placed_polygons": 1617150,
+      "placed_texts": 0
+    },
+    "17/0": {
+      "bounds_um": [
+        2.202,
+        2.16,
+        156.828,
+        156.87
+      ],
+      "placed_polygons": 767778,
+      "placed_texts": 0
+    },
+    "18/0": {
+      "bounds_um": [
+        2.205,
+        2.1510000000000002,
+        156.82500000000002,
+        156.879
+      ],
+      "placed_polygons": 1660319,
+      "placed_texts": 0
+    },
+    "19/0": {
+      "bounds_um": [
+        2.16,
+        2.1510000000000002,
+        156.87,
+        156.879
+      ],
+      "placed_polygons": 2473892,
+      "placed_texts": 0
+    },
+    "19/251": {
+      "bounds_um": [
+        2.181,
+        2.158,
+        156.849,
+        156.874
+      ],
+      "placed_polygons": 0,
+      "placed_texts": 1583710
+    },
+    "2/0": {
+      "bounds_um": [
+        2.16,
+        2.17,
+        156.87,
+        156.86
+      ],
+      "placed_polygons": 6589560,
+      "placed_texts": 0
+    },
+    "20/0": {
+      "bounds_um": [
+        2.16,
+        0.027,
+        156.87,
+        157.005
+      ],
+      "placed_polygons": 1059005,
+      "placed_texts": 0
+    },
+    "21/0": {
+      "bounds_um": [
+        2.178,
+        2.1510000000000002,
+        156.861,
+        156.879
+      ],
+      "placed_polygons": 2014278,
+      "placed_texts": 0
+    },
+    "25/0": {
+      "bounds_um": [
+        2.295,
+        0.027,
+        156.82500000000002,
+        157.005
+      ],
+      "placed_polygons": 415610,
+      "placed_texts": 0
+    },
+    "3/251": {
+      "bounds_um": [
+        2.37,
+        2.103,
+        156.81,
+        156.81900000000002
+      ],
+      "placed_polygons": 0,
+      "placed_texts": 655475
+    },
+    "30/0": {
+      "bounds_um": [
+        2.295,
+        0.022,
+        156.82500000000002,
+        157.01
+      ],
+      "placed_polygons": 777604,
+      "placed_texts": 0
+    },
+    "35/0": {
+      "bounds_um": [
+        2.295,
+        0.039,
+        156.681,
+        156.879
+      ],
+      "placed_polygons": 76892,
+      "placed_texts": 0
+    },
+    "40/0": {
+      "bounds_um": [
+        0.0,
+        0.039,
+        156.692,
+        156.879
+      ],
+      "placed_polygons": 148507,
+      "placed_texts": 0
+    },
+    "40/251": {
+      "bounds_um": [
+        0.042,
+        79.443,
+        0.042,
+        79.443
+      ],
+      "placed_polygons": 0,
+      "placed_texts": 1
+    },
+    "45/0": {
+      "bounds_um": [
+        2.364,
+        0.08700000000000001,
+        156.06,
+        156.879
+      ],
+      "placed_polygons": 18330,
+      "placed_texts": 0
+    },
+    "50/0": {
+      "bounds_um": [
+        0.804,
+        0.0,
+        156.06,
+        156.891
+      ],
+      "placed_polygons": 28720,
+      "placed_texts": 0
+    },
+    "50/251": {
+      "bounds_um": [
+        0.8160000000000001,
+        0.042,
+        86.06400000000001,
+        0.042
+      ],
+      "placed_polygons": 0,
+      "placed_texts": 91
+    },
+    "55/0": {
+      "bounds_um": [
+        2.46,
+        0.176,
+        154.212,
+        153.56
+      ],
+      "placed_polygons": 6904,
+      "placed_texts": 0
+    },
+    "60/0": {
+      "bounds_um": [
+        2.16,
+        0.048,
+        156.87,
+        153.56
+      ],
+      "placed_polygons": 6989,
+      "placed_texts": 0
+    },
+    "60/251": {
+      "bounds_um": [
+        79.515,
+        2.504,
+        79.515,
+        2.888
+      ],
+      "placed_polygons": 0,
+      "placed_texts": 2
+    },
+    "65/0": {
+      "bounds_um": [
+        8.048,
+        0.048,
+        143.056,
+        132.368
+      ],
+      "placed_polygons": 464,
+      "placed_texts": 0
+    },
+    "7/0": {
+      "bounds_um": [
+        2.177,
+        2.154,
+        156.853,
+        156.876
+      ],
+      "placed_polygons": 1138771,
+      "placed_texts": 0
+    },
+    "70/0": {
+      "bounds_um": [
+        8.048,
+        0.037,
+        143.056,
+        132.379
+      ],
+      "placed_polygons": 698,
+      "placed_texts": 0
+    },
+    "88/0": {
+      "bounds_um": [
+        2.202,
+        2.187,
+        156.828,
+        156.843
+      ],
+      "placed_polygons": 782938,
+      "placed_texts": 0
+    }
+  },
+  "mask_xor_empty": true,
+  "refined": {
+    "cells": 189,
+    "dbu_um": 0.00025,
+    "gds_gz_sha256": "5c59c0e75d3dedf0899ad599ff4d2596cb7f56cf417ddb672afa96b044ef3938",
+    "instances": 1441032,
+    "record": "2026-12-30-worker-grid-from-def-asap7-n8",
+    "shapes": 939821
+  },
+  "source": {
+    "cells": 109,
+    "dbu_um": 0.001,
+    "gds_gz_sha256": "2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14",
+    "instances": 1441032,
+    "record": "2026-12-29-nosampler-from-def-asap7-n8",
+    "shapes": 932495
+  },
+  "top": "npu_top"
+}

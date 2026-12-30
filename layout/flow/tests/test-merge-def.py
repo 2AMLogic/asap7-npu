@@ -213,6 +213,17 @@ def main():
         assert (out / "request.json").read_bytes() == ready and meta["request_overrides"] == {}
         assert meta["source_request_sha256"] == hashlib.sha256(ready).hexdigest()
 
+        # A source can already name a different DBU and its own via bound.
+        coarse = {**json.loads(ready), "output_dbu_um": 0.001}
+        original = json.dumps(coarse).encode()
+        (rec / "request.json").write_bytes(original)
+        result = run(DEF_REC, sha, RECORD_DATE="2027-01-10")
+        assert result.returncode == 0, result.stderr
+        out, meta = record("2027-01-10")
+        assert json.loads((out / "request.json").read_bytes()) == {**coarse, **grid}
+        assert meta["request_overrides"] == grid
+        assert (rec / "request.json").read_bytes() == original
+
         # KLT_STACK_INTERVAL_S=0 runs klt with no sampler: no sample file, and the record says so
         result = run(DEF_REC, sha, RECORD_DATE="2027-01-08", KLT_STACK_INTERVAL_S="0", STUB_MODE="hang", FLOW_TIMEOUT_S="4")
         assert result.returncode == 124, result.stderr

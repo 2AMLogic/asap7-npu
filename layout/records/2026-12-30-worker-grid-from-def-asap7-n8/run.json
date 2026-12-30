@@ -1,0 +1,46 @@
+{
+  "schema": "layout-merge-record/1",
+  "record_id": "2026-12-30-worker-grid-from-def-asap7-n8",
+  "def_record": "layout/records/2026-12-28-rerun-asap7-n8",
+  "def_sha256": {
+    "committed_npu_top.def.gz": "f0ace984912b38ceffeefbb995838ed9f2decea6001276e29bc0623cbb7624f1",
+    "unpacked_npu_top.def": "e9319afc01be0cb705f3373d412d3ce5df1e1bb720309ff0a629fc362076d4d8"
+  },
+  "post_route_netlist": {
+    "path": "../2026-12-28-rerun-asap7-n8/npu_top_postroute.v",
+    "sha256": "b1dc65aea27425188f53de706cb6538f8928efe2a93bc2f21d617c76a30840d9"
+  },
+  "source_request_sha256": "ae86f9715a6dd1a24a637f3fb424750fdf7bcfa89a7dc7678c42fb3367196476",
+  "request_overrides": {
+    "output_dbu_um": 0.00025,
+    "via_pad_max_placements": 1000000
+  },
+  "outcome": "finished",
+  "klt_exit_code": 0,
+  "klt_version": "klt 0.10.16.dev6+g6d58cf55ed89",
+  "klt_commit": "6d58cf55ed89ca5180fa3491c66f56496bca5339",
+  "timeout_seconds": 6600,
+  "wall_seconds": 1014.64,
+  "peak_rss_kib": 3452744,
+  "peak_rss_source": "process-tree VmHWM sampler (layout/flow/sample-peak-rss.py)",
+  "started_utc": "2026-12-30T00:28:08Z",
+  "ended_utc": "2026-12-30T00:45:02Z",
+  "host": {
+    "id": "561ac17d4bc2",
+    "cpu_cores": 32,
+    "load_avg_before": "11.85 24.49 24.53",
+    "load_avg_after": "14.10 19.15 21.11",
+    "note": "shared dispatch host; other jobs run concurrently"
+  },
+  "samples": {
+    "method": "faulthandler.dump_traceback_later watchdog thread inside the klt process (layout/flow/stack-sampler/sitecustomize.py)",
+    "enabled": false,
+    "interval_s": 0.0,
+    "count": 0,
+    "runs": []
+  },
+  "artifact_sha256": {
+    "npu_top.gds.gz": "5c59c0e75d3dedf0899ad599ff4d2596cb7f56cf417ddb672afa96b044ef3938"
+  },
+  "gds_raw_bytes": 163209570
+}

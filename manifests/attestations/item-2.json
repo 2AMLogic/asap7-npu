@@ -4,7 +4,7 @@
   "status": "pass",
   "t1_item": 2,
   "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
-  "source": "layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz",
+  "source": "layout/records/2026-12-30-worker-grid-from-def-asap7-n8/npu_top.gds.gz",
   "attestation": {
     "producer": "klt signoff --attest",
     "hash_algorithm": "sha256-raw-bytes",
@@ -15,7 +15,7 @@
         "check": "stream_readable",
         "role": "layout",
         "passed": true,
-        "content_hash": "sha256:2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14"
+        "content_hash": "sha256:5c59c0e75d3dedf0899ad599ff4d2596cb7f56cf417ddb672afa96b044ef3938"
       },
       {
         "check": "top_cell_non_empty",
@@ -29,7 +29,7 @@
         "check": "dbu_on_grid",
         "role": "layout",
         "passed": true,
-        "dbu": 0.001
+        "dbu": 0.00025
       }
     ]
   },
@@ -42,10 +42,10 @@
     "deck": null,
     "input": {
       "path": {
-        "path": "layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz",
+        "path": "layout/records/2026-12-30-worker-grid-from-def-asap7-n8/npu_top.gds.gz",
         "scope": "repo"
       },
-      "content_hash": "sha256:2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14"
+      "content_hash": "sha256:5c59c0e75d3dedf0899ad599ff4d2596cb7f56cf417ddb672afa96b044ef3938"
     }
   }
 }

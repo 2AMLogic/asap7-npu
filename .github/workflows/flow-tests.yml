@@ -69,8 +69,10 @@ jobs:
           /tmp/klayout-venv/bin/pip install klayout==0.30.12
           /tmp/klayout-venv/bin/python -I layout/flow/tests/test-asap7-map.py
 
-      - name: the attested via-trimmed record's GDS carries the DEF's pin names
-        run: /tmp/klayout-venv/bin/python -I layout/flow/tests/test-record-pin-text.py layout/records/2026-12-29-nosampler-from-def-asap7-n8
+      - name: the attested GDS carries the DEF's pin names
+        run: |
+          gds=$(jq -er '.source' manifests/attestations/item-2.json)
+          /tmp/klayout-venv/bin/python -I layout/flow/tests/test-record-pin-text.py "$(dirname "$gds")"
 
       - name: removing the pin mappings must not hide the December 28 GDS's missing names
         run: |

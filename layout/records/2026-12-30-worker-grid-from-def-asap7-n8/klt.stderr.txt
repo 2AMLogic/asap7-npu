@@ -1,0 +1,53 @@
+klt place-and-route post-route: def_read started (2s total) -- the heartbeat may stay silent until it returns: KLayout calls hold the interpreter lock
+Warning: No mapping for purpose 'OUTLINE' - layer is ignored (line=6, cell=, file=npu_top.def)
+Warning: No mapping for purpose 'BLOCKAGE' - layer is ignored (line=660618, cell=, file=npu_top.def)
+klt place-and-route post-route: def_read finished in 9.9s (12s total)
+klt place-and-route post-route: library_merge started (32s total) -- the heartbeat may stay silent until it returns: KLayout calls hold the interpreter lock
+klt place-and-route post-route: library_merge finished in 3.4s (35s total)
+klt place-and-route post-route: single_pin_nets started (49s total)
+klt place-and-route post-route: single_pin_nets still running (11s in stage, 60s total)
+klt place-and-route post-route: single_pin_nets finished in 14.9s (64s total)
+klt place-and-route post-route: merge_checks started (66s total)
+klt place-and-route post-route: merge_checks finished in 0.1s (66s total)
+klt place-and-route post-route: min_area_repair started (68s total)
+klt place-and-route post-route: min_area_repair finished in 12.4s (80s total)
+klt place-and-route post-route: power_stack_repair started (97s total)
+klt place-and-route post-route: power_stack_repair finished in 9.5s (106s total)
+klt place-and-route post-route: m4_grid_repair started (112s total)
+klt place-and-route post-route: m4_grid_repair found 45333 targets
+klt place-and-route post-route: m4_grid_repair still running (8s in stage, 120s total) -- 1029/45333 targets
+klt place-and-route post-route: m4_grid_repair still running (38s in stage, 150s total) -- 6525/45333 targets
+klt place-and-route post-route: m4_grid_repair still running (68s in stage, 180s total) -- 12248/45333 targets
+klt place-and-route post-route: m4_grid_repair still running (98s in stage, 210s total) -- 18466/45333 targets
+klt place-and-route post-route: m4_grid_repair still running (128s in stage, 240s total) -- 24938/45333 targets
+klt place-and-route post-route: m4_grid_repair still running (158s in stage, 270s total) -- 31028/45333 targets
+klt place-and-route post-route: m4_grid_repair still running (188s in stage, 300s total) -- 36531/45333 targets
+klt place-and-route post-route: m4_grid_repair still running (218s in stage, 330s total) -- 41685/45333 targets
+klt place-and-route post-route: m4_grid_repair finished in 244.1s (356s total) -- 45333/45333 targets
+klt place-and-route post-route: via_pad_trim started (362s total)
+klt place-and-route post-route: via_pad_trim still running (28s in stage, 390s total)
+klt place-and-route post-route: via_pad_trim still running (64s in stage, 426s total)
+klt place-and-route post-route: via_pad_trim still running (94s in stage, 456s total)
+klt place-and-route post-route: via_pad_trim still running (124s in stage, 486s total)
+klt place-and-route post-route: via_pad_trim still running (154s in stage, 516s total)
+klt place-and-route post-route: via_pad_trim still running (184s in stage, 546s total)
+klt place-and-route post-route: via_pad_trim still running (216s in stage, 578s total)
+klt place-and-route post-route: via_pad_trim still running (246s in stage, 608s total)
+klt place-and-route post-route: via_pad_trim still running (277s in stage, 639s total)
+klt place-and-route post-route: via_pad_trim still running (307s in stage, 670s total)
+klt place-and-route post-route: via_pad_trim still running (337s in stage, 700s total)
+klt place-and-route post-route: via_pad_trim still running (368s in stage, 730s total)
+klt place-and-route post-route: via_pad_trim still running (404s in stage, 767s total)
+klt place-and-route post-route: via_pad_trim still running (434s in stage, 797s total)
+klt place-and-route post-route: via_pad_trim still running (467s in stage, 830s total)
+klt place-and-route post-route: via_pad_trim still running (501s in stage, 863s total)
+klt place-and-route post-route: via_pad_trim still running (532s in stage, 894s total)
+klt place-and-route post-route: via_pad_trim still running (562s in stage, 924s total)
+klt place-and-route post-route: via_pad_trim still running (593s in stage, 955s total)
+klt place-and-route post-route: via_pad_trim still running (624s in stage, 986s total)
+klt place-and-route post-route: via_pad_trim finished in 638.3s (1000s total)
+klt place-and-route post-route: dbu_refine started (1000s total) -- the heartbeat may stay silent until it returns: KLayout calls hold the interpreter lock
+klt place-and-route post-route: dbu_refine finished in 4.6s (1005s total)
+klt place-and-route post-route: gds_write started (1005s total) -- the heartbeat may stay silent until it returns: KLayout calls hold the interpreter lock
+klt place-and-route post-route: gds_write finished in 3.5s (1009s total)
+klt: warning: this run's anchor directory is git-ignored (layout/flow/merge-work/), so its output paths are reported as {"path": null, "scope": "external"}; the files are still written there, under .klt/<verb>/<run_id>/ or the named outputs.dir
