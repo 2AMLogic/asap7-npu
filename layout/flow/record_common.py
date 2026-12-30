@@ -28,7 +28,7 @@ def sha256(path):
 
 
 def copy_artifact(src_path, dest_path, gz):
-    """Copy (gzip-compressed if `gz`) and return the sha256 of the copy."""
+    """Copy the artifact, using deterministic gzip compression when requested."""
     with open(src_path, "rb") as src, open(dest_path, "wb") as dst:
         if gz:
             # filename="": GzipFile would otherwise take the name from the
@@ -37,7 +37,6 @@ def copy_artifact(src_path, dest_path, gz):
                 shutil.copyfileobj(src, z)
         else:
             shutil.copyfileobj(src, dst)
-    return sha256(dest_path)
 
 
 def parse_gnu_time(tv):
