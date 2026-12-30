@@ -6,16 +6,19 @@ import json
 import os
 import runpy
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import venv
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 FLOW = Path(__file__).resolve().parents[1]
-check_record = runpy.run_path(str(FLOW / "tests/test-drc-record.py"))["check_record"]
+record_test = runpy.run_path(str(FLOW / "tests/test-drc-record.py"))
+check_record, check_no_orphans = record_test["check_record"], record_test["check_no_orphans"]
 DATE = "2026-12-30"
 
 
@@ -61,6 +64,7 @@ def main():
         (dist / "direct_url.json").write_text(json.dumps({"vcs_info": {"commit_id": pin}}))
         (dist / "RECORD").write_text(os.path.relpath(bin_dir / "klt", site) + ",,\n")
         env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "TMPDIR": str(scratch)}
+        env.pop("KLT_KLAYOUT_BINARY", None)
         executable(bin_dir / "klayout", 'echo "KLayout fixture"\n')
         executable(bin_dir / "curl", '[[ "${@: -2:1}" == -o ]]\ncp fixture.drc "${@: -1}"\n')
         # Emit deterministic GNU time evidence for the child we actually ran.
@@ -90,6 +94,7 @@ drc)
             echo '{"error":{"message":"klayout did not complete within 5.0s (raise --timeout-s)"}}'
             exit 1 ;;
         oom) echo "std::bad_alloc" >&2; exit 1 ;;
+        slow|hang) : > started; if [[ $SCENARIO == slow ]]; then sleep 1; else sleep 15; fi ;;
         killed) exit 137 ;;
     esac
     report="${@: -1}"
@@ -175,6 +180,51 @@ esac
         assert not path(8, "stderr.txt").exists()
         assert not (root / ".drc-deck/asap7.drc").exists()
         assert not list(scratch.iterdir())
+        deck.write_text("fixture deck\n")
+
+        # A fractional timeout is refused before anything is reserved.
+        before = sorted(out.iterdir())
+        result = subprocess.run([batch, DATE, "0.5", first.name, sha(first)], cwd=root,
+                                env={**env, "SCENARIO": "clean"}, capture_output=True, timeout=20)
+        assert result.returncode == 2 and sorted(out.iterdir()) == before, result
+
+        # TERM to the wrapper alone lets the run finish; TERM to its process
+        # group kills the run too. Both leave a record.
+        for n, scenario, send, outcome, suffix in (
+                (8, "slow", os.kill, "finished_clean", "json"),
+                (9, "hang", os.killpg, "did_not_finish_other", "pending.json")):
+            (root / "started").unlink(missing_ok=True)
+            proc = subprocess.Popen([batch, "--seq", str(n), DATE, "5", first.name, sha(first)],
+                                    cwd=root, env={**env, "SCENARIO": scenario},
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    start_new_session=True)
+            deadline = time.monotonic() + 10
+            while not (root / "started").exists():
+                assert time.monotonic() < deadline and proc.poll() is None, scenario
+                time.sleep(0.05)
+            send(proc.pid, signal.SIGTERM)
+            assert proc.wait(timeout=10) == 143, (scenario, proc.returncode)
+            draft = json.loads(path(n, suffix).read_text())
+            assert draft["outcome"] == outcome, draft
+        assert finish(path(9, "pending.json"), "--gap-issue", "https://example.org/issues/9").returncode == 0
+        check_record(root, path(9, "json"), json.loads(path(9, "json").read_text()))
+
+        # The recorded version comes from the engine KLT_KLAYOUT_BINARY selects.
+        executable(bin_dir / "other-klayout", 'echo "KLayout override"\n')
+        env["KLT_KLAYOUT_BINARY"] = str(bin_dir / "other-klayout")
+        assert run("clean", first, seq=10).returncode == 0
+        assert json.loads(path(10, "json").read_text())["klayout_version"] == "KLayout override"
+
+        # The committed-record check rejects a run that left only sidecars.
+        orphans = root / "orphans"
+        orphans.mkdir()
+        (orphans / f"{DATE}-drc-8x8-flat-1.stderr.txt").write_text("")
+        try:
+            check_no_orphans(orphans)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("accepted an orphaned run")
     print("PASS: repeat and concurrent runs, partial outputs, gap finalization and deck cleanup")
 
 

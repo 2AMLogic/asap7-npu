@@ -310,7 +310,13 @@ adopted deck in a temporary directory for each invocation.
 the given date. Any existing file for a sequence reserves it, including logs
 from an interrupted run. For batch jobs starting from separate copies of the
 same checkout, pass distinct `--seq N` values before the date. The runner's
-header gives the batch submit command.
+header gives the batch submit command. `TIMEOUT_S` is whole seconds. The
+runner probes the engine `klt` will run (`KLT_KLAYOUT_BINARY`, else `PATH`).
+
+**Interrupted runs.** After HUP, INT or TERM the runner still writes the record
+(a killed run is `did_not_finish_other`, published as below) and exits with the
+signal's status. SIGKILL or a lost host cannot be caught: the files left behind
+have no `<stem>.json`, and `tests/test-drc-record.py` rejects them if committed.
 
 **Publishing a failed run.** Collect the batch output, including the
 `<stem>.pending.json`, timing and diagnostic files. File the tool gap and

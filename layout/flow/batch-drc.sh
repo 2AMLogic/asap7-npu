@@ -10,6 +10,7 @@
 #
 # Each run takes a fresh sequence. Use --seq N at the start of the shard
 # arguments to assign distinct numbers to jobs submitted from separate clones.
+# HUP, INT or TERM after the sequence is reserved still writes the record.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 SEQ=
@@ -21,6 +22,7 @@ fi
 DATE="${1:?usage: batch-drc.sh [--seq N] RECORD_DATE [TIMEOUT_S [GDS GDS_SHA256]]}"
 [[ ${DATE} =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "expected YYYY-MM-DD" >&2; exit 2; }
 TIMEOUT_S="${2:-6000}"
+[[ ${TIMEOUT_S} =~ ^[1-9][0-9]*$ ]] || { echo "batch-drc: TIMEOUT_S must be whole seconds: ${TIMEOUT_S}" >&2; exit 2; }
 GDS="${3:-layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz}"
 GDS_SHA256="${4:-2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14}"
 DECK_COMMIT=7ee09483b74867a47a05eb353015c2cf5ca33ef3
@@ -28,7 +30,10 @@ DECK_SHA256=08dba3ee047a3ec68b3cd761f982809c62a0d128b8d34ef4e76a28f61221aa6a
 OUT=layout/tool-scaling
 
 source layout/flow/batch-klt.sh layout/flow/batch-drc-requirements.txt
-KLAYOUT_VERSION="$(klayout -v)"
+# Probe the same engine klt will run: it honors KLT_KLAYOUT_BINARY over PATH.
+KLT_KLAYOUT_BINARY="${KLT_KLAYOUT_BINARY:-$(type -P klayout)}" || { echo "batch-drc: klayout is required" >&2; exit 2; }
+export KLT_KLAYOUT_BINARY
+KLAYOUT_VERSION="$("${KLT_KLAYOUT_BINARY}" -v)"
 GNU_TIME="$(type -P time)" || { echo "batch-drc: GNU time is required" >&2; exit 2; }
 echo "${GDS_SHA256}  ${GDS}" | sha256sum -c -
 
@@ -43,6 +48,12 @@ curl --fail --silent --show-error --location \
 echo "${DECK_SHA256}  ${DECK}" | sha256sum -c -
 
 mkdir -p "${OUT}"
+# From the reservation on, a catchable signal is noted and the record is still
+# written; exiting here would leave only sidecars.
+INTERRUPTED=
+trap 'INTERRUPTED=129' HUP
+trap 'INTERRUPTED=130' INT
+trap 'INTERRUPTED=143' TERM
 # The stderr file reserves the entire stem atomically and survives an
 # interruption. Skip legacy groups even if only one sidecar was recovered.
 n="${SEQ:-1}"
@@ -63,13 +74,22 @@ CMD=("${KLT}" drc "${GDS}" --engine klayout --deck-file "${DECK}"
 LOAD_BEFORE="$(cut -d' ' -f1-3 /proc/loadavg)"
 TIMED_CMD=("${GNU_TIME}" -v -o "${prefix}.time-v.txt" "${CMD[@]}")
 rc=0
-"${TIMED_CMD[@]}" > "${prefix}.stdout.txt" 2>> "${prefix}.stderr.txt" || rc=$?
+if [[ -z "${INTERRUPTED}" ]]; then
+    "${TIMED_CMD[@]}" > "${prefix}.stdout.txt" 2>> "${prefix}.stderr.txt" || rc=$?
+else
+    rc="${INTERRUPTED}"  # signalled before launch: do not start the run
+fi
 LOAD_AFTER="$(cut -d' ' -f1-3 /proc/loadavg)"
 echo "batch-drc: ${STEM}: klt drc exited ${rc}"
 
 # Layout size facts; a failure here must not lose the DRC run's record.
-"${KLT}" stats "${GDS}" --format json > "${SCRATCH}/stats.json" || true
-"${KLT}" cells "${GDS}" --format json > "${SCRATCH}/cells.json" || true
+# Skipped after a signal, to get the record out within the grace period.
+if [[ -z "${INTERRUPTED}" ]]; then
+    "${KLT}" stats "${GDS}" --format json > "${SCRATCH}/stats.json" || true
+    "${KLT}" cells "${GDS}" --format json > "${SCRATCH}/cells.json" || true
+fi
+# Children inherit the ignore, so a second signal cannot cut off publication.
+trap '' HUP INT TERM
 
 printf -v command '%q ' "${TIMED_CMD[@]}"
 python3 -I layout/flow/write-drc-record.py \
@@ -79,3 +99,4 @@ python3 -I layout/flow/write-drc-record.py \
   --klt-version "${KLT_VERSION}" --klayout-version "${KLAYOUT_VERSION}" \
   --load "load average before ${LOAD_BEFORE}, after ${LOAD_AFTER}" \
   --command "${command% }"
+exit "${INTERRUPTED:-0}"

@@ -33,7 +33,11 @@ def diagnostics(prefix, report):
     return "\n".join(messages)
 
 
-def outcome_of(rc, report, error_text):
+def outcome_of(rc, report, error_text, klayout_version=None):
+    # The probed engine must be the one the report says ran the deck.
+    ran = (report.get("provenance") or {}).get("klayout_version")
+    if klayout_version is not None and ran is not None and klayout_version.split()[-1:] != [ran]:
+        return "tool_error"
     status = report.get("status")
     if status in ("clean", "violations"):
         count = report.get("violation_count")
@@ -52,8 +56,8 @@ def outcome_of(rc, report, error_text):
         return "did_not_finish_timeout"
     if "bad_alloc" in low or "out of memory" in low:
         return "did_not_finish_oom"
-    if rc == 137 or "sigkill" in low:
-        return "did_not_finish_other"  # SIGKILL alone does not establish OOM
+    if rc in (129, 130, 137, 143) or "sigkill" in low:
+        return "did_not_finish_other"  # a signal alone does not establish OOM
     return "tool_error"
 
 
@@ -118,7 +122,7 @@ def capture():
             stdout.unlink()
     else:
         report_path = stdout if stdout.is_file() and stdout.stat().st_size else stderr
-    outcome = outcome_of(a.rc, report, diagnostics(prefix, report))
+    outcome = outcome_of(a.rc, report, diagnostics(prefix, report), a.klayout_version)
     finished = outcome.startswith("finished_")
     timing = prefix.with_suffix(".time-v.txt")
     wall, rss = parse_gnu_time(timing.read_text() if timing.is_file() else "")

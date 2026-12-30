@@ -35,7 +35,8 @@ def check_record(root, path, record):
             assert rc is None or rc == observed, path
             rc = observed
     assert type(rc) is int, f"{path}: missing exit code"
-    expected = writer.outcome_of(rc, report, writer.diagnostics(path, report))
+    expected = writer.outcome_of(rc, report, writer.diagnostics(path, report),
+                                 record["klayout_version"])
     assert record["outcome"] == expected, f"{path}: expected {expected}, got {record['outcome']}"
     if expected.startswith("finished_"):
         assert report_path == path.with_suffix(".report.json"), path
@@ -58,6 +59,13 @@ def check_record(root, path, record):
             assert limit is None, path
 
 
+def check_no_orphans(directory):
+    """Every file of a run belongs to a published record."""
+    for path in sorted(directory.glob("*-drc-*-flat-*")):
+        stem = path.name.split(".", 1)[0]
+        assert (directory / f"{stem}.json").is_file(), f"orphaned run file, no {stem}.json: {path}"
+
+
 def check_outcomes():
     clean = {"status": "clean", "violation_count": 0, "rule_counts": {}}
     hits = {"status": "violations", "violation_count": 2, "rule_counts": {"M1.S.4": 2}}
@@ -74,7 +82,11 @@ def check_outcomes():
     assert outcome(1, {}, "klayout did not complete within 1.0s") == "did_not_finish_timeout"
     assert outcome(1, {}, "invalid --timeout-s argument") == "tool_error"
     assert outcome(1, {}, "version probe timed out") == "tool_error"
-    assert outcome(137, {}, "") == "did_not_finish_other"
+    for rc in (129, 130, 137, 143):
+        assert outcome(rc, {}, "") == "did_not_finish_other"
+    ran = {**hits, "provenance": {"klayout_version": "0.30.12"}}
+    assert outcome(3, ran, "", "KLayout 0.30.12") == "finished_violations"
+    assert outcome(3, ran, "", "KLayout 0.28.5") == "tool_error"
     assert outcome(1, {}, "std::bad_alloc") == "did_not_finish_oom"
 
 
@@ -85,6 +97,8 @@ def main():
     assert records, "no flat DRC records"
     for path in records:
         assert not path.name.endswith(".pending.json"), f"finalize {path} with the filed gap URL"
+    check_no_orphans(ROOT / "layout/tool-scaling")
+    for path in records:
         record = json.loads(path.read_text())
         check_record(ROOT, path, record)
         if record["outcome"] == "finished_violations":
