@@ -15,9 +15,11 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I
-from record_common import parse_gnu_time
+from record_common import parse_gnu_time, sha256
 
 
+ROOT = Path(__file__).resolve().parents[2]
+N8_STREAM = Path("layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz")
 DECK_SPEC = Path(__file__).with_name("asap7-drc-deck.json")
 SIDECARS = (".report.json", ".stdout.txt", ".stderr.txt", ".time-v.txt")
 ABSOLUTE_PATH = re.compile(r"""(?<![\w/.:~>-])/(?!/)[^\s"'<>:,;()]+""")
@@ -30,6 +32,30 @@ def read_json(path):
     except (OSError, ValueError):
         return {}
     return value if isinstance(value, dict) else {}
+
+
+def recorded_array_size(root, digest):
+    """Look up a stream's size in the published layout evidence."""
+    record = read_json(root / N8_STREAM.with_name("run.json"))
+    if digest == record["artifact_sha256"][N8_STREAM.name]:
+        return "8x8"
+    return None
+
+
+def verify_layout(argv):
+    p = argparse.ArgumentParser(description="Verify the input against the recorded 8x8 stream.")
+    p.add_argument("gds")
+    p.add_argument("expected_sha256", nargs="?")
+    a = p.parse_args(argv)
+    try:
+        digest = sha256(a.gds)
+    except OSError as exc:
+        p.error(str(exc))
+    if recorded_array_size(ROOT, digest) is None:
+        p.error("input bytes do not match the recorded 8x8 layout")
+    if a.expected_sha256 and digest != a.expected_sha256:
+        p.error("input bytes do not match the caller's expected SHA-256")
+    print(digest)
 
 
 def diagnostics(prefix, report):
@@ -81,7 +107,10 @@ def read_timing(path):
     return wall, rss, rc
 
 
-def timing_error(rc, timing):
+def finished_run_error(rc, timing, report, input_digest):
+    provenance = report.get("provenance") or {}
+    if (provenance.get("input") or {}).get("content_hash") != f"sha256:{input_digest}":
+        return "klt report input digest disagrees with the verified 8x8 layout"
     wall, rss, timed_exit = timing
     if timed_exit is not None and timed_exit != rc:
         return "GNU time exit status disagrees with the runner"
@@ -197,6 +226,9 @@ def capture():
     deck = read_json(DECK_SPEC)
     if deck["sha256"] != a.deck_sha256:
         p.error("the deck hash does not match the adopted deck metadata")
+    array_size = recorded_array_size(ROOT, a.gds_sha256)
+    if array_size is None:
+        p.error("the input digest does not identify the recorded 8x8 layout")
     prefix = Path(a.out) / a.stem
     for suffix in (".json", ".pending.json"):
         if prefix.with_suffix(suffix).exists():
@@ -223,11 +255,12 @@ def capture():
     outcome = outcome_of(a.rc, report, diagnostics(prefix, report), a.klayout_version)
     timing = read_timing(prefix.with_suffix(".time-v.txt"))
     wall, rss, _ = timing
-    error = timing_error(a.rc, timing) if outcome.startswith("finished_") else None
-    if error:
-        with stderr.open("a") as log:
-            log.write(f"\nwrite-drc-record: {error}\n")
-        outcome = "tool_error"
+    if outcome.startswith("finished_"):
+        error = finished_run_error(a.rc, timing, report, a.gds_sha256)
+        if error:
+            with stderr.open("a") as log:
+                log.write(f"\nwrite-drc-record: {error}\n")
+            outcome = "tool_error"
     finished = outcome.startswith("finished_")
     stats, cells = read_json(a.scratch / "stats.json"), read_json(a.scratch / "cells.json")
     mem_kib = next(int(l.split()[1]) for l in Path("/proc/meminfo").read_text().splitlines()
@@ -237,7 +270,7 @@ def capture():
         "record_id": a.stem,
         "corrects": None,
         "tool": "drc",
-        "array_size": "8x8",
+        "array_size": array_size,
         "mode": "flat",
         "layout": {
             "path": layout_path,
@@ -282,7 +315,9 @@ def capture():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["finalize"]:
+    if sys.argv[1:2] == ["verify-layout"]:
+        verify_layout(sys.argv[2:])
+    elif sys.argv[1:2] == ["finalize"]:
         finalize(sys.argv[2:])
     else:
         capture()

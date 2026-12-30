@@ -67,7 +67,7 @@ Landed since the previous snapshot (`af4b608`, 2026-11-14):
   [Runner record](verification/records/20261225T150604Z-11151c2a/record.json)
   · [Memory seam](spec/decisions/0006-simulation-memory-seam.md)
 
-The [first flat DRC record](layout/tool-scaling/2026-12-30-drc-8x8-flat-1.json)
+The [corrected record for the first flat DRC run](layout/tool-scaling/2026-12-30-drc-8x8-flat-2.json)
 reports 1,379 s wall time and 10,000,944 KiB peak RSS. The first LVS and ERC
 runs are pending.
 

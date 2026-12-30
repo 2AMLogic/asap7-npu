@@ -24,7 +24,8 @@ DATE="${1:?usage: batch-drc.sh [--seq N] RECORD_DATE [TIMEOUT_S [GDS GDS_SHA256]
 TIMEOUT_S="${2:-6000}"
 [[ ${TIMEOUT_S} =~ ^[1-9][0-9]*$ ]] || { echo "batch-drc: TIMEOUT_S must be whole seconds: ${TIMEOUT_S}" >&2; exit 2; }
 GDS="${3:-layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz}"
-GDS_SHA256="${4:-2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14}"
+# Verify the 8x8 design identity before reserving a sequence or running klt.
+GDS_SHA256="$(python3 -I layout/flow/write-drc-record.py verify-layout -- "${GDS}" "${@:4}")"
 read -r DECK_COMMIT DECK_SHA256 RULE_CATEGORIES < <(python3 -I - <<'PY'
 import json
 from pathlib import Path
@@ -41,7 +42,6 @@ KLT_KLAYOUT_BINARY="${KLT_KLAYOUT_BINARY:-$(type -P klayout)}" || { echo "batch-
 export KLT_KLAYOUT_BINARY
 KLAYOUT_VERSION="$("${KLT_KLAYOUT_BINARY}" -v)"
 GNU_TIME="$(type -P time)" || { echo "batch-drc: GNU time is required" >&2; exit 2; }
-echo "${GDS_SHA256}  ${GDS}" | sha256sum -c -
 
 SCRATCH="$(mktemp -d)"
 trap 'rm -rf -- "${SCRATCH}"' EXIT

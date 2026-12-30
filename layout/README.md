@@ -254,7 +254,7 @@ by issue #179). A tool result against a predictive PDK.
 | | |
 |---|---|
 | Report | [`tool-scaling/2026-12-30-drc-8x8-flat-1.report.json`](tool-scaling/2026-12-30-drc-8x8-flat-1.report.json) |
-| Record | [`tool-scaling/2026-12-30-drc-8x8-flat-1.json`](tool-scaling/2026-12-30-drc-8x8-flat-1.json) |
+| Scaling record | [Corrected coverage for the flat run](tool-scaling/2026-12-30-drc-8x8-flat-2.json) · [Original record](tool-scaling/2026-12-30-drc-8x8-flat-1.json) |
 | Stream | `records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz`, sha256 `2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14`; 24,271,766 flattened polygons, 109 cells |
 | Deck | the one decision 0003 adopts, `sha256:08dba3ee047a3ec68b3cd761f982809c62a0d128b8d34ef4e76a28f61221aa6a`, 263 rule categories |
 | Writer | klt 0.10.15 (`1b91a1d1`) with KLayout 0.30.12. klt was tested against 0.30.14 and warns that counts may differ. The counts are provisional pending comparison with the ratified writer. [Decision 0007](../spec/decisions/0007-flat-drc-report-writer.md) proposes this writer. |
@@ -291,9 +291,12 @@ types with the adopted deck's `input()` pairs identifies these unread layers.
 
 The adopted deck declares 67 unimplemented DRM rule IDs in
 `NOT_IMPLEMENTED`. The pinned writer recognizes gap metadata for its packaged
-deck hash only, so this run's `unmodeled_rules` is empty. New records take the
-67 IDs from `flow/asap7-drc-deck.json`, which pins them to the adopted deck's
-hash, and keep the run's `rules_skipped` separately.
+deck hash only, so this run's `unmodeled_rules` is empty. The original
+scaling record also gave `deck.rules_missing` as `[]`. Its append-only
+correction takes the 67 missing IDs from the deck metadata and the empty
+`rules_skipped` list from the run report. Both records describe the same
+execution and cite the same report.
+[Deck metadata](flow/asap7-drc-deck.json) ·
 [Pinned coverage writer](https://github.com/2AMLogic/klayout-tools/blob/1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf/src/klayout_tools/drc_klayout_coverage.py#L138-L149) ·
 [Adopted deck inputs](https://github.com/2AMLogic/klayout-tools/blob/7ee09483b74867a47a05eb353015c2cf5ca33ef3/src/klayout_tools/decks/asap7.drc#L70-L103) ·
 [Declared rule gaps](https://github.com/2AMLogic/klayout-tools/blob/7ee09483b74867a47a05eb353015c2cf5ca33ef3/src/klayout_tools/decks/asap7_rules.py#L578-L635)
@@ -324,11 +327,12 @@ The signoff report marks this citation's `deck_drift` as `stale`: the pinned
 grader packages deck `82a03bff…`. The batch runner downloads and verifies the
 adopted deck in a temporary directory for each invocation.
 
-The first record was captured by the runner at `11a4fbc7`. Its command names
-the deck location used on that run, and its GNU time sidecar carries exit 3.
-New records include `exit_code` and a portable command with placeholders for
-external inputs. The writer uses klt's pseudonymous host ID and removes
-machine paths and hostnames from published sidecars.
+The original record, captured at `11a4fbc7`, contains the batch machine's
+hostname in `host.id`. Its command names the time executable and deck paths
+used on that run. The correction uses klt's pseudonym for that host, names
+the executable as `time` and records exit 3 from the original GNU time
+sidecar. New runs use portable commands and scrub machine paths and
+hostnames from published sidecars.
 
 **Repeating a run.** `flow/batch-drc.sh` takes the first unused sequence on
 the given date. Any existing file for a sequence reserves it, including logs
@@ -336,6 +340,11 @@ from an interrupted run. For batch jobs starting from separate copies of the
 same checkout, pass distinct `--seq N` values before the date. The runner's
 header gives the batch submit command. `TIMEOUT_S` is whole seconds. The
 runner probes the engine `klt` will run (`KLT_KLAYOUT_BINARY`, else `PATH`).
+Before reserving a sequence it hashes the GDS and compares it with the
+compressed stream digest in the 8 × 8 layout record. Item 2 attests that
+digest. An alternate input path must contain those same bytes. A finished report must
+also identify that input digest.
+[8 × 8 layout record](records/2026-12-29-nosampler-from-def-asap7-n8/run.json)
 
 **Interrupted runs.** After HUP, INT or TERM the runner still writes the record
 (a killed run is `did_not_finish_other`, published as below) and exits with the

@@ -12,7 +12,9 @@ new record that references it, never edited.
 ## Where
 
 `layout/tool-scaling/<YYYY-MM-DD>-<tool>-<N>x<N>-<mode>-<seq>.json`, one file per
-run, committed with the run's report. Do not rewrite an existing file.
+run, committed with the run's report. A correction takes a fresh sequence,
+sets `corrects` to the superseded record ID, and cites the original run's
+report and sidecars. Count the execution once in a sweep.
 
 ## Fields
 
@@ -22,7 +24,7 @@ run, committed with the run's report. Do not rewrite an existing file.
 | `record_id` | string | the file stem |
 | `corrects` | string or null | `record_id` this record supersedes |
 | `tool` | `"drc"` or `"lvs"` | |
-| `array_size` | string | `"8x8"`, `"16x16"`, `"32x32"` or `"64x64"` (larger values are legal record values, not targets) |
+| `array_size` | string | `"8x8"`, `"16x16"`, `"32x32"` or `"64x64"` (larger values are legal record values, not targets). The design record for the measured stream digest establishes the size. |
 | `mode` | `"flat"` or `"hierarchical"` | |
 | `layout` | object | Repo-relative `path` (null for external layouts), `sha256`, `shape_count` and `cell_count` (from `klt stats` / `klt cells`) |
 | `deck` | object | `name`, `content_hash`, `rules_missing` (declared unimplemented IDs), and `rules_skipped` when available (implemented checks the report says were skipped) |

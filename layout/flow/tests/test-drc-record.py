@@ -19,13 +19,26 @@ spec.loader.exec_module(writer)
 
 def check_record(root, path, record):
     assert record["record_id"] == path.stem, path
+    size = writer.recorded_array_size(root, record["layout"]["sha256"])
+    assert size is not None and record["array_size"] == size, f"{path}: unverified array size"
+    # A correction describes the same execution. Follow its record IDs back
+    # to the run that owns the report, diagnostics and GNU time sidecar.
+    run, entry = path, record
+    seen = {path}
+    while entry["corrects"] is not None:
+        run = run.with_name(entry["corrects"] + ".json")
+        assert run not in seen and run.is_file(), f"{path}: invalid correction link to {run}"
+        seen.add(run)
+        entry = json.loads(run.read_text())
+        assert entry["record_id"] == run.stem, run
+
     report_path = root / record["report"]
     assert report_path.is_file(), report_path
-    report = writer.read_json(path.with_suffix(".report.json"))
+    report = writer.read_json(run.with_suffix(".report.json"))
 
     # The first record predates the structured exit_code. GNU time captured
     # the exit independently; when signalled, its trailing "Exit status" is 0.
-    timing = writer.read_timing(path.with_suffix(".time-v.txt"))
+    timing = writer.read_timing(run.with_suffix(".time-v.txt"))
     wall, rss, observed = timing
     rc = record.get("exit_code", observed)
     assert type(rc) is int, f"{path}: missing exit code"
@@ -35,23 +48,27 @@ def check_record(root, path, record):
     assert record["peak_rss_kib"] == rss and type(record["peak_rss_kib"]) in (int, type(None)), (
         f"{path}: peak_rss_kib disagrees with GNU time"
     )
-    expected = writer.outcome_of(rc, report, writer.diagnostics(path, report),
+    expected = writer.outcome_of(rc, report, writer.diagnostics(run, report),
                                  record["klayout_version"])
-    if expected.startswith("finished_") and writer.timing_error(rc, timing):
+    if expected.startswith("finished_") and writer.finished_run_error(rc, timing, report, record["layout"]["sha256"]):
         expected = "tool_error"
     else:
         assert observed is None or rc == observed, f"{path}: exit code disagrees with GNU time"
     assert record["outcome"] == expected, f"{path}: expected {expected}, got {record['outcome']}"
     deck = record["deck"]
     if record["record_id"] != FIRST_RECORD:
-        assert deck["rules_skipped"] == (report.get("coverage") or {}).get("rules_skipped", []), path
+        assert deck["rules_skipped"] == (report.get("coverage") or {}).get("rules_skipped", []), (
+            f"{path}: rules_skipped disagrees with the run report"
+        )
         metadata = writer.read_json(root / "layout/flow/asap7-drc-deck.json")
         if deck["content_hash"] == f"sha256:{metadata['sha256']}":
-            assert deck["rules_missing"] == metadata["rules_missing"], path
+            assert deck["rules_missing"] == metadata["rules_missing"], (
+                f"{path}: rules_missing disagrees with the adopted deck"
+            )
         assert re.fullmatch(r"host-(?:[0-9a-f]{8}|unknown)", record["host"]["id"]), path
         assert not any(Path(arg).is_absolute() for arg in shlex.split(record["command"])), path
     if expected.startswith("finished_"):
-        assert report_path == path.with_suffix(".report.json"), path
+        assert report_path == run.with_suffix(".report.json"), path
         provenance = report["provenance"]
         assert provenance["input"]["content_hash"] == f"sha256:{record['layout']['sha256']}", path
         assert provenance["deck"]["content_hash"] == record["deck"]["content_hash"], path
@@ -110,16 +127,27 @@ def main():
     for path in records:
         assert not path.name.endswith(".pending.json"), f"finalize {path} with the filed gap URL"
     check_no_orphans(ROOT / "layout/tool-scaling")
+    assert any(json.loads(path.read_text())["corrects"] == FIRST_RECORD for path in records), (
+        "missing coverage correction for the first run"
+    )
     for path in records:
         record = json.loads(path.read_text())
         check_record(ROOT, path, record)
         if record["outcome"] == "finished_violations":
             # The review's negative controls change only the published JSON.
-            for field, value, message in (
+            mutations = [
+                ("array_size", "16x16", "unverified array size"),
                 ("outcome", "finished_clean", "expected finished_violations, got finished_clean"),
                 ("wall_seconds", None, "wall_seconds disagrees with GNU time"),
                 ("peak_rss_kib", 0, "peak_rss_kib disagrees with GNU time"),
-            ):
+            ]
+            if record["corrects"] == FIRST_RECORD:
+                deck = record["deck"]
+                mutations.extend([
+                    ("deck", {**deck, "rules_missing": []}, "rules_missing disagrees"),
+                    ("deck", {**deck, "rules_skipped": deck["rules_missing"]}, "rules_skipped disagrees"),
+                ])
+            for field, value, message in mutations:
                 try:
                     check_record(ROOT, path, {**record, field: value})
                 except AssertionError as exc:

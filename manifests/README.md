@@ -231,7 +231,9 @@ The manifest cites the flat `klt drc` report
 `content_hash` the report's `provenance.input.content_hash` (the stream's
 sha256, as item 2). It has 2,369,295 violations, so item 3 grades `unmet` /
 `check_failed` (issue #179). A new stream for item 2 needs a new DRC run and
-record here. The disclosure and re-check command are in
+record here. The [corrected scaling record](../layout/tool-scaling/2026-12-30-drc-8x8-flat-2.json)
+lists the deck's 67 unimplemented rule IDs and the run's zero skipped checks.
+The disclosure and re-check command are in
 [`layout/README.md`](../layout/README.md#drc). The flat runner fetches the adopted deck
 into a temporary directory. After a run, the grader resolves its own packaged
 deck and reproduces the committed `deck_drift: stale`. For a manual re-check

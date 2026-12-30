@@ -119,6 +119,7 @@ drc)
     esac
     report="${@: -1}"
     input_hash=$(sha256sum "$gds" | cut -d' ' -f1)
+    if [[ $SCENARIO == wrong_report_input ]]; then input_hash=$(printf other | sha256sum | cut -d' ' -f1); fi
     deck_hash=$(sha256sum "$deck" | cut -d' ' -f1)
     cat > "$report" <<EOF
 {"status":"clean","violation_count":0,"rule_counts":{},"message":"$PRIVATE_HOST read $deck","coverage":{"rules_skipped":["FIXTURE.SKIPPED"]},"provenance":{"input":{"content_hash":"sha256:$input_hash"},"deck":{"content_hash":"sha256:$deck_hash"}}}
@@ -128,10 +129,11 @@ EOF
 esac
 ''')
 
-        def run(scenario, gds, seq=None):
+        def run(scenario, gds, seq=None, expected_digest=None):
             args = ["--seq", str(seq)] if seq else []
             operand = str(gds.relative_to(root)) if gds.is_relative_to(root) else str(gds)
-            return subprocess.run([batch, *args, DATE, "5", operand, sha(gds)],
+            digest = sha(gds) if expected_digest is None else expected_digest
+            return subprocess.run([batch, *args, DATE, "5", operand, digest],
                                   cwd=root, env={**env, "SCENARIO": scenario},
                                   text=True, capture_output=True, timeout=20)
 
@@ -145,7 +147,22 @@ esac
         first = root / "first stream.gds"
         second = Path(tmp) / "private input.gds"
         first.write_bytes(b"one")
-        second.write_bytes(b"two")
+        # The historical design record binds the 8x8 size to this one digest.
+        # Model that binding for the fixture without trusting the job's digest.
+        gds = root / record_test["writer"].N8_STREAM
+        gds.parent.mkdir(parents=True)
+        gds.write_bytes(first.read_bytes())
+        gds.with_name("run.json").write_text(json.dumps({"artifact_sha256": {gds.name: sha(first)}}))
+        second.write_bytes(b"different design")
+        wrong = run("clean", second)
+        assert wrong.returncode != 0 and "8x8" in wrong.stderr, wrong
+        forged = run("clean", second, expected_digest=sha(first))
+        assert forged.returncode != 0 and "8x8" in forged.stderr, forged
+        wrong_pin = run("clean", first, expected_digest=sha(second))
+        assert wrong_pin.returncode != 0 and "expected SHA-256" in wrong_pin.stderr, wrong_pin
+        assert not list(out.iterdir()) and not list(scratch.iterdir())
+        # A byte-identical copy at an external path is the same 8x8 design.
+        second.write_bytes(first.read_bytes())
         # A grouped artifact from an interrupted run, with no final JSON.
         partial = path(1, "report.json")
         partial.write_bytes(b"partial output")
@@ -167,7 +184,7 @@ esac
             assert command[command.index("--deck-file") + 1] == "<external-deck>/asap7.drc", command
             assert record["command"] in path(n, "time-v.txt").read_text()
             records.append(record)
-        assert {r["layout"]["sha256"] for r in records} == {sha(first), sha(second)}
+        assert {r["layout"]["sha256"] for r in records} == {sha(first)}
         assert {r["layout"]["path"] for r in records} == {first.name, None}
         assert all(r["outcome"] == "finished_clean" for r in records)
         assert run("clean", first, seq=2).returncode == 2
@@ -258,6 +275,20 @@ esac
             assert "GNU time did not record" in path(n, "stderr.txt").read_text()
             assert finish(pending, "--gap-issue", "https://example.org/issues/11").returncode == 0
             check_record(root, path(n, "json"), json.loads(path(n, "json").read_text()))
+
+        # The default input is the recorded layout. A report identifying
+        # other bytes cannot publish a finished run even after preflight.
+        result = subprocess.run([batch, "--seq", "13", DATE], cwd=root,
+                                env={**env, "SCENARIO": "wrong_report_input"},
+                                text=True, capture_output=True, timeout=20)
+        assert result.returncode == 0 and not path(13, "json").exists(), result
+        pending = path(13, "pending.json")
+        draft = json.loads(pending.read_text())
+        assert draft["outcome"] == "tool_error" and draft["violations"] is None, draft
+        assert root / draft["layout"]["path"] == gds, draft
+        assert "report input digest disagrees" in path(13, "stderr.txt").read_text()
+        assert finish(pending, "--gap-issue", "https://example.org/issues/13").returncode == 0
+        check_record(root, path(13, "json"), json.loads(path(13, "json").read_text()))
 
         # Inspect all new artifacts, including diagnostics and GNU time's
         # command echo. The checkout, external layout, scratch and tool paths
