@@ -13,10 +13,10 @@
 # The SPEF comes from OpenROAD's own extractor (OpenRCX), run by
 # sta-postroute-rcx.tcl on the committed routed DEF and the LEF views alone
 # (no GDS and no DEF-to-GDS merge, so it does not need a layer-mapped stream):
-# the DEF is decompressed from DEF_RECORD and its gzip verified against the
-# record's run.json. Docker supplies the pinned ORFS rules file, or STA_RCX_RULES can
-# name a local copy with the same required SHA-256. The OpenROAD
-# executable on PATH runs extraction twice; STA requires matching SPEFs
+# the DEF is decompressed from a private copy of the route archive verified
+# against the record's run.json. Docker supplies the pinned ORFS rules file, or
+# STA_RCX_RULES can name a local copy with the same required SHA-256. The
+# OpenROAD executable on PATH runs extraction twice; STA requires matching SPEFs
 # (byte for byte apart from OpenROAD's *DATE line). A run that does not finish
 # inside FLOW_TIMEOUT_S is recorded too. A failed or cancelled stage removes the
 # containers it started before the scratch directory goes; if that cannot be
@@ -41,19 +41,29 @@ if [[ ! -f "${DEF_RECORD}/npu_top.def.gz" || ! -f "${DEF_RECORD}/run.json" ]]; t
   exit 2
 fi
 DEF_RECORD="$(realpath --relative-to="${REPO}" -- "${DEF_RECORD}")"
-SYNTH="$(python3 -I - "${HERE}" "${DEF_RECORD}" <<'PY'
+
+# Stage the compressed DEF before validation and before any shared PDK setup.
+# Decompression uses the same snapshot even if the route is refreshed.
+mkdir -p "${HERE}/sta-postroute-work"
+WORK="$(mktemp -d "${HERE}/sta-postroute-work/sta-postroute.XXXXXXXX")"
+trap 'rm -rf -- "${WORK}"' EXIT
+ROUTE_INFO="$(python3 -I - "${HERE}" "${DEF_RECORD}" "${WORK}" <<'PY'
 import sys
 
 sys.path.insert(0, sys.argv[1])
 from record_common import verify_route_artifacts
 
 try:
-    route = verify_route_artifacts(sys.argv[2], ("npu_top.def.gz",))
+    route = verify_route_artifacts(sys.argv[2], ("npu_top.def.gz",), snapshot_dir=sys.argv[3])
 except ValueError as error:
     sys.exit(f"sta-postroute.sh: {error}")
 print(route["synth_record"])
+print(route["artifact_sha256"]["npu_top.def.gz"])
 PY
 )"
+# The last line is the verified digest. Keep the synthesis path verbatim.
+DEF_SHA="${ROUTE_INFO##*$'\n'}"
+SYNTH="${ROUTE_INFO%$'\n'*}"
 [[ -n "${SYNTH}" ]] || { echo "Missing synth_record in ${DEF_RECORD}/run.json" >&2; exit 2; }
 . "${HERE}/runner-setup.sh" "${SYNTH}"
 [[ $# -le 1 && ( $# -eq 0 || "${1:-}" -ef "${REC_IN}" ) ]] \
@@ -77,9 +87,6 @@ python3 -I -c 'import sys; sys.exit(int(sys.argv[1]) < 0)' "${FLOW_TIMEOUT_S}" 2
 
 OUT="layout/records/${DATE}-${LABEL}-asap7-n${N}"
 refuse_existing_record
-mkdir -p "${HERE}/sta-postroute-work"
-WORK="$(mktemp -d "${HERE}/sta-postroute-work/${LABEL}.XXXXXXXX")"
-trap 'rm -rf -- "${WORK}"' EXIT
 mkdir -p "${WORK}/sta-inputs" "${WORK}/gen-libs"
 
 # mkdir reserves the label atomically. An input/setup refusal frees an empty
@@ -102,9 +109,9 @@ export PDK_ROOT="${WORK}/pdk"
 check_macro_views "${WORK}/sta-inputs/npu_sram_bank.lef" "${WORK}/gen-libs"
 cp "${WORK}/gen-libs/npu_sram_bank_"{ss,tt,ff}".lib" "${WORK}/sta-inputs/"
 
-# 3. decompress the verified route archive
-gunzip -c "${DEF_RECORD}/npu_top.def.gz" >"${WORK}/sta-inputs/npu_top.def"
+# 3. decompress the verified snapshot
+gunzip -c "${WORK}/npu_top.def.gz" >"${WORK}/sta-inputs/npu_top.def"
 
 # Transfer scratch ownership and the runner PID to the stage supervisor.
 exec python3 -I "${HERE}/sta-postroute.py" "${WORK}" "${OUT}" "${DEF_RECORD}" "${REC_IN}" \
-  "${PERIOD_NS}" "${STA_SPEF}" "${SPEF_RECORD}" "${KLT[@]}"
+  "${DEF_SHA}" "${PERIOD_NS}" "${STA_SPEF}" "${SPEF_RECORD}" "${KLT[@]}"

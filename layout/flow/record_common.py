@@ -50,16 +50,23 @@ def sha256(path):
     return h.hexdigest()
 
 
-def verify_route_artifacts(record, names, *, supplied=None):
+def verify_route_artifacts(record, names, *, supplied=None, snapshot_dir=None):
     """Return run.json after checking the named files against their recorded
-    hashes and any independently supplied hashes. Hash each file once."""
+    hashes and any independently supplied hashes. Hash each file once.
+
+    If snapshot_dir is a private scratch directory, copy and validate the
+    artifacts there so the caller can consume the same verified bytes.
+    """
     run_json = os.path.join(record, "run.json")
     with open(run_json) as fh:
         route = json.load(fh)
     pins = route.get("artifact_sha256", {})
     for name in names:
         path = os.path.join(record, name)
-        digest = sha256(path)
+        if snapshot_dir is None:
+            digest = sha256(path)
+        else:
+            digest = copy_artifact(path, os.path.join(snapshot_dir, name), gz=False)
         if supplied is not None and name in supplied and digest != supplied[name]:
             raise ValueError(f"sha256 of {path} is {digest}, not {supplied[name]}")
         if pins.get(name) != digest:
