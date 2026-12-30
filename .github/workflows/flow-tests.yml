@@ -14,10 +14,10 @@
 # Deliberately NOT a step in signoff.yml: that workflow is scoped to manifest
 # re-grading and spends a `uv tool install` of the pinned klt to get there,
 # which these tests do not need. They are plain `python3 -I` over text fixtures
-# and committed records. The SDF cell regression also uses Icarus to check
-# the annotated delay of the shipped buffer model. The two KLayout checks read
-# a committed DEF and the attested record's GDS with a pinned KLayout Python
-# module.
+# and committed records. The tie-cell regression runs Yosys. The SDF cell
+# regression checks the shipped buffer model's delay with Icarus. The two
+# KLayout checks read a committed DEF and the attested record's GDS with a
+# pinned KLayout Python module.
 #
 # No path filter: a filtered-out job looks the same as a passing one, and these
 # run in seconds.
@@ -96,8 +96,13 @@ jobs:
       - name: Post-route SDF uses the routed parasitics and verifies its inputs
         run: python3 -I layout/flow/tests/test-postroute-sdf.py
 
-      - name: Simulate the routed clock buffer with its SS delay
+      - name: Install Yosys and Icarus
         run: |
           sudo apt-get update
-          sudo apt-get install -y iverilog
-          python3 -I layout/flow/tests/test-sdf-cell.py
+          sudo apt-get install -y yosys iverilog
+
+      - name: Prepare live and unused constant aliases through prep-netlist.sh
+        run: python3 -I layout/flow/tests/test-prep-ties.py
+
+      - name: Simulate the routed clock buffer with its SS delay
+        run: python3 -I layout/flow/tests/test-sdf-cell.py
