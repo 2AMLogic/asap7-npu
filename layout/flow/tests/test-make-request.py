@@ -146,9 +146,10 @@ check("--via-in-pin adds only route_pin_access", pin_only == {**req, "route_pin_
 check("both options add only their two keys",
       opted == {**req, "route_pin_access": field, "via_pad_max_placements": 1000000})
 check("malformed option values are refused", len(refused) == 3, refused)
-# The default is the request the current route was run with.
+# Retain every other input of the December 28 route.
 with open(os.path.join(REPO, "layout/records/2026-12-28-rerun-asap7-n8/request.json"), encoding="utf-8") as f:
-    check("the default request is the December 28 route's", req == json.load(f))
+    check("the December 28 route uses the FinFET output grid",
+          req == {**json.load(f), "output_dbu_um": 0.00025})
 
 lef = open(os.path.join(REPO, MACRO_LEF), encoding="utf-8").read()
 size = re.search(r"SIZE\s+([\d.]+)\s+BY\s+([\d.]+)", lef)

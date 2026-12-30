@@ -24,12 +24,12 @@
 # was being written (records/2026-12-29-from-def-asap7-n8 and
 # records/2026-12-29-repro-from-def-asap7-n8). run.json says whether it ran.
 #
-# The request is the source record's request.json. VIA_PAD_MAX_PLACEMENTS, when
-# set (a positive integer), adds `via_pad_max_placements` to the staged copy:
-# the bound klt's ASAP7 `via_pad_trim` pass stops at (klayout-tools#11779; the
-# n8 block has 782,073 top-level via placements against a default of 100,000).
-# The record's request.json is the staged one, run.json `request_overrides`
-# says what was added, and `source_request_sha256` is the source record's.
+# The staged request sets output_dbu_um to the ASAP7 FinFET deck's 0.00025 um.
+# VIA_PAD_MAX_PLACEMENTS (a positive integer) optionally raises
+# the cap on placements in klt's ASAP7 via_pad_trim (klayout-tools#11779).
+# The n8 block has 782,073 top-level placements against a default of 100,000.
+# The record retains the effective request.json. In run.json, request_overrides
+# lists the changed fields and source_request_sha256 binds the source bytes.
 #
 # Everything is a tool result against a predictive model (ASAP7); nothing here
 # is fabricated or measured on silicon.
@@ -40,7 +40,7 @@
 # Environment: PDK_ROOT, KLT_CACHE_DIR, KLT, RECORD_DATE and FLOW_TIMEOUT_S
 # (default 6600) as in run.sh; KLT_STACK_INTERVAL_S (default 0, no sampler; a
 # positive number of seconds arms it); VIA_PAD_MAX_PLACEMENTS (default unset:
-# the source request as it is).
+# keep the source request's via bound).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -94,25 +94,24 @@ mkdir -p "${WORK}"
 
 warm_pdk_root
 gzip -dc "${DEF_GZ}" >"${WORK}/npu_top.def"
-# The staged request is the source record's (the same bytes when no bound is
-# given), plus the via bound when one is.
-if [[ -z "${VIA_PAD_MAX_PLACEMENTS:-}" ]]; then
-  cp "${DEF_REC}/request.json" "${WORK}/request.json"
-  echo '{}' >"${WORK}/request-overrides.json"
-else
-  python3 -I - "${DEF_REC}/request.json" "${WORK}" "${VIA_PAD_MAX_PLACEMENTS}" <<'PY'
+# Keep the original bytes when replaying a request with the same settings.
+python3 -I - "${DEF_REC}/request.json" "${WORK}" "${VIA_PAD_MAX_PLACEMENTS:-}" <<'PY'
 import json
 import sys
 from pathlib import Path
 
 source, work, bound = sys.argv[1:]
-request = json.loads(Path(source).read_text())
-overrides = {"via_pad_max_placements": int(bound)}
+original = Path(source).read_bytes()
+request = json.loads(original)
+settings = {"output_dbu_um": 0.00025}
+if bound:
+    settings["via_pad_max_placements"] = int(bound)
+overrides = {k: v for k, v in settings.items() if request.get(k) != v}
 request.update(overrides)
-(Path(work) / "request.json").write_text(json.dumps(request, indent=2) + "\n")
+staged = (json.dumps(request, indent=2) + "\n").encode() if overrides else original
+(Path(work) / "request.json").write_bytes(staged)
 (Path(work) / "request-overrides.json").write_text(json.dumps(overrides))
 PY
-fi
 
 TIMEOUT_S="${FLOW_TIMEOUT_S:-6600}"
 export KLT_STACK_INTERVAL_S="${KLT_STACK_INTERVAL_S:-0}"
@@ -127,7 +126,7 @@ LOAD_BEFORE="$(cut -d' ' -f1-3 /proc/loadavg)"
 START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 python3 -I "${HERE}/sample-peak-rss.py" $$ "${WORK}/peak-rss.txt" 2 & SAMPLER=$!
 RC=0
-/usr/bin/time -v -o "${WORK}/time-v.txt" timeout --kill-after=60 "${TIMEOUT_S}" \
+env time -v -o "${WORK}/time-v.txt" timeout --kill-after=60 "${TIMEOUT_S}" \
   "${STACK_SAMPLER_ENV[@]}" env PYTHONDONTWRITEBYTECODE=1 \
   "${KLT[@]}" place-and-route "${WORK}/request.json" --from-def "${WORK}/npu_top.def" \
   --pdk asap7 --pdk-root "${PDK_ROOT}" --format json \

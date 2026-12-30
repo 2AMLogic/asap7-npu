@@ -125,6 +125,7 @@ tracks = [
 req = {
     "schema": "klt.place_and_route.request/1",
     "engine": "openroad",
+    "output_dbu_um": 0.00025,  # grid required by the ASAP7 FinFET extraction deck
     "netlist": "npu_top_pnr.v",
     "hdl_toplevel": "npu_top",
     "pdk": {"cell_library": "asap7sc7p5t_28", "corner": "RVT_TT", "sweep_corners": list(SWEEP_CORNERS)},

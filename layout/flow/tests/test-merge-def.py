@@ -11,9 +11,8 @@ holds the interpreter lock. The stub klt is a Python script, so the sampler
 reaches it as it reaches the real one.
 
 The record names its routed input (the DEF, the post-route netlist beside it and
-the source record's request, by sha256). The staged request is the source
-record's byte for byte unless VIA_PAD_MAX_PLACEMENTS adds `via_pad_max_placements`
-to it, and run.json `request_overrides` says which.
+the source record's request, by sha256). The staged request uses the FinFET output
+grid and an optional via bound. run.json records changed fields and preserves the source request hash.
 
 The record's klt version is one `--version` probe of the same klt, counted
 apart from the stage call: tool-versions.txt and run.json agree although the
@@ -173,9 +172,12 @@ def main():
                                       "unpacked_npu_top.def": hashlib.sha256(DEF).hexdigest()}
         assert meta["klt_commit"] == "c" * 40
         assert meta["gds_raw_bytes"] == len(b"gds bytes"), meta
-        # the routed input: the source request as it is, nothing overridden
-        assert (work / "request.json").read_bytes() == (out / "request.json").read_bytes() == REQUEST
-        assert meta["request_overrides"] == {}
+        grid = {"output_dbu_um": 0.00025}
+        effective = (out / "request.json").read_bytes()
+        assert (work / "request.json").read_bytes() == effective
+        assert json.loads(effective) == {**json.loads(REQUEST), **grid}
+        assert (rec / "request.json").read_bytes() == REQUEST
+        assert meta["request_overrides"] == grid
         assert meta["source_request_sha256"] == hashlib.sha256(REQUEST).hexdigest()
         assert meta["post_route_netlist"] == {"path": "../2026-12-08-asap7-n8/npu_top_postroute.v",
                                               "sha256": hashlib.sha256(NETLIST).hexdigest()}
@@ -183,7 +185,7 @@ def main():
         for line in (out / "inputs.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             inputs[name] = digest
-        assert inputs["request.json"] == hashlib.sha256(REQUEST).hexdigest()
+        assert inputs["request.json"] == hashlib.sha256(effective).hexdigest()
         for name, digest in pins.items():
             assert inputs[f"../{rec.name}/{name}"] == digest
         check_version(out, meta, "stub-klt 0.0.1")
@@ -191,16 +193,25 @@ def main():
         report = json.loads((out / "report.json").read_text())
         assert report["gds_path"] == "npu_top.gds.gz" and report["via_pad_trim"] == {"status": "stub"}
 
-        # VIA_PAD_MAX_PLACEMENTS adds the bound to the staged request and nothing else
+        # Stage both changes on a historical request.
         result = run(DEF_REC, sha, RECORD_DATE="2027-01-07", VIA_PAD_MAX_PLACEMENTS="1000000")
         assert result.returncode == 0, result.stderr
         out, meta = record("2027-01-07")
         assert json.loads((out / "request.json").read_text()) == {
-            **json.loads(REQUEST), "via_pad_max_placements": 1000000}
+            **json.loads(REQUEST), **grid, "via_pad_max_placements": 1000000}
         assert (rec / "request.json").read_bytes() == REQUEST
-        assert meta["request_overrides"] == {"via_pad_max_placements": 1000000}
+        assert meta["request_overrides"] == {**grid, "via_pad_max_placements": 1000000}
         assert meta["source_request_sha256"] == hashlib.sha256(REQUEST).hexdigest()
         assert meta["outcome"] == "finished", meta
+
+        # An explicit identical bound and grid leave even the formatting intact.
+        ready = json.dumps(json.loads((out / "request.json").read_bytes())).encode()
+        (rec / "request.json").write_bytes(ready)
+        result = run(DEF_REC, sha, RECORD_DATE="2027-01-09", VIA_PAD_MAX_PLACEMENTS="1000000")
+        assert result.returncode == 0, result.stderr
+        out, meta = record("2027-01-09")
+        assert (out / "request.json").read_bytes() == ready and meta["request_overrides"] == {}
+        assert meta["source_request_sha256"] == hashlib.sha256(ready).hexdigest()
 
         # KLT_STACK_INTERVAL_S=0 runs klt with no sampler: no sample file, and the record says so
         result = run(DEF_REC, sha, RECORD_DATE="2027-01-08", KLT_STACK_INTERVAL_S="0", STUB_MODE="hang", FLOW_TIMEOUT_S="4")
