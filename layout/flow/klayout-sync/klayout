@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# KLAYOUT_SYNC_REAL with sync.rb preloaded for a batch (-b) run. The deck, its
+# variables and the engine are unchanged. Used by ../batch-drc.sh.
+set -euo pipefail
+: "${KLAYOUT_SYNC_REAL:?KLAYOUT_SYNC_REAL names the klayout to run}"
+if [[ ${1:-} == -b ]]; then
+    shift
+    exec "${KLAYOUT_SYNC_REAL}" -b -rm "$(dirname "${BASH_SOURCE[0]}")/sync.rb" "$@"
+fi
+exec "${KLAYOUT_SYNC_REAL}" "$@"

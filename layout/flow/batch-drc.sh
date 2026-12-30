@@ -98,7 +98,15 @@ CMD=("${KLT}" drc "${GDS}" --engine klayout --deck-file "${DECK}"
      --timeout-s "${TIMEOUT_S}" --expect-rule-categories "${RULE_CATEGORIES}" --max-violations 1000
      --portable-paths --format json -o "${SCRATCH}/report.json")
 # Flat is the deck's default, so a flat run's command names no mode.
-if [[ ${MODE} != flat ]]; then CMD+=(--deck-var "execution_mode=${MODE}"); fi
+if [[ ${MODE} != flat ]]; then
+    CMD+=(--deck-var "execution_mode=${MODE}")
+    # A run that times out writes no report. Keep the deck's own stdout, which
+    # names the mode it ran, and have klayout write it unbuffered so a kill
+    # does not take it.
+    CMD+=(--keep-deck-artifacts "${SCRATCH}/deck-artifacts")
+    export KLAYOUT_SYNC_REAL="${KLT_KLAYOUT_BINARY}"
+    export KLT_KLAYOUT_BINARY="${PWD}/layout/flow/klayout-sync/klayout"
+fi
 # Builtin reads: a forwarded signal cannot kill them and trip `set -e`.
 read -r load1 load5 load15 _ < /proc/loadavg
 LOAD_BEFORE="${load1} ${load5} ${load15}"
@@ -123,6 +131,9 @@ else
 fi
 read -r load1 load5 load15 _ < /proc/loadavg
 LOAD_AFTER="${load1} ${load5} ${load15}"
+if [[ -f ${SCRATCH}/deck-artifacts/deck-stdout.log ]]; then
+    cp "${SCRATCH}/deck-artifacts/deck-stdout.log" "${SCRATCH}/deck-stdout.txt"
+fi
 echo "batch-drc: ${STEM}: klt drc exited ${rc}"
 
 # Publish the run before the optional size queries: after a signal the harness

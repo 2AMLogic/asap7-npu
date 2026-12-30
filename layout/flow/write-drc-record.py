@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ATTESTED_LAYOUT = Path("manifests/attestations/item-2.json")
 DECK_SPEC = Path(__file__).with_name("asap7-drc-deck.json")
 SIDECARS = (".report.json", ".stdout.txt", ".stderr.txt", ".time-v.txt",
-            ".elapsed.txt", ".peak-rss.txt")
+            ".elapsed.txt", ".peak-rss.txt", ".deck-stdout.txt")
 ABSOLUTE_PATH = re.compile(r"""(?<![\w/.:~>-])/(?!/)[^\s"'<>:,;()]+""")
 JSON_STRING = re.compile(r'"(?:[^"\\\n]|\\.)*"')
 
@@ -174,6 +174,23 @@ def mode_error(mode, report):
     return None
 
 
+def unfinished_mode_note(mode, prefix):
+    """What an unfinished hierarchical run shows about the mode that ran.
+
+    `mode` in the record is the requested one. Only the deck's own line says
+    what it did, and a run without a report has nothing else to say it.
+    """
+    if mode == "flat":
+        return ""
+    log = prefix.with_suffix(".deck-stdout.txt")
+    text = log.read_text(errors="replace") if log.is_file() else ""
+    ran = re.search(r"^asap7 execution_mode: (flat|hierarchical)\b.*$", text, re.M)
+    if ran:
+        return f" mode is the requested one; the deck printed '{ran[0]}' before the run ended."
+    return (" mode is the requested one; this run does not establish whether the deck ran "
+            "hierarchically.")
+
+
 def classify(mode, rc, report, error_text, klayout_version, timing, input_digest):
     """(outcome, why a verdict was refused or None). Capture and verification share this."""
     outcome = outcome_of(rc, report, error_text, klayout_version)
@@ -215,6 +232,7 @@ def publish_sidecars(args, prefix, layout_path, hostname, host_id):
     scratch = args.scratch
     aliases = dict(zip(args.executables, ("time", "klt", "klayout")))
     aliases[str(scratch / "asap7.drc")] = "<external-deck>/asap7.drc"
+    aliases[str(scratch / "deck-artifacts")] = "<external-deck-artifacts>"
     aliases[args.gds] = layout_path or "<external-layout>"
     aliases.update({str(scratch / suffix[1:]): str(prefix.with_suffix(suffix)) for suffix in SIDECARS})
     # `env` keeps a shell from reading `time` as its keyword, which takes no -v.
@@ -422,7 +440,8 @@ def capture():
         "notes": ("shape_count is klt stats' flattened_polygon_count, "
                   "cell_count the number of cells klt cells lists. peak_rss_kib is the largest "
                   "single process reported by GNU time; an unfinished run takes the larger of that "
-                  "and the runner's process-tree sample. deck.content_hash identifies the deck file run."),
+                  "and the runner's process-tree sample. deck.content_hash identifies the deck file run."
+                  + ("" if finished else unfinished_mode_note(a.mode, prefix))),
     }
     path = prefix.with_suffix(".json" if finished else ".pending.json")
     write_new(path, record)
