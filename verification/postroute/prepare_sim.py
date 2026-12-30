@@ -26,6 +26,10 @@ INSTANCE = re.compile(rf"^[ \t]*([A-Za-z_]\w*)\s+({ID})\s*\((\s*\..*?)\);", re.M
 PIN = re.compile(r"\.(\w+)\(\s*((?:\{[^}]*\}|[^()])*?)\s*\)(?=\s*(?:,|$))", re.S)
 ENTRY = re.compile(r"^(\s*\(INTERCONNECT\s+)(\S+)(\s+)(\S+)(\s+\(.*)$")
 NUMBER = re.compile(r"[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
+# An identifier and its select, if any. The first alternative consumes a pin
+# name (.a), which is not a reference to a net.
+REFERENCE = re.compile(rf"\.\s*{ID}|({ID})(\s*\[[^\]]*\])?")
+DECLARATION = re.compile(rf"^\s*(?:wire|input|output|inout)\s+(?:\[\d+:\d+\]\s*)?{ID}\s*;", re.M)
 CELL_OUTPUTS = {"Y", "Q", "QN", "CON", "SN", "H", "L"}
 
 
@@ -40,6 +44,15 @@ def sdf_pin(token):
     # A dot inside brackets (g_row[0].g_col[0]) is part of the flat name and is
     # never the last one: the pin follows it.
     return (instance, pin) if dot else (None, plain)
+
+
+def vector_reads(verilog):
+    """Names referenced without a single-bit select."""
+    return {
+        name(ref[1])
+        for ref in REFERENCE.finditer(verilog)
+        if ref[1] and (ref[2] is None or ":" in ref[2])
+    }
 
 
 def is_nonzero(delays):
@@ -136,7 +149,17 @@ def prepare(netlist_text, sdf_lines):
     undriven = set(split) - drivers
     if undriven:
         raise ValueError(f"split bit without a standard-cell driver: {sorted(undriven)[:5]}")
-    widened = bank_nets & {net for net, _index in split}
+    split_nets = {net for net, _index in split}
+    # Assigning a bit back keeps such a bank port driven, but Icarus then cannot
+    # annotate the arcs onto it, so refuse here rather than an hour into vvp.
+    for instance, (_order, cell, _match, pins) in instances.items():
+        if cell == "npu_sram_bank":
+            whole = split_nets & {net for c in pins.values() for net in vector_reads(c)}
+            if whole:
+                raise ValueError(
+                    f"bank {instance} reads a whole or partial split bus: {sorted(whole)[:5]}"
+                )
+    widened = bank_nets & split_nets
     for key in sorted(drivers):
         if key[0] in widened:
             split.setdefault(key, f"{PREFIX}bit{len(split)}")
@@ -175,6 +198,11 @@ def prepare(netlist_text, sdf_lines):
         for bit in BIT.finditer(assign[0]):
             if scalar(bit):
                 shared.add((name(bit[1]), int(bit[2])))
+
+    # So does a read of the whole vector or of a part of it: it names no single
+    # bit, so every split bit of that bus goes back.
+    vectors = vector_reads(DECLARATION.sub("", text))
+    shared.update(key for key in split if key[0] in vectors)
 
     # A split bit of an output port still has to drive the port.
     outputs = re.findall(r"^\s*output\s+\[\d+:\d+\]\s+(\w+)\s*;", netlist_text, re.M)

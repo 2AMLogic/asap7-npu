@@ -92,6 +92,20 @@ endmodule
 """
 
 
+def simulate(files):
+    """Build the Verilog files with the buffer model, run them, return the log."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, text in files.items():
+            (Path(tmp) / name).write_text(text)
+        build = ["iverilog", "-g2012", "-gspecify", "-ginterconnect", "-o", "t.vvp"]
+        build += [name for name in files if name.endswith(".v")] + [str(HERE / "sim_portbuf.v")]
+        subprocess.run(build, cwd=tmp, check=True, capture_output=True, timeout=120)
+        run = subprocess.run(
+            ["vvp", "t.vvp"], cwd=tmp, check=True, capture_output=True, text=True, timeout=120
+        )
+    return run.stdout + run.stderr
+
+
 class PrepareSim(unittest.TestCase):
     def setUp(self):
         self.netlist, self.sdf, self.stats = prepare_sim.prepare(
@@ -135,24 +149,80 @@ endmodule
         self.assertIn(".Y(klt_sim_bit0)", text)
         self.assertIn("assign y[0] = klt_sim_bit0;", text)
 
+    def test_only_read_vectors_are_assigned_back(self):
+        # Neither the declaration nor a pin that shares the bus's name reads it.
+        self.assertEqual(self.stats["split_bits_assigned_back_to_bus"], 0)
+
+    @unittest.skipUnless(shutil.which("iverilog"), "needs Icarus Verilog 13")
+    def test_whole_vector_assign_keeps_its_driver_and_delay(self):
+        lines = SDF.split("    (INTERCONNECT")[0] + (
+            "    (INTERCONNECT d0.Y c.A (0.100:0.100:0.100))\n   )\n  )\n )\n)\n"
+        )
+        bench = """`timescale 1ns/1ps
+module tb;
+  reg in = 0;
+  wire [1:0] o;
+  top u (.in(in), .o(o));
+  initial begin $sdf_annotate("sim.sdf", u); #5 in = 1; #5 $display("o %b", o); end
+  always @(posedge u.c.A) $display("c.A %0d", $realtime * 1000);
+endmodule
+"""
+        for read in ("bus", "bus[1:0]", "{bus}"):
+            netlist = f"""module top(in, o);
+ input in;
+ output [1:0] o;
+ wire [1:0] bus;
+ cell_buf d0 (.A(in),
+    .Y(bus[0]));
+ cell_buf d1 (.A(in),
+    .Y(bus[1]));
+ cell_buf c (.A(bus[0]),
+    .Y());
+ assign o = {read};
+endmodule
+"""
+            text, sdf, stats = prepare_sim.prepare(netlist, lines.splitlines(keepends=True))
+            self.assertEqual(stats["split_bits_assigned_back_to_bus"], 1)
+            output = simulate(
+                {
+                    "cells.v": CELLS,
+                    "top.v": "`timescale 1ns/1ps\n" + text,
+                    "tb.v": bench,
+                    "sim.sdf": "".join(sdf),
+                }
+            )
+            self.assertNotIn("intermodpath", output, read)
+            self.assertIn("o 11", output, read)
+            self.assertIn("c.A 5100", output, read)
+
+    def test_whole_vector_bank_read_is_refused(self):
+        lines = ["(INTERCONNECT d0.Y c.A (0.100:0.100:0.100))\n"]
+        for read in ("bus", "bus[1:0]", "{bus}"):
+            netlist = f"""module top(in);
+ input in;
+ wire [1:0] bus;
+ cell_buf d0 (.A(in),
+    .Y(bus[0]));
+ cell_buf d1 (.A(in),
+    .Y(bus[1]));
+ npu_sram_bank k (.a({read}));
+ cell_buf c (.A(bus[0]),
+    .Y());
+endmodule
+"""
+            with self.assertRaisesRegex(ValueError, "bank k reads"):
+                prepare_sim.prepare(netlist, lines)
+
     @unittest.skipUnless(shutil.which("iverilog"), "needs Icarus Verilog 13")
     def test_icarus_applies_every_delay(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            files = {
+        output = simulate(
+            {
                 "cells.v": CELLS,
                 "top.v": "`timescale 1ns/1ps\n" + self.netlist,
                 "tb.v": BENCH,
                 "sim.sdf": "".join(self.sdf),
             }
-            for name, text in files.items():
-                (Path(tmp) / name).write_text(text)
-            build = ["iverilog", "-g2012", "-gspecify", "-ginterconnect", "-o", "t.vvp"]
-            build += ["cells.v", "top.v", "tb.v", str(HERE / "sim_portbuf.v")]
-            subprocess.run(build, cwd=tmp, check=True, capture_output=True, timeout=120)
-            run = subprocess.run(
-                ["vvp", "t.vvp"], cwd=tmp, check=True, capture_output=True, text=True, timeout=120
-            )
-        output = run.stdout + run.stderr
+        )
         self.assertNotIn("intermodpath", output)
         arrivals = dict(line.split() for line in output.splitlines() if line[:2] in ("c.", "k.", "e.", "f.", "g.", "h."))
         # Picoseconds: the 5 ns edge plus each entry's delay.

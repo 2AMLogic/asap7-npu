@@ -58,12 +58,29 @@ def check_route_digests():
 def prepare_runner(root):
     postroute = root / "verification/postroute"
     postroute.mkdir(parents=True)
-    for name in ("run.sh", "materialize.py", "functional-verification-request.json"):
+    for name in ("run.sh", "materialize.py", "prepare_sim.py", "sim_portbuf.v",
+                 "functional-verification-request.json"):
         shutil.copy(REPO / "verification/postroute" / name, postroute)
     stub = root / "klt"
     stub.write_text('#!/bin/sh\ncat "$2"\n')
     stub.chmod(0o755)
     return postroute / "run.sh", {**os.environ, "KLT": str(stub)}
+
+
+def check_simulation_inputs(request, netlist_digest):
+    """The two files klt is handed hash to what simulation-inputs.json records,
+    and were derived from the selected netlist and the checksummed ns SDF."""
+    netlist = Path(request["sources"][0])
+    sdf = Path(request["options"]["sdf"]["file"])
+    assert netlist.parent == sdf.parent
+    manifest = json.loads((sdf.parent / "simulation-inputs.json").read_text())
+    digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    assert manifest["outputs"] == {p.name: digest(p) for p in (netlist, sdf)}, manifest
+    intermediate = sdf.parent / "simulation.ns.sdf"
+    assert manifest["inputs"] == {"npu_top_postroute.v": netlist_digest,
+                                  intermediate.name: digest(intermediate)}, manifest
+    sidecar = (sdf.parent / "simulation.ns.sdf.sha256").read_text()
+    assert sidecar == f"{digest(intermediate)}  {intermediate.name}\n"
 
 
 def check_runner():
@@ -86,7 +103,7 @@ def check_runner():
 
         first = Path(probe["options"]["sdf"]["file"])
         first_digest = hashlib.sha256(first.read_bytes()).hexdigest()
-        assert (first.parent / "simulation.ns.sdf.sha256").read_text() == f"{first_digest}  {first.name}\n"
+        check_simulation_inputs(probe, hashlib.sha256((root / netlist).read_bytes()).hexdigest())
         assert hashlib.sha256((first.parent / "export.sdf").read_bytes()).hexdigest() == run["sdf"]["sha256_stream"]
 
         # A second run over another record must leave the first run's SDF alone.
@@ -331,7 +348,7 @@ def check_round_trip():
             invocation = {**runner_env, "SDF_RECORD": str(exported)}
             result = subprocess.run([runner], env=invocation, capture_output=True, check=True)
             request = json.loads(result.stdout)
-            assert Path(request["sources"][0]) == root / selected
+            check_simulation_inputs(request, artifacts[selected.name])
             actual = Path(request["options"]["sdf"]["file"]).read_text()
             expected = (PS.replace("1ps", "1ns").replace("(1::3)", "(0.001::0.003)")
                         .replace("(6)", "(0.006)")

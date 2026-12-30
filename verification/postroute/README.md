@@ -88,7 +88,9 @@ its SDF into shapes Icarus can annotate. No delay value changes.
 - A bit of an internal bus between two cell pins moves to a scalar wire
   (klayout-tools#11977). On a bus that also feeds a bank port, every
   cell-driven bit moves, because a concatenation mixing bus bits and scalars
-  loses an arc.
+  loses an arc. An `assign` that reads the whole bus or a part of it keeps the
+  moved bits assigned back to the bus. A bank port that does so is refused,
+  because Icarus cannot annotate the arcs onto it.
 - Each cell load of a fanned-out top-level input bit, direct or through an
   `assign`, gets its own zero-delay buffer (`sim_portbuf.v`), and its SDF
   entry starts at the buffer output (klayout-tools#11990). The buffers are not
