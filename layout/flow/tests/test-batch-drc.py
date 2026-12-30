@@ -44,7 +44,7 @@ def main():
             directory.mkdir(parents=True)
         for name in ("asap7-drc-deck.json", "batch-drc.sh", "batch-klt.sh", "batch-drc-requirements.txt",
                      "write-drc-record.py", "record_common.py",
-                     "sample-peak-rss.py", "supervise.py"):
+                     "sample-peak-rss.py", "supervise.py", "proc_scan.py"):
             shutil.copy2(FLOW / name, flow)
         shutil.copytree(FLOW / "klayout-sync", flow / "klayout-sync")
         batch = flow / "batch-drc.sh"

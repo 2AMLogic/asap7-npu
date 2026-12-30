@@ -1,5 +1,4 @@
-"""What write-record.py and write-merge-record.py both do: read the wall time
-and peak memory of the timed command, and copy an artifact into a record.
+"""Shared run provenance, timing and artifact handling for the record writers.
 
 The peak memory is the larger of `/usr/bin/time -v`'s figure (time-v.txt) and
 the process-tree sample of peak-rss.txt (sample-peak-rss.py), because
@@ -17,6 +16,29 @@ import hashlib
 import os
 import re
 import shutil
+
+
+def version_line(probe):
+    """Return the first line of the captured klt version, or None for a blank probe."""
+    return next(iter(probe.strip().splitlines()), None)
+
+
+def host_and_source(load_before, load_after):
+    """Return the run's host details and, for a batch repo-script job, its source."""
+    batch = os.environ.get("RS_SYNTHETIC_HEAD") == "1"
+    host = {
+        "id": os.uname().nodename,
+        "cpu_cores": os.cpu_count(),
+        "load_avg_before": load_before,
+        "load_avg_after": load_after,
+        "note": ("batch fleet repo-script job; this instance runs no other job"
+                 if batch else "shared dispatch host; other jobs run concurrently"),
+    }
+    source = None
+    if batch:
+        source = {"commit": os.environ.get("RS_COMMIT") or None,
+                  "tarball_sha256": os.environ.get("RS_SRC_SHA256")}
+    return host, source
 
 
 def sha256(path):

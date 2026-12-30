@@ -33,7 +33,7 @@ import sys
 
 # `python3 -I` leaves the script's directory off sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from record_common import copy_artifact, sha256, timing  # noqa: E402
+from record_common import copy_artifact, host_and_source, sha256, timing, version_line  # noqa: E402
 
 report_p, out, rc, start, end, load_before, load_after, rec_in, klt_version, threads = sys.argv[1:11]
 try:
@@ -63,19 +63,14 @@ status = "finished" if rc == "0" and rep.get("status") == "ok" and len(copied) =
     else "did_not_finish"
 json.dump(rep, open(os.path.join(out, "report.json"), "w"), indent=2, sort_keys=True)
 
-# A batch-fleet `repo-script` job (layout/flow/batch-route.sh) exports these;
-# its instance runs one job, unlike a shared dispatch worker.
-batch = os.environ.get("RS_SYNTHETIC_HEAD") == "1"
-note = ("batch fleet repo-script job; this instance runs no other job"
-        if batch else "shared dispatch host; other jobs run concurrently")
-
+host, source = host_and_source(load_before, load_after)
 meta = {
     "schema": "layout-pnr-record/1",
     "record_id": os.path.basename(out),
     "synth_record": rec_in,
     "outcome": status,
     "klt_exit_code": int(rc),
-    "klt_version": next(iter(klt_version.strip().splitlines()), None),
+    "klt_version": version_line(klt_version),
     "openroad_version": rep.get("engine_version"),
     "openroad_threads": int(threads),
     "wall_seconds": secs,
@@ -83,18 +78,11 @@ meta = {
     "peak_rss_source": peak_source,
     "started_utc": start,
     "ended_utc": end,
-    "host": {
-        "id": os.uname().nodename,
-        "cpu_cores": os.cpu_count(),
-        "load_avg_before": load_before,
-        "load_avg_after": load_after,
-        "note": note,
-    },
+    "host": host,
     "artifact_sha256": copied,
     "predicted": True,
 }
-if batch:
-    meta["source"] = {"commit": os.environ.get("RS_COMMIT") or None,
-                      "tarball_sha256": os.environ.get("RS_SRC_SHA256")}
+if source is not None:
+    meta["source"] = source
 json.dump(meta, open(os.path.join(out, "run.json"), "w"), indent=2)
 print(json.dumps({k: meta[k] for k in ("outcome", "wall_seconds", "peak_rss_kib")}))
