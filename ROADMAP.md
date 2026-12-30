@@ -130,12 +130,11 @@ stream byte for byte. See the
 
 ## Blocked and waiting
 
-- **#81 needs a route that closes timing.** The mapped DEF now has complete
-  SPEF annotation at SS, TT and FF. A fresh route at the batch pin also
-  needs the netlist-preparation fix in #172. Its input check finds 14
-  undriven nets in the prepared netlist used for the December 28 route.
+- **#81 needs a route that closes timing.** The mapped DEF has complete
+  SPEF annotation at SS, TT and FF. The prepared 8 x 8 netlist now passes
+  the batch pin's open-input check for a fresh route (#172).
   [Annotation record](layout/records/2026-12-29-mapped-target-sta-postroute-asap7-n8/)
-  · [Netlist issue](https://github.com/2AMLogic/asap7-npu/issues/172)
+  · [Netlist preflight](layout/records/2026-12-30-prep-netlist-asap7-n8/)
 
 ## Not planned
 

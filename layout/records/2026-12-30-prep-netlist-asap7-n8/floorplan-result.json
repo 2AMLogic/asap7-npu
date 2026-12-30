@@ -1,0 +1,54 @@
+{
+  "status": "ok",
+  "stage_reached": "floorplan",
+  "hdl_toplevel": "npu_top",
+  "engine": "openroad",
+  "engine_version": "26Q2-1164-g08f67ee5ec",
+  "environment": {
+    "threads": 2
+  },
+  "provenance": {
+    "klt_version": "0.10.16.dev6+g6d58cf55ed89",
+    "klt_git_commit": "6d58cf55ed89ca5180fa3491c66f56496bca5339",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@6d58cf55ed89ca5180fa3491c66f56496bca5339",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "asap7",
+      "source": "--pdk-root flag",
+      "version": null,
+      "install": null,
+      "store_layout": "flat"
+    },
+    "deck": {
+      "name": "asap7sc7p5t_28__RVT_TT",
+      "content_hash": "sha256:2a5e3beb957dfadb9157430d2d255277e257e8152ab4f01eef6953c95f3756da",
+      "released": false,
+      "path": {
+        "path": null,
+        "scope": "external"
+      }
+    },
+    "input": {
+      "content_hash": "sha256:750e53a93c35d81ee3c49812f1eb6960044a4f559a6291cf2d58fcea96d911d0",
+      "role": "netlist"
+    }
+  },
+  "macros": [
+    {
+      "instance": "u_banks/g_bank_0_u_bank",
+      "cell": "npu_sram_bank"
+    },
+    {
+      "instance": "u_banks/g_bank_1_u_bank",
+      "cell": "npu_sram_bank"
+    },
+    {
+      "instance": "u_banks/g_bank_2_u_bank",
+      "cell": "npu_sram_bank"
+    },
+    {
+      "instance": "u_banks/g_bank_3_u_bank",
+      "cell": "npu_sram_bank"
+    }
+  ]
+}

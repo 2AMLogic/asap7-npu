@@ -40,7 +40,7 @@ the predicted clock targets with the routed DEF and its OpenRCX extraction.
 | `flow/spef_common.py` | The one copy of the archived OpenRCX SPEF unpack-and-hash code, for the two flows that read a committed `npu_top.spef.gz` back: `postroute-sdf.sh` (from its heredoc) and `sta-postroute.py`. Each caller passes the `*DATE` lines it drops and keeps its own acceptance rule: the SDF export drops every `*DATE` line and asks only that the record's `without *DATE:` digests equal its normalized digest, STA replay drops OpenRCX's own `*DATE` line and also pins the raw first pass. The exporter unpacks the archive once and hands OpenROAD the file it checked; records of both flows inventory the module (`tests/test-postroute-sdf.py`, `tests/test-sta-postroute.py`). |
 | `flow/sta-postroute.sh`, `flow/sta-postroute.py`, `flow/sta-postroute-request.json`, `flow/sta-postroute-rcx.tcl` | Multi-corner STA on the routed DEF identified by `DEF_RECORD` and its recorded synthesis input. Set `PERIOD_NS` (default 2.0) and `STA_SPEF` (`extracted`, an extraction record directory, or `none`). Each run reserves `records/<RECORD_DATE>-sta-postroute[-nospef]-asap7-n<N>/`. |
 | `flow/make-pdk-root.sh` | Builds the throwaway ASAP7 PDK root (Liberty root of `rtl/synth/make-pdk-root.sh`, plus the cell LEF, tech LEF and GDS; asap7sc7p5t_28 @ `f970bd3`, decision 0001 pin). |
-| `flow/prep-netlist.sh`, `flow/prep-netlist.py` | Derive the netlist OpenROAD reads from item 1's attested netlist, which is **not** modified: Yosys `hilomap` onto TIEHIx1/TIELOx1 tie cells, then the macro parameter blocks and escaped names. |
+| `flow/prep-netlist.sh`, `flow/prep-netlist.py` | Derive the OpenROAD input from item 1's attested netlist. Yosys removes unused bus slices and aliases, then maps live constants to TIEHIx1/TIELOx1. The Python step rewrites the memory instances for their LEF views. Run the Yosys regression with `python3 -I layout/flow/tests/test-prep-ties.py`. |
 | `flow/make-request.py` | Writes the `klt place-and-route` request. The array size enters only through the synthesis record given to `run.sh`; the PDN is klt's `asap7sc7p5t` preset; the post-route corner sweep covers `RVT_SS`, `RVT_TT` and `RVT_FF` (FF provisional), each with the macro's placeholder Liberty view; the route itself is at `RVT_TT`. Macro origins sit on a grid the placement site, the row and the track pitches of the macro's pin layers all divide, so every macro pin is on a routing track (`tests/test-make-request.py`). |
 | `flow/postroute-sdf.sh`, `flow/postroute-sdf.tcl` | The post-route SS SDF of a committed routed DEF (issue #82): one `openroad` run that reads the DEF and its committed OpenRCX SPEF (`read_spef`), after checking both against their records' hashes, written as record `records/<date>-sta-postroute-n<N>`. Predicted timing against ASAP7; no arc through a memory bank is timed. |
 | `flow/gen-macro-lef.py` | Deterministic generator for `macros/npu_sram_bank.lef`. Writes to stdout; parses no arguments. |
@@ -163,8 +163,9 @@ Records: [comparison and limits](records/2026-12-29-via-in-pin-from-def-asap7-n8
 [STA](records/2026-12-29-via-in-pin-sta-postroute-asap7-n8/). Two route attempts
 at klt `6d58cf55` stopped on undriven nets in the prepared netlist (#172):
 [with](records/2026-12-29-via-in-pin-asap7-n8/) and
-[without](records/2026-12-29-via-control-asap7-n8/) the setting. A fresh route
-at the pinned klt is blocked until that is fixed.
+[without](records/2026-12-29-via-control-asap7-n8/) the setting. The
+[December 30 preflight](records/2026-12-30-prep-netlist-asap7-n8/) traces all
+14 findings and checks the repaired input with the same klt pin.
 
 A full route takes the setting from `VIA_IN_PIN=M1:M2` (`flow/run.sh`, or a
 `flow/batch-route.sh` argument).
