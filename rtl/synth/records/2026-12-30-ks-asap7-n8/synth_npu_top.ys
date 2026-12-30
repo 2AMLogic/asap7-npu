@@ -1,4 +1,4 @@
-read_liberty -lib /home/ubuntu/.cache/klt/liberty-merged/merged-49e527505723cf0fe522ca0f.lib
+read_liberty -lib $KLT_CACHE_DIR/liberty-merged/merged-49e527505723cf0fe522ca0f.lib
 read_verilog -nowb rtl/common/npu_top.v
 read_verilog -nowb rtl/common/npu_host.v
 read_verilog -nowb rtl/common/npu_ctrl.v
@@ -23,8 +23,8 @@ techmap -map rtl/synth/exp-ks/.klt/synthesize/run-ae7bd29df06e4f58a86a2e70107571
 setattr -set keep 1 w:* a:keep %i %ci1:+[Q] c:* %i
 synth -top npu_top -encfile rtl/synth/exp-ks/.klt/synthesize/run-ae7bd29df06e4f58a86a2e7010757193/npu_top_fsm.enc
 tee -q -o rtl/synth/exp-ks/.klt/synthesize/run-ae7bd29df06e4f58a86a2e7010757193/npu_top_pre_map_stats.json stat -json -top npu_top
-dfflibmap -liberty /home/ubuntu/.cache/klt/liberty-merged/merged-49e527505723cf0fe522ca0f.lib
-abc -liberty /home/ubuntu/.cache/klt/liberty-merged/merged-49e527505723cf0fe522ca0f.lib
+dfflibmap -liberty $KLT_CACHE_DIR/liberty-merged/merged-49e527505723cf0fe522ca0f.lib
+abc -liberty $KLT_CACHE_DIR/liberty-merged/merged-49e527505723cf0fe522ca0f.lib
 clean
-tee -q -o rtl/synth/exp-ks/.klt/synthesize/run-ae7bd29df06e4f58a86a2e7010757193/npu_top_stats.json stat -liberty /home/ubuntu/.cache/klt/liberty-merged/merged-49e527505723cf0fe522ca0f.lib -json -top npu_top
+tee -q -o rtl/synth/exp-ks/.klt/synthesize/run-ae7bd29df06e4f58a86a2e7010757193/npu_top_stats.json stat -liberty $KLT_CACHE_DIR/liberty-merged/merged-49e527505723cf0fe522ca0f.lib -json -top npu_top
 write_verilog -noattr rtl/synth/exp-ks/.klt/synthesize/run-ae7bd29df06e4f58a86a2e7010757193/npu_top_synth.v
