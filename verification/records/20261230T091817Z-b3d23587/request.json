@@ -1,0 +1,27 @@
+{
+  "schema": "klt.functional_verification.request/1",
+  "engine": "icarus",
+  "sources": [
+    "<checkout>/verification/postroute/work/run.1tGqUNpr/npu_top_sim.v",
+    "<checkout>/rtl/pdk/asap7-sim/npu_sram_bank.v",
+    "<checkout>/verification/postroute/sim_portbuf.v",
+    "<checkout>/verification/postroute/cells/asap7sc7p5t_AO_RVT_TT_201020.v",
+    "<checkout>/verification/postroute/cells/asap7sc7p5t_INVBUF_RVT_TT_201020.v",
+    "<checkout>/verification/postroute/cells/asap7sc7p5t_OA_RVT_TT_201020.v",
+    "<checkout>/verification/postroute/cells/asap7sc7p5t_SEQ_RVT_TT_220101.v",
+    "<checkout>/verification/postroute/cells/asap7sc7p5t_SIMPLE_RVT_TT_201020.v"
+  ],
+  "hdl_toplevel": "npu_top",
+  "testbench": {
+    "module": "test_bitexact",
+    "search_path": "<checkout>/verification/tests",
+    "testcase": "test_workload_mm_smoke"
+  },
+  "options": {
+    "random_seed": 1041897654,
+    "sdf": {
+      "corner": "max",
+      "file": "<checkout>/verification/postroute/work/run.1tGqUNpr/simulation.sdf"
+    }
+  }
+}

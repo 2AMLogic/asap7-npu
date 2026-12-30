@@ -27,8 +27,8 @@ accepts `ARRAY_N` 4 and 8 only, and the origin deferred 16 and keeps 32 outside
 its spec ([`spec/npu.md`](spec/npu.md), Open questions).
 
 T1 checklist as graded by the `klt` pin in
-[`.github/workflows/signoff.yml`](.github/workflows/signoff.yml) (`1b91a1d1`,
-v0.10.15): 4 met, 1 not applicable, 6 unmet of 11.
+[`.github/workflows/signoff.yml`](.github/workflows/signoff.yml) (`377a3719`,
+v0.10.16): 4 met, 1 not applicable, 6 unmet of 11.
 
 | Item | State | Evidence or owner |
 |---|---|---|
@@ -38,7 +38,7 @@ v0.10.15): 4 met, 1 not applicable, 6 unmet of 11.
 | 4 LVS clean | unmet | #25; the attested stream carries the DEF's 94 top-level pin names on 40/251, 50/251 and 60/251 (#163) |
 | 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The mapped n8 route fails predicted timing at both the [1.0 ns target](layout/records/2026-12-29-mapped-target-sta-postroute-asap7-n8/) and [2.0 ns fallback](layout/records/2026-12-29-mapped-fallback-sta-postroute-asap7-n8/). #81 remains open. |
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
-| 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the merged suite on the routed netlist. At the `klt` 0.10.15 pin the request passes klt's pre-build gate (all 19,543 `COND`-only instances carried, in 1 min 15 s) but then stalls in klt's physical-only pass, O(distinct cells x source bytes) per wrapped instance ([klayout-tools#11968](https://github.com/2AMLogic/klayout-tools/issues/11968)). On December 29 a probe with an indexed lookup ran `test_workload_mm_smoke` to the first **bit-exact pass** on the annotated netlist. After about 85 min of `vvp` annotation the smoke test took at most 0.31 s per cycle. klt refused the report because 28 nonzero `INTERCONNECT` entries do not annotate: 24 onto internal bus bits ([klayout-tools#11977](https://github.com/2AMLogic/klayout-tools/issues/11977)) and 4 from fanned-out top-level input port bits ([klayout-tools#11990](https://github.com/2AMLogic/klayout-tools/issues/11990)); the other ten tests have not run ([record](verification/records/20261229T082700Z-74f6d3b2/)) |
+| 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the merged suite on the routed netlist. At the `klt` 0.10.16 pin `test_workload_mm_smoke` passes bit-exactly on the simulation copy, but klt refused the report on 29 unannotated port arcs ([record](verification/records/20261230T091817Z-b3d23587/)); the other ten tests have not run, and the full suite is estimated at about a day |
 | 8 Characterization report | unmet | #83, needs items 3, 4, 5 and 7 |
 | 9 Testbenches shipped | met | `manifests/attestations/item-9.json`: the [cold start](verification/port/COLD_START.md) of the shipped bit-exact suite at `ARRAY_N` 8 and 4 and its one-bit negative control; bound files re-hashed in CI (#166) |
 | 10 Repo hygiene | met | `manifests/attestations/item-10.json` |
