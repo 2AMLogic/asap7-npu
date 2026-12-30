@@ -266,9 +266,9 @@ def publish_sidecars(args, prefix, layout_path, hostname, host_id):
         # could be interrupted, and would take the record with it.
         optional = suffix == ".deck-stdout.txt"
         raw = scratch / ("deck-artifacts/deck-stdout.log" if optional else suffix[1:])
-        if not raw.is_file():
-            continue
         try:
+            if not raw.is_file():
+                continue
             text = raw.read_text(errors="replace")
         except OSError as exc:
             if not optional:

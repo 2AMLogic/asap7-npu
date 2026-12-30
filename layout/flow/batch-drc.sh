@@ -63,7 +63,17 @@ KLAYOUT_VERSION="$("${KLT_KLAYOUT_BINARY}" -v)"
 GNU_TIME="$(type -P time)" || { echo "batch-drc: GNU time is required" >&2; exit 2; }
 
 SCRATCH="$(mktemp -d)"
-trap 'rm -rf -- "${SCRATCH}"' EXIT
+# shellcheck disable=SC2317 # Invoked by the EXIT trap.
+cleanup() {
+    local artifacts="${SCRATCH}/deck-artifacts"
+    # klt can leave its directory unsearchable. Restore access for removal
+    # after the writer has collected whatever it could read.
+    if [[ ! -L ${artifacts} && -d ${artifacts} && -O ${artifacts} ]]; then
+        chmod u+rwx -- "${artifacts}"
+    fi
+    rm -rf -- "${SCRATCH}"
+}
+trap cleanup EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
