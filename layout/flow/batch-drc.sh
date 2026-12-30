@@ -8,17 +8,34 @@
 #       --issue <N> --capacity on-demand \
 #       --requirements layout/flow/batch-drc-requirements.txt --wait-for-capacity 600
 #
+# Options come first in the shard arguments. --mode flat|hierarchical (default
+# flat) selects the deck's execution_mode; hierarchical needs a deck that has
+# one. --deck-spec FILE (default layout/flow/asap7-drc-deck.json) names another
+# deck; a spec may name its klt pin in "requirements", and the job must then be
+# submitted with that file as --requirements.
 # Each run takes a fresh sequence. Use --seq N at the start of the shard
 # arguments to assign distinct numbers to jobs submitted from separate clones.
 # HUP, INT or TERM after the sequence is reserved still writes the record.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 SEQ=
-if [[ ${1:-} == --seq ]]; then
-    SEQ="${2:?--seq requires a positive integer}"
-    [[ ${SEQ} =~ ^[1-9][0-9]*$ ]] || { echo "invalid sequence: ${SEQ}" >&2; exit 2; }
+MODE=flat
+DECK_SPEC=layout/flow/asap7-drc-deck.json
+while [[ ${1:-} == --* ]]; do
+    case $1 in
+        --seq)
+            SEQ="${2:?--seq requires a positive integer}"
+            [[ ${SEQ} =~ ^[1-9][0-9]*$ ]] || { echo "invalid sequence: ${SEQ}" >&2; exit 2; } ;;
+        --mode)
+            MODE="${2:?--mode requires flat or hierarchical}"
+            [[ ${MODE} == flat || ${MODE} == hierarchical ]] || { echo "invalid mode: ${MODE}" >&2; exit 2; } ;;
+        --deck-spec)
+            DECK_SPEC="${2:?--deck-spec requires a file}"
+            [[ -f ${DECK_SPEC} ]] || { echo "batch-drc: no deck spec ${DECK_SPEC}" >&2; exit 2; } ;;
+        *) echo "batch-drc: unknown option: $1" >&2; exit 2 ;;
+    esac
     shift 2
-fi
+done
 DATE="${1:?usage: batch-drc.sh [--seq N] RECORD_DATE [TIMEOUT_S [GDS GDS_SHA256]]}"
 [[ ${DATE} =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "expected YYYY-MM-DD" >&2; exit 2; }
 TIMEOUT_S="${2:-6000}"
@@ -33,17 +50,19 @@ if [[ -z "${GDS}" ]]; then
 fi
 # Verify the 8x8 design identity before reserving a sequence or running klt.
 GDS_SHA256="$(python3 -I layout/flow/write-drc-record.py verify-layout -- "${GDS}" "${EXPECTED[@]}")"
-read -r DECK_COMMIT DECK_SHA256 RULE_CATEGORIES < <(python3 -I - <<'PY'
+read -r DECK_COMMIT DECK_SHA256 RULE_CATEGORIES REQUIREMENTS < <(python3 -I - "${DECK_SPEC}" <<'PY'
 import json
+import sys
 from pathlib import Path
 
-deck = json.loads(Path("layout/flow/asap7-drc-deck.json").read_text())
-print(deck["revision"], deck["sha256"], deck["rule_categories"])
+deck = json.loads(Path(sys.argv[1]).read_text())
+print(deck["revision"], deck["sha256"], deck["rule_categories"],
+      deck.get("requirements", "layout/flow/batch-drc-requirements.txt"))
 PY
 )
 OUT=layout/tool-scaling
 
-source layout/flow/batch-klt.sh layout/flow/batch-drc-requirements.txt
+source layout/flow/batch-klt.sh "${REQUIREMENTS}"
 # Probe the same engine klt will run: it honors KLT_KLAYOUT_BINARY over PATH.
 KLT_KLAYOUT_BINARY="${KLT_KLAYOUT_BINARY:-$(type -P klayout)}" || { echo "batch-drc: klayout is required" >&2; exit 2; }
 export KLT_KLAYOUT_BINARY
@@ -72,7 +91,7 @@ trap 'INTERRUPTED=143' TERM
 # interruption. Skip legacy groups even if only one sidecar was recovered.
 n="${SEQ:-1}"
 while true; do
-    STEM="${DATE}-drc-8x8-flat-${n}"
+    STEM="${DATE}-drc-8x8-${MODE}-${n}"
     prefix="${OUT}/${STEM}"
     if ! compgen -G "${prefix}.*" >/dev/null; then
         if (set -C; : > "${prefix}.stderr.txt"); then break; fi
@@ -85,6 +104,8 @@ done
 CMD=("${KLT}" drc "${GDS}" --engine klayout --deck-file "${DECK}"
      --timeout-s "${TIMEOUT_S}" --expect-rule-categories "${RULE_CATEGORIES}" --max-violations 1000
      --portable-paths --format json -o "${SCRATCH}/report.json")
+# Flat is the deck's default, so a flat run's command names no mode.
+if [[ ${MODE} != flat ]]; then CMD+=(--deck-var "execution_mode=${MODE}"); fi
 # Builtin reads: a forwarded signal cannot kill them and trip `set -e`.
 read -r load1 load5 load15 _ < /proc/loadavg
 LOAD_BEFORE="${load1} ${load5} ${load15}"
@@ -121,6 +142,7 @@ write_record() (
 write_record \
   --out "${OUT}" --stem "${STEM}" --rc "${rc}" --timeout-s "${TIMEOUT_S}" \
   --gds "${GDS}" --gds-sha256 "${GDS_SHA256}" --deck-sha256 "${DECK_SHA256}" \
+  --mode "${MODE}" --deck-spec "${DECK_SPEC}" \
   --scratch "${SCRATCH}" --executables "${GNU_TIME}" "${KLT}" "${KLT_KLAYOUT_BINARY}" \
   --klt-version "${KLT_VERSION}" --klayout-version "${KLAYOUT_VERSION}" \
   --load "load average before ${LOAD_BEFORE}, after ${LOAD_AFTER}" \

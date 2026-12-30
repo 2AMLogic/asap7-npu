@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check committed flat DRC records against the report and GNU time sidecar."""
+"""Check committed DRC records against the report and GNU time sidecar."""
 
 import importlib.util
 import json
@@ -76,6 +76,7 @@ def check_record(root, path, record):
         assert provenance["input"]["content_hash"] == f"sha256:{record['layout']['sha256']}", path
         assert provenance["deck"]["content_hash"] == record["deck"]["content_hash"], path
         assert report["violation_count"] == record["violations"], path
+        assert writer.mode_error(record["mode"], report) is None, f"{path}: mode disagrees with the run report"
         assert record["gap_issue"] is None and record["limit_hit"] is None, path
     else:
         assert record["violations"] is None, path
@@ -93,7 +94,7 @@ def check_record(root, path, record):
 
 def check_no_orphans(directory):
     """Every file of a run belongs to a published record."""
-    for path in sorted(directory.glob("*-drc-*-flat-*")):
+    for path in sorted(directory.glob("*-drc-*")):
         stem = path.name.split(".", 1)[0]
         assert (directory / f"{stem}.json").is_file(), f"orphaned run file, no {stem}.json: {path}"
 
@@ -124,9 +125,9 @@ def check_outcomes():
 
 def main():
     check_outcomes()
-    paths = sorted((ROOT / "layout/tool-scaling").glob("*-drc-*-flat-*.json"))
+    paths = sorted((ROOT / "layout/tool-scaling").glob("*-drc-*.json"))
     records = [p for p in paths if not p.name.endswith((".report.json", ".batch-run.json"))]
-    assert records, "no flat DRC records"
+    assert records, "no DRC records"
     for path in records:
         assert not path.name.endswith(".pending.json"), f"finalize {path} with the filed gap URL"
     check_no_orphans(ROOT / "layout/tool-scaling")
@@ -157,7 +158,7 @@ def main():
                     assert message in str(exc), exc
                 else:
                     raise AssertionError(f"{path}: accepted a false {field}")
-    print(f"PASS: verdict controls and {len(records)} flat DRC record(s)")
+    print(f"PASS: verdict controls and {len(records)} DRC record(s)")
 
 
 if __name__ == "__main__":

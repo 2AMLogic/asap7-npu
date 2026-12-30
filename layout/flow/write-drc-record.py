@@ -166,6 +166,14 @@ def finished_run_error(rc, timing, report, input_digest):
     return None
 
 
+def mode_error(mode, report):
+    """A hierarchical record needs a report that says the deck ran that way."""
+    ran = (report.get("deck_execution") or {}).get("mode", "flat")
+    if ran != mode:
+        return f"the run was requested {mode} but the deck ran {ran}"
+    return None
+
+
 def publish_sidecars(args, prefix, layout_path, hostname, host_id):
     """Publish portable copies and show the same portable invocation in GNU time."""
     scratch = args.scratch
@@ -286,15 +294,17 @@ def capture():
     for name in ("out", "stem", "gds", "gds-sha256", "deck-sha256",
                  "klt-version", "klayout-version", "load"):
         p.add_argument(f"--{name}", required=True)
+    p.add_argument("--mode", choices=("flat", "hierarchical"), default="flat")
+    p.add_argument("--deck-spec", type=Path, default=DECK_SPEC)
     p.add_argument("--scratch", type=Path, required=True)
     p.add_argument("--executables", nargs=3, required=True)
     p.add_argument("--rc", type=int, required=True)
     p.add_argument("--timeout-s", type=int, required=True)
     p.add_argument("--command", nargs=argparse.REMAINDER, required=True)
     a = p.parse_args()
-    deck = read_json(DECK_SPEC)
-    if deck["sha256"] != a.deck_sha256:
-        p.error("the deck hash does not match the adopted deck metadata")
+    deck = read_json(a.deck_spec)
+    if deck.get("sha256") != a.deck_sha256:
+        p.error("the deck hash does not match the deck spec")
     array_size = recorded_array_size(ROOT, a.gds_sha256)
     if array_size != "8x8":
         p.error("the input digest does not identify a recorded 8x8 layout")
@@ -330,6 +340,10 @@ def capture():
                 log.write(f"\nwrite-drc-record: {error}\n")
             outcome = "tool_error"
     finished = outcome.startswith("finished_")
+    if finished and mode_error(a.mode, report):
+        with stderr.open("a") as log:
+            log.write(f"\nwrite-drc-record: {mode_error(a.mode, report)}\n")
+        outcome, finished = "tool_error", False
     wall, rss = measurements(prefix, finished)
     mem_kib = next(int(l.split()[1]) for l in Path("/proc/meminfo").read_text().splitlines()
                    if l.startswith("MemTotal:"))
@@ -340,7 +354,7 @@ def capture():
         "corrects": None,
         "tool": "drc",
         "array_size": array_size,
-        "mode": "flat",
+        "mode": a.mode,
         "layout": {
             "path": layout_path,
             "sha256": a.gds_sha256,
