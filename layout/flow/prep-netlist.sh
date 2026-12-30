@@ -19,7 +19,9 @@ OUT="${3:?}"
 LIB="${ROOT}/asap7/asap7sc7p5t_28/lib"
 mkdir -p "${OUT}"
 {
-  for f in "${LIB}"/*.lib; do echo "read_liberty -lib ${f}"; done
+  # Black-box interfaces only, so one corner suffices; the root may also hold
+  # the SS/FF files for STA.
+  for f in "${LIB}"/*_RVT_TT_*.lib; do echo "read_liberty -lib ${f}"; done
   echo "read_verilog ${HERE}/../../rtl/pdk/asap7/npu_sram_bank.v"
   echo "read_verilog ${SYNTH}"
   echo "hierarchy -check -top npu_top"
