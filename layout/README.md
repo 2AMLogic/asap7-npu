@@ -269,7 +269,11 @@ next step are in the
 (#179): the gate rules from the 1 nm database unit (#175), `M4`-`M7.AUX.*` from
 our track offsets and PDN strap position and `M1`/`M3` tips from router pin
 access (#190), and `SDT.ACTIVE.AUX.2` from five shipped library cells (#191).
-T1 item 3 stays `unmet`. The report lists the first 1,000 violations only
+T1 item 3 stays `unmet`. A newer deck did not finish on this stream in 6,000 s,
+[flat](tool-scaling/2026-12-30-drc-8x8-flat-4.json) or
+[hierarchical](tool-scaling/2026-12-30-drc-8x8-hierarchical-1.json)
+([decision 0008](../spec/decisions/0008-decline-newer-asap7-deck-and-hierarchical-mode.md)
+proposes not adopting it). The report lists the first 1,000 violations only
 (`violations_truncated: true`); the counts are full totals. No waiver, disabled
 rule or deck edit was used.
 

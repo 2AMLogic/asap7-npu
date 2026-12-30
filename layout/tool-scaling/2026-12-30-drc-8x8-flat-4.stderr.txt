@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "drc",
+    "message": "klayout did not complete within 6000.0s (raise --timeout-s, or timeout_s in the request document, to allow more time)"
+  }
+}

@@ -58,8 +58,9 @@ library, deck, other. "Flow setting" means our own request.
   possible residual.
 - The strap remedy (core origin or `offset_um`) is klt's documented one and was
   not tried here.
-- Rules that currently count 0 may not stay at 0 on a finer grid or a new deck.
-  See the fleet runs on the newer deck under `layout/tool-scaling/`.
+- Rules that now count 0 were not re-evaluated on the finer grid, and no newer
+  deck gave a verdict: its flat and hierarchical fleet runs both timed out
+  ([decision 0008](../../../../spec/decisions/0008-decline-newer-asap7-deck-and-hierarchical-mode.md)).
 
 ## Also observed
 
