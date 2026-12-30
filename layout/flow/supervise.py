@@ -19,21 +19,16 @@ import subprocess
 import sys
 import time
 
+# `python3 -I` leaves the script's directory off sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from proc_scan import children_by_parent  # noqa: E402
+
 PR_SET_CHILD_SUBREAPER = 36
 
 
 def descendants():
     """PIDs below this process, parents before their children."""
-    children = {}
-    for entry in os.listdir("/proc"):
-        if not entry.isdigit():
-            continue
-        try:
-            with open(f"/proc/{entry}/stat", "rb") as fh:
-                ppid = int(fh.read().rsplit(b")", 1)[1].split()[1])
-        except (OSError, IndexError, ValueError):
-            continue
-        children.setdefault(ppid, []).append(int(entry))
+    children = children_by_parent()
     found = list(children.get(os.getpid(), []))
     for pid in found:  # grows while walked: breadth first
         found.extend(children.get(pid, []))

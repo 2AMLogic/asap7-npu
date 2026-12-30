@@ -35,7 +35,7 @@ from pathlib import Path
 
 FLOW = Path(__file__).resolve().parents[1]
 REAL = ("merge-def.sh", "runner-setup.sh", "write-merge-record.py", "record_common.py",
-        "sample-peak-rss.py", "stack-sampler/sitecustomize.py")
+        "sample-peak-rss.py", "proc_scan.py", "stack-sampler/sitecustomize.py")
 SYNTH = "rtl/synth/records/2026-10-27-asap7-n8"
 DEF_REC = "layout/records/2026-12-08-asap7-n8"
 DEF = b"DESIGN npu_top ;\n"
