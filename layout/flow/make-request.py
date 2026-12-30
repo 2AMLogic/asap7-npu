@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """make-request.py SYNTH_RECORD MACRO_LEF RENAMES OUT [options] -- write the klt place-and-route request.
 
-Options, each adding one key; with neither the request is the default one:
+Options, each adding one key; with none the request is the default one:
   --via-in-pin BOTTOM:TOP        route_pin_access via_in_pin_bottom_layer and
                                  via_in_pin_top_layer (klayout-tools#10349)
   --via-pad-max-placements N     via_pad_max_placements (klayout-tools#11779)
+  --repair-corner NAME           pdk.corner: the one Liberty corner place, CTS and
+                                 route see, so timing repair targets it (default
+                                 RVT_TT; one of SWEEP_CORNERS)
+  --setup-margin-ns X            constraints.setup_margin_ns (klayout-tools#8464)
+  --hold-margin-ns X             constraints.hold_margin_ns
 
 The array size enters only through the synthesis record it is given: the netlist
 area (record's envelope.json `area_um2`, black boxes excluded) and the macro
@@ -36,11 +41,21 @@ def positive(text):
     return int(text)
 
 
+def margin(text):
+    value = float(text)
+    if not (math.isfinite(value) and value >= 0):
+        raise argparse.ArgumentTypeError(f"want a finite number >= 0, got {text!r}")
+    return value
+
+
 parser = argparse.ArgumentParser()
 for name in ("record", "lef", "renames", "out"):
     parser.add_argument(name, type=Path)
 parser.add_argument("--via-in-pin", type=layer_range)
 parser.add_argument("--via-pad-max-placements", type=positive)
+parser.add_argument("--repair-corner", choices=("RVT_SS", "RVT_TT", "RVT_FF"))
+parser.add_argument("--setup-margin-ns", type=margin)
+parser.add_argument("--hold-margin-ns", type=margin)
 args = parser.parse_args()
 record, lef, renames, out = args.record, args.lef, args.renames, args.out
 
@@ -165,5 +180,11 @@ if args.via_in_pin:
     req["route_pin_access"] = {"via_in_pin_bottom_layer": bottom, "via_in_pin_top_layer": top}
 if args.via_pad_max_placements:
     req["via_pad_max_placements"] = args.via_pad_max_placements
+if args.repair_corner:
+    req["pdk"]["corner"] = args.repair_corner
+if args.setup_margin_ns is not None:
+    req["constraints"]["setup_margin_ns"] = args.setup_margin_ns
+if args.hold_margin_ns is not None:
+    req["constraints"]["hold_margin_ns"] = args.hold_margin_ns
 out.write_text(json.dumps(req, indent=2) + "\n")
 print(f"core {side:.2f} um square, die {die[2]} um, {n} macros in {rows_needed} row(s)")

@@ -1,0 +1,5 @@
+rules: 32a117e5e866d3de1406e8f18d65b6f1857781f156638941a4769e25ef5252cc  rcx_patterns.rules (/home/ubuntu/.cache/loom/session-scratch/f8b9ab07-d70b-48a5-a893-5346e2c343aa/or/rcx_patterns.rules)
+pass 1: ad9bf3029556a010e185b40992121993a61fdbdf12af9e80ff1bb2a6b0d8d6d8  npu_top.spef
+pass 1 without *DATE: 6c1e36f8ac4223363d4a9595494a48bd64cb9fe38dea45fa99dc17c922e6684f
+pass 2: ecd4ccb7b2755fbf01e180e915719557a62759057077990b59fde0bc5dc51817  npu_top.spef
+pass 2 without *DATE: 6c1e36f8ac4223363d4a9595494a48bd64cb9fe38dea45fa99dc17c922e6684f

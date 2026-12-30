@@ -29,7 +29,8 @@ def main():
             f"klayout-tools @ git+https://example.invalid/klayout-tools@{pin}\n",
             encoding="utf-8",
         )
-        executable(flow / "run.sh", '"${KLT:-klt}" place-and-route\necho "opts=${VIA_IN_PIN-unset},${VIA_PAD_MAX_PLACEMENTS-unset}"\n')
+        executable(flow / "run.sh", '"${KLT:-klt}" place-and-route\necho "opts=${VIA_IN_PIN-unset},${VIA_PAD_MAX_PLACEMENTS-unset}"\n'
+                   'echo "repair=${REPAIR_CORNER-unset},${SETUP_MARGIN_NS-unset},${HOLD_MARGIN_NS-unset} synth=$*"\n')
         executable(flow / "merge-def.sh", 'echo "merge-def $* $KLT_COMMIT $FLOW_TIMEOUT_S ${VIA_PAD_MAX_PLACEMENTS-} ${KLT_STACK_INTERVAL_S-}"\n')
 
         job_venv = root / "job venv"
@@ -58,7 +59,8 @@ def main():
 
         def route(*args, **overrides):
             env = {**os.environ, "PATH": f"{shadow}:{scripts}:{os.environ['PATH']}"}
-            for key in ("KLT", "KLT_PIN_CHECK", "VIA_IN_PIN", "VIA_PAD_MAX_PLACEMENTS", "KLT_STACK_INTERVAL_S"):
+            for key in ("KLT", "KLT_PIN_CHECK", "VIA_IN_PIN", "VIA_PAD_MAX_PLACEMENTS", "KLT_STACK_INTERVAL_S",
+                        "REPAIR_CORNER", "SETUP_MARGIN_NS", "HOLD_MARGIN_NS"):
                 env.pop(key, None)
             return subprocess.run(
                 [batch, "fixture", *args], env={**env, **overrides},
@@ -98,6 +100,10 @@ def main():
         result = route("42", "VIA_IN_PIN=M1:M2", "VIA_PAD_MAX_PLACEMENTS=1000000")
         assert result.returncode == 0 and "opts=M1:M2,1000000" in result.stdout, result
         assert "merge-def" not in result.stdout, result.stdout
+        result = route("42", "REPAIR_CORNER=RVT_SS", "SETUP_MARGIN_NS=0.4", "HOLD_MARGIN_NS=0.02",
+                       "SYNTH_RECORD=rtl/synth/records/x-asap7-n8")
+        assert result.returncode == 0, result.stderr
+        assert "repair=RVT_SS,0.4,0.02 synth=rtl/synth/records/x-asap7-n8" in result.stdout, result.stdout
         result = route("42", "VIA_IN_PIN=M1:M2", "KLT=/bin/true")
         assert result.returncode == 2 and "unknown route option" in result.stderr, result
         assert "place-and-route" not in result.stdout, result.stdout

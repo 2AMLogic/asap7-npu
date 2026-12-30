@@ -1,0 +1,57 @@
+OpenROAD 26Q4-1310-g98c6045c72 
+Features included (+) or not (-): -GPU +GUI -Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 16 thread(s).
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-00144dbd127814fff1d704de.lib line 903498, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-00144dbd127814fff1d704de.lib line 903531, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-00144dbd127814fff1d704de.lib line 903564, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-00144dbd127814fff1d704de.lib line 903597, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-00144dbd127814fff1d704de.lib line 903630, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-00144dbd127814fff1d704de.lib line 903663, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-00144dbd127814fff1d704de.lib line 903696, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-00144dbd127814fff1d704de.lib line 905092, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-00144dbd127814fff1d704de.lib line 905125, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-00144dbd127814fff1d704de.lib line 905158, timing group from output port.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20261230T084832Z-def9c9c0-5338d539e20105b7055e7d49b2ab6eb4-s00/src/layout/macros/npu_sram_bank_ff.lib line 18, library npu_sram_bank_ff already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20261230T084832Z-def9c9c0-5338d539e20105b7055e7d49b2ab6eb4-s00/src/layout/macros/npu_sram_bank_ff.lib line 18, library npu_sram_bank_ff already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20261230T084832Z-def9c9c0-5338d539e20105b7055e7d49b2ab6eb4-s00/src/layout/macros/npu_sram_bank_ff.lib line 18, library npu_sram_bank_ff already exists.
+[WARNING EST-0026] Missing route to pin u_rq/_21574_/A in net u_rq/_10732_.
+[WARNING EST-0026] Missing route to pin u_rq/_21651_/B in net u_rq/_10770_.
+[WARNING EST-0026] Missing route to pin u_rq/_21621_/A in net u_rq/_10781_.
+[WARNING EST-0026] Missing route to pin u_rq/_21770_/A in net u_rq/_10927_.
+[WARNING EST-0026] Missing route to pin u_rq/_21810_/B in net u_rq/_10969_.
+[WARNING EST-0026] Missing route to pin u_rq/_15741_/A in net u_rq/_00187_.
+[WARNING EST-0026] Missing route to pin u_rq/_21995_/B in net u_rq/_11150_.
+[WARNING EST-0026] Missing route to pin u_rq/_22186_/B in net u_rq/_11303_.
+[WARNING EST-0026] Missing route to pin u_rq/_22297_/B in net u_rq/_11390_.
+[WARNING EST-0026] Missing route to pin u_rq/_22400_/A in net u_rq/_11516_.
+[WARNING EST-0026] Missing route to pin u_rq/_18936_/A in net u_rq/_08084_.
+[WARNING EST-0026] Missing route to pin u_rq/_18895_/A in net u_rq/_08105_.
+[WARNING EST-0026] Missing route to pin u_rq/_18936_/B in net u_rq/_08106_.
+[WARNING EST-0026] Missing route to pin u_rq/_18947_/A in net u_rq/_08117_.
+[WARNING EST-0026] Missing route to pin u_rq/_19060_/B in net u_rq/_08235_.
+[WARNING EST-0026] Missing route to pin u_rq/_19106_/A in net u_rq/_08286_.
+[WARNING EST-0026] Missing route to pin u_rq/_19106_/B in net u_rq/_08287_.
+[WARNING EST-0026] Missing route to pin u_rq/_19108_/B in net u_rq/_08293_.
+[WARNING EST-0026] Missing route to pin u_rq/_19107_/A in net u_rq/_08316_.
+[WARNING EST-0026] Missing route to pin u_rq/_19273_/B in net u_rq/_08465_.
+[WARNING EST-0026] Missing route to pin u_rq/_19268_/A in net u_rq/_08472_.
+[WARNING EST-0026] Missing route to pin u_rq/_27530_/B in net u_rq/_02656_.
+[WARNING EST-0026] Missing route to pin u_rq/_25089_/A in net u_rq/_14194_.
+[WARNING EST-0026] Missing route to pin u_rq/_25179_/A in net u_rq/_14250_.
+[WARNING EST-0026] Missing route to pin u_rq/_25215_/B in net u_rq/_14326_.
+[WARNING EST-0026] Missing route to pin u_rq/_25247_/B in net u_rq/_14328_.
+[WARNING EST-0026] Missing route to pin u_rq/_25235_/B in net u_rq/_14341_.
+[WARNING EST-0026] Missing route to pin u_rq/_25276_/B in net u_rq/_14362_.
+[WARNING EST-0026] Missing route to pin u_rq/_25268_/A in net u_rq/_14378_.
+[WARNING EST-0026] Missing route to pin u_rq/_28791_/B in net u_rq/net8685.
+[WARNING EST-0026] Missing route to pin u_rq/_19273_/A in net u_rq/net11435.
+===KLT_MAX_TRANSITION_LIBRARY_VIOLATIONS_BEGIN===
+===KLT_MAX_TRANSITION_LIBRARY_VIOLATIONS_END===
+===KLT_MAX_CAPACITANCE_LIBRARY_VIOLATIONS_BEGIN===
+===KLT_MAX_CAPACITANCE_LIBRARY_VIOLATIONS_END===
+===KLT_MAX_TRANSITION_VIOLATIONS_BEGIN===
+===KLT_MAX_TRANSITION_VIOLATIONS_END===
+===KLT_MAX_CAPACITANCE_VIOLATIONS_BEGIN===
+===KLT_MAX_CAPACITANCE_VIOLATIONS_END===

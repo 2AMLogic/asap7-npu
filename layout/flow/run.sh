@@ -34,6 +34,10 @@
 #   VIA_PAD_MAX_PLACEMENTS
 #                    positive integer: adds via_pad_max_placements to the
 #                    request (default: unset, klt's own bound)
+#   REPAIR_CORNER    RVT_SS, RVT_TT or RVT_FF: the Liberty corner timing repair
+#                    targets (default: unset, RVT_TT)
+#   SETUP_MARGIN_NS, HOLD_MARGIN_NS
+#                    repair_timing slack margins in ns (default: unset, none)
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -64,6 +68,9 @@ check_macro_views "${WORK}/npu_sram_bank.lef" "${WORK}/gen-libs"
 REQUEST_OPTS=()
 if [[ -n "${VIA_IN_PIN:-}" ]]; then REQUEST_OPTS+=(--via-in-pin "${VIA_IN_PIN}"); fi
 if [[ -n "${VIA_PAD_MAX_PLACEMENTS:-}" ]]; then REQUEST_OPTS+=(--via-pad-max-placements "${VIA_PAD_MAX_PLACEMENTS}"); fi
+if [[ -n "${REPAIR_CORNER:-}" ]]; then REQUEST_OPTS+=(--repair-corner "${REPAIR_CORNER}"); fi
+if [[ -n "${SETUP_MARGIN_NS:-}" ]]; then REQUEST_OPTS+=(--setup-margin-ns "${SETUP_MARGIN_NS}"); fi
+if [[ -n "${HOLD_MARGIN_NS:-}" ]]; then REQUEST_OPTS+=(--hold-margin-ns "${HOLD_MARGIN_NS}"); fi
 python3 -I "${HERE}/make-request.py" "${REC_IN}" layout/macros/npu_sram_bank.lef "${WORK}/renames.json" "${WORK}/request.json" \
   "${REQUEST_OPTS[@]}"
 

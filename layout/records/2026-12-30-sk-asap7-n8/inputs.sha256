@@ -1,0 +1,8 @@
+fae5180920a677a63ae03a68354404fbb90805ca344b398ea953324630c808a4  request.json
+6c191a3081f5aba4eb2864558fcc719dcb3264fe725d993df73791fb8c30b20c  npu_top_pnr_in.v
+ed4a26cafd20a97bb4d99153bccbc8c010c696ca54445176af2aad8ff704e0dd  renames.json
+e976057143f5c2c20b5b4f7d4262e42b2e1d057d2be9b420cd0432b1f36384cc  ../../macros/npu_sram_bank.lef
+4e81299b0fc325f0344c696aa13cec5daf407e5269887526fa1ce806e55496e1  ../../macros/npu_sram_bank_ss.lib
+88fd1aea053ace853fe09b59eda11b7c4e32804c47d784e5041b85800fd8fe05  ../../macros/npu_sram_bank_tt.lib
+6cf496a09aaf7b097dd4b077a4e78ab8ddea800a71d19bd9444c3af8457e9d3c  ../../macros/npu_sram_bank_ff.lib
+a48a76111ccecd9cda207594f052005c79ed525f563c463041e9770aaee5e648  ../../../rtl/synth/records/2026-12-30-sk-asap7-n8/npu_top_synth.v

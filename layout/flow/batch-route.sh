@@ -11,7 +11,9 @@
 #       --requirements layout/flow/batch-requirements.txt --wait-for-capacity 600
 #
 # A full route may instead take request options as arguments 3 and on, each
-# `VIA_IN_PIN=<bottom>:<top>` or `VIA_PAD_MAX_PLACEMENTS=<n>` (run.sh):
+# `VIA_IN_PIN=<bottom>:<top>`, `VIA_PAD_MAX_PLACEMENTS=<n>`, `REPAIR_CORNER=<c>`,
+# `SETUP_MARGIN_NS=<x>`, `HOLD_MARGIN_NS=<x>` (run.sh) or
+# `SYNTH_RECORD=<rtl/synth/records/...>` (run.sh's argument):
 #       --shard "<RECORD_DATE> <FLOW_TIMEOUT_S> VIA_IN_PIN=M1:M2 VIA_PAD_MAX_PLACEMENTS=1000000"
 #
 # Argument 1 is the record date label (run.sh's RECORD_DATE); argument 2, if
@@ -55,10 +57,13 @@ export KLT_COMMIT="${PIN}"
 export PATH="${PWD}/layout/flow/batch-bin:${PATH}"   # uvx stand-in (the image has no uv)
 export OPENROAD_THREADS="${OPENROAD_THREADS:-$(nproc)}"
 export FLOW_TIMEOUT_S="${2:-${FLOW_TIMEOUT_S:-6600}}"
-if [[ "${3:-}" == VIA_IN_PIN=* || "${3:-}" == VIA_PAD_MAX_PLACEMENTS=* ]]; then
+SYNTH_ARGS=()
+if [[ "${3:-}" =~ ^[A-Z_]+= ]]; then
   for opt in "${@:3}"; do
     case "${opt}" in
       VIA_IN_PIN=?*|VIA_PAD_MAX_PLACEMENTS=?*) export "${opt?}" ;;
+      REPAIR_CORNER=?*|SETUP_MARGIN_NS=?*|HOLD_MARGIN_NS=?*) export "${opt?}" ;;
+      SYNTH_RECORD=?*) SYNTH_ARGS=("${opt#SYNTH_RECORD=}") ;;
       *) echo "batch-route: unknown route option: ${opt}" >&2; exit 2 ;;
     esac
   done
@@ -67,4 +72,4 @@ elif [[ -n "${3:-}" ]]; then
   if [[ -n "${6:-}" ]]; then export KLT_STACK_INTERVAL_S="${6}"; fi
   exec layout/flow/merge-def.sh "$3" "${4:?argument 4 is the sha256 of the DEF record npu_top.def.gz}"
 fi
-exec layout/flow/run.sh
+exec layout/flow/run.sh "${SYNTH_ARGS[@]}"

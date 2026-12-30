@@ -1,0 +1,368 @@
+{
+  "schema_version": 2,
+  "engine": "yosys",
+  "engine_version": "0.67+post",
+  "hdl_toplevel": "npu_top",
+  "parameters": {
+    "ARRAY_N": 8
+  },
+  "defines": {},
+  "run_id": "run-e6bf9944c552447ca89b645fc09537f4",
+  "status": "ok",
+  "instance_count": 75887,
+  "area_um2": 7335.927,
+  "sequential_area_um2": 1336.986,
+  "modules": [
+    {
+      "module": "$paramod$76262d0a1abd3945437394a17bde00351a0ac489\\npu_banks",
+      "instances": 1,
+      "area_um2": 96.72372,
+      "sequential_area_um2": 0.5832,
+      "instance_count": 1279
+    },
+    {
+      "module": "$paramod$e7fd8e0eca7ce7b6416f60123ae2344f347f40c4\\npu_ctrl",
+      "instances": 1,
+      "area_um2": 221.70348,
+      "sequential_area_um2": 37.0332,
+      "instance_count": 2325
+    },
+    {
+      "module": "$paramod$e7fd8e0eca7ce7b6416f60123ae2344f347f40c4\\npu_host",
+      "instances": 1,
+      "area_um2": 252.27774,
+      "sequential_area_um2": 131.8032,
+      "instance_count": 2127
+    },
+    {
+      "module": "$paramod\\npu_array\\ARRAY_N=s32'00000000000000000000000000001000",
+      "instances": 1,
+      "area_um2": 4362.336,
+      "sequential_area_um2": 1026.432,
+      "instance_count": 42112
+    },
+    {
+      "module": "klt_add_sklansky_10",
+      "instances": 4,
+      "area_um2": 4.41774,
+      "sequential_area_um2": 0.0,
+      "instance_count": 43
+    },
+    {
+      "module": "klt_add_sklansky_13",
+      "instances": 1,
+      "area_um2": 6.21108,
+      "sequential_area_um2": 0.0,
+      "instance_count": 66
+    },
+    {
+      "module": "klt_add_sklansky_32",
+      "instances": 77,
+      "area_um2": 15.54228,
+      "sequential_area_um2": 0.0,
+      "instance_count": 169
+    },
+    {
+      "module": "klt_add_sklansky_34",
+      "instances": 3,
+      "area_um2": 16.30044,
+      "sequential_area_um2": 0.0,
+      "instance_count": 174
+    },
+    {
+      "module": "klt_add_sklansky_50",
+      "instances": 4,
+      "area_um2": 25.03386,
+      "sequential_area_um2": 0.0,
+      "instance_count": 269
+    },
+    {
+      "module": "klt_add_sklansky_9",
+      "instances": 4,
+      "area_um2": 4.14072,
+      "sequential_area_um2": 0.0,
+      "instance_count": 44
+    },
+    {
+      "module": "npu_pe",
+      "instances": 64,
+      "area_um2": 65.81412,
+      "sequential_area_um2": 13.9968,
+      "instance_count": 644
+    },
+    {
+      "module": "npu_requant",
+      "instances": 1,
+      "area_um2": 1444.48434,
+      "sequential_area_um2": 103.518,
+      "instance_count": 15565
+    },
+    {
+      "module": "npu_top",
+      "instances": 1,
+      "area_um2": 7335.927,
+      "sequential_area_um2": 1336.986,
+      "instance_count": 75887
+    }
+  ],
+  "instance_counts_by_type": {
+    "A2O1A1Ixp33_ASAP7_75t_R": 1615,
+    "A2O1A1O1Ixp25_ASAP7_75t_R": 617,
+    "AND2x2_ASAP7_75t_R": 1723,
+    "AND3x1_ASAP7_75t_R": 274,
+    "AND4x1_ASAP7_75t_R": 143,
+    "AND5x1_ASAP7_75t_R": 10,
+    "AO211x2_ASAP7_75t_R": 2,
+    "AO21x1_ASAP7_75t_R": 823,
+    "AO221x1_ASAP7_75t_R": 10,
+    "AO222x2_ASAP7_75t_R": 2,
+    "AO22x1_ASAP7_75t_R": 138,
+    "AO31x2_ASAP7_75t_R": 2,
+    "AO32x1_ASAP7_75t_R": 27,
+    "AOI211xp5_ASAP7_75t_R": 809,
+    "AOI21xp33_ASAP7_75t_R": 4206,
+    "AOI221xp5_ASAP7_75t_R": 141,
+    "AOI22xp33_ASAP7_75t_R": 1325,
+    "AOI311xp33_ASAP7_75t_R": 149,
+    "AOI31xp33_ASAP7_75t_R": 321,
+    "AOI321xp33_ASAP7_75t_R": 13,
+    "AOI32xp33_ASAP7_75t_R": 68,
+    "DFFHQNx1_ASAP7_75t_R": 4585,
+    "INVx1_ASAP7_75t_R": 11222,
+    "MAJIxp5_ASAP7_75t_R": 3412,
+    "MAJx2_ASAP7_75t_R": 695,
+    "NAND2xp33_ASAP7_75t_R": 7818,
+    "NAND3xp33_ASAP7_75t_R": 753,
+    "NAND4xp25_ASAP7_75t_R": 308,
+    "NAND5xp2_ASAP7_75t_R": 92,
+    "NOR2xp33_ASAP7_75t_R": 7933,
+    "NOR3xp33_ASAP7_75t_R": 765,
+    "NOR4xp25_ASAP7_75t_R": 96,
+    "NOR5xp2_ASAP7_75t_R": 25,
+    "O2A1O1Ixp33_ASAP7_75t_R": 1209,
+    "OA211x2_ASAP7_75t_R": 145,
+    "OA21x2_ASAP7_75t_R": 333,
+    "OA222x2_ASAP7_75t_R": 10,
+    "OA22x2_ASAP7_75t_R": 14,
+    "OAI211xp5_ASAP7_75t_R": 655,
+    "OAI21xp33_ASAP7_75t_R": 4122,
+    "OAI221xp5_ASAP7_75t_R": 257,
+    "OAI222xp33_ASAP7_75t_R": 10,
+    "OAI22xp33_ASAP7_75t_R": 1019,
+    "OAI311xp33_ASAP7_75t_R": 328,
+    "OAI31xp33_ASAP7_75t_R": 223,
+    "OAI321xp33_ASAP7_75t_R": 48,
+    "OAI32xp33_ASAP7_75t_R": 72,
+    "OR2x2_ASAP7_75t_R": 857,
+    "OR3x1_ASAP7_75t_R": 235,
+    "OR4x1_ASAP7_75t_R": 46,
+    "OR5x1_ASAP7_75t_R": 8,
+    "XNOR2xp5_ASAP7_75t_R": 10679,
+    "XOR2xp5_ASAP7_75t_R": 5491,
+    "npu_sram_bank": 4
+  },
+  "macros": [],
+  "macro_instance_counts_by_type": {},
+  "macro_instance_count": 0,
+  "cells_without_area": [
+    "npu_sram_bank"
+  ],
+  "leakage_power_nw": null,
+  "leakage_by_type_nw": null,
+  "timing": null,
+  "clock_targets": {
+    "clocks": [],
+    "delay_target_ps": 1000,
+    "delay_target_basis": "clock_period_ns",
+    "per_clock_enforced": false
+  },
+  "sta": null,
+  "sta_unavailable_reason": "the optional klt_statime_native extension is not installed (it is not shipped with the published klayout-tools package), so no gate-level static timing analysis was attempted -- from a repo checkout, run `uv sync --group statime` (or `maturin develop --release` inside native/statime/) and re-run to populate `sta`; from an installed package, `klt sta` with a `verilog` request gives a netlist-level timing estimate (needs OpenSTA)",
+  "structural": {
+    "latches": 0,
+    "expected_latches": 0,
+    "unexpected_latches": 0,
+    "comb_loops": 0,
+    "multi_driven": 0,
+    "open_input_pins": 0,
+    "undriven_nets": 0,
+    "unchecked_cells": [
+      "npu_sram_bank"
+    ],
+    "open_inputs": [],
+    "has_critical": false
+  },
+  "cell_exclusions": {
+    "mode": "additive",
+    "requested": [],
+    "library_defaults": [],
+    "effective": [],
+    "validated": null,
+    "engine_supports_dont_use": null
+  },
+  "abc_constr": {
+    "source": null,
+    "driving_cell": null,
+    "load_ff": null
+  },
+  "warnings": {
+    "total": 46,
+    "by_category": {
+      "cells_without_liberty_area": 1,
+      "other": 44,
+      "unsupported_cell_library": 1
+    },
+    "representatives": [
+      {
+        "category": "cells_without_liberty_area",
+        "count": 1,
+        "text": "area_um2 excludes instantiated cell type(s) with no liberty area: npu_sram_bank"
+      },
+      {
+        "category": "other",
+        "count": 44,
+        "text": "Replacing memory \\g_skew_b[7].g_delay.dly with list of registers. See rtl/common/npu_array.v:51"
+      },
+      {
+        "category": "unsupported_cell_library",
+        "count": 1,
+        "text": "cell_library 'asap7sc7p5t_28' has no verified mapping for: ABC -constr (driving cell/output load), load-driven sizing/buffering and ABC timing (timing is null); setundef -zero/hilomap (bare 0/1/x constants may remain unroutable in place-and-route). These capabilities were skipped. The closest cell_library with a verified tie-cell mapping is 'asap7sc7p5t_28_R'; the keys that do have one are: asap7sc7p5t_28_R, asap7sc7p5t_rvt, gf180mcu_fd_sc_mcu7t5v0, gf180mcu_fd_sc_mcu9t5v0, sg13cmos5l_stdcell, sg13g2_stdcell, sky130_fd_sc_hd -- pass one of these as pdk.cell_library if it is the library you meant."
+      }
+    ]
+  },
+  "sources_unused": [],
+  "memory_mapping": {
+    "status": "lowered_to_logic",
+    "reason": null,
+    "modules": [
+      {
+        "module": "$paramod$e7fd8e0eca7ce7b6416f60123ae2344f347f40c4\\npu_host",
+        "status": "lowered_to_logic",
+        "elaborated_memories": 1,
+        "elaborated_memory_bits": 256,
+        "pre_lowering_memories": 1,
+        "final_memories": 0
+      }
+    ],
+    "script_path": {
+      "path": "rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/npu_top_memory_evidence.ys",
+      "scope": "repo"
+    }
+  },
+  "blackbox_modules": [
+    "npu_sram_bank"
+  ],
+  "netlist_path": {
+    "path": "rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/npu_top_synth.v",
+    "scope": "repo"
+  },
+  "netlist_sha256": "a48a76111ccecd9cda207594f052005c79ed525f563c463041e9770aaee5e648",
+  "netlist_sha256_banner_normalised": "6cbe3beb07d34ae99253ff75bd2cb8eca1fe0e5c063411770912d38852f50d7d",
+  "script_path": {
+    "path": "rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/synth_npu_top.ys",
+    "scope": "repo"
+  },
+  "run_script_path": {
+    "path": "rtl/synth/exp-sk/.klt/synthesize/run-e6bf9944c552447ca89b645fc09537f4/synth_npu_top.ys",
+    "scope": "repo"
+  },
+  "fsm_encoding_path": null,
+  "provenance": {
+    "klt_version": "0.10.17.dev351+gc1206d6c9092",
+    "klt_git_commit": "c1206d6c90926ab0f31648011d9ccc7c7adae22c",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@c1206d6c90926ab0f31648011d9ccc7c7adae22c",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "asap7",
+      "source": "--pdk-root flag",
+      "version": null,
+      "install": null,
+      "store_layout": "flat"
+    },
+    "deck": {
+      "name": "asap7sc7p5t_28__RVT_TT",
+      "content_hash": "sha256:2a5e3beb957dfadb9157430d2d255277e257e8152ab4f01eef6953c95f3756da",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:6cdf0ddcb98a1ab6e706e70483df11666c0786c1ed002b2956f2605c51aeb9ea",
+      "ordered_content_hash": "sha256:c8c6fff72e64a6aa737f9040e1a4d78565982663c40efbd0c06948d64c2a8955",
+      "role": "source"
+    },
+    "parameters": {
+      "ARRAY_N": 8
+    },
+    "defines": {},
+    "yosys_timeout_s": 1800.0
+  },
+  "yosys_timeout_s": 1800.0,
+  "equivalence": null,
+  "restructuring": null,
+  "arithmetic": {
+    "mode": "explicit",
+    "requested": "sklansky",
+    "min_width": 8,
+    "status": "ok",
+    "reason": null,
+    "adder_widths": [
+      9,
+      10,
+      13,
+      32,
+      34,
+      50
+    ],
+    "target_period_ns": 1.0,
+    "selected_architecture": "sklansky",
+    "candidates": [
+      {
+        "architecture": "sklansky",
+        "prefix_cells": 346,
+        "logic_levels": 6,
+        "max_fanout": 18,
+        "adder_equivalence": [
+          {
+            "width": 9,
+            "status": "equivalent",
+            "detail": null
+          },
+          {
+            "width": 10,
+            "status": "equivalent",
+            "detail": null
+          },
+          {
+            "width": 13,
+            "status": "equivalent",
+            "detail": null
+          },
+          {
+            "width": 32,
+            "status": "equivalent",
+            "detail": null
+          },
+          {
+            "width": 34,
+            "status": "equivalent",
+            "detail": null
+          },
+          {
+            "width": 50,
+            "status": "equivalent",
+            "detail": null
+          }
+        ],
+        "disqualified_reason": null,
+        "measured": null
+      }
+    ],
+    "selected_measured": {
+      "instance_count": 75887,
+      "area_um2": 7335.927,
+      "delay_ns": null,
+      "delay_source": null,
+      "meets_constraint": null
+    }
+  },
+  "baseline": null
+}

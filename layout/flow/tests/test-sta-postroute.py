@@ -248,6 +248,76 @@ class RunnerTest(unittest.TestCase):
     def record(self, label, kind="sta-postroute", size=8):
         return self.root / f"layout/records/{label}-{kind}-asap7-n{size}"
 
+    def test_restore_def_before_extraction(self):
+        # A shortened route keeps both pins. A failed transfer or a DEF from
+        # another trial must leave the destination free for the correct bytes.
+        self.finish(self.start("original"))
+        sta = self.record("original")
+        target = self.routed / "npu_top.def.gz"
+        archive = self.root / "saved.def.gz"
+        target.rename(archive)
+        restore = ["python3", "-I", FLOW / "restore-route-def.py", sta]
+        local = [*restore, "--from", archive]
+        self.finish(self.start("missing"), 2)
+        self.assertFalse(self.record("missing").exists())
+
+        wrong = self.root / "wrong.def.gz"
+        wrong.write_bytes(gzip.compress(b"another route"))
+        rejected = subprocess.run([*restore, "--from", wrong], cwd=self.root, capture_output=True)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertIn(b"SHA-256", rejected.stderr)
+        self.assertFalse(target.exists())
+
+        pins = sta / "inputs.sha256"
+        original = pins.read_text()
+        pins.write_text(original.replace(hashlib.sha256(archive.read_bytes()).hexdigest(), "0" * 64))
+        rejected = subprocess.run(local, cwd=self.root, capture_output=True)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertIn(b"disagrees", rejected.stderr)
+        self.assertFalse(target.exists())
+        pins.write_text(original)
+
+        job = "rs-test-s00"
+        (self.routed / "batch-status.json").write_text(json.dumps({"job_id": job}))
+        uri = f"s3://example/jobs/{job}/outputs/files/{DEF_RECORD}/{target.name}"
+        executable(self.root / "tools/aws", f'''#!/bin/bash
+set -eu
+[[ "$*" == "s3 cp --only-show-errors {uri} "* ]]
+cp "$ARCHIVE" "$5"
+exit "${{TRANSFER_STATUS:-0}}"
+''')
+        remote = [*restore, "--jobs-uri", "s3://example/jobs"]
+        env = {**self.env, "ARCHIVE": str(archive)}
+        failed = subprocess.run(remote, cwd=self.root, env={**env, "TRANSFER_STATUS": "1"}, capture_output=True)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertFalse(target.exists())
+        subprocess.run(remote, cwd=self.root, env=env, check=True, capture_output=True)
+        self.assertEqual(target.read_bytes(), archive.read_bytes())
+        subprocess.run(["sha256sum", "--quiet", "-c", "inputs.sha256"], cwd=sta, check=True)
+        self.finish(self.start("restored"))
+        self.assertEqual(self.calls.read_text().splitlines(), ["rcx", "rcx", "sta"] * 2)
+
+        target.unlink()
+        subprocess.run(local, cwd=self.root, check=True, capture_output=True)
+        self.assertEqual(target.read_bytes(), archive.read_bytes())
+        target.write_bytes(b"existing bytes")
+        rejected = subprocess.run(local, cwd=self.root, capture_output=True)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertEqual(target.read_bytes(), b"existing bytes")
+
+    def test_timing_trial_inputs(self):
+        records = FLOW.parent / "records"
+        for label in ("ks", "ks-hold", "sk", "sk-hold", "ssrepair"):
+            route = records / f"2026-12-30-{label}-asap7-n8"
+            with self.subTest(route=route.name):
+                subprocess.run(["sha256sum", "--quiet", "-c", "inputs.sha256"], cwd=route, check=True)
+                if label in ("ks", "ssrepair"):
+                    sta = records / f"2026-12-30-{label}-sta-postroute-asap7-n8"
+                    run = json.loads((route / "run.json").read_text())
+                    digest = run["artifact_sha256"]["npu_top.def.gz"]
+                    self.assertIn(f"{digest}  ../{route.name}/npu_top.def.gz",
+                                  (sta / "inputs.sha256").read_text().splitlines())
+
     def test_native_extraction_requires_the_pinned_rules(self):
         (self.root / "tools/docker").unlink()
         rules = self.root / "local rules"

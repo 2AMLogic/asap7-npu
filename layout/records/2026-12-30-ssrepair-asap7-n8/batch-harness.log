@@ -1,0 +1,26 @@
+[harness 2026-12-30T08:54:03Z] watchdog armed: unconditional poweroff in 90m
+[harness 2026-12-30T08:54:03Z] instance=i-0a451195708200746 type=m6i.4xlarge az=us-east-1f ami=ami-0b9d55da80622d603 lifecycle=on-demand
+[harness 2026-12-30T08:54:03Z] job=rs-20261230T084832Z-def9c9c0-5338d539e20105b7055e7d49b2ab6eb4-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2026-12-30T08:54:03Z] watchdog armed: unconditional poweroff in 126m
+[harness 2026-12-30T08:54:03Z] profile=heavy
+[harness 2026-12-30T08:54:03Z] aws CLI already on the image
+[harness 2026-12-30T08:54:03Z] cpu: vcpus=16 physical_cores=8
+[harness 2026-12-30T08:54:10Z] concurrency: 8 (cores_per_job=1, physical_cores=8, vcpus=16)
+[harness 2026-12-30T08:54:10Z] status=running (fetching inputs)
+[harness 2026-12-30T08:54:12Z] inputs: 3 listed object(s) present (aws s3 cp exit 0)
+[harness 2026-12-30T08:54:13Z] status=running (executing)
+[harness 2026-12-30T08:54:13Z] running (timeout 7200s): RS_SRC_SHA256=60c52d994e12ee56e29eff53d895bf840d189ccc183563568bcbfa491ae3061d bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2026-12-30T08:55:03Z] running layout/flow/batch-route.sh (5 args)
+batch-route: openroad -> /usr/local/bin/openroad
+batch-route: yosys -> /usr/local/bin/yosys
+batch-route: python3 -> /var/tmp/eda-job-rs-20261230T084832Z-def9c9c0-5338d539e20105b7055e7d49b2ab6eb4-s00/venv/bin/python3
+batch-route: git -> /usr/bin/git
+batch-route: /usr/bin/time -> /usr/bin/time
+batch-route: klt pin 6d58cf55ed89ca5180fa3491c66f56496bca5339 (/var/tmp/eda-job-rs-20261230T084832Z-def9c9c0-5338d539e20105b7055e7d49b2ab6eb4-s00/venv/bin/klt); klt 0.10.16.dev6+g6d58cf55ed89
+PDK root ready: /opt/pdk (pass --pdk asap7 --pdk-root /opt/pdk)
+physical views mapped in /opt/pdk/asap7/klt-pdk.json
+corner groups added to /opt/pdk/asap7/klt-pdk.json: RVT_FF: 5 libs, RVT_SS: 5 libs
+core 154.71 um square, die 159.03 um, 4 macros in 1 row(s)
+{"outcome": "finished", "wall_seconds": 1763.89, "peak_rss_kib": 10561132}
+run.sh: record layout/records/2026-12-30-ssrepair-asap7-n8 (klt exit 0)
+[repo-script-run 2026-12-30T09:25:51Z] complete: all 1 declared output(s) present
