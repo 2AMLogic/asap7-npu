@@ -21,7 +21,7 @@ does not cite this report.
 - Route: the December 8 netlist with the December 26 routed-SPEF export,
   library corner `RVT_SS`, triplet member `max`. It is **not** the route of
   item 2's stream.
-- Runtime: 1 h 02 min wall, 2,407 MB peak RSS. The test's 2,915 s of wall time
+- Runtime: 1 h 02 min wall, 2,406,712 KiB (2.30 GiB) peak RSS. The test's 2,915 s of wall time
   include annotation.
 - klt's report hashes the raw files of the run. The copies here have checkout
   and home paths replaced, so their digests differ.

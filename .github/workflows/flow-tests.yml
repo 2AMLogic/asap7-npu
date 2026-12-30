@@ -112,3 +112,6 @@ jobs:
 
       - name: Simulate the routed clock buffer with its SS delay
         run: python3 -I layout/flow/tests/test-sdf-cell.py
+
+      - name: Archived XML records parse
+        run: python3 -I layout/flow/tests/test-records-xml.py

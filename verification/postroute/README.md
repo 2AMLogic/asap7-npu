@@ -178,8 +178,10 @@ current `run.sh` on the same record selects the 1 ns simulation copy.
 
 A report with `environment.sdf.annotated: true` and all 11 tests passing.
 
-1. **Annotation is solved for this route.** The December 30 run had no
-   `intermodpath` diagnostic. Annotation takes about an hour.
+1. **The rewritten inputs clear the `INTERCONNECT` rejection.** The December
+   30 run had no `intermodpath` diagnostic. Its report is still
+   `partial: true`, with 4,585 unsupported timing checks dropped. Annotation
+   takes about an hour.
 2. **The full suite has to fit a lane.** On December 30 the smoke test took
    49 to 68 min of test wall time, mostly annotation, on a shared host. On December 29 the 689 cycles after annotation took at most 0.31 s
    per cycle. The [RTL suite](../records/20261226T130901Z-0730a2a6/fv.json) ran
