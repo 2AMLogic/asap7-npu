@@ -122,3 +122,4 @@ layout/flow/merge-work/
 
 # Repo Skills Codex-side machine-local install metadata (never committed)
 .agents/skills/repo/.install-local.json
+.drc-deck/
