@@ -10,7 +10,7 @@ with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
     libdir = root / "pdk/asap7/asap7sc7p5t_28/lib"
     libdir.mkdir(parents=True)
-    lib = libdir / "cells.lib"
+    lib = libdir / "cells_RVT_TT_test.lib"
     lib.write_text("""\
 library(test) {
   cell(TIEHIx1_ASAP7_75t_R) { pin(H) { direction: output; function: "1"; } }
@@ -21,6 +21,9 @@ library(test) {
   }
 }
 """)
+    # A root prepared for multi-corner STA also holds SS and FF Liberty.
+    for corner in ("SS", "FF"):
+        (libdir / f"cells_RVT_{corner}_test.lib").write_text(lib.read_text())
     (root / "in.v").write_text("""\
 module npu_top(input a, output flag, output data);
   wire [3:0] address = {2'b11, 1'b0, a};
@@ -34,6 +37,10 @@ module npu_top(input a, output flag, output data);
 endmodule
 """)
     subprocess.run([PREP, "in.v", "pdk", "out"], cwd=root, check=True)
+    recipe = (root / "out/tie.ys").read_text().splitlines()
+    reads = [line for line in recipe if line.startswith("read_liberty ")]
+    expected = [f"read_liberty -lib pdk/{lib.relative_to(root / 'pdk')}"]
+    assert reads == expected, f"prep must read only TT Liberty, got {reads}"
 
     # Re-read the emitted Verilog. Exposing its surviving wires makes check
     # see a floating alias even when it feeds only another unused slice.
