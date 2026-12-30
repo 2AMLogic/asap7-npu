@@ -23,22 +23,17 @@ import os
 import sys
 import time
 
+# `python3 -I` leaves the script's directory off sys.path.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from proc_scan import children_by_parent  # noqa: E402
+
 root, out = int(sys.argv[1]), sys.argv[2]
 interval = float(sys.argv[3]) if len(sys.argv) > 3 else 5.0
 peak = 0
 
 
 def descendants():
-    children = {}
-    for entry in os.listdir("/proc"):
-        if not entry.isdigit():
-            continue
-        try:
-            with open(f"/proc/{entry}/stat", "rb") as fh:
-                ppid = int(fh.read().rsplit(b")", 1)[1].split()[1])
-        except (OSError, IndexError, ValueError):
-            continue
-        children.setdefault(ppid, []).append(int(entry))
+    children = children_by_parent()
     todo, found = [root], []
     while todo:
         for pid in children.get(todo.pop(), []):
