@@ -58,7 +58,9 @@ def check_record(root, path, record):
     assert record["outcome"] == expected, f"{path}: expected {expected}, got {record['outcome']}"
     deck = record["deck"]
     if record["record_id"] != FIRST_RECORD:
-        assert deck["rules_skipped"] == (report.get("coverage") or {}).get("rules_skipped", []), (
+        # A missing list is unknown, not empty.
+        skipped = (report.get("coverage") or {}).get("rules_skipped")
+        assert deck.get("rules_skipped") == skipped and ("rules_skipped" in deck) == (skipped is not None), (
             f"{path}: rules_skipped disagrees with the run report"
         )
         metadata = writer.read_json(root / "layout/flow/asap7-drc-deck.json")

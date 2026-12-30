@@ -46,7 +46,7 @@ the predicted clock targets with the routed DEF and its OpenRCX extraction.
 | `flow/postroute-sdf.sh`, `flow/postroute-sdf.tcl` | The post-route SS SDF of a committed routed DEF (issue #82): one `openroad` run that reads the DEF and its committed OpenRCX SPEF (`read_spef`), after checking both against their records' hashes, written as record `records/<date>-sta-postroute-n<N>`. Predicted timing against ASAP7; no arc through a memory bank is timed. |
 | `flow/gen-macro-lef.py` | Deterministic generator for `macros/npu_sram_bank.lef`. Writes to stdout; parses no arguments. |
 | `flow/write-record.py` | Writes the run record: outcome, wall time, peak memory, host and load, and copies the stream in (the GDS and the DEF gzip-compressed, as `npu_top.gds.gz` and `npu_top.def.gz`). A run that does **not** finish is recorded too, and `finished` requires klt exit 0, `status: ok` and all three artifacts copied into the record. |
-| `flow/batch-drc.sh`, `flow/write-drc-record.py`, `flow/batch-drc-requirements.txt` | One flat `klt drc` of a committed stream as a batch-fleet job, with the deck decision 0003 adopts; writes one tool-scaling record under `tool-scaling/`, finished or not (`tests/test-drc-record.py`). See [DRC](#drc). |
+| `flow/batch-drc.sh`, `flow/write-drc-record.py`, `flow/supervise.py`, `flow/batch-drc-requirements.txt` | One flat `klt drc` of a committed stream as a batch-fleet job, with the deck decision 0003 adopts; writes one tool-scaling record under `tool-scaling/`, finished or not (`tests/test-drc-record.py`). See [DRC](#drc). |
 | `tool-scaling/` | Append-only records of DRC runs (`../spec/tool-scaling-record.md`), each with its report. |
 | `flow/sample-peak-rss.py` | Samples the peak resident set of the run's process tree (`VmHWM`) beside `/usr/bin/time -v`, which cannot see a process the timeout killed. |
 | `flow/bin/openroad` | PATH shim that caps `openroad` at `OPENROAD_THREADS` (this host is shared). Mode `755`; inert without `+x`. |
@@ -363,7 +363,12 @@ input digest.
 
 **Interrupted runs.** After HUP, INT or TERM the runner still writes the record
 (a killed run is `did_not_finish_other`, published as below) and exits with the
-signal's status. A signal to the whole process group also ends GNU time, so
+signal's status. `flow/supervise.py` kills the whole timed process tree when
+the signal reaches it, so klt and the engine do not outlive the record. A
+signal to the runner alone lets the run finish. The record is published before
+the `klt stats` and `klt cells` size queries. A signal during them leaves
+`shape_count` and `cell_count` null. A signal to the supervisor or the process
+group also ends GNU time, so
 the runner keeps its own elapsed time (`<stem>.elapsed.txt`) and samples the
 peak memory of the run every second (`<stem>.peak-rss.txt`); an unfinished
 record takes what GNU time lost from these. SIGKILL or a lost host cannot be caught: the files left behind

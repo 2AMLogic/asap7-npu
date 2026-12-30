@@ -257,6 +257,27 @@ def finalize(argv):
     print(f"Published {path}")
 
 
+def add_size(argv):
+    """Add the layout size facts to the record this run has just published."""
+    p = argparse.ArgumentParser(description=add_size.__doc__)
+    p.add_argument("prefix", type=Path)
+    p.add_argument("--scratch", type=Path, required=True)
+    a = p.parse_args(argv)
+    path = a.prefix.with_suffix(".json")
+    if not path.is_file():
+        path = a.prefix.with_suffix(".pending.json")
+    record = read_json(path)
+    stats, cells = read_json(a.scratch / "stats.json"), read_json(a.scratch / "cells.json")
+    record["layout"]["shape_count"] = (stats.get("total") or {}).get("flattened_polygon_count")
+    record["layout"]["cell_count"] = cells.get("cell_count")
+    # Replace the file whole: it is collected output, never to be seen half-written.
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as tmp:
+        json.dump(record, tmp, indent=2)
+        tmp.write("\n")
+    os.chmod(tmp.name, path.stat().st_mode)
+    os.replace(tmp.name, path)
+
+
 def capture():
     # Imported in the pinned job environment; finalize needs only the stdlib.
     from klayout_tools.env_provenance import opaque_host_id
@@ -310,9 +331,9 @@ def capture():
             outcome = "tool_error"
     finished = outcome.startswith("finished_")
     wall, rss = measurements(prefix, finished)
-    stats, cells = read_json(a.scratch / "stats.json"), read_json(a.scratch / "cells.json")
     mem_kib = next(int(l.split()[1]) for l in Path("/proc/meminfo").read_text().splitlines()
                    if l.startswith("MemTotal:"))
+    skipped = (report.get("coverage") or {}).get("rules_skipped")
     record = {
         "schema": "tool-scaling-record/1",
         "record_id": a.stem,
@@ -323,14 +344,15 @@ def capture():
         "layout": {
             "path": layout_path,
             "sha256": a.gds_sha256,
-            "shape_count": (stats.get("total") or {}).get("flattened_polygon_count"),
-            "cell_count": cells.get("cell_count"),
+            "shape_count": None,  # add-size fills these after publication
+            "cell_count": None,
         },
         "deck": {
             "name": "asap7.drc",
             "content_hash": f"sha256:{a.deck_sha256}",
             "rules_missing": deck["rules_missing"],
-            "rules_skipped": (report.get("coverage") or {}).get("rules_skipped", []),
+            # Absent when the report supplies no list; [] means it reported none.
+            **({} if skipped is None else {"rules_skipped": skipped}),
         },
         "klt_version": a.klt_version,
         "klayout_version": a.klayout_version,
@@ -368,6 +390,8 @@ if __name__ == "__main__":
         default_layout()
     elif sys.argv[1:2] == ["verify-layout"]:
         verify_layout(sys.argv[2:])
+    elif sys.argv[1:2] == ["add-size"]:
+        add_size(sys.argv[2:])
     elif sys.argv[1:2] == ["finalize"]:
         finalize(sys.argv[2:])
     else:

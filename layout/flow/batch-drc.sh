@@ -85,42 +85,52 @@ done
 CMD=("${KLT}" drc "${GDS}" --engine klayout --deck-file "${DECK}"
      --timeout-s "${TIMEOUT_S}" --expect-rule-categories "${RULE_CATEGORIES}" --max-violations 1000
      --portable-paths --format json -o "${SCRATCH}/report.json")
-LOAD_BEFORE="$(cut -d' ' -f1-3 /proc/loadavg)"
+# Builtin reads: a forwarded signal cannot kill them and trip `set -e`.
+read -r load1 load5 load15 _ < /proc/loadavg
+LOAD_BEFORE="${load1} ${load5} ${load15}"
 # Keep raw output outside the batch output tree until the writer removes
 # machine identifiers. The empty stderr reservation remains visible on loss.
 TIMED_CMD=("${GNU_TIME}" -v -o "${SCRATCH}/time-v.txt" "${CMD[@]}")
+# The batch harness signals this script and its immediate children only. The
+# supervisor takes down everything below it, so nothing outlives the record.
+SUPERVISE=(python3 -I layout/flow/supervise.py)
 rc=0
 if [[ -z "${INTERRUPTED}" ]]; then
     # A signal to the process group takes GNU time down with the run, before it
     # writes anything. Elapsed time and peak memory are also measured from here.
-    read -r STARTED _ < /proc/uptime
     python3 -I layout/flow/sample-peak-rss.py "$$" "${SCRATCH}/peak-rss.txt" 1 &
     SAMPLER=$!
-    LC_ALL=C "${TIMED_CMD[@]}" > "${SCRATCH}/stdout.txt" 2> "${SCRATCH}/stderr.txt" || rc=$?
-    read -r ENDED _ < /proc/uptime
-    awk -v a="${STARTED}" -v b="${ENDED}" 'BEGIN { printf "%.2f\n", b - a }' > "${SCRATCH}/elapsed.txt"
+    LC_ALL=C "${SUPERVISE[@]}" --elapsed "${SCRATCH}/elapsed.txt" -- "${TIMED_CMD[@]}" \
+        > "${SCRATCH}/stdout.txt" 2> "${SCRATCH}/stderr.txt" || rc=$?
     kill "${SAMPLER}" 2>/dev/null || true
     wait "${SAMPLER}" 2>/dev/null || true
 else
     rc="${INTERRUPTED}"  # signalled before launch: do not start the run
 fi
-LOAD_AFTER="$(cut -d' ' -f1-3 /proc/loadavg)"
+read -r load1 load5 load15 _ < /proc/loadavg
+LOAD_AFTER="${load1} ${load5} ${load15}"
 echo "batch-drc: ${STEM}: klt drc exited ${rc}"
 
-# Layout size facts; a failure here must not lose the DRC run's record.
-# Skipped after a signal, to get the record out within the grace period.
-if [[ -z "${INTERRUPTED}" ]]; then
-    "${KLT}" stats "${GDS}" --format json > "${SCRATCH}/stats.json" || true
-    "${KLT}" cells "${GDS}" --format json > "${SCRATCH}/cells.json" || true
-fi
-# Children inherit the ignore, so a second signal cannot cut off publication.
-trap '' HUP INT TERM
-
-python3 -I layout/flow/write-drc-record.py \
+# Publish the run before the optional size queries: after a signal the harness
+# collects the outputs within seconds. The writer ignores a forwarded signal,
+# while this shell still notes it and skips what is left.
+write_record() (
+    trap '' HUP INT TERM
+    exec python3 -I layout/flow/write-drc-record.py "$@"
+)
+write_record \
   --out "${OUT}" --stem "${STEM}" --rc "${rc}" --timeout-s "${TIMEOUT_S}" \
   --gds "${GDS}" --gds-sha256 "${GDS_SHA256}" --deck-sha256 "${DECK_SHA256}" \
   --scratch "${SCRATCH}" --executables "${GNU_TIME}" "${KLT}" "${KLT_KLAYOUT_BINARY}" \
   --klt-version "${KLT_VERSION}" --klayout-version "${KLAYOUT_VERSION}" \
   --load "load average before ${LOAD_BEFORE}, after ${LOAD_AFTER}" \
   --command "${TIMED_CMD[@]}"
+
+# Layout size facts, added to the published record. A failure or a signal here
+# leaves them null and the DRC run's record intact.
+for query in stats cells; do
+    [[ -z "${INTERRUPTED}" ]] || break
+    "${SUPERVISE[@]}" -- "${KLT}" "${query}" "${GDS}" --format json > "${SCRATCH}/${query}.json" || true
+done
+[[ -n "${INTERRUPTED}" ]] || write_record add-size "${prefix}" --scratch "${SCRATCH}"
 exit "${INTERRUPTED:-0}"

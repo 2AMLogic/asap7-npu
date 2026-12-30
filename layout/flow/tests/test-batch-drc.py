@@ -44,7 +44,7 @@ def main():
             directory.mkdir(parents=True)
         for name in ("asap7-drc-deck.json", "batch-drc.sh", "batch-klt.sh", "batch-drc-requirements.txt",
                      "write-drc-record.py", "record_common.py",
-                     "sample-peak-rss.py"):
+                     "sample-peak-rss.py", "supervise.py"):
             shutil.copy2(FLOW / name, flow)
         batch = flow / "batch-drc.sh"
         writer = flow / "write-drc-record.py"
@@ -102,7 +102,12 @@ exit "$rc"
 ''')
         executable(bin_dir / "klt", '''case "$1" in
 --version) echo "klt fixture" ;;
-stats|cells) echo '{}' ;;
+stats)
+    if [[ $SCENARIO == slow_stats ]]; then
+        exec python3 -c 'import os, pathlib, time; pathlib.Path("started").write_text(str(os.getpid())); time.sleep(15)'
+    fi
+    echo '{"total":{"flattened_polygon_count":7}}' ;;
+cells) : > cells-called; echo '{"cell_count":3}' ;;
 drc)
     gds=$2
     shift 2
@@ -116,16 +121,19 @@ drc)
             exit 1 ;;
         oom) echo "std::bad_alloc" >&2; exit 1 ;;
         slow) : > started; sleep 1 ;;
-        hang)  # an engine holding 60 MB, so the sampled peak is unmistakably its own
-            exec python3 -c 'import pathlib, time; hold = b"x" * 60_000_000; time.sleep(1.5); pathlib.Path("started").touch(); time.sleep(15)' ;;
+        hang)  # klt over an engine in its own session, holding 60 MB so the sampled peak is its own
+            python3 -c 'import os, pathlib, time; os.setsid(); hold = b"x" * 60_000_000; time.sleep(1.5); pathlib.Path("started").write_text(str(os.getpid())); time.sleep(15)' &
+            wait ;;
         killed) exit 137 ;;
     esac
     report="${@: -1}"
     input_hash=$(sha256sum "$gds" | cut -d' ' -f1)
+    skipped='["FIXTURE.SKIPPED"]'
+    if [[ $SCENARIO == none_skipped ]]; then skipped='[]'; fi
     if [[ $SCENARIO == wrong_report_input ]]; then input_hash=$(printf other | sha256sum | cut -d' ' -f1); fi
     deck_hash=$(sha256sum "$deck" | cut -d' ' -f1)
     cat > "$report" <<EOF
-{"status":"clean","violation_count":0,"rule_counts":{},"message":"$PRIVATE_HOST read $deck","coverage":{"rules_skipped":["FIXTURE.SKIPPED"]},"provenance":{"input":{"content_hash":"sha256:$input_hash"},"deck":{"content_hash":"sha256:$deck_hash"}}}
+{"status":"clean","violation_count":0,"rule_counts":{},"message":"$PRIVATE_HOST read $deck","coverage":{"rules_skipped":$skipped},"provenance":{"input":{"content_hash":"sha256:$input_hash"},"deck":{"content_hash":"sha256:$deck_hash"}}}
 EOF
     if [[ $SCENARIO == contradiction ]]; then exit 3; fi ;;
 *) exit 99 ;;
@@ -196,6 +204,7 @@ esac
             assert record["host"]["id"] == "host-1234abcd", record
             assert record["deck"]["rules_missing"] == spec["rules_missing"], record
             assert record["deck"]["rules_skipped"] == ["FIXTURE.SKIPPED"], record
+            assert (record["layout"]["shape_count"], record["layout"]["cell_count"]) == (7, 3), record
             command = shlex.split(record["command"])
             assert command[:2] == ["env", "time"] and command[5:7] == ["klt", "drc"], command
             assert command[7] == (record["layout"]["path"] or "<external-layout>"), command
@@ -224,6 +233,8 @@ esac
             pending, final = path(n, "pending.json"), path(n, "json")
             draft = json.loads(pending.read_text())
             assert draft["outcome"] == outcome and draft["violations"] is None, draft
+            # A report with a coverage list keeps it; an error supplies none.
+            assert ("rules_skipped" in draft["deck"]) == (scenario == "contradiction"), draft
             assert (draft["limit_hit"], draft["wall_seconds"]) == (limit, 1.5) and draft["peak_rss_kib"] >= 456, draft
             assert (root / draft["report"]).exists()
             assert not final.exists() and finish(pending).returncode != 0
@@ -284,6 +295,44 @@ esac
                 assert draft["wall_seconds"] >= 1.5 and draft["peak_rss_kib"] >= 58_000, draft
         assert finish(path(9, "pending.json"), "--gap-issue", "https://example.org/issues/9").returncode == 0
         check_record(root, path(9, "json"), json.loads(path(9, "json").read_text()))
+
+        # The batch harness signals the runner and its immediate children, then
+        # collects the outputs after at most 1.5 s. Nothing below the runner may
+        # survive, and a run that has finished DRC is already on disk.
+        def harness_term(proc):
+            os.kill(proc.pid, signal.SIGSTOP)
+            subprocess.run(["pkill", "-TERM", "-P", str(proc.pid)], check=False)
+            os.kill(proc.pid, signal.SIGTERM)
+            os.kill(proc.pid, signal.SIGCONT)
+
+        for n, scenario, suffix in ((16, "hang", "pending.json"), (17, "slow_stats", "json")):
+            for marker in ("started", "cells-called"):
+                (root / marker).unlink(missing_ok=True)
+            proc = subprocess.Popen([batch, "--seq", str(n), DATE, "5", first.name, sha(first)],
+                                    cwd=root, env={**env, "SCENARIO": scenario},
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                    start_new_session=True)
+            deadline = time.monotonic() + 10
+            while not ((root / "started").is_file() and (root / "started").read_text()):
+                assert time.monotonic() < deadline and proc.poll() is None, scenario
+                time.sleep(0.05)
+            workload = int((root / "started").read_text())
+            assert path(n, "json").exists() == (scenario == "slow_stats"), scenario
+            harness_term(proc)
+            assert proc.wait(timeout=1.5) == 143, (scenario, proc.returncode)
+            assert not Path(f"/proc/{workload}").exists(), f"{scenario}: workload outlived the record"
+            assert not (root / "cells-called").exists(), scenario
+            record = json.loads(path(n, suffix).read_text())
+            assert record["layout"]["cell_count"] is None, record
+            if scenario == "hang":
+                assert record["outcome"] == "did_not_finish_other", record
+                assert record["wall_seconds"] >= 1.5 and record["peak_rss_kib"] >= 58_000, record
+                assert finish(path(n, suffix), "--gap-issue", "https://example.org/issues/16").returncode == 0
+            check_record(root, path(n, "json"), json.loads(path(n, "json").read_text()))
+
+        # A reported empty list is a measurement and stays one.
+        assert run("none_skipped", first, seq=18).returncode == 0
+        assert json.loads(path(18, "json").read_text())["deck"]["rules_skipped"] == []
 
         # The recorded version comes from the engine KLT_KLAYOUT_BINARY selects.
         executable(bin_dir / "other-klayout", 'echo "KLayout override"\n')
