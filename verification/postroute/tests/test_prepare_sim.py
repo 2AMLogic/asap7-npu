@@ -5,7 +5,8 @@
 
 The fixture has the shapes of the routed netlist that need a rewrite: an
 internal bus bit between two cell pins, a bus that also feeds a bank port
-through a concatenation, and a fanned-out top-level input bit.
+through a concatenation, and fanned-out top-level input bits, one of them
+read through an assign.
 """
 
 import importlib.util
@@ -35,6 +36,7 @@ NETLIST = r"""module top(in, o0, o1, o2);
  output o1;
  output o2;
  wire [1:0] \n/b ;
+ wire [1:0] w;
  cell_buf d0 (.A(in[0]),
     .Y(\n/b [0]));
  cell_buf d1 (.A(in[0]),
@@ -47,6 +49,11 @@ NETLIST = r"""module top(in, o0, o1, o2);
     .Y(o1));
  cell_buf f (.A(in[1]),
     .Y(o2));
+ cell_buf g (.A(w[1]),
+    .Y());
+ cell_buf h (.A(w[1]),
+    .Y());
+ assign w[1] = in[0];
 endmodule
 """
 
@@ -56,6 +63,8 @@ DELAYS = [
     ("d0.Y", "k.a[0]", "0.300"),
     ("in[1]", "e.A", "0.400"),
     ("in[1]", "f.A", "0.500"),
+    ("in[0]", "g.A", "0.600"),
+    ("in[0]", "h.A", "0.700"),
 ]
 
 SDF = (
@@ -77,6 +86,8 @@ module tb;
   always @(posedge u.k.a[0]) $display("k.a[0] %0d", $realtime * 1000);
   always @(posedge u.e.A) $display("e.A %0d", $realtime * 1000);
   always @(posedge u.f.A) $display("f.A %0d", $realtime * 1000);
+  always @(posedge u.g.A) $display("g.A %0d", $realtime * 1000);
+  always @(posedge u.h.A) $display("h.A %0d", $realtime * 1000);
 endmodule
 """
 
@@ -89,19 +100,19 @@ class PrepareSim(unittest.TestCase):
 
     def test_counts_and_delay_values(self):
         self.assertEqual(self.stats["internal_bus_bits_split"], 2)
-        self.assertEqual(self.stats["port_buffers_added"], 1)
+        # in[1] feeds e and f; in[0] feeds d0, d1 and, through w[1], g and h.
+        self.assertEqual(self.stats["port_buffers_added"], 4)
         before, after = SDF.splitlines(), "".join(self.sdf).splitlines()
         changed = [(a, b) for a, b in zip(before, after) if a != b]
         self.assertEqual(len(before), len(after))
-        self.assertEqual(len(changed), 1)
-        self.assertEqual(
-            changed[0][1].strip(),
-            "(INTERCONNECT klt_sim_buf0.Y e.A (0.400:0.400:0.400))",
-        )
+        self.assertEqual(len(changed), 4)
+        for index, (old, new) in enumerate(changed):
+            self.assertEqual(new.split()[1], f"klt_sim_buf{index}.Y")
+            self.assertEqual(old.split()[2:], new.split()[2:])
 
     def test_zero_delays_are_left_alone(self):
         zero = SDF
-        for value in ("0.100", "0.200", "0.300", "0.400", "0.500"):
+        for _source, _sink, value in DELAYS:
             zero = zero.replace(value, "0.000")
         netlist, lines, stats = prepare_sim.prepare(NETLIST, zero.splitlines(keepends=True))
         self.assertEqual(netlist, NETLIST)
@@ -143,7 +154,7 @@ endmodule
             )
         output = run.stdout + run.stderr
         self.assertNotIn("intermodpath", output)
-        arrivals = dict(line.split() for line in output.splitlines() if line[:2] in ("c.", "k.", "e.", "f."))
+        arrivals = dict(line.split() for line in output.splitlines() if line[:2] in ("c.", "k.", "e.", "f.", "g.", "h."))
         # Picoseconds: the 5 ns edge plus each entry's delay.
         expected = {sink: str(5000 + round(float(t) * 1000)) for _source, sink, t in DELAYS}
         self.assertEqual(arrivals, expected, output)

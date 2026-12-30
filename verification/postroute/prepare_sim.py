@@ -6,10 +6,12 @@ rewritten into a shape it can annotate:
 
 * Two cell pins on one bit of an internal bus. The bit's pin connections move
   to a new scalar wire. The SDF names pins, so it does not change.
-* A top-level input port bit that fans out. A later-declared load takes the
-  net's only modpath, so each earlier load with a nonzero delay is fed through
-  its own zero-delay buffer (sim_portbuf.v), and that SDF entry's source
-  becomes the buffer output. The delay values do not change.
+* A top-level input port bit that loads more than one cell pin, directly or
+  through a one-bit assign. Each load with a nonzero delay is fed through its
+  own zero-delay buffer (sim_portbuf.v), and that SDF entry's source becomes
+  the buffer output. The delay values do not change. All such loads are
+  buffered, not only the ones a single-port-file annotation rejects: the arcs
+  onto aliased loads failed only in the full design.
 
 The routed netlist is not edited; both outputs are simulation copies.
 """
@@ -70,12 +72,25 @@ def prepare(netlist_text, sdf_lines):
     split = {}  # (net, index) -> scalar wire name
     buffers = []  # (buffer name, port bit, instance, pin)
     buffer_of = {}
-    loads = {}  # input port bit -> [(order, instance, pin)]
-    for instance, (order, _cell, _match, pins) in instances.items():
-        for pin, connection in pins.items():
-            bit = BIT.fullmatch(connection)
-            if bit and name(bit[1]) in inputs:
-                loads.setdefault((name(bit[1]), int(bit[2])), []).append((order, instance, pin))
+    aliases = {}  # (net, index) -> the bit a one-bit assign copies it from
+    for match in re.finditer(
+        rf"^\s*assign\s+({ID})\s*\[(\d+)\]\s*=\s*({ID})\s*\[(\d+)\]\s*;", netlist_text, re.M
+    ):
+        aliases[name(match[1]), int(match[2])] = (name(match[3]), int(match[4]))
+
+    def port_bit(connection):
+        """The input port bit a pin connection reads, else None."""
+        bit = BIT.fullmatch(connection)
+        key = (name(bit[1]), int(bit[2])) if bit else None
+        while key in aliases:
+            key = aliases[key]
+        return key if key and key[0] in inputs else None
+
+    loads = {}  # input port bit -> number of cell pins it feeds
+    for _order, _cell, _match, pins in instances.values():
+        for connection in pins.values():
+            if key := port_bit(connection):
+                loads[key] = loads.get(key, 0) + 1
 
     out_sdf = []
     entries = moved = 0
@@ -91,9 +106,13 @@ def prepare(netlist_text, sdf_lines):
             elif source[0] is None and sink[0] is not None:
                 port = re.fullmatch(r"(\w+)\[(\d+)\]", source[1])
                 key = (port[1], int(port[2])) if port else None
-                users = loads.get(key, [])
-                here = [u for u in users if u[1:] == sink]
-                if here and here[0][0] < max(u[0] for u in users):
+                entry_of = instances.get(sink[0])
+                if (
+                    entry_of
+                    and entry_of[1] != "npu_sram_bank"
+                    and loads.get(key, 0) > 1
+                    and port_bit(entry_of[3].get(sink[1], "")) == key
+                ):
                     label = f"{PREFIX}buf{len(buffers)}"
                     buffers.append((label, key, sink[0], sink[1]))
                     buffer_of[sink] = label
