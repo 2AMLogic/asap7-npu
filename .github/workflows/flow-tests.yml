@@ -87,6 +87,9 @@ jobs:
       - name: each flat DRC tool-scaling record matches its report
         run: python3 -I layout/flow/tests/test-drc-record.py
 
+      - name: batch-drc.sh preserves repeat runs and publishes failed runs with their gap
+        run: python3 -I layout/flow/tests/test-batch-drc.py
+
       - name: batch-route.sh uses the pinned klt executable
         run: python3 -I layout/flow/tests/test-batch-route.py
 

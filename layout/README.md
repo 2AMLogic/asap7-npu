@@ -257,7 +257,7 @@ by issue #179). A tool result against a predictive PDK.
 | Record | [`tool-scaling/2026-12-30-drc-8x8-flat-1.json`](tool-scaling/2026-12-30-drc-8x8-flat-1.json) |
 | Stream | `records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz`, sha256 `2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14`; 24,271,766 flattened polygons, 109 cells |
 | Deck | the one decision 0003 adopts, `sha256:08dba3ee047a3ec68b3cd761f982809c62a0d128b8d34ef4e76a28f61221aa6a`, 263 rule categories |
-| Writer | klt 0.10.15 (`1b91a1d1`, the signoff pin), not decision 0003's klt pin; KLayout 0.30.12 (that klt was tested against 0.30.14 and warns that counts may differ) |
+| Writer | klt 0.10.15 (`1b91a1d1`) with KLayout 0.30.12. klt was tested against 0.30.14 and warns that counts may differ. [Decision 0007](../spec/decisions/0007-flat-drc-report-writer.md) proposes this flat DRC writer in place of the ratified `7ee09483b748`. |
 | Cost | 1,379 s (22:59) wall on one core, 10,000,944 KiB (9.54 GiB) peak, on-demand `m6i.4xlarge`, the only job on its instance |
 
 Per rule: `GATE.S.3` 1,935,663; `M4.AUX.2` 179,108; `M4.AUX.1` 179,092;
@@ -285,22 +285,45 @@ stream as an empty cell (0 shapes, 0 instances): neither its interior nor any
 geometry of its own is checked. The routing around it is. No DRC result here
 says anything about memory internals.
 
-**Hierarchical DRC was not run.** The packaged ASAP7 deck checks the whole
-layout flat and `klt` has no hierarchical mode for it
-([klayout-tools#12088](https://github.com/2AMLogic/klayout-tools/issues/12088),
-open). There is no hierarchical tool-scaling record.
+**Hierarchy.** Only the flat run has a record. The adopted `08dba3ee…` deck
+checks the whole layout flat. Upstream closed its hierarchy gap with a newer
+deck (`978720e3…`) that accepts `--deck-var execution_mode=hierarchical`.
+Item 3 follow-up #179 tracks the deck and writer adoption decision and a
+flat/hierarchical pair on the same attested stream after adoption.
+[Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/12088) ·
+[Implementation](https://github.com/2AMLogic/klayout-tools/pull/12149) ·
+[Decision 0007](../spec/decisions/0007-flat-drc-report-writer.md)
 
 **Re-check the report.** The deck file is not committed. Take
 `src/klayout_tools/decks/asap7.drc` from klayout-tools at `7ee09483b748`, then,
-with the signoff pin:
+with the report writer at `1b91a1d1`:
 
 ```
 klt drc --check layout/tool-scaling/2026-12-30-drc-8x8-flat-1.report.json --deck-file <asap7.drc>
 ```
 
 The signoff report marks this citation's `deck_drift` as `stale`: the pinned
-klt packages a different deck (`82a03bff...`) than the adopted one. A new run
-is a new record: `flow/batch-drc.sh` (its header has the submit command).
+grader packages deck `82a03bff…`. The batch runner downloads and verifies the
+adopted deck in a temporary directory for each invocation.
+
+**Repeating a run.** `flow/batch-drc.sh` takes the first unused sequence on
+the given date. Any existing file for a sequence reserves it, including logs
+from an interrupted run. For batch jobs starting from separate copies of the
+same checkout, pass distinct `--seq N` values before the date. The runner's
+header gives the batch submit command.
+
+**Publishing a failed run.** Collect the batch output, including the
+`<stem>.pending.json`, timing and diagnostic files. File the tool gap and
+use the filed issue URL to finalize the saved record from the repo root.
+
+```sh
+python3 -I layout/flow/write-drc-record.py finalize layout/tool-scaling/<stem>.pending.json --gap-issue <issue-url>
+```
+
+The command writes `<stem>.json` with the URL. Commit it with the report or
+diagnostic output and timing log. A timeout records the configured seconds.
+For an OOM with a confirmed memory ceiling, pass `--memory-limit-gib <GiB>`.
+An unknown ceiling is `null`. The record gives host capacity separately in `host.ram_gib`.
 
 ## Regenerate the macro LEF
 

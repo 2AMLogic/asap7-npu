@@ -30,12 +30,13 @@ run, committed with the run's report. Do not rewrite an existing file.
 | `klayout_version` | string | |
 | `host` | object | `id`, `cpu_cores`, `ram_gib`, and the concurrent load noted (the host is shared) |
 | `command` | string | exact command line |
+| `exit_code` | integer, optional | exit of the timed tool (the first flat DRC record carries it in the GNU time log) |
 | `wall_seconds` | number or null | elapsed wall clock; null only when the run was killed before any timing |
 | `peak_rss_kib` | number or null | maximum resident set size, e.g. from `/usr/bin/time -v` |
 | `outcome` | enum | `finished_clean`, `finished_violations`, `did_not_finish_timeout`, `did_not_finish_oom`, `did_not_finish_other`, `tool_error` |
 | `violations` | number or null | count; null when not finished |
 | `waivers` | number | waivers applied (0 if none) |
-| `limit_hit` | object or null | for a did-not-finish: the `timeout_s` or memory ceiling that stopped it |
+| `limit_hit` | object or null | for a did-not-finish: the `timeout_s` or confirmed memory ceiling that stopped it. Null when the ceiling or cause is unknown |
 | `gap_issue` | string or null | URL of the issue filed for a did-not-finish or tool error |
 | `report` | string | path of the committed `klt` report |
 | `notes` | string | free text; no claim beyond the measured numbers |

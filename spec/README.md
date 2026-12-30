@@ -13,6 +13,7 @@ not ratified by 0005. Ratification is a human act.
 | [`decisions/0003-adopt-asap7-riscv-core-bring-up.md`](decisions/0003-adopt-asap7-riscv-core-bring-up.md) | Adopt `asap7-riscv-core`'s bring-up. Proposed. |
 | [`decisions/0004-interim-array-size-for-item-1.md`](decisions/0004-interim-array-size-for-item-1.md) | Interim array size (8 x 8). Proposed; not ratified by 0005. |
 | [`decisions/0005-ratify-npu-spec.md`](decisions/0005-ratify-npu-spec.md) | Ratifies `npu.md`. |
+| [`decisions/0007-flat-drc-report-writer.md`](decisions/0007-flat-drc-report-writer.md) | Proposed writer revision for flat DRC on the 8 × 8 stream. |
 
 ASAP7 is a predictive PDK. This block is layout, DRC and timing only and is
 never fabricated.

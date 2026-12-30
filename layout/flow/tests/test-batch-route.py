@@ -24,6 +24,7 @@ def main():
         flow.mkdir(parents=True)
         batch = flow / "batch-route.sh"
         shutil.copy2(source / batch.name, batch)
+        shutil.copy2(source / "batch-klt.sh", flow)
         (flow / "batch-requirements.txt").write_text(
             f"klayout-tools @ git+https://example.invalid/klayout-tools@{pin}\n",
             encoding="utf-8",

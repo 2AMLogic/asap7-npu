@@ -34,7 +34,7 @@ v0.10.15): 4 met, 1 not applicable, 6 unmet of 11.
 |---|---|---|
 | 1 Design sources | met | `manifests/attestations/item-1.json`; stamped RTL in `rtl/common/` (pin in `reuse.lock.json`), netlist in `rtl/synth/records/2026-10-27-asap7-n8/`; re-attested in CI (#71) |
 | 2 Layout | met | `manifests/attestations/item-2.json`, bound to `layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz`: the mapped December 28 route replayed through the DEF-to-GDS merge with klt's via-pad trim run, its pin names on the map's text layers (#105) |
-| 3 DRC clean | unmet | #24; the via-trimmed stream is committed, `tip_check` leaves 8,904 hits and `m4_grid_repair` 44,777 targets (#105) |
+| 3 DRC clean | unmet (`check_failed`) | Flat DRC reported 2,369,295 violations on the attested stream. #179 carries item 3. [Run and coverage](layout/README.md#drc) |
 | 4 LVS clean | unmet | #25; the attested stream carries the DEF's 94 top-level pin names on 40/251, 50/251 and 60/251 (#163) |
 | 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The mapped n8 route fails predicted timing at both the [1.0 ns target](layout/records/2026-12-29-mapped-target-sta-postroute-asap7-n8/) and [2.0 ns fallback](layout/records/2026-12-29-mapped-fallback-sta-postroute-asap7-n8/). #81 remains open. |
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
@@ -67,8 +67,9 @@ Landed since the previous snapshot (`af4b608`, 2026-11-14):
   [Runner record](verification/records/20261225T150604Z-11151c2a/record.json)
   · [Memory seam](spec/decisions/0006-simulation-memory-seam.md)
 
-The first DRC, LVS and ERC runs are still pending. The proposed
-[tool-scaling record format](spec/tool-scaling-record.md) has no record yet.
+The [first flat DRC record](layout/tool-scaling/2026-12-30-drc-8x8-flat-1.json)
+reports 1,379 s wall time and 10,000,944 KiB peak RSS. The first LVS and ERC
+runs are pending.
 
 **The limits of the committed stream.** The attested GDS is written with the
 layer map (`layer_map.resolution: exact`), carries the DEF's top-level pin
@@ -82,8 +83,8 @@ stream byte for byte. See the
 
 ## Now
 
-1. **Item 3, DRC on the via-trimmed stream** (#24, `loom:important`), next
-   below. #105 is done: the mapped December 28 route's DEF is replayed with
+1. **Item 3, DRC on the via-trimmed stream** (#179). Attribute the 15 rules
+   with violations in #24's flat report. The mapped December 28 route's DEF is replayed with
    klt's via-pad trim (`2026-12-29-nosampler-from-def-asap7-n8`: 29:20 wall,
    3.3 GiB peak, sampler off) and item 2 cites that stream. A fresh route at
    the new pin (`batch-requirements.txt` now `6d58cf55`) has not been run; the
@@ -91,12 +92,12 @@ stream byte for byte. See the
 
 ## Next
 
-- **Item 3, DRC** (#24, `loom:important`) on #105's mapped stream. Done when
-  flat and hierarchical `klt drc` runs each have a record in
-  `layout/tool-scaling/` (a did-not-finish is a valid record, with a gap
-  issue filed at klayout-tools), the coverage fields and the memory macros'
-  black-box treatment are disclosed, and item 3 is graded from them. This is
-  the measurement the repo exists to make.
+- **Item 3, hierarchical DRC** (#179). Decide whether to adopt the upstream
+  hierarchy-capable deck and writer in a new decision record. After adoption,
+  record a flat and a hierarchical run on the same attested stream, including
+  the actual execution mode, coverage, wall time and peak RSS. For a run that
+  stops early, publish its diagnostic record with the filed gap issue.
+  [Upstream hierarchy support](https://github.com/2AMLogic/klayout-tools/pull/12149)
 - **Item 4, LVS** (#25, `loom:important`) on the same stream. Done when
   `klt lvs` against the post-route netlist, with `power_connectivity`, is
   recorded the same way. Together with item 3 this answers the spec's open

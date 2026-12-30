@@ -128,7 +128,9 @@ decision record), adopted from `2AMLogic/asap7-riscv-core@22aa180`:
 - DRC deck file hash
   `sha256:08dba3ee047a3ec68b3cd761f982809c62a0d128b8d34ef4e76a28f61221aa6a`
   (263 categories);
-- `klt` pin `0.7.1.dev1743+g7ee09483b748`;
+- `klt` pin `0.7.1.dev1743+g7ee09483b748` (see the
+  [proposed flat DRC writer change](decisions/0007-flat-drc-report-writer.md)
+  for the item 3 measurement);
 - LVS options: the `finfet_bulk` assumption `{"nmos":"VSS","pmos":"VDD"}`,
   disclosed as an assumption, and `match` on 3 cells.
 

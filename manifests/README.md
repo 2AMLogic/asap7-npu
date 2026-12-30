@@ -232,10 +232,11 @@ The manifest cites the flat `klt drc` report
 sha256, as item 2). It has 2,369,295 violations, so item 3 grades `unmet` /
 `check_failed` (issue #179). A new stream for item 2 needs a new DRC run and
 record here. The disclosure and re-check command are in
-[`layout/README.md`](../layout/README.md#drc). The deck file is not in the
-repo: do not regenerate the signoff report with a copy of it at
-`.drc-deck/asap7.drc`, or the grader reads it and writes `deck_drift: current`
-where CI writes `stale`.
+[`layout/README.md`](../layout/README.md#drc). The flat runner fetches the adopted deck
+into a temporary directory. After a run, the grader resolves its own packaged
+deck and reproduces the committed `deck_drift: stale`. For a manual re-check
+of the historical report, supply the adopted file from outside the checkout
+with `--deck-file`. Its original in-checkout path was `.drc-deck/asap7.drc`.
 
 ## Item 6 evidence (`not_applicable`)
 
