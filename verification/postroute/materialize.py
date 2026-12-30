@@ -1,7 +1,9 @@
-"""Prepare a verified post-route request and an SDF in the ASAP7 models' ns unit."""
+"""Prepare a verified post-route request: the SDF in the ASAP7 models' ns unit,
+and the simulation copies of netlist and SDF that prepare_sim.py derives."""
 
 import gzip
 import hashlib
+import importlib.util
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -53,6 +55,34 @@ def write_simulation_sdf(source, destination):
         raise ValueError("missing OpenSTA TIMESCALE")
 
 
+def load_prepare_sim():
+    # By path: `python3 -I` keeps this directory off sys.path.
+    spec = importlib.util.spec_from_file_location(
+        "prepare_sim", Path(__file__).with_name("prepare_sim.py")
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def write_simulation_copies(netlist, routed_sdf, directory):
+    """Write the netlist and SDF klt simulates, with their digests and counts."""
+    text, lines, stats = load_prepare_sim().prepare(
+        netlist.read_text(), routed_sdf.read_text().splitlines(keepends=True)
+    )
+    sim_netlist = directory / "npu_top_sim.v"
+    sim_netlist.write_text(text)
+    sim_sdf = directory / "simulation.sdf"
+    sim_sdf.write_text("".join(lines))
+    manifest = {
+        "inputs": {p.name: digest(p) for p in (netlist, routed_sdf)},
+        "outputs": {p.name: digest(p) for p in (sim_netlist, sim_sdf)},
+        "rewrites": stats,
+    }
+    (directory / "simulation-inputs.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    return sim_netlist, sim_sdf
+
+
 def materialize(record, output, testcase):
     template = Path(__file__).with_name("functional-verification-request.json")
     request = json.loads(template.read_text())
@@ -75,14 +105,16 @@ def materialize(record, output, testcase):
     write_simulation_sdf(stream, simulation)
     simulation.with_suffix(".sdf.sha256").write_text(f"{digest(simulation)}  {simulation.name}\n")
 
-    request["sources"] = [str(netlist.resolve())] + [
+    sim_netlist, sim_sdf = write_simulation_copies(netlist, simulation, output.parent)
+
+    request["sources"] = [str(sim_netlist.resolve())] + [
         str((template.parent / name).resolve()) for name in request["sources"]
     ]
     bench = request["testbench"]
     bench["search_path"] = str((template.parent / bench["search_path"]).resolve())
     if testcase:
         bench["testcase"] = testcase
-    request["options"]["sdf"]["file"] = str(simulation.resolve())
+    request["options"]["sdf"]["file"] = str(sim_sdf.resolve())
     output.write_text(json.dumps(request, indent=2) + "\n")
 
 
