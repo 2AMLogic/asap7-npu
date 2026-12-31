@@ -1,0 +1,18 @@
+{
+  "command": "klt drc chip_v1p1.gds.gz --backend batch --wait-for-capacity 600 --engine klayout --pdk asap7 --deck-file asap7.drc --expect-deck-hash sha256:6368c0a04bb2632bfd3487703d9f3cfb20a21f19e56c0a8e4c3cb057156853aa --expect-rule-categories 272 --deck-var execution_mode=hierarchical --max-violations 0 --omit-deck-output --portable-paths --format json",
+  "inputs": {
+    "chip_v1p1.gds.gz": {
+      "bytes": 573625959,
+      "sha256": "53f1bbb4385c9197728969f490652bc0c32a24938599e36c002bf0178fece900"
+    },
+    "asap7.drc": {
+      "bytes": 57181,
+      "sha256": "6368c0a04bb2632bfd3487703d9f3cfb20a21f19e56c0a8e4c3cb057156853aa"
+    }
+  },
+  "klt_version": "klt 0.10.17.dev440+gf5b1a5d94653",
+  "klayout_version": "KLayout 0.30.12",
+  "exit_code": 1,
+  "elapsed_ns": 1230913763,
+  "peak_rss_kib": 148268
+}

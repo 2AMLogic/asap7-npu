@@ -408,7 +408,8 @@ An unknown ceiling is `null`. The record gives host capacity separately in `host
 
 **External layout scale test.** The flat and hierarchical batch requests for
 the 262,144-MAC release both reached klt's 64 MiB input limit before launch.
-The two [submission records](tool-scaling/external/) give the client costs.
+The [submission records](tool-scaling/external/) give the client costs for
+the original requests and one repeat of each with captured timing and stderr.
 [Decision 0010](../spec/decisions/0010-external-layout-scale-records.md)
 identifies the input, the deck and the upstream gap.
 

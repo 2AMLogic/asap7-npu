@@ -45,7 +45,7 @@ below identify its bytes. Only this block's records enter the array-size sweep.
 | `outcome` | enum | `finished_clean`, `finished_violations`, `did_not_finish_timeout`, `did_not_finish_oom`, `did_not_finish_other`, `tool_error`, `not_started` (submission refused before the tool ran on a worker) |
 | `violations` | number or null | count; null when not finished |
 | `waivers` | number | waivers applied (0 if none) |
-| `limit_hit` | object or null | for a did-not-finish: the `timeout_s` or confirmed memory ceiling that stopped it. Null when the ceiling or cause is unknown |
+| `limit_hit` | object or null | The confirmed limit that stopped the attempt. Use `timeout_s` or `ram_gib` for a worker run and `batch_input_cap_bytes` for a batch packaging refusal. Null when the ceiling or cause is unknown. |
 | `gap_issue` | string or null | URL of the issue filed for a refusal, unfinished run or tool error |
 | `report` | string | Path of the committed report or diagnostic |
 | `submission` | object, optional | Submit-client versions and measurements for a pre-launch refusal, as described below |
@@ -59,12 +59,30 @@ before anything could be observed. The scaling records time the tool runs.
 Design timing figures are labelled "predicted".
 
 For a pre-launch refusal, `mode` is the request and `executed_mode` is null.
-Set worker `host`, tool versions, wall time, peak RSS, `limit_hit` and
-`violations` to null. Put the client's versions, exit code, wall seconds and
-externally measured peak RSS (KiB) in `submission`. Record the command, link
-the diagnostic in `report` and the filed gap in `gap_issue`. The deck hash
-identifies the selected file. A `deck.spec` path may supply its declared
-`rules_missing` list when no checks executed.
+Set worker `host`, tool versions, wall time, peak RSS and `violations` to
+null. Put the client's versions, exit code, wall seconds and externally
+measured peak RSS (KiB) in `submission`. Record the command and link the
+filed gap in `gap_issue`. For `batch_input_too_large`, set
+`limit_hit.batch_input_cap_bytes` to the ceiling reported by the client.
+The deck hash identifies the selected file. A `deck.spec` path may supply
+its declared `rules_missing` list when no checks executed.
+
+Commit the measurement harness and its sidecars with the refusal. Point
+`submission.measurement` to the timing capture and `report` to the client's
+stderr. For the external DRC requests,
+[`measure-drc-submission.py`](../layout/flow/measure-drc-submission.py) writes
+`<record_id>.time.json` with the command, input sizes and hashes, versions,
+exit code, elapsed nanoseconds and peak RSS. It saves the original stderr
+bytes in `<record_id>.stderr.txt`. Divide `elapsed_ns` by 1,000,000,000 for
+`submission.wall_seconds`.
+
+The two original submissions in [decision 0010](decisions/0010-external-layout-scale-records.md)
+predate `batch_input_cap_bytes` and retain a null `limit_hit`. The
+[flat](../layout/tool-scaling/external/2026-12-31-drc-chip-v1p1-flat-1.report.json)
+and [hierarchical](../layout/tool-scaling/external/2026-12-31-drc-chip-v1p1-hierarchical-1.report.json)
+summaries give the 67,108,864-byte cap in `stderr.error.message` and replace
+the scratch path with `<batch-root>`. The repeats preserve the raw stderr,
+including the scratch path, so readers can check the exact client output.
 
 An external run whose input the worker fetches itself keeps a `.worker.json`
 sidecar with the submit command, job ID, verified asset and deck digests,
