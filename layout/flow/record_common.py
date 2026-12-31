@@ -13,6 +13,7 @@ records of one stream hold byte-identical files.
 """
 import gzip
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -47,6 +48,31 @@ def sha256(path):
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def verify_route_artifacts(record, names, *, supplied=None, snapshot_dir=None):
+    """Return run.json after checking the named files against their recorded
+    hashes and any independently supplied hashes. Hash each file once.
+
+    If snapshot_dir is a private scratch directory, copy and validate the
+    artifacts there so the caller can consume the same verified bytes.
+    """
+    run_json = os.path.join(record, "run.json")
+    with open(run_json) as fh:
+        route = json.load(fh)
+    pins = route.get("artifact_sha256", {})
+    for name in names:
+        path = os.path.join(record, name)
+        checked = path
+        if snapshot_dir is not None:
+            checked = os.path.join(snapshot_dir, name)
+            copy_artifact(path, checked, gz=False)
+        digest = sha256(checked)
+        if supplied is not None and name in supplied and digest != supplied[name]:
+            raise ValueError(f"sha256 of {path} is {digest}, not {supplied[name]}")
+        if pins.get(name) != digest:
+            raise ValueError(f"SHA-256 mismatch against {run_json}: {path}")
+    return route
 
 
 def copy_artifact(src_path, dest_path, gz):

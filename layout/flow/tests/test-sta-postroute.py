@@ -8,13 +8,18 @@ import re
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
 from contextlib import contextmanager, suppress
 from pathlib import Path
+from unittest.mock import patch
 
 FLOW = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(FLOW))  # python3 -I omits the script directory
+import record_common
+
 DEF_RECORD = "layout/records/fixture-route"
 SYNTH = "rtl/synth/records/2026-10-27-asap7-n8"
 RULES = b"fixture rules\n"
@@ -54,8 +59,8 @@ if os.environ.get("MODE") == "sta-fail":
     sys.exit(3)
 req = json.loads(request.read_text())
 assert (request.parent / req["def"]).read_bytes() == b"routed design"
-# The macro views the request names are the LEF regenerated into sta-inputs/
-# and the validated Liberty files staged beside it: the committed bytes.
+# Check the LEF and three Liberty views generated in sta-inputs/ at the
+# paths the post-route STA request reads.
 for view in (req["macros"][0]["lef"], *req["macros"][0]["lib"].values()):
     assert (request.parent / view).read_bytes() == (Path(os.environ["MACROS"]) / Path(view).name).read_bytes(), view
 if "spef" in req:
@@ -75,6 +80,7 @@ if [[ " $* " == *' -version '* ]]; then
 fi
 echo "extracting ${OPENROAD_RCX_SPEF##*/}"
 echo rcx >> "$CALLS"
+[[ "$(cat "$OPENROAD_RCX_DEF")" == "routed design" ]]
 case "${ENGINE:-}" in
     wrapper) exec cleanup-wrapper ;;
     client) exec docker run -e OPENROAD_RUNNER_INVOCATION fixture ;;
@@ -244,9 +250,81 @@ class RunnerTest(unittest.TestCase):
     def finish(self, proc, code=0):
         stdout, stderr = proc.communicate(timeout=25)
         self.assertEqual(proc.returncode, code, stdout + stderr)
+        return stderr
 
     def record(self, label, kind="sta-postroute", size=8):
         return self.root / f"layout/records/{label}-{kind}-asap7-n{size}"
+
+    def test_route_def_pin(self):
+        for label, pins in (("missing-pin", {}), ("wrong-pin", {"npu_top.def.gz": "0" * 64})):
+            with self.subTest(label=label):
+                self.route["artifact_sha256"] = pins
+                (self.routed / "run.json").write_text(json.dumps(self.route))
+                stderr = self.finish(self.start(label), 1)
+                self.assertIn(f"SHA-256 mismatch against {DEF_RECORD}/run.json: {DEF_RECORD}/npu_top.def.gz", stderr)
+                self.assertFalse(self.calls.exists())
+                self.assertFalse(self.record(label).exists())
+                self.assertFalse(list((self.flow / "sta-postroute-work").glob("*")))
+
+    def test_route_pin_checks_snapshot_bytes(self):
+        name = "npu_top.def.gz"
+        snapshot = self.root / "snapshot"
+        snapshot.mkdir()
+        damaged = gzip.compress(b"different design", mtime=0)
+        copy = record_common.copy_artifact
+
+        def damage_copy(src, dest, gz):
+            copy(src, dest, gz)
+            Path(dest).write_bytes(damaged)
+
+        # The source still matches run.json. Only the copy is wrong.
+        with patch.object(record_common, "copy_artifact", side_effect=damage_copy):
+            with self.assertRaisesRegex(ValueError, hashlib.sha256(damaged).hexdigest()):
+                record_common.verify_route_artifacts(
+                    self.routed, (name,), supplied=self.route["artifact_sha256"], snapshot_dir=snapshot)
+
+    def test_route_refresh_during_setup(self):
+        # A valid extraction of the original DEF is also available for replay.
+        self.finish(self.start("source"))
+        source = self.record("source")
+        archive = self.routed / "npu_top.def.gz"
+        original = archive.read_bytes()
+        pin = self.route["artifact_sha256"]["npu_top.def.gz"]
+        replacement = gzip.compress(b"refreshed design", mtime=0)
+        refreshed = {**self.route, "artifact_sha256": {
+            "npu_top.def.gz": hashlib.sha256(replacement).hexdigest(),
+        }}
+
+        # Refresh the route at a deterministic point in PDK setup, after the
+        # runner has validated its inputs but before it starts the tools.
+        corners = self.flow / "sta-add-corners.sh"
+        corners.write_text(corners.read_text() +
+                           'mv -- "$REFRESH/npu_top.def.gz" "$DEF_RECORD/npu_top.def.gz"\n'
+                           'mv -- "$REFRESH/run.json" "$DEF_RECORD/run.json"\n')
+        refresh = self.root / "refresh"
+        refresh.mkdir()
+        for label, mode, kind, calls in (
+            ("extract", "extracted", "sta-postroute", ["rcx", "rcx", "sta"]),
+            ("replay", str(source), "sta-postroute", ["sta"]),
+            ("no-spef", "none", "sta-postroute-nospef", ["sta"]),
+        ):
+            with self.subTest(mode=mode):
+                archive.write_bytes(original)
+                (self.routed / "run.json").write_text(json.dumps(self.route))
+                (refresh / archive.name).write_bytes(replacement)
+                (refresh / "run.json").write_text(json.dumps(refreshed))
+                self.calls.write_text("")
+                self.finish(self.start(label, STA_SPEF=mode, REFRESH=str(refresh)))
+                self.assertEqual(archive.read_bytes(), replacement)
+                self.assertEqual(self.calls.read_text().splitlines(), calls)
+                out = self.record(label, kind)
+                self.assertEqual(json.loads((out / "run.json").read_text())["outcome"], "finished")
+                self.assertIn(f"{pin}  {os.path.relpath(archive, out)}",
+                              (out / "inputs.sha256").read_text().splitlines())
+                decompressed = hashlib.sha256(b"routed design").hexdigest()
+                self.assertIn(f"def-sha256-decompressed: {decompressed}  npu_top.def",
+                              (out / "tool-versions.txt").read_text().splitlines())
+                self.assertFalse(list((self.flow / "sta-postroute-work").iterdir()))
 
     def test_native_extraction_requires_the_pinned_rules(self):
         (self.root / "tools/docker").unlink()
