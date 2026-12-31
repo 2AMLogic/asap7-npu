@@ -4,8 +4,28 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-31
+
+- **PR #208**: feat: record worker DRC runs on the external 262,144-MAC array stream
+- **PR #207**: feat: record external layout DRC batch refusals
+- **PR #198**: Skip the unused SHA-256 read when publishing the OpenRCX SPEF
+- **Issue #142** (closed): layout/tool-scaling: record klt drc on the released 262,144-MAC array GDS (arXiv 2612.36377) as an external scale test
+- **Issue #162** (closed): Skip the unused digest when publishing the OpenRCX SPEF archive
+
 ### 2026-12-30
 
+- **PR #197**: Generate macro views directly in STA request inputs
+- **PR #202**: Share route artifact pin validation across replay, SDF and STA
+- **PR #201**: layout: record SDF checksums and annotation coverage with one decompression
+- **PR #200**: layout: load only TT Liberty for Yosys netlist preparation
+- **PR #199**: layout: share the /proc parent-PID scan between DRC cleanup and RSS sampling
+- **PR #196**: refactor: share run provenance in route and merge records
+- **Issue #182** (closed): Generate validated STA macro views directly in the request directory
+- **Issue #181** (closed): Consolidate route-record artifact pin validation
+- **Issue #178** (closed): Record SDF checksums and annotation coverage with one decompression
+- **Issue #184** (closed): Load only TT Liberty for Yosys netlist preparation
+- **Issue #187** (closed): Share the Linux parent-PID scan between DRC cleanup and RSS sampling
+- **Issue #188** (closed): Share run host and batch-source provenance between the route and merge record writers
 - **PR #194**: layout: record the named asap7 DRC deck 978720e3 (flat and hierarchical) and decline it
 - **PR #193**: layout: attribute the 15 failing DRC rules; record the newer deck's unfinished runs
 - **PR #192**: spec: propose avoiding the library masters behind SDT.ACTIVE.AUX.2
