@@ -26,13 +26,14 @@ listed the licence as undecided.
 
 The full-stream study counted 150 defined structures and 304,778,334,989 flat
 shapes, including cell interiors. Seven referenced SRAMs have empty
-footprints. Both requests include the standard-cell geometry and request zero
+footprints. All requests include the standard-cell geometry and request zero
 per-instance violation entries.
-[Stream counts and scope](../../layout/studies/2026-12-26-arxiv-2612.36377-comparison.md#6-the-gds-as-a-klt-drc-scale-test)
+[Stream counts and scope, §6](../../layout/studies/2026-12-26-arxiv-2612.36377-comparison.md#6-the-gds-as-a-klt-drc-scale-test)
 
-Both modes select the same partial, 272-category ASAP7 deck from klt
-`f5b1a5d9465378f753efc7508c77a73b293210f2`. That deck implements both
-execution modes and includes the database-grid fix. Its bytes hash to
+The study's §6 names the flat-only deck `82a03bff…` from klt `4218af15a28a`.
+To request both modes with one deck, we selected its partial, 272-category
+successor from klt `f5b1a5d9465378f753efc7508c77a73b293210f2`. It supports
+hierarchical execution and includes the database-grid fix. Its bytes hash to
 `6368c0a04bb2632bfd3487703d9f3cfb20a21f19e56c0a8e4c3cb057156853aa`.
 Decision 0003 identifies the partial deck adopted for this block. Decision
 0009 documents the candidate deck used here.
@@ -42,26 +43,34 @@ Decision 0003 identifies the partial deck adopted for this block. Decision
 
 ## Batch submission results
 
-| Requested mode | Outcome | Submit client wall (s) | Submit client peak RSS (KiB) |
+| Requested mode | Attempt | Submit client wall (s) | Submit client peak RSS (KiB) |
 |---|---|---:|---:|
-| [Flat](../../layout/tool-scaling/external/2026-12-31-drc-chip-v1p1-flat-1.json) | Refused before launch | 3.429 | 146,432 |
-| [Hierarchical](../../layout/tool-scaling/external/2026-12-31-drc-chip-v1p1-hierarchical-1.json) | Refused before launch | 1.560 | 147,760 |
+| Flat | [Original](../../layout/tool-scaling/external/2026-12-31-drc-chip-v1p1-flat-1.json) | 3.429 | 146,432 |
+| Hierarchical | [Original](../../layout/tool-scaling/external/2026-12-31-drc-chip-v1p1-hierarchical-1.json) | 1.560 | 147,760 |
+| Flat | [Repeat](../../layout/tool-scaling/external/2026-12-31-drc-chip-v1p1-flat-2.json) | 1.187 | 148,192 |
+| Hierarchical | [Repeat](../../layout/tool-scaling/external/2026-12-31-drc-chip-v1p1-hierarchical-2.json) | 1.231 | 148,268 |
 
 Each `klt drc --backend batch --wait-for-capacity 600` request exited 1 with
 `batch_input_too_large`. The two required files alone total 573,683,140
 bytes against a 67,108,864-byte upload limit. The byte count is the size of
-the files being packaged, including the still-compressed GDS. The refusal
-precedes upload, capacity allocation and KLayout execution. Both records
-therefore leave engine mode, worker time, worker RSS and violation count
-null. The input-transport gap is [klayout-tools#12363](https://github.com/2AMLogic/klayout-tools/issues/12363).
+the files being packaged, including the still-compressed GDS. All four
+requests used identical input bytes and hit the same check before upload,
+capacity allocation or engine mode selection. The time differences measure
+client submissions only. Engine mode, worker time, worker RSS and violation
+count are null in all four records.
+[Input-transport gap](https://github.com/2AMLogic/klayout-tools/issues/12363)
 
-A fleet `repo-script` job could fetch and verify the asset in worker scratch.
-That submission requires a host runtime with the `batch-runner-submit`
-profile. The Codex session had neither that profile nor the AWS CLI.
-[#142](https://github.com/2AMLogic/asap7-npu/issues/142) remains open to
-record the flat and hierarchical worker outcomes, or the diagnostic if the
-worker cannot stage the verified release asset.
-[Fleet submission environment](https://github.com/2AMLogic/2am/blob/1d3d18131278f3b4f9b20761b73b25443f5c1a67/infra/aws/loom-worker/README.md)
+The original runs used a fresh Python parent per client, timing
+`subprocess.run` with `time.monotonic()` and reading
+`getrusage(RUSAGE_CHILDREN).ru_maxrss` after exit. The repository holds
+summaries and path-redacted stderr for those runs. The repeats capture timing
+and stderr separately. Wall times in the table are rounded to milliseconds.
+
+The next test needs a host authorised to submit a fleet `repo-script` job.
+The worker can try to fetch the release into scratch and verify its SHA-256
+before DRC, following the [pinned deck fetch](../../layout/flow/batch-drc.sh#L80-L84).
+[#142](https://github.com/2AMLogic/asap7-npu/issues/142) remains open for
+both worker outcomes or a diagnostic from a failed staging attempt.
 
 ## Reproducing the refusal
 
@@ -72,8 +81,21 @@ worker cannot stage the verified release asset.
 2. Run `git init` in that directory and
    `git add --intent-to-add -- chip_v1p1.gds.gz asap7.drc`. This lists
    exactly the two files for the batch packager without committing the GDS.
-3. Run each record's `command` there. The sidecars contain the klt stderr
-   envelope with the scratch path rendered as `<batch-root>`. A fresh Python
-   parent timed each client with `time.monotonic()` around `subprocess.run`
-   and read `resource.getrusage(RUSAGE_CHILDREN).ru_maxrss` after exit
-   (KiB on Linux). File download and verification precede this interval.
+3. From this repository's root on Linux, run the
+   [measurement harness](../../layout/flow/measure-drc-submission.py) once
+   per mode. Set `scratch` to the input directory and `out` to an empty
+   directory outside the scratch tree. Put the pinned klt and KLayout 0.30.12
+   on `PATH`.
+
+   ```sh
+   python3 -I layout/flow/measure-drc-submission.py flat "$scratch" "$out/flat"
+   python3 -I layout/flow/measure-drc-submission.py hierarchical "$scratch" "$out/hierarchical"
+   ```
+
+The harness checks the two tracked inputs, their hashes and the client
+versions before timing the recorded command. It uses `time.monotonic_ns()`
+and Linux `wait4` to capture elapsed time and the DRC client's peak RSS in
+KiB, excluding the earlier probes. Each `.time.json` file accompanies the
+client's unmodified `.stderr.txt`. The scratch path and client costs can vary
+between runs. Run `python3 -I layout/flow/tests/test-drc-record.py` to check
+the committed records against their sidecars.

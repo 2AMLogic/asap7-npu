@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Check committed DRC records against the report and GNU time sidecar."""
+"""Check committed DRC records against the run diagnostics and timing sidecars."""
 
 import importlib.util
 import json
 import re
+import runpy
 import shlex
 import sys
 import tempfile
@@ -133,11 +134,68 @@ def check_mode_note():
             assert f"'{line}'" in writer.unfinished_mode_note("hierarchical", {}, prefix)
 
 
+def check_client_capture():
+    """An exit 1 must still leave the client's exact stderr and its own resource usage."""
+    measure = runpy.run_path(str(ROOT / "layout/flow/measure-drc-submission.py"))["measure"]
+    with tempfile.TemporaryDirectory() as tmp:
+        stderr = Path(tmp) / "client.stderr.txt"
+        command = [sys.executable, "-I", "-c", "import sys; sys.stderr.buffer.write(b'error\\n'); sys.exit(1)"]
+        measured = measure(command, tmp, stderr)
+        assert stderr.read_bytes() == b"error\n"
+        assert measured["exit_code"] == 1
+        assert measured["elapsed_ns"] > 0 and measured["peak_rss_kib"] > 0
+
+
+def check_submission(root, path, record, original):
+    """Only the first pair predates the independent timing and stderr captures."""
+    submission = record["submission"]
+    diagnostic = root / record["report"]
+    if original:
+        assert diagnostic == path.with_suffix(".report.json")
+        measured = json.loads(diagnostic.read_text())
+        stderr = measured["stderr"]
+        wall = measured["wall_seconds"]
+        assert record["limit_hit"] is None
+    else:
+        assert diagnostic == path.with_suffix(".stderr.txt"), f"{path}: expected native stderr"
+        stderr = json.loads(diagnostic.read_bytes())
+        timing = root / submission.get("measurement", "")
+        assert timing == path.with_suffix(".time.json"), f"{path}: missing submission.measurement"
+        measured = json.loads(timing.read_text())
+        assert type(measured["elapsed_ns"]) is int
+        wall = measured["elapsed_ns"] / 1_000_000_000
+        for field in ("klt_version", "klayout_version"):
+            assert submission[field] == measured[field], f"{path}: {field} disagrees with the probe"
+
+    assert record["command"] == measured["command"]
+    assert submission["exit_code"] == measured["exit_code"] == 1
+    assert submission["wall_seconds"] == wall > 0, f"{path}: wall_seconds disagrees with the sidecar"
+    assert type(measured["peak_rss_kib"]) is int
+    assert submission["peak_rss_kib"] == measured["peak_rss_kib"] > 0, (
+        f"{path}: peak_rss_kib disagrees with the sidecar"
+    )
+    error = stderr["error"]
+    assert error["command"] == "drc" and error["code"] == "batch_input_too_large"
+    sizes = re.search(r" is (\d+) bytes uncompressed across (\d+) git-tracked files, "
+                      r"above the (\d+)-byte cap", error["message"])
+    assert sizes, f"{path}: missing batch input sizes in stderr"
+    total, count, cap = map(int, sizes.groups())
+    inputs = measured["inputs"]
+    assert count == len(inputs) == 2 and total == sum(item["bytes"] for item in inputs.values())
+    assert total > cap == 64 * 1024**2, f"{path}: unexpected batch cap"
+    if not original:
+        assert record["limit_hit"] == {"batch_input_cap_bytes": cap}, f"{path}: limit_hit disagrees with stderr"
+    return inputs
+
+
 def check_external_refusal(root, path, record):
-    """Check one of the two pre-launch refusals for chip_v1p1."""
+    """Check a pre-launch refusal for chip_v1p1."""
     stem = path.stem
     mode = record["mode"]
-    assert record["record_id"] == stem == f"2026-12-31-drc-chip-v1p1-{mode}-1"
+    assert mode in ("flat", "hierarchical")
+    assert record["record_id"] == stem
+    assert re.fullmatch(rf"\d{{4}}-\d{{2}}-\d{{2}}-drc-chip-v1p1-{mode}-[1-9]\d*", stem)
+    original = stem == f"2026-12-31-drc-chip-v1p1-{mode}-1"
     layout = record["layout"]
     assert layout["path"] is None and record["array_size"] is None
     # The release tag predates the revision that supplies its licence.
@@ -151,41 +209,41 @@ def check_external_refusal(root, path, record):
         "licence_commit": "4cfd8883ac70bc4e0271b6ce88d1e8d5b99661ef",
     }.items():
         assert external.get(field) == expected, f"{path}: external.{field} must be {expected!r}"
-    report_path = root / record["report"]
-    assert report_path == path.with_suffix(".report.json")
-    report = json.loads(report_path.read_text())
-    inputs = report["inputs"]
-    asset = external["asset"]
-    assert inputs[asset]["sha256"] == layout["sha256"] and inputs[asset]["bytes"] > 64 * 1024**2
-    deck = writer.load_deck_spec(root / record["deck"]["spec"])
-    assert inputs[record["deck"]["name"]]["sha256"] == deck["sha256"]
-    assert record["deck"]["content_hash"] == "sha256:" + deck["sha256"]
-    assert report["stderr"]["error"]["code"] == "batch_input_too_large"
-    assert record["command"] == report["command"]
-    cmd = shlex.split(record["command"])
-    assert cmd[:3] == ["klt", "drc", asset]
-    for flag, value in (("--backend", "batch"), ("--wait-for-capacity", "600"),
-                        ("--deck-var", f"execution_mode={mode}"), ("--max-violations", "0"),
-                        ("--expect-deck-hash", record["deck"]["content_hash"])):
-        assert cmd[cmd.index(flag) + 1] == value
     submission = record["submission"]
     for field, expected in (("klt_version", "klt 0.10.17.dev440+gf5b1a5d94653"),
                             ("klayout_version", "KLayout 0.30.12")):
         assert submission.get(field) == expected, f"{path}: submission.{field} must be {expected!r}"
-    assert submission["exit_code"] == report["exit_code"] == 1
-    for field in ("wall_seconds", "peak_rss_kib"):
-        assert submission[field] == report[field] > 0
+    inputs = check_submission(root, path, record, original)
+    asset = external["asset"]
+    assert layout["sha256"] == "53f1bbb4385c9197728969f490652bc0c32a24938599e36c002bf0178fece900"
+    assert inputs[asset] == {"sha256": layout["sha256"], "bytes": 573625959}
+    deck = writer.load_deck_spec(root / record["deck"]["spec"])
+    assert inputs[record["deck"]["name"]] == {"sha256": deck["sha256"], "bytes": 57181}
+    assert record["deck"]["content_hash"] == "sha256:" + deck["sha256"]
+    cmd = shlex.split(record["command"])
+    assert cmd[:3] == ["klt", "drc", asset]
+    for flag, value in (("--backend", "batch"), ("--wait-for-capacity", "600"),
+                        ("--deck-var", f"execution_mode={mode}"), ("--max-violations", "0"),
+                        ("--deck-file", record["deck"]["name"]),
+                        ("--expect-rule-categories", str(deck["rule_categories"])),
+                        ("--expect-deck-hash", record["deck"]["content_hash"])):
+        assert cmd[cmd.index(flag) + 1] == value
     assert record["outcome"] == "not_started" and record["gap_issue"].startswith(
         "https://github.com/2AMLogic/klayout-tools/issues/")
     for field in ("executed_mode", "host", "klt_version", "klayout_version", "wall_seconds",
-                  "peak_rss_kib", "violations", "limit_hit"):
+                  "peak_rss_kib", "violations"):
         assert record[field] is None, f"{stem}: preflight cannot establish {field}"
 
 
 def check_external_batch_refusals():
     directory = ROOT / "layout/tool-scaling/external"
+    check_no_orphans(directory)
+    paths = [p for p in sorted(directory.glob("*-drc-chip-v1p1-*.json"))
+             if not p.name.endswith((".report.json", ".time.json"))]
     for mode in ("flat", "hierarchical"):
-        path = directory / f"2026-12-31-drc-chip-v1p1-{mode}-1.json"
+        for seq in (1, 2):
+            assert directory / f"2026-12-31-drc-chip-v1p1-{mode}-{seq}.json" in paths
+    for path in paths:
         record = json.loads(path.read_text())
         check_external_refusal(ROOT, path, record)
 
@@ -199,7 +257,17 @@ def check_external_batch_refusals():
             submission = record["submission"].copy()
             del submission[field]
             mutations.append(("submission", submission, f"submission.{field} must"))
+        if "measurement" in record["submission"]:
+            submission = record["submission"]
+            for field in ("wall_seconds", "peak_rss_kib"):
+                mutations.append(("submission", {**submission, field: 1}, f"{field} disagrees"))
+            mutations.extend([
+                ("submission", {**submission, "measurement": ""}, "missing submission.measurement"),
+                ("report", record["report"].replace(".stderr.txt", ".time.json"), "expected native stderr"),
+                ("limit_hit", {"batch_input_cap_bytes": 1}, "limit_hit disagrees"),
+            ])
         check_rejects(path, record, mutations, validator=check_external_refusal)
+    return len(paths)
 
 
 def check_outcomes():
@@ -235,7 +303,8 @@ def check_outcomes():
 def main():
     check_outcomes()
     check_mode_note()
-    check_external_batch_refusals()
+    check_client_capture()
+    external_count = check_external_batch_refusals()
     paths = sorted((ROOT / "layout/tool-scaling").glob("*-drc-*.json"))
     records = [p for p in paths if not p.name.endswith((".report.json", ".batch-run.json"))]
     assert records, "no DRC records"
@@ -269,7 +338,7 @@ def main():
                 ("mode", other, "mode disagrees with the command or record ID"),
                 ("deck", {**record["deck"], "rules_missing": []}, "rules_missing disagrees"),
             ])
-    print(f"PASS: verdict controls, {len(records)} block DRC records and 2 external batch refusals")
+    print(f"PASS: verdict controls, {len(records)} block DRC records and {external_count} external batch refusals")
 
 
 if __name__ == "__main__":
