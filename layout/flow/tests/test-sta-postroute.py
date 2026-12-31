@@ -8,13 +8,18 @@ import re
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
 from contextlib import contextmanager, suppress
 from pathlib import Path
+from unittest.mock import patch
 
 FLOW = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(FLOW))  # python3 -I omits the script directory
+import record_common
+
 DEF_RECORD = "layout/records/fixture-route"
 SYNTH = "rtl/synth/records/2026-10-27-asap7-n8"
 RULES = b"fixture rules\n"
@@ -260,6 +265,23 @@ class RunnerTest(unittest.TestCase):
                 self.assertFalse(self.calls.exists())
                 self.assertFalse(self.record(label).exists())
                 self.assertFalse(list((self.flow / "sta-postroute-work").glob("*")))
+
+    def test_route_pin_checks_snapshot_bytes(self):
+        name = "npu_top.def.gz"
+        snapshot = self.root / "snapshot"
+        snapshot.mkdir()
+        damaged = gzip.compress(b"different design", mtime=0)
+        copy = record_common.copy_artifact
+
+        def damage_copy(src, dest, gz):
+            copy(src, dest, gz)
+            Path(dest).write_bytes(damaged)
+
+        # The source still matches run.json. Only the copy is wrong.
+        with patch.object(record_common, "copy_artifact", side_effect=damage_copy):
+            with self.assertRaisesRegex(ValueError, hashlib.sha256(damaged).hexdigest()):
+                record_common.verify_route_artifacts(
+                    self.routed, (name,), supplied=self.route["artifact_sha256"], snapshot_dir=snapshot)
 
     def test_route_refresh_during_setup(self):
         # A valid extraction of the original DEF is also available for replay.

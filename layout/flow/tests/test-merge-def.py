@@ -194,7 +194,9 @@ def main():
         for name, digest in pins.items():
             assert inputs[f"../{rec.name}/{name}"] == digest
         check_version(out, meta, "stub-klt 0.0.1")
-        assert gzip.decompress((out / "npu_top.gds.gz").read_bytes()) == b"gds bytes"
+        archive = (out / "npu_top.gds.gz").read_bytes()
+        assert meta["artifact_sha256"] == {"npu_top.gds.gz": hashlib.sha256(archive).hexdigest()}
+        assert gzip.decompress(archive) == b"gds bytes"
         report = json.loads((out / "report.json").read_text())
         assert report["gds_path"] == "npu_top.gds.gz" and report["via_pad_trim"] == {"status": "stub"}
 

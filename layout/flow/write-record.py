@@ -33,7 +33,7 @@ import sys
 
 # `python3 -I` leaves the script's directory off sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from record_common import copy_artifact, host_and_source, timing, version_line  # noqa: E402
+from record_common import copy_artifact, host_and_source, sha256, timing, version_line  # noqa: E402
 
 report_p, out, rc, start, end, load_before, load_after, rec_in, klt_version, threads = sys.argv[1:11]
 try:
@@ -53,12 +53,12 @@ ARTIFACTS = (("gds_path", "npu_top.gds.gz", True), ("def_path", "npu_top.def.gz"
 copied = {}
 for key, name, gz in ARTIFACTS:
     p = as_path(rep.get(key))
-    dest = None
     if p and os.path.isfile(p):
-        copied[name] = copy_artifact(p, os.path.join(out, name), gz)
-        dest = name
+        dest = os.path.join(out, name)
+        copy_artifact(p, dest, gz)
+        copied[name] = sha256(dest)
     if key in rep:
-        rep[key] = dest
+        rep[key] = name if name in copied else None
 status = "finished" if rc == "0" and rep.get("status") == "ok" and len(copied) == len(ARTIFACTS) \
     else "did_not_finish"
 json.dump(rep, open(os.path.join(out, "report.json"), "w"), indent=2, sort_keys=True)

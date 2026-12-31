@@ -80,7 +80,9 @@ def main():
     merged = list(Path(work).rglob("*_from_def.gds"))
     if rc == "0" and rep.get("status") == "ok" and len(merged) == 1 and merged[0].stat().st_size > 0:
         gds_bytes = merged[0].stat().st_size
-        copied["npu_top.gds.gz"] = copy_artifact(merged[0], os.path.join(out, "npu_top.gds.gz"), True)
+        dest = Path(out) / "npu_top.gds.gz"
+        copy_artifact(merged[0], dest, gz=True)
+        copied[dest.name] = sha256(dest)
     if "gds_path" in rep:
         rep["gds_path"] = "npu_top.gds.gz" if copied else None
     if "def_path" in rep:

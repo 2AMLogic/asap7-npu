@@ -63,10 +63,11 @@ def verify_route_artifacts(record, names, *, supplied=None, snapshot_dir=None):
     pins = route.get("artifact_sha256", {})
     for name in names:
         path = os.path.join(record, name)
-        if snapshot_dir is None:
-            digest = sha256(path)
-        else:
-            digest = copy_artifact(path, os.path.join(snapshot_dir, name), gz=False)
+        checked = path
+        if snapshot_dir is not None:
+            checked = os.path.join(snapshot_dir, name)
+            copy_artifact(path, checked, gz=False)
+        digest = sha256(checked)
         if supplied is not None and name in supplied and digest != supplied[name]:
             raise ValueError(f"sha256 of {path} is {digest}, not {supplied[name]}")
         if pins.get(name) != digest:
@@ -75,7 +76,7 @@ def verify_route_artifacts(record, names, *, supplied=None, snapshot_dir=None):
 
 
 def copy_artifact(src_path, dest_path, gz):
-    """Copy (gzip-compressed if `gz`) and return the sha256 of the copy."""
+    """Copy the artifact, using deterministic gzip compression when requested."""
     with open(src_path, "rb") as src, open(dest_path, "wb") as dst:
         if gz:
             # filename="": GzipFile would otherwise take the name from the
@@ -84,7 +85,6 @@ def copy_artifact(src_path, dest_path, gz):
                 shutil.copyfileobj(src, z)
         else:
             shutil.copyfileobj(src, dst)
-    return sha256(dest_path)
 
 
 def parse_gnu_time(tv):
