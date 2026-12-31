@@ -133,6 +133,42 @@ def check_mode_note():
             assert f"'{line}'" in writer.unfinished_mode_note("hierarchical", {}, prefix)
 
 
+def check_external_batch_refusals():
+    """Keep submission costs and requested modes out of the DRC results."""
+    directory = ROOT / "layout/tool-scaling/external"
+    for mode in ("flat", "hierarchical"):
+        stem = f"2026-12-31-drc-chip-v1p1-{mode}-1"
+        record = json.loads((directory / f"{stem}.json").read_text())
+        assert record["record_id"] == stem and record["mode"] == mode
+        layout = record["layout"]
+        assert layout["path"] is None and record["array_size"] is None
+        report_path = ROOT / record["report"]
+        assert report_path == directory / f"{stem}.report.json"
+        report = json.loads(report_path.read_text())
+        inputs = report["inputs"]
+        asset = layout["external"]["asset"]
+        assert inputs[asset]["sha256"] == layout["sha256"] and inputs[asset]["bytes"] > 64 * 1024**2
+        deck = writer.load_deck_spec(ROOT / record["deck"]["spec"])
+        assert inputs[record["deck"]["name"]]["sha256"] == deck["sha256"]
+        assert record["deck"]["content_hash"] == "sha256:" + deck["sha256"]
+        assert report["stderr"]["error"]["code"] == "batch_input_too_large"
+        assert record["command"] == report["command"]
+        cmd = shlex.split(record["command"])
+        assert cmd[:3] == ["klt", "drc", asset]
+        for flag, value in (("--backend", "batch"), ("--wait-for-capacity", "600"),
+                            ("--deck-var", f"execution_mode={mode}"), ("--max-violations", "0"),
+                            ("--expect-deck-hash", record["deck"]["content_hash"])):
+            assert cmd[cmd.index(flag) + 1] == value
+        assert record["submission"]["exit_code"] == report["exit_code"] == 1
+        for field in ("wall_seconds", "peak_rss_kib"):
+            assert record["submission"][field] == report[field] > 0
+        assert record["outcome"] == "not_started" and record["gap_issue"].startswith(
+            "https://github.com/2AMLogic/klayout-tools/issues/")
+        for field in ("executed_mode", "host", "klt_version", "klayout_version", "wall_seconds",
+                      "peak_rss_kib", "violations", "limit_hit"):
+            assert record[field] is None, f"{stem}: preflight cannot establish {field}"
+
+
 def check_outcomes():
     clean = {"status": "clean", "violation_count": 0, "rule_counts": {}}
     hits = {"status": "violations", "violation_count": 2, "rule_counts": {"M1.S.4": 2}}
@@ -166,6 +202,7 @@ def check_outcomes():
 def main():
     check_outcomes()
     check_mode_note()
+    check_external_batch_refusals()
     paths = sorted((ROOT / "layout/tool-scaling").glob("*-drc-*.json"))
     records = [p for p in paths if not p.name.endswith((".report.json", ".batch-run.json"))]
     assert records, "no DRC records"
@@ -199,7 +236,7 @@ def main():
                 ("mode", other, "mode disagrees with the command or record ID"),
                 ("deck", {**record["deck"], "rules_missing": []}, "rules_missing disagrees"),
             ])
-    print(f"PASS: verdict controls and {len(records)} DRC record(s)")
+    print(f"PASS: verdict controls, {len(records)} block DRC records and 2 external batch refusals")
 
 
 if __name__ == "__main__":

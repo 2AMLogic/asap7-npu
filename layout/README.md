@@ -406,6 +406,12 @@ record. A timeout records the configured seconds.
 For an OOM with a confirmed memory ceiling, pass `--memory-limit-gib <GiB>`.
 An unknown ceiling is `null`. The record gives host capacity separately in `host.ram_gib`.
 
+**External layout scale test.** The flat and hierarchical batch requests for
+the 262,144-MAC release both reached klt's 64 MiB input limit before launch.
+The two [submission records](tool-scaling/external/) give the client costs.
+[Decision 0010](../spec/decisions/0010-external-layout-scale-records.md)
+identifies the input, the deck and the upstream gap.
+
 ## Regenerate the macro LEF
 
 ```

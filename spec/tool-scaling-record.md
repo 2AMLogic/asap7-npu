@@ -16,6 +16,11 @@ run, committed with the run's report. A correction takes a fresh sequence,
 sets `corrects` to the superseded record ID, and cites the original run's
 report and sidecars. Count the execution once in a sweep.
 
+External layouts use `layout/tool-scaling/external/<YYYY-MM-DD>-<tool>-<source>-<mode>-<seq>.json`.
+The source slug identifies the release in filenames. The digest and source fields
+below identify its bytes. Only this block's records enter the array-size sweep.
+[Decision 0010](decisions/0010-external-layout-scale-records.md)
+
 ## Fields
 
 | Field | Type | Meaning |
@@ -24,23 +29,26 @@ report and sidecars. Count the execution once in a sweep.
 | `record_id` | string | the file stem |
 | `corrects` | string or null | `record_id` this record supersedes |
 | `tool` | `"drc"` or `"lvs"` | |
-| `array_size` | string | `"8x8"`, `"16x16"`, `"32x32"` or `"64x64"` (larger values are legal record values, not targets). The design record for the measured stream digest establishes the size. |
+| `array_size` | string or null | `"8x8"`, `"16x16"`, `"32x32"` or `"64x64"` (larger values are legal record values, not targets). The design record for the measured stream digest establishes the size. Use null for another design. |
 | `mode` | `"flat"` or `"hierarchical"` | |
-| `layout` | object | Repo-relative `path` (null for external layouts), `sha256`, `shape_count` and `cell_count` (from `klt stats` / `klt cells`) |
+| `executed_mode` | string or null, optional | Mode confirmed by the engine. Null for a pre-launch refusal. |
+| `layout` | object | Repo-relative `path` (null for external layouts), `sha256`, `shape_count` and `cell_count`. Cite the count source and convention when using a stream study in place of `klt stats` / `klt cells`. |
+| `layout.external` | object, external layouts only | Source `repo` URL, release tag (`release`), full tag `commit`, release `asset` filename and `licence`. Give `licence_commit` when the licence is recorded at a different revision. `layout.sha256` covers the exact downloaded asset, including compression. |
 | `deck` | object | `name`, `content_hash`, `rules_missing` (declared unimplemented IDs), and `rules_skipped` when available (implemented checks the report says were skipped) |
-| `klt_version` | string | output of `klt --version` |
-| `klayout_version` | string | |
-| `host` | object | Pseudonymous `id` from klt, `cpu_cores`, `ram_gib` and concurrent load |
+| `klt_version` | string or null | Output of `klt --version` on the execution host |
+| `klayout_version` | string or null | KLayout version on the execution host |
+| `host` | object or null | Pseudonymous `id` from klt, `cpu_cores`, `ram_gib` and concurrent load |
 | `command` | string | Shell-quoted invocation with executable names, repo-relative paths and placeholders for external paths |
 | `exit_code` | integer, optional | exit of the timed tool (the first flat DRC record carries it in the GNU time log) |
 | `wall_seconds` | number or null | elapsed wall clock, when measured |
 | `peak_rss_kib` | number or null | maximum resident set size, e.g. from `/usr/bin/time -v`, when measured |
-| `outcome` | enum | `finished_clean`, `finished_violations`, `did_not_finish_timeout`, `did_not_finish_oom`, `did_not_finish_other`, `tool_error` |
+| `outcome` | enum | `finished_clean`, `finished_violations`, `did_not_finish_timeout`, `did_not_finish_oom`, `did_not_finish_other`, `tool_error`, `not_started` (submission refused before the tool ran on a worker) |
 | `violations` | number or null | count; null when not finished |
 | `waivers` | number | waivers applied (0 if none) |
 | `limit_hit` | object or null | for a did-not-finish: the `timeout_s` or confirmed memory ceiling that stopped it. Null when the ceiling or cause is unknown |
-| `gap_issue` | string or null | URL of the issue filed for a did-not-finish or tool error |
-| `report` | string | path of the committed `klt` report |
+| `gap_issue` | string or null | URL of the issue filed for a refusal, unfinished run or tool error |
+| `report` | string | Path of the committed report or diagnostic |
+| `submission` | object, optional | Submit-client versions and measurements for a pre-launch refusal, as described below |
 | `notes` | string | free text; no claim beyond the measured numbers |
 
 A finished record carries the elapsed time and positive peak RSS measured
@@ -49,6 +57,14 @@ at the kill and the last observed peak memory, measured outside the timed
 process where the timing sidecar lost them; null only when the run ended
 before anything could be observed. The scaling records time the tool runs.
 Design timing figures are labelled "predicted".
+
+For a pre-launch refusal, `mode` is the request and `executed_mode` is null.
+Set worker `host`, tool versions, wall time, peak RSS, `limit_hit` and
+`violations` to null. Put the client's versions, exit code, wall seconds and
+externally measured peak RSS (KiB) in `submission`. Record the command, link
+the diagnostic in `report` and the filed gap in `gap_issue`. The deck hash
+identifies the selected file. A `deck.spec` path may supply its declared
+`rules_missing` list when no checks executed.
 
 ## Sweep
 
