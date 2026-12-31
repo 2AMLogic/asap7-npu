@@ -16,6 +16,7 @@ not ratified by 0005. Ratification is a human act.
 | [`decisions/0007-flat-drc-report-writer.md`](decisions/0007-flat-drc-report-writer.md) | Proposed writer revision for flat DRC on the 8 × 8 stream. |
 | [`decisions/0008-sdt-active-aux-2-library-cells.md`](decisions/0008-sdt-active-aux-2-library-cells.md) | Proposed: avoid the library masters with `SDT.ACTIVE.AUX.2` geometry. |
 | [`decisions/0009-decline-newer-asap7-deck-and-hierarchical-mode.md`](decisions/0009-decline-newer-asap7-deck-and-hierarchical-mode.md) | Proposed: keep the adopted DRC deck; the newer decks, flat and hierarchical, did not finish. |
+| [`decisions/0010-external-layout-scale-records.md`](decisions/0010-external-layout-scale-records.md) | Proposed scope and provenance for measurements on another design. Includes the release v1.1 batch submission results. |
 
 ASAP7 is a predictive PDK. This block is layout, DRC and timing only and is
 never fabricated.

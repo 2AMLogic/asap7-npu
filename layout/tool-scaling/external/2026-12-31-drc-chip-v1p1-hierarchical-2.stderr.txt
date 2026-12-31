@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "error": {
+    "command": "drc",
+    "message": "--backend batch input tree under /workspace/work/pr207.6Ir4ApPX/input is 573683140 bytes uncompressed across 2 git-tracked files, above the 67108864-byte cap; pass a narrower --batch-root, or select the needed files with --batch-include <glob> / --batch-exclude <glob>",
+    "code": "batch_input_too_large"
+  }
+}
