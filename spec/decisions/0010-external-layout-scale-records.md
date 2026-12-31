@@ -92,10 +92,15 @@ both worker outcomes or a diagnostic from a failed staging attempt.
    python3 -I layout/flow/measure-drc-submission.py hierarchical "$scratch" "$out/hierarchical"
    ```
 
-The harness checks the two tracked inputs, their hashes and the client
-versions before timing the recorded command. It uses `time.monotonic_ns()`
-and Linux `wait4` to capture elapsed time and the DRC client's peak RSS in
-KiB, excluding the earlier probes. Each `.time.json` file accompanies the
-client's unmodified `.stderr.txt`. The scratch path and client costs can vary
-between runs. Run `python3 -I layout/flow/tests/test-drc-record.py` to check
-the committed records against their sidecars.
+The batch client packages files from the Git worktree root. The harness
+requires `scratch` to be that root and checks the two tracked inputs, their
+hashes and the client versions before timing the recorded command. It uses
+`time.monotonic_ns()` and Linux `wait4` to capture elapsed time and the DRC
+client's peak RSS in KiB, excluding the earlier probes.
+
+Each `.time.json` file accompanies the client's unmodified `.stderr.txt`.
+The harness checks the exit code and compares the diagnostic with the original
+report after substituting the current scratch path for `<batch-root>`. This
+checks the file count, total bytes and cap. Client costs can vary between
+runs. Run `python3 -I layout/flow/tests/test-drc-record.py` to check the
+committed records against their sidecars.

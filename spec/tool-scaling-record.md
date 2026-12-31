@@ -76,9 +76,13 @@ exit code, elapsed nanoseconds and peak RSS. It saves the original stderr
 bytes in `<record_id>.stderr.txt`. Divide `elapsed_ns` by 1,000,000,000 for
 `submission.wall_seconds`.
 
-The original submissions in [decision 0010](decisions/0010-external-layout-scale-records.md)
-have only `.report.json` summaries and path-redacted diagnostics. The repeats
-have their own record IDs, timing captures and raw stderr.
+The two original submissions in [decision 0010](decisions/0010-external-layout-scale-records.md)
+predate `batch_input_cap_bytes` and retain a null `limit_hit`. The
+[flat](../layout/tool-scaling/external/2026-12-31-drc-chip-v1p1-flat-1.report.json)
+and [hierarchical](../layout/tool-scaling/external/2026-12-31-drc-chip-v1p1-hierarchical-1.report.json)
+summaries give the 67,108,864-byte cap in `stderr.error.message` and replace
+the scratch path with `<batch-root>`. The repeats preserve the raw stderr,
+including the scratch path, so readers can check the exact client output.
 
 ## Sweep
 

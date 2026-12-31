@@ -6,6 +6,7 @@ import json
 import re
 import runpy
 import shlex
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -144,6 +145,26 @@ def check_client_capture():
         assert stderr.read_bytes() == b"error\n"
         assert measured["exit_code"] == 1
         assert measured["elapsed_ns"] > 0 and measured["peak_rss_kib"] > 0
+
+
+def check_replay_root():
+    """Git lists two files in inputs/, but KLT would package all three from the root."""
+    harness = ROOT / "layout/flow/measure-drc-submission.py"
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = Path(tmp) / "repo"
+        scratch = repo / "inputs"
+        scratch.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+        for path in (repo / "empty", scratch / "chip_v1p1.gds.gz", scratch / "asap7.drc"):
+            path.touch()
+        subprocess.run(["git", "add", "-f", "-N", "--", "."], cwd=repo, check=True)
+        for mode in ("flat", "hierarchical"):
+            prefix = Path(tmp) / mode
+            result = subprocess.run([sys.executable, "-I", harness, mode, scratch, prefix],
+                                    capture_output=True, text=True)
+            assert result.returncode == 2 and "scratch must be the Git worktree root" in result.stderr, result
+            assert not prefix.with_suffix(".stderr.txt").exists()
+            assert not prefix.with_suffix(".time.json").exists()
 
 
 def check_submission(root, path, record, original):
@@ -304,6 +325,7 @@ def main():
     check_outcomes()
     check_mode_note()
     check_client_capture()
+    check_replay_root()
     external_count = check_external_batch_refusals()
     paths = sorted((ROOT / "layout/tool-scaling").glob("*-drc-*.json"))
     records = [p for p in paths if not p.name.endswith((".report.json", ".batch-run.json"))]

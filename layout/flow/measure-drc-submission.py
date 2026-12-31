@@ -40,12 +40,17 @@ def main():
     command = shlex.split(record["command"])
     if command[:2] != ["klt", "drc"] or command[command.index("--backend") + 1] != "batch":
         parser.error("expected a klt drc batch request")
-    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=args.scratch).split(b"\0")
-    if set(tracked[:-1]) != {name.encode() for name in report["inputs"]}:
+    # KLT packages the layout's whole worktree, while ls-files alone lists only the current subtree.
+    root = args.scratch.resolve()
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=root, capture_output=True, text=True)
+    if top.returncode != 0 or Path(top.stdout.rstrip("\n")) != root:
+        parser.error("scratch must be the Git worktree root")
+    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).split(b"\0")
+    if sorted(tracked[:-1]) != sorted(name.encode() for name in report["inputs"]):
         parser.error("expected exactly the two recorded inputs in the git index")
     inputs = {}
     for name in report["inputs"]:
-        path = args.scratch / name
+        path = root / name
         inputs[name] = {"bytes": path.stat().st_size, "sha256": sha256(path)}
         if inputs[name] != report["inputs"][name]:
             parser.error(f"{name} differs from the recorded input")
@@ -62,12 +67,15 @@ def main():
     timing = args.prefix.with_suffix(".time.json")
     if timing.exists():
         parser.error(f"already exists: {timing}")
-    result = measure(command, args.scratch, stderr)
+    result = measure(command, root, stderr)
     with timing.open("x") as output:
         json.dump({"command": record["command"], "inputs": inputs, **versions, **result}, output, indent=2)
         output.write("\n")
-    if result["exit_code"] != 1 or json.loads(stderr.read_bytes())["error"]["code"] != "batch_input_too_large":
-        sys.exit(f"unexpected client outcome, see {stderr}")
+    # Match the recorded file count, byte total and cap without changing the captured stderr.
+    expected = report["stderr"]
+    expected["error"]["message"] = expected["error"]["message"].replace("<batch-root>", str(root))
+    if result["exit_code"] != record["submission"]["exit_code"] or json.loads(stderr.read_bytes()) != expected:
+        sys.exit(f"client outcome differs from the recorded refusal, see {stderr}")
 
 
 if __name__ == "__main__":
