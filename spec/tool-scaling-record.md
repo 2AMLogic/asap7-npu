@@ -84,6 +84,12 @@ summaries give the 67,108,864-byte cap in `stderr.error.message` and replace
 the scratch path with `<batch-root>`. The repeats preserve the raw stderr,
 including the scratch path, so readers can check the exact client output.
 
+An external run whose input the worker fetches itself keeps a `.worker.json`
+sidecar with the submit command, job ID, verified asset and deck digests,
+tool versions and host. Its `.batch-run.json`, timing and log sidecars sit
+beside it. `layout/flow/write-external-drc-record.py` derives the record's
+outcome and measurements from them.
+
 ## Sweep
 
 Each of these is run, flat and hierarchical, for both DRC and LVS:

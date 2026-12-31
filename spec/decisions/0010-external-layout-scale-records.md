@@ -66,11 +66,30 @@ The original runs used a fresh Python parent per client, timing
 summaries and path-redacted stderr for those runs. The repeats capture timing
 and stderr separately. Wall times in the table are rounded to milliseconds.
 
-The next test needs a host authorised to submit a fleet `repo-script` job.
-The worker can try to fetch the release into scratch and verify its SHA-256
-before DRC, following the [pinned deck fetch](../../layout/flow/batch-drc.sh#L80-L84).
-[#142](https://github.com/2AMLogic/asap7-npu/issues/142) remains open for
-both worker outcomes or a diagnostic from a failed staging attempt.
+## Worker-fetch results
+
+A `repo-script` job sends only the source tree. Each worker downloads the
+release asset, checks its size and SHA-256 and the deck's SHA-256, then runs
+`klt drc` locally with a 6000 s limit
+([runner](../../layout/flow/batch-external-drc.sh)). Both shards staged the
+asset successfully. Both runs hit the limit, so there is no verdict and no
+violation count.
+
+| Requested mode | Mode confirmed by the engine | Outcome | Wall at limit (s) | Peak RSS (KiB) |
+|---|---|---|---:|---:|
+| [Flat](../../layout/tool-scaling/external/2026-12-31-drc-chip-v1p1-flat-3.json) | none | did not finish (timeout) | 6144 | 21,650,296 |
+| [Hierarchical](../../layout/tool-scaling/external/2026-12-31-drc-chip-v1p1-hierarchical-3.json) | hierarchical | did not finish (timeout) | 6147 | 33,397,144 |
+
+The workers had 16 vCPU and 61.8 GiB, and ran klt
+`0.10.17.dev440+gf5b1a5d94653` with KLayout 0.30.12. The deck prints its mode
+line only for a hierarchical request, so the flat record leaves
+`executed_mode` null. A timed-out run reports no progress, so which rules
+completed is unknown. The 128 GiB, 28800 s `heavylong` profile was not tried.
+[klayout-tools#12373](https://github.com/2AMLogic/klayout-tools/issues/12373)
+
+To rerun, use the submit command in either record's `.worker.json` sidecar,
+then pass each collected shard to
+`python3 -I layout/flow/write-external-drc-record.py record`.
 
 ## Reproducing the refusal
 
