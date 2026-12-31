@@ -55,13 +55,30 @@ precedes upload, capacity allocation and KLayout execution. Both records
 therefore leave engine mode, worker time, worker RSS and violation count
 null. The input-transport gap is [klayout-tools#12363](https://github.com/2AMLogic/klayout-tools/issues/12363).
 
-A fleet `repo-script` job could fetch and verify the asset in worker scratch.
-That submission requires a host runtime with the `batch-runner-submit`
-profile. The Codex session had neither that profile nor the AWS CLI.
-[#142](https://github.com/2AMLogic/asap7-npu/issues/142) remains open to
-record the flat and hierarchical worker outcomes, or the diagnostic if the
-worker cannot stage the verified release asset.
-[Fleet submission environment](https://github.com/2AMLogic/2am/blob/1d3d18131278f3b4f9b20761b73b25443f5c1a67/infra/aws/loom-worker/README.md)
+## Worker-fetch results
+
+A `repo-script` job sends only the source tree. Each worker downloads the
+release asset, checks its size and SHA-256 and the deck's SHA-256, then runs
+`klt drc` locally with a 6000 s limit
+([runner](../../layout/flow/batch-external-drc.sh)). Both shards staged the
+asset successfully. Both runs hit the limit, so there is no verdict and no
+violation count.
+
+| Requested mode | Mode confirmed by the engine | Outcome | Wall at limit (s) | Peak RSS (KiB) |
+|---|---|---|---:|---:|
+| [Flat](../../layout/tool-scaling/external/2026-12-31-drc-chip-v1p1-flat-2.json) | none | did not finish (timeout) | 6144 | 21,650,296 |
+| [Hierarchical](../../layout/tool-scaling/external/2026-12-31-drc-chip-v1p1-hierarchical-2.json) | hierarchical | did not finish (timeout) | 6147 | 33,397,144 |
+
+The workers had 16 vCPU and 61.8 GiB, and ran klt
+`0.10.17.dev440+gf5b1a5d94653` with KLayout 0.30.12. The deck prints its mode
+line only for a hierarchical request, so the flat record leaves
+`executed_mode` null. A timed-out run reports no progress, so which rules
+completed is unknown. The 128 GiB, 28800 s `heavylong` profile was not tried.
+[klayout-tools#12373](https://github.com/2AMLogic/klayout-tools/issues/12373)
+
+To rerun, use the submit command in either record's `.worker.json` sidecar,
+then pass each collected shard to
+`python3 -I layout/flow/write-external-drc-record.py record`.
 
 ## Reproducing the refusal
 

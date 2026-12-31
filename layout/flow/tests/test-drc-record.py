@@ -16,6 +16,10 @@ FIRST_RECORD = "2026-12-30-drc-8x8-flat-1"
 spec = importlib.util.spec_from_file_location("writer", ROOT / "layout/flow/write-drc-record.py")
 writer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(writer)
+spec = importlib.util.spec_from_file_location(
+    "external_writer", ROOT / "layout/flow/write-external-drc-record.py")
+external_writer = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(external_writer)
 
 
 def check_record(root, path, record):
@@ -151,6 +155,7 @@ def check_external_refusal(root, path, record):
         "licence_commit": "4cfd8883ac70bc4e0271b6ce88d1e8d5b99661ef",
     }.items():
         assert external.get(field) == expected, f"{path}: external.{field} must be {expected!r}"
+    assert layout["sha256"] == external_writer.ASSET_SHA256, f"{path}: wrong asset digest"
     report_path = root / record["report"]
     assert report_path == path.with_suffix(".report.json")
     report = json.loads(report_path.read_text())
@@ -199,7 +204,61 @@ def check_external_batch_refusals():
             submission = record["submission"].copy()
             del submission[field]
             mutations.append(("submission", submission, f"submission.{field} must"))
+        mutations.append(("layout", {**record["layout"], "sha256": "0" * 64}, "wrong asset digest"))
+        for field in ("wall_seconds", "peak_rss_kib", "violations"):
+            mutations.append((field, 1, f"preflight cannot establish {field}"))
         check_rejects(path, record, mutations, validator=check_external_refusal)
+
+
+def check_external_run(root, path, record):
+    """Check a worker attempt on chip_v1p1 against its sidecars."""
+    stem, mode = path.stem, record["mode"]
+    assert record["record_id"] == stem and f"-drc-chip-v1p1-{mode}-" in stem
+    assert record["array_size"] is None and record["layout"]["path"] is None
+    assert record["layout"]["external"] == external_writer.EXTERNAL, f"{path}: wrong release identity"
+    assert record["layout"]["sha256"] == external_writer.ASSET_SHA256, f"{path}: wrong asset digest"
+    worker = json.loads(path.with_suffix(".worker.json").read_text())
+    facts = worker["facts"]
+    assert worker["mode"] == mode and worker["job_id"] and "--wait-for-capacity 600" in worker["submit_command"]
+    deck = writer.load_deck_spec(root / record["deck"]["spec"])
+    assert record["deck"]["content_hash"] == "sha256:" + deck["sha256"]
+    assert record["deck"]["rules_missing"] == deck["rules_missing"], f"{path}: rules_missing disagrees"
+    for field in ("klt_version", "klayout_version", "host", "command"):
+        assert record[field] == facts[field], f"{path}: {field} disagrees with the worker facts"
+    if facts["command"]:  # DRC was launched, so both inputs were verified first
+        assert facts["asset"] == {"bytes": external_writer.ASSET_BYTES, "sha256": record["layout"]["sha256"]}
+        assert facts["deck"]["sha256"] == deck["sha256"]
+        cmd = shlex.split(facts["command"])
+        assert cmd[:3] == ["klt", "drc", external_writer.ASSET]
+        assert cmd[cmd.index("--deck-var") + 1] == f"execution_mode={mode}"
+    got = external_writer.derive(writer, path.with_suffix(""), worker)
+    for field in ("outcome", "executed_mode", "exit_code", "wall_seconds", "peak_rss_kib", "violations"):
+        assert record[field] == got[field], f"{path}: {field} disagrees with the sidecars"
+    if not record["outcome"].startswith("finished_"):
+        assert record["gap_issue"].startswith("https://github.com/2AMLogic/klayout-tools/issues/")
+    assert (root / record["report"]).is_file()
+
+
+def check_external_runs():
+    directory = ROOT / "layout/tool-scaling/external"
+    paths = [directory / f"{p.name.removesuffix('.worker.json')}.json"
+             for p in sorted(directory.glob("*.worker.json"))]
+    for mode in ("flat", "hierarchical"):
+        assert any(f"-{mode}-" in p.name for p in paths), f"no worker attempt for {mode}"
+    for path in paths:
+        record = json.loads(path.read_text())
+        check_external_run(ROOT, path, record)
+        check_rejects(path, record, [
+            ("layout", {**record["layout"], "sha256": "0" * 64}, "wrong asset digest"),
+            ("wall_seconds", 1.5, "wall_seconds disagrees"),
+            ("peak_rss_kib", 1, "peak_rss_kib disagrees"),
+            ("violations", 7, "violations disagrees"),
+        ], validator=check_external_run)
+    records = [p for p in directory.glob("*.json")
+               if not p.name.endswith((".report.json", ".worker.json", ".batch-run.json"))]
+    for path in directory.iterdir():
+        assert path.name.split(".")[0] in {p.stem for p in records}, f"orphan {path}"
+    return len(paths)
 
 
 def check_outcomes():
@@ -236,6 +295,7 @@ def main():
     check_outcomes()
     check_mode_note()
     check_external_batch_refusals()
+    external_runs = check_external_runs()
     paths = sorted((ROOT / "layout/tool-scaling").glob("*-drc-*.json"))
     records = [p for p in paths if not p.name.endswith((".report.json", ".batch-run.json"))]
     assert records, "no DRC records"
@@ -269,7 +329,8 @@ def main():
                 ("mode", other, "mode disagrees with the command or record ID"),
                 ("deck", {**record["deck"], "rules_missing": []}, "rules_missing disagrees"),
             ])
-    print(f"PASS: verdict controls, {len(records)} block DRC records and 2 external batch refusals")
+    print(f"PASS: verdict controls, {len(records)} block DRC records and 2 external batch refusals, "
+          f"{external_runs} external worker runs")
 
 
 if __name__ == "__main__":

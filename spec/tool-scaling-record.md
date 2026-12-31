@@ -66,6 +66,12 @@ the diagnostic in `report` and the filed gap in `gap_issue`. The deck hash
 identifies the selected file. A `deck.spec` path may supply its declared
 `rules_missing` list when no checks executed.
 
+An external run whose input the worker fetches itself keeps a `.worker.json`
+sidecar with the submit command, job ID, verified asset and deck digests,
+tool versions and host. Its `.batch-run.json`, timing and log sidecars sit
+beside it. `layout/flow/write-external-drc-record.py` derives the record's
+outcome and measurements from them.
+
 ## Sweep
 
 Each of these is run, flat and hierarchical, for both DRC and LVS:

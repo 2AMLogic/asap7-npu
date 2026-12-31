@@ -108,5 +108,5 @@ wait "${SAMPLER}" "${MIRROR}" 2>/dev/null || true
 save_deck_stdout
 # Kernel OOM kills, when the job user may read them.
 { dmesg 2>/dev/null || true; } | grep -i 'out of memory\|oom-kill' | tail -n 5 > "${OUT}/oom.txt" || true
-step done
+step "done"
 echo "batch-external-drc: ${MODE}: klt drc exited ${rc}"
