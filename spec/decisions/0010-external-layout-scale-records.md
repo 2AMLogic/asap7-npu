@@ -57,9 +57,10 @@ null. The input-transport gap is [klayout-tools#12363](https://github.com/2AMLog
 
 A fleet `repo-script` job could fetch and verify the asset in worker scratch.
 That submission requires a host runtime with the `batch-runner-submit`
-profile. The Codex session had neither that profile nor the AWS CLI. Runner
-egress, memory demand and the relative cost of the two deck modes remain
-unmeasured.
+profile. The Codex session had neither that profile nor the AWS CLI.
+[#142](https://github.com/2AMLogic/asap7-npu/issues/142) remains open to
+record the flat and hierarchical worker outcomes, or the diagnostic if the
+worker cannot stage the verified release asset.
 [Fleet submission environment](https://github.com/2AMLogic/2am/blob/1d3d18131278f3b4f9b20761b73b25443f5c1a67/infra/aws/loom-worker/README.md)
 
 ## Reproducing the refusal

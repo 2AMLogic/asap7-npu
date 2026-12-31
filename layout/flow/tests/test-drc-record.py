@@ -105,15 +105,15 @@ def check_no_orphans(directory):
         assert (directory / f"{stem}.json").is_file(), f"orphaned run file, no {stem}.json: {path}"
 
 
-def check_rejects(path, record, mutations):
+def check_rejects(path, record, mutations, validator=check_record):
     """Negative controls: each change to the published JSON alone must be refused."""
     for field, value, message in mutations:
         try:
-            check_record(ROOT, path, {**record, field: value})
+            validator(ROOT, path, {**record, field: value})
         except AssertionError as exc:
             assert message in str(exc), exc
         else:
-            raise AssertionError(f"{path}: accepted a false {field}")
+            raise AssertionError(f"{path}: accepted a change to {field}, expected {message!r}")
 
 
 def check_mode_note():
@@ -133,40 +133,73 @@ def check_mode_note():
             assert f"'{line}'" in writer.unfinished_mode_note("hierarchical", {}, prefix)
 
 
+def check_external_refusal(root, path, record):
+    """Check one of the two pre-launch refusals for chip_v1p1."""
+    stem = path.stem
+    mode = record["mode"]
+    assert record["record_id"] == stem == f"2026-12-31-drc-chip-v1p1-{mode}-1"
+    layout = record["layout"]
+    assert layout["path"] is None and record["array_size"] is None
+    # The release tag predates the revision that supplies its licence.
+    external = layout["external"]
+    for field, expected in {
+        "repo": "https://github.com/AnonymousR2021/chip-design-by-conversation",
+        "release": "v1.1",
+        "commit": "e582e5c20a82673266040a487d5c3c2a2d2d4943",
+        "asset": "chip_v1p1.gds.gz",
+        "licence": "Apache-2.0",
+        "licence_commit": "4cfd8883ac70bc4e0271b6ce88d1e8d5b99661ef",
+    }.items():
+        assert external.get(field) == expected, f"{path}: external.{field} must be {expected!r}"
+    report_path = root / record["report"]
+    assert report_path == path.with_suffix(".report.json")
+    report = json.loads(report_path.read_text())
+    inputs = report["inputs"]
+    asset = external["asset"]
+    assert inputs[asset]["sha256"] == layout["sha256"] and inputs[asset]["bytes"] > 64 * 1024**2
+    deck = writer.load_deck_spec(root / record["deck"]["spec"])
+    assert inputs[record["deck"]["name"]]["sha256"] == deck["sha256"]
+    assert record["deck"]["content_hash"] == "sha256:" + deck["sha256"]
+    assert report["stderr"]["error"]["code"] == "batch_input_too_large"
+    assert record["command"] == report["command"]
+    cmd = shlex.split(record["command"])
+    assert cmd[:3] == ["klt", "drc", asset]
+    for flag, value in (("--backend", "batch"), ("--wait-for-capacity", "600"),
+                        ("--deck-var", f"execution_mode={mode}"), ("--max-violations", "0"),
+                        ("--expect-deck-hash", record["deck"]["content_hash"])):
+        assert cmd[cmd.index(flag) + 1] == value
+    submission = record["submission"]
+    for field, expected in (("klt_version", "klt 0.10.17.dev440+gf5b1a5d94653"),
+                            ("klayout_version", "KLayout 0.30.12")):
+        assert submission.get(field) == expected, f"{path}: submission.{field} must be {expected!r}"
+    assert submission["exit_code"] == report["exit_code"] == 1
+    for field in ("wall_seconds", "peak_rss_kib"):
+        assert submission[field] == report[field] > 0
+    assert record["outcome"] == "not_started" and record["gap_issue"].startswith(
+        "https://github.com/2AMLogic/klayout-tools/issues/")
+    for field in ("executed_mode", "host", "klt_version", "klayout_version", "wall_seconds",
+                  "peak_rss_kib", "violations", "limit_hit"):
+        assert record[field] is None, f"{stem}: preflight cannot establish {field}"
+
+
 def check_external_batch_refusals():
-    """Keep submission costs and requested modes out of the DRC results."""
     directory = ROOT / "layout/tool-scaling/external"
     for mode in ("flat", "hierarchical"):
-        stem = f"2026-12-31-drc-chip-v1p1-{mode}-1"
-        record = json.loads((directory / f"{stem}.json").read_text())
-        assert record["record_id"] == stem and record["mode"] == mode
-        layout = record["layout"]
-        assert layout["path"] is None and record["array_size"] is None
-        report_path = ROOT / record["report"]
-        assert report_path == directory / f"{stem}.report.json"
-        report = json.loads(report_path.read_text())
-        inputs = report["inputs"]
-        asset = layout["external"]["asset"]
-        assert inputs[asset]["sha256"] == layout["sha256"] and inputs[asset]["bytes"] > 64 * 1024**2
-        deck = writer.load_deck_spec(ROOT / record["deck"]["spec"])
-        assert inputs[record["deck"]["name"]]["sha256"] == deck["sha256"]
-        assert record["deck"]["content_hash"] == "sha256:" + deck["sha256"]
-        assert report["stderr"]["error"]["code"] == "batch_input_too_large"
-        assert record["command"] == report["command"]
-        cmd = shlex.split(record["command"])
-        assert cmd[:3] == ["klt", "drc", asset]
-        for flag, value in (("--backend", "batch"), ("--wait-for-capacity", "600"),
-                            ("--deck-var", f"execution_mode={mode}"), ("--max-violations", "0"),
-                            ("--expect-deck-hash", record["deck"]["content_hash"])):
-            assert cmd[cmd.index(flag) + 1] == value
-        assert record["submission"]["exit_code"] == report["exit_code"] == 1
-        for field in ("wall_seconds", "peak_rss_kib"):
-            assert record["submission"][field] == report[field] > 0
-        assert record["outcome"] == "not_started" and record["gap_issue"].startswith(
-            "https://github.com/2AMLogic/klayout-tools/issues/")
-        for field in ("executed_mode", "host", "klt_version", "klayout_version", "wall_seconds",
-                      "peak_rss_kib", "violations", "limit_hit"):
-            assert record[field] is None, f"{stem}: preflight cannot establish {field}"
+        path = directory / f"2026-12-31-drc-chip-v1p1-{mode}-1.json"
+        record = json.loads(path.read_text())
+        check_external_refusal(ROOT, path, record)
+
+        mutations = []
+        for field in ("repo", "release", "commit", "asset", "licence", "licence_commit"):
+            external = record["layout"]["external"].copy()
+            del external[field]
+            layout = {**record["layout"], "external": external}
+            mutations.append(("layout", layout, f"external.{field} must"))
+        for field in ("klt_version", "klayout_version"):
+            submission = record["submission"].copy()
+            del submission[field]
+            mutations.append(("submission", submission, f"submission.{field} must"))
+        check_rejects(path, record, mutations, validator=check_external_refusal)
 
 
 def check_outcomes():
