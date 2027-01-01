@@ -26,7 +26,20 @@ Also pinned, because each is a choice a reader would otherwise undo:
    0.96 um pitch, which left too little of either layer for signals: three
    n8 runs did not finish the route (layout/records/2026-12-07-*). With the
    preset the route converges (layout/records/2026-12-08-asap7-n8).
-2. `pdk.sweep_corners` names the corners to sweep, every name is one the PDK
+2. The M4-M7 tracks and the core origin are the ones the adopted DRC deck's
+   grid rules accept (issue #190). The deck's `M4`-`M7.AUX.1` rules put every
+   across-track edge on a 24 nm grid (M4, M5) or a 32 nm grid (M6, M7), and
+   `AUX.2` puts a minimum-width wire's centre at 12 mod 48 nm or 16 mod 64 nm.
+   Every route before 2027-01-01 had M4 tracks at 3 mod 48 nm, M5-M7 tracks at
+   0, and the core at (2.16, 2.16) um, where the PDN preset's M5 and M6 straps
+   have off-grid edges: 410,900 of the 429,201 markers of the flat DRC run
+   `layout/tool-scaling/2027-01-01-drc-8x8-flat-1.json` are on those eight
+   rules. pdngen measures a strap's offset from the core origin, so the strap
+   check below uses the preset's numbers, copied from klt's
+   `place_and_route_pdn_presets.py` at the batch pin (`6d58cf55`); a klt pin
+   that changes them needs a new origin. Negative controls show each check
+   fails on the old value.
+3. `pdk.sweep_corners` names the corners to sweep, every name is one the PDK
    root's `klt-pdk.json` has, and every macro instance has a Liberty view for
    each. klt refuses a `lib` map that misses a swept corner, but accepts a
    macro with no `lib` at all and leaves it untimed. The descriptor here is
@@ -50,6 +63,13 @@ SYNTH_RECORD = "rtl/synth/records/2026-10-27-asap7-n8"
 MACRO_LEF = "layout/macros/npu_sram_bank.lef"
 HALO = 2.0
 VERTICAL = {"M1", "M3", "M5", "M7", "M9"}
+# The adopted deck's across-track grid per layer, nm: every edge on GRID, a
+# minimum-width (GRID wide) wire centred at GRID / 2 modulo 2 * GRID.
+DECK_GRID_NM = {"M4": 24, "M5": 24, "M6": 32, "M7": 32}
+# klt's asap7sc7p5t PDN preset at the batch pin: (offset, width, spacing,
+# pitch) in nm, the offset from the core origin to the first strap's centre,
+# the spacing between the two straps of a VDD/VSS pair.
+PRESET_STRAPS_NM = {"M5": (312, 216, 312, 5400), "M6": (344, 288, 96, 5376)}
 
 failures = []
 
@@ -62,6 +82,36 @@ def check(name, cond, detail=""):
 
 def on_grid(value, offset, pitch):
     return abs(((value - offset) % pitch)) < 1e-6 or abs(((value - offset) % pitch) - pitch) < 1e-6
+
+
+def nm(um):
+    return round(um * 1000)
+
+
+def track_problems(tracks):
+    """Which M4-M7 tracks are off the deck's grid. Empty when all are on it."""
+    problems = []
+    for layer, grid in DECK_GRID_NM.items():
+        t = tracks[layer]
+        axis = "x" if layer in VERTICAL else "y"
+        offset, pitch = nm(t[f"{axis}_offset_um"]), nm(t[f"{axis}_pitch_um"])
+        if pitch != 2 * grid or offset % pitch != grid // 2:
+            problems.append(f"{layer} tracks at {offset} mod {pitch} nm, want {grid // 2} mod {2 * grid}")
+    return problems
+
+
+def strap_problems(core):
+    """Which PDN preset strap edges are off the deck's grid for this core
+    origin. Empty when both straps of every pair, at every pitch, are on it."""
+    problems = []
+    for layer, (offset, width, spacing, pitch) in PRESET_STRAPS_NM.items():
+        grid = DECK_GRID_NM[layer]
+        origin = nm(core[0] if layer in VERTICAL else core[1])
+        for centre in (offset, offset + width + spacing, offset + pitch):
+            for edge in (origin + centre - width // 2, origin + centre + width // 2):
+                if edge % grid:
+                    problems.append(f"{layer} strap edge at {edge} nm is {edge % grid} mod {grid}")
+    return problems
 
 
 def make_request(renames, *options, script=MAKE_REQUEST):
@@ -146,10 +196,40 @@ check("--via-in-pin adds only route_pin_access", pin_only == {**req, "route_pin_
 check("both options add only their two keys",
       opted == {**req, "route_pin_access": field, "via_pad_max_placements": 1000000})
 check("malformed option values are refused", len(refused) == 3, refused)
-# Retain every other input of the December 28 route.
+# Retain every other input of the December 28 route: the request differs from
+# it in the output grid, the M4-M7 track offsets, and the core origin with the
+# macros that follow it, and in nothing else.
 with open(os.path.join(REPO, "layout/records/2026-12-28-rerun-asap7-n8/request.json"), encoding="utf-8") as f:
-    check("the December 28 route uses the FinFET output grid",
-          req == {**json.load(f), "output_dbu_um": 0.00025})
+    dec28 = json.load(f)
+moved = (round(req["floorplan"]["core_area_um"][0] - dec28["floorplan"]["core_area_um"][0], 3),
+         round(req["floorplan"]["core_area_um"][1] - dec28["floorplan"]["core_area_um"][1], 3))
+shift = lambda box: [round(v + moved[i % 2], 3) for i, v in enumerate(box)]
+expected = copy.deepcopy(dec28)
+expected["output_dbu_um"] = 0.00025
+expected["floorplan"]["core_area_um"] = shift(dec28["floorplan"]["core_area_um"])
+for t in expected["floorplan"]["tracks"]:
+    if t["layer"] in DECK_GRID_NM:
+        t["x_offset_um"] = t["y_offset_um"] = DECK_GRID_NM[t["layer"]] / 2 / 1000
+for m in expected["macros"]:
+    m["x_um"], m["y_um"] = shift([m["x_um"], m["y_um"]])
+check("the request is the December 28 route's but for the output grid, the M4-M7 track offsets and the core origin",
+      req == expected, f"core and macros moved by {moved} um")
+check("the die is the December 28 route's", req["floorplan"]["die_area_um"] == dec28["floorplan"]["die_area_um"],
+      req["floorplan"]["die_area_um"])
+dec28_tracks = {t["layer"]: t for t in dec28["floorplan"]["tracks"]}
+req_tracks = {t["layer"]: t for t in req["floorplan"]["tracks"]}
+check("the M4-M7 tracks are on the deck's grid", not track_problems(req_tracks), track_problems(req_tracks))
+check("negative control: the December 28 tracks are off the deck's grid on all four layers",
+      len(track_problems(dec28_tracks)) == 4, track_problems(dec28_tracks))
+check("the PDN preset's M5 and M6 strap edges are on the deck's grid at this core origin",
+      not strap_problems(req["floorplan"]["core_area_um"]), strap_problems(req["floorplan"]["core_area_um"]))
+# 12 per layer: three straps (a pair and the next pitch), two edges each.
+check("negative control: at the December 28 core origin every strap edge is off the deck's grid",
+      len(strap_problems(dec28["floorplan"]["core_area_um"])) == 12,
+      strap_problems(dec28["floorplan"]["core_area_um"])[:2])
+check("the core origin is on the site and row grid, an even number of each",
+      nm(req["floorplan"]["core_area_um"][0]) % 108 == 0 and nm(req["floorplan"]["core_area_um"][1]) % 540 == 0,
+      req["floorplan"]["core_area_um"])
 
 lef = open(os.path.join(REPO, MACRO_LEF), encoding="utf-8").read()
 size = re.search(r"SIZE\s+([\d.]+)\s+BY\s+([\d.]+)", lef)
@@ -158,6 +238,7 @@ tracks = {t["layer"]: t for t in req["floorplan"]["tracks"]}
 core = req["floorplan"]["core_area_um"]
 
 pins = []  # (pin name, layer, centre x, centre y) relative to the macro origin
+pin_x_edges = []  # (pin name, layer, left x, right x) relative to the macro origin
 for m in re.finditer(r"^\s*PIN\s+(\S+)\s*$", lef, re.M):
     body = lef[m.end():lef.index("\n  END " + m.group(1), m.end())]
     layer = None
@@ -166,6 +247,7 @@ for m in re.finditer(r"^\s*PIN\s+(\S+)\s*$", lef, re.M):
             layer = tok[0]
         else:
             pins.append((m.group(1), layer, (float(tok[1]) + float(tok[3])) / 2, (float(tok[2]) + float(tok[4])) / 2))
+            pin_x_edges.append((m.group(1), layer, float(tok[1]), float(tok[3])))
 check("the macro LEF has pins to place", len(pins) > 0, f"{len(pins)} pin rectangles")
 check("every pin layer has an explicit track", {p[1] for p in pins} <= set(tracks),
       str({p[1] for p in pins} - set(tracks)))
@@ -208,6 +290,16 @@ for m in macros:
     check(f"every pin of {m['instance']} is on a routing track",
           not any(o[0] == m["instance"] for o in off_grid),
           f"{sum(o[0] == m['instance'] for o in off_grid)} off-grid pin(s), first {next((o for o in off_grid if o[0] == m['instance']), None)}")
+    # The macro is an empty cell in the stream, but the vias pdngen lands on
+    # its M5 power stripes are drawn there, as wide as the stripe.
+    off_deck = [(name, layer) for name, layer, xl, xr in pin_x_edges if layer == "M5"
+                and (nm(x + xl) % DECK_GRID_NM["M5"] or nm(x + xr) % DECK_GRID_NM["M5"])]
+    check(f"the M5 power stripes of {m['instance']} have their edges on the deck's grid", not off_deck,
+          f"{len(off_deck)} stripe(s) off the 24 nm grid")
+dec28_off = [name for name, layer, xl, xr in pin_x_edges if layer == "M5"
+             and (nm(dec28["macros"][0]["x_um"] + xl) % 24 or nm(dec28["macros"][0]["x_um"] + xr) % 24)]
+check("negative control: at the December 28 placement the M5 power stripes are off the deck's grid",
+      len(dec28_off) == sum(layer == "M5" for _, layer, _, _ in pin_x_edges), f"{len(dec28_off)} stripe(s)")
 
 for a in macros:
     for b in macros:
