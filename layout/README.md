@@ -284,8 +284,10 @@ klt at the pinned build returns no artifact paths for a request in a directory
 git excludes (klayout-tools#10993), so `.gitignore` ignores the files of
 `flow/work/` and not the directory itself (`flow/tests/test-work-dir.py`).
 `records/2026-12-25-workdir-smoke-asap7-n1` shows a smoke route recorded
-`finished` with its GDS, DEF and netlist. No n8 route has run this way, and the
-batch fleet has not been tried.
+`finished` with its GDS, DEF and netlist.
+`records/2027-01-01-deck-grid-asap7-n8` is an n8 route run this way as a
+batch-fleet job (`flow/batch-route.sh`, klt `6d58cf55`), also recorded
+`finished` with its GDS, DEF and netlist.
 
 ## DRC
 
