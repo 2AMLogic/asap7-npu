@@ -9,7 +9,10 @@ import shlex
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 from urllib.parse import urlsplit
 
 sys.dont_write_bytecode = True
@@ -22,6 +25,75 @@ spec = importlib.util.spec_from_file_location(
     "external_writer", ROOT / "layout/flow/write-external-drc-record.py")
 external_writer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(external_writer)
+
+
+@contextmanager
+def expect_timing_reads(count=1):
+    """Count the reader and parser separately for each capture or verification."""
+    with (patch.object(writer, "read_timing", wraps=writer.read_timing) as read,
+          patch.object(writer, "parse_gnu_time", wraps=writer.parse_gnu_time) as parse):
+        yield
+    assert read.call_count == parse.call_count == count, (read.call_args_list, parse.call_count)
+
+
+def check_capture_timing():
+    """A finished capture uses the same GNU time result even with larger fallback values."""
+    layout = writer.read_json(ROOT / "layout/tool-scaling" / f"{FIRST_RECORD}.json")["layout"]
+    deck = writer.load_deck_spec(writer.DECK_SPEC)
+    with tempfile.TemporaryDirectory() as tmp:
+        scratch = Path(tmp)
+        (scratch / "report.json").write_text(json.dumps({
+            "status": "clean", "violation_count": 0, "rule_counts": {},
+            "provenance": {"input": {"content_hash": "sha256:" + layout["sha256"]}},
+        }))
+        (scratch / "time-v.txt").write_text(
+            "Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.50\n"
+            "Maximum resident set size (kbytes): 100\nExit status: 0\n")
+        (scratch / "elapsed.txt").write_text("5.5\n")
+        (scratch / "peak-rss.txt").write_text("200\n")
+        argv = ["write-drc-record.py", "--out", tmp, "--stem", "run", "--scratch", tmp,
+                "--gds", layout["path"], "--gds-sha256", layout["sha256"], "--deck-sha256", deck["sha256"],
+                "--klt-version", "fixture", "--klayout-version", "fixture", "--load", "idle",
+                "--executables", "time", "klt", "klayout", "--rc", "0", "--timeout-s", "10",
+                "--command", "time", "klt", "drc", layout["path"]]
+        provenance = SimpleNamespace(opaque_host_id=lambda _: "host-1234abcd")
+        with (patch.dict(sys.modules, {"klayout_tools.env_provenance": provenance}),
+              patch.object(sys, "argv", argv), redirect_stdout(None), expect_timing_reads()):
+            writer.capture()
+        record = writer.read_json(scratch / "run.json")
+        assert record["outcome"] == "finished_clean"
+        assert (record["wall_seconds"], record["peak_rss_kib"]) == (1.5, 100)
+
+
+def check_external_timing():
+    """A worker can disappear before recording its exit code or before launching DRC."""
+    with tempfile.TemporaryDirectory() as tmp:
+        prefix = Path(tmp) / "run"
+        worker = {"mode": "flat", "facts": {"step": "drc", "command": "klt drc"}}
+
+        def check_unfinished(wall, rss):
+            with expect_timing_reads():
+                got = external_writer.derive(writer, prefix, worker)
+            assert got["outcome"] == "did_not_finish_other" and got["exit_code"] is None, got
+            assert (got["wall_seconds"], got["peak_rss_kib"]) == (wall, rss), got
+
+        check_unfinished(None, None)
+        prefix.with_suffix(".elapsed.txt").write_text("5.5\n")
+        prefix.with_suffix(".peak-rss.txt").write_text("200\n")
+        check_unfinished(5.5, 200)
+        timing = prefix.with_suffix(".time-v.txt")
+        timing.write_text("Maximum resident set size (kbytes): 300\n")
+        check_unfinished(5.5, 300)
+        timing.write_text("Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.50\n"
+                          "Maximum resident set size (kbytes): 100\n"
+                          "Command terminated by signal 9\nExit status: 0\n")
+        assert writer.read_timing(timing) == (1.5, 100, 137)
+        check_unfinished(1.5, 200)
+
+        with expect_timing_reads(0):
+            got = external_writer.derive(writer, prefix, {"mode": "flat", "facts": {}})
+        assert got["outcome"] == "not_started" and got["exit_code"] is None, got
+        assert got["wall_seconds"] is None and got["peak_rss_kib"] is None, got
 
 
 def check_record(root, path, record):
@@ -47,7 +119,7 @@ def check_record(root, path, record):
     # the exit independently; when signalled, its trailing "Exit status" is 0.
     timing = writer.read_timing(run.with_suffix(".time-v.txt"))
     observed = timing[2]
-    wall, rss = writer.measurements(run, record["outcome"].startswith("finished_"))
+    wall, rss = writer.measurements(run, timing, record["outcome"].startswith("finished_"))
     rc = record.get("exit_code", observed)
     assert type(rc) is int, f"{path}: missing exit code"
     assert record["wall_seconds"] == wall and type(record["wall_seconds"]) in (int, float, type(None)), (
@@ -351,7 +423,8 @@ def check_external_runs():
         assert any(f"-{mode}-" in p.name for p in paths), f"no worker attempt for {mode}"
     for path in paths:
         record = json.loads(path.read_text())
-        check_external_run(ROOT, path, record)
+        with expect_timing_reads(0 if record["outcome"] == "not_started" else 1):
+            check_external_run(ROOT, path, record)
         check_rejects(path, record, [
             ("layout", {**record["layout"], "sha256": "0" * 64}, "wrong asset digest"),
             ("wall_seconds", 1.5, "wall_seconds disagrees"),
@@ -393,6 +466,8 @@ def check_outcomes():
 
 def main():
     check_outcomes()
+    check_capture_timing()
+    check_external_timing()
     check_mode_note()
     check_client_capture()
     check_replay_root()
@@ -411,7 +486,8 @@ def main():
     )
     for path in records:
         record = json.loads(path.read_text())
-        check_record(ROOT, path, record)
+        with expect_timing_reads():
+            check_record(ROOT, path, record)
         if record["outcome"] == "finished_violations":
             # The review's negative controls change only the published JSON.
             mutations = [
