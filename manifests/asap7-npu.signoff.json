@@ -172,19 +172,19 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14",
+        "content_hash": "sha256:5c59c0e75d3dedf0899ad599ff4d2596cb7f56cf417ddb672afa96b044ef3938",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 2,
           "path": {
-            "path": "layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz",
+            "path": "layout/records/2027-01-01-finfet-grid-from-def-asap7-n8/npu_top.gds.gz",
             "scope": "repo"
           },
-          "content_hash": "sha256:2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14",
+          "content_hash": "sha256:5c59c0e75d3dedf0899ad599ff4d2596cb7f56cf417ddb672afa96b044ef3938",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
-          "source": "layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz",
+          "source": "layout/records/2027-01-01-finfet-grid-from-def-asap7-n8/npu_top.gds.gz",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": null,
@@ -207,11 +207,11 @@
       "citation": null,
       "detail": {
         "cited_evidence": {
-          "file": "layout/tool-scaling/2026-12-30-drc-8x8-flat-1.report.json",
+          "file": "layout/tool-scaling/2027-01-01-drc-8x8-flat-1.report.json",
           "command": null,
           "kind": "drc",
           "check_status": "violations",
-          "content_hash": "sha256:2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14",
+          "content_hash": "sha256:5c59c0e75d3dedf0899ad599ff4d2596cb7f56cf417ddb672afa96b044ef3938",
           "input_verified": true,
           "exit_status": 3,
           "coverage": {

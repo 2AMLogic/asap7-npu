@@ -104,6 +104,20 @@ def check_record(root, path, record):
             assert limit is None, path
 
 
+def check_shape_counts(records):
+    """Current DRC and LVS records of one stream give one shape count."""
+    superseded = {record["corrects"] for record in records}
+    counts = {}
+    for record in records:
+        if record["record_id"] in superseded:
+            continue
+        assert re.fullmatch(r"host-(?:[0-9a-f]{8}|unknown)", record["host"]["id"]), record["record_id"]
+        layout = record["layout"]
+        first = counts.setdefault(layout["sha256"], (layout["shape_count"], record["record_id"]))
+        assert layout["shape_count"] == first[0], (
+            f"{record['record_id']}: shape_count {layout['shape_count']} disagrees with {first}")
+
+
 def check_no_orphans(directory):
     """Every file of a run belongs to a published record."""
     for path in sorted(directory.glob("*-drc-*")):
@@ -390,6 +404,8 @@ def main():
     for path in records:
         assert not path.name.endswith(".pending.json"), f"finalize {path} with the filed gap URL"
     check_no_orphans(ROOT / "layout/tool-scaling")
+    check_shape_counts([json.loads(path.read_text()) for path in sorted([
+        *records, *(ROOT / "layout/tool-scaling").glob("*-lvs-*.json")])])
     assert any(json.loads(path.read_text())["corrects"] == FIRST_RECORD for path in records), (
         "missing coverage correction for the first run"
     )
