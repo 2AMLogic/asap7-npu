@@ -8,7 +8,6 @@ import json
 from decimal import Decimal
 from pathlib import Path
 import re
-import shutil
 import sys
 
 
@@ -20,6 +19,19 @@ def digest(path):
 def verify(path, expected):
     if digest(path) != expected:
         sys.exit(f"SHA-256 mismatch: {path}")
+
+
+def expand(archive, destination, expected):
+    """Inflate a pinned gzip, hashing the bytes as they are written."""
+    written = hashlib.sha256()
+    with gzip.open(archive, "rb") as src, destination.open("wb") as dst:
+        while chunk := src.read(1 << 20):
+            written.update(chunk)
+            dst.write(chunk)
+    # The gzip is read to its trailer and the destination closed before the
+    # comparison, so nothing downstream opens an unverified stream.
+    if written.hexdigest() != expected:
+        sys.exit(f"SHA-256 mismatch: {destination}")
 
 
 # OpenSTA writes one arc or timing check per line (possibly inside COND).
@@ -97,9 +109,7 @@ def materialize(record, output, testcase):
     archive = record / sdf["file"]
     verify(archive, sdf["sha256_gz"])
     stream = output.parent / "export.sdf"
-    with gzip.open(archive, "rb") as src, stream.open("wb") as dst:
-        shutil.copyfileobj(src, dst)
-    verify(stream, sdf["sha256_stream"])
+    expand(archive, stream, sdf["sha256_stream"])
 
     simulation = output.parent / "simulation.ns.sdf"
     write_simulation_sdf(stream, simulation)

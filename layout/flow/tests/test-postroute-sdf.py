@@ -134,6 +134,10 @@ def check_runner():
         result = subprocess.run([runner], env=env, capture_output=True)
         assert result.returncode != 0 and b"SHA-256 mismatch" in result.stderr
         assert not result.stdout
+        # The refusal names the expanded stream, and precedes its conversion.
+        refused = Path(re.search(r"run directory (.+)", result.stderr.decode())[1])
+        assert f"SHA-256 mismatch: {refused / 'export.sdf'}" in result.stderr.decode(), result.stderr
+        assert not (refused / "simulation.ns.sdf").exists()
 
 
 def check_interconnect_sinks():
