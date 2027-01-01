@@ -1,7 +1,9 @@
 # Flat LVS on the refined 8 × 8 stream
 
 The layout is the December 28 DEF replayed on the 0.00025 µm grid. The
-gate-level Verilog reference is the post-route netlist from that same DEF
+request reads it from the December 30 worker record. The item 2 record
+`../../records/2027-01-01-finfet-grid-from-def-asap7-n8/` holds the same
+bytes (sha256 `5c59c0e7…`). The gate-level Verilog reference is the post-route netlist from that same DEF
 record. The input digests in `inputs.sha256` bind the two files, the request,
 the standard-cell CDL and the bank declaration.
 
@@ -37,13 +39,16 @@ Sampling began at 01:08:29 UTC and read the live descendants' lifetime
 high-water marks. [GNU time](time-v.txt) recorded the full wall time and
 141,152 KiB for the processes it accounted for. The
 [scaling record](../../tool-scaling/2026-12-30-lvs-8x8-flat-01.json) includes
-the host load, stream hash and deck hash. The
-[timeout finding on #25](https://github.com/2AMLogic/asap7-npu/issues/25#issuecomment-8206491263)
-includes the upstream reporting handoff.
+the host load, stream hash and deck hash; its
+[correction](../../tool-scaling/2026-12-30-lvs-8x8-flat-02.json) links the
+upstream issue for the extraction limit,
+[klayout-tools#12536](https://github.com/2AMLogic/klayout-tools/issues/12536).
+The [timeout finding on #25](https://github.com/2AMLogic/asap7-npu/issues/25#issuecomment-8206491263)
+was written before it was filed.
 
 ## Repeat
 
-Use the signoff workflow's klt pin (`1b91a1d1`, 0.10.15). From the project
+Use klt `1b91a1d1` (0.10.15), the signoff workflow's pin when this ran. From the project
 root, with GNU time on PATH, stage and check the reference, then run the case
 in a scratch copy to retain this record.
 

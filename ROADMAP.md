@@ -12,7 +12,7 @@ model, and timing is "predicted".
 
 Baseline as of 2026-12-26, `main` @ `31c2756`. Item 5 timing updated
 2026-12-29 against the mapped December 28 route from `a7f76fee`.
-Item 2 was re-attested on the FinFET grid on December 30.
+Items 2 and 3 were re-graded on the FinFET-grid stream on 2027-01-01.
 
 The graded state of record is
 [`manifests/asap7-npu.signoff.json`](manifests/asap7-npu.signoff.json), which CI
@@ -34,8 +34,8 @@ v0.10.16): 4 met, 1 not applicable, 6 unmet of 11.
 | Item | State | Evidence or owner |
 |---|---|---|
 | 1 Design sources | met | `manifests/attestations/item-1.json`; stamped RTL in `rtl/common/` (pin in `reuse.lock.json`), netlist in `rtl/synth/records/2026-10-27-asap7-n8/`; re-attested in CI (#71) |
-| 2 Layout | met | `manifests/attestations/item-2.json`, bound to the [0.00025 µm stream](layout/records/2026-12-30-worker-grid-from-def-asap7-n8/). The December 28 DEF replay preserves mask geometry across all 31 GDS layer/datatype pairs and all 94 top-level pin names (#175) |
-| 3 DRC clean | unmet (`check_failed`) | Flat DRC reported 2,369,295 violations on the attested stream. #179 carries item 3. [Run and coverage](layout/README.md#drc) |
+| 2 Layout | met | `manifests/attestations/item-2.json`, bound to the [0.00025 µm stream](layout/records/2027-01-01-finfet-grid-from-def-asap7-n8/), a batch-fleet replay of the December 28 DEF. Its masks equal the 0.001 µm stream's on all 31 GDS layer/datatype pairs and it carries all 94 top-level pin names (#175) |
+| 3 DRC clean | unmet (`check_failed`) | Flat DRC reported 429,201 violations on the attested 0.00025 µm stream, and 2,369,295 on the 0.001 µm stream before it (#179, #175). [Run and coverage](layout/README.md#drc) |
 | 4 LVS clean | unmet | #25; the [flat run](layout/lvs/2026-12-30-finfet-grid/) passed the grid guard and timed out during device extraction. The comparison and power-connectivity verdicts are pending |
 | 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The mapped n8 route fails predicted timing at both the [1.0 ns target](layout/records/2026-12-29-mapped-target-sta-postroute-asap7-n8/) and [2.0 ns fallback](layout/records/2026-12-29-mapped-fallback-sta-postroute-asap7-n8/). #81 remains open. |
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
@@ -70,27 +70,32 @@ Landed since the previous snapshot (`af4b608`, 2026-11-14):
 
 The [corrected record for the first flat DRC run](layout/tool-scaling/2026-12-30-drc-8x8-flat-3.json)
 reports 1,379 s wall time and 10,000,944 KiB peak RSS on the 0.001 µm stream.
-The first [flat LVS scaling record](layout/tool-scaling/2026-12-30-lvs-8x8-flat-01.json)
+The [flat DRC run on the 0.00025 µm stream](layout/tool-scaling/2027-01-01-drc-8x8-flat-1.json)
+reports 1,129 s and 8,207,492 KiB.
+The first [flat LVS scaling record](layout/tool-scaling/2026-12-30-lvs-8x8-flat-02.json)
 records a 3,600 s timeout and 4,566,704 KiB peak RSS on the dispatch worker.
 The first ERC run is pending.
 
 **The limits of the committed stream.** The attested GDS is written with the
 layer map (`layer_map.resolution: exact`), carries the DEF's top-level pin
-names, and klt's `via_pad_trim` ran on it (`trimmed`, 638.3 s on the dispatch
-worker, after [klayout-tools#11779](https://github.com/2AMLogic/klayout-tools/issues/11779)).
+names, and klt's `via_pad_trim` ran on it (`trimmed`, 1,144 s on the batch
+fleet, after [klayout-tools#11779](https://github.com/2AMLogic/klayout-tools/issues/11779)).
 What the trim left is counted, not cleared: its `tip_check` reports 8,904
 tip-rule hits (7,869 on via landing geometry) and `m4_grid_repair` reports
-`violations` with 44,777 targets left. No second run has reproduced this
-stream byte for byte. See the
-[record](layout/records/2026-12-30-worker-grid-from-def-asap7-n8/README.md).
+`violations` with 44,777 targets left. The 0.00025 µm grid is applied at
+writeout, so the stream keeps the merge's 1 nm rounding of the library's gate
+shapes ([klayout-tools#12174](https://github.com/2AMLogic/klayout-tools/issues/12174),
+fixed after the batch pin). A dispatch-worker replay and the fleet replay
+wrote this stream byte for byte. See the
+[record](layout/records/2027-01-01-finfet-grid-from-def-asap7-n8/README.md).
 
 ## Now
 
 1. **Item 3, DRC on the via-trimmed stream** (#179). Attribute the 15 rules
    with violations in #24's flat report. Item 2 cites the FinFET-grid replay
    of the mapped December 28 DEF. The replay used klt `6d58cf55`, preserved
-   the via-trim bound from #105 and finished in 1,014.64 s at 3,452,744 KiB
-   peak RSS on the dispatch worker. A fresh route at that pin has not been
+   the via-trim bound from #105 and finished in 1,798.26 s at 3,418,212 KiB
+   peak RSS on the batch fleet. A fresh route at that pin has not been
    run; the replay carries the December 28 DEF and netlist.
 
 ## Next

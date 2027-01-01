@@ -1,0 +1,13 @@
+record: 2027-01-01-finfet-grid-from-def-asap7-n8; gds: npu_top.gds.gz (23238619 bytes compressed); def: ../2026-12-28-rerun-asap7-n8/npu_top.def.gz; map: /home/ubuntu/GitHub/asap7-npu/.loom/worktrees/issue-175/layout/flow/asap7.map
+top cell npu_top, dbu 0.00025 um, bbox 156.87 x 157.01 um
+19/251 (M1): 0 distinct names, 0 in the DEF
+20/251 (M2): 0 distinct names, 0 in the DEF
+30/251 (M3): 0 distinct names, 0 in the DEF
+40/251 (M4): 1 distinct names, 1 in the DEF
+50/251 (M5): 91 distinct names, 91 in the DEF
+60/251 (M6): 2 distinct names, 2 in the DEF
+70/251 (M7): 0 distinct names, 0 in the DEF
+80/251 (M8): 0 distinct names, 0 in the DEF
+90/251 (M9): 0 distinct names, 0 in the DEF
+96/251 (Pad): 0 distinct names, 0 in the DEF
+PASS

@@ -1,0 +1,24 @@
+[harness 2027-01-01T17:52:08Z] watchdog armed: unconditional poweroff in 90m
+[harness 2027-01-01T17:52:08Z] instance=i-0e3472621fb6bb954 type=m6i.4xlarge az=us-east-1b ami=ami-0b9d55da80622d603 lifecycle=on-demand
+[harness 2027-01-01T17:52:08Z] job=rs-20270101T174940Z-e3271116-65bc9c586d920d91972be9bac3408be6-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2027-01-01T17:52:08Z] watchdog armed: unconditional poweroff in 126m
+[harness 2027-01-01T17:52:08Z] profile=heavy
+[harness 2027-01-01T17:52:09Z] aws CLI already on the image
+[harness 2027-01-01T17:52:09Z] cpu: vcpus=16 physical_cores=8
+[harness 2027-01-01T17:52:17Z] concurrency: 8 (cores_per_job=1, physical_cores=8, vcpus=16)
+[harness 2027-01-01T17:52:17Z] status=running (fetching inputs)
+[harness 2027-01-01T17:52:19Z] inputs: 3 listed object(s) present (aws s3 cp exit 0)
+[harness 2027-01-01T17:52:20Z] status=running (executing)
+[harness 2027-01-01T17:52:20Z] running (timeout 7200s): RS_SRC_SHA256=a489438b2430a3f5c5d8a90d2f212ea18b37597b6fe8e182038718a53b62b453 bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2027-01-01T17:53:11Z] running layout/flow/batch-route.sh (6 args)
+batch-route: openroad -> /usr/local/bin/openroad
+batch-route: yosys -> /usr/local/bin/yosys
+batch-route: python3 -> /var/tmp/eda-job-rs-20270101T174940Z-e3271116-65bc9c586d920d91972be9bac3408be6-s00/venv/bin/python3
+batch-route: git -> /usr/bin/git
+batch-route: /usr/bin/time -> /usr/bin/time
+batch-route: klt pin 6d58cf55ed89ca5180fa3491c66f56496bca5339 (/var/tmp/eda-job-rs-20270101T174940Z-e3271116-65bc9c586d920d91972be9bac3408be6-s00/venv/bin/klt); klt 0.10.16.dev6+g6d58cf55ed89
+PDK root ready: /opt/pdk (pass --pdk asap7 --pdk-root /opt/pdk)
+physical views mapped in /opt/pdk/asap7/klt-pdk.json
+{"outcome": "finished", "wall_seconds": 1798.26, "peak_rss_kib": 3418212}
+merge-def.sh: record layout/records/2027-01-01-finfet-grid-from-def-asap7-n8 (klt exit 0)
+[repo-script-run 2027-01-01T18:24:45Z] complete: all 1 declared output(s) present

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "step": "def_to_gds_merge",
+  "status": "complete",
+  "hdl_toplevel": "npu_top",
+  "gds": "npu_top_from_def.gds",
+  "pid": 1893,
+  "started_at": "2027-01-01T17:54:31.034755+00:00",
+  "updated_at": "2027-01-01T18:24:19.448323+00:00",
+  "elapsed_s": 1788.4,
+  "current_pass": null,
+  "passes": [
+    {
+      "pass": "def_read",
+      "elapsed_s": 11.819
+    },
+    {
+      "pass": "library_merge",
+      "elapsed_s": 0.894
+    },
+    {
+      "pass": "single_pin_nets",
+      "elapsed_s": 26.478
+    },
+    {
+      "pass": "merge_checks",
+      "elapsed_s": 0.14
+    },
+    {
+      "pass": "min_area_repair",
+      "elapsed_s": 21.068
+    },
+    {
+      "pass": "power_stack_repair",
+      "elapsed_s": 16.245
+    },
+    {
+      "pass": "m4_grid_repair",
+      "elapsed_s": 553.726
+    },
+    {
+      "pass": "via_pad_trim",
+      "elapsed_s": 1143.702
+    },
+    {
+      "pass": "dbu_refine",
+      "elapsed_s": 6.968
+    },
+    {
+      "pass": "gds_write",
+      "elapsed_s": 6.619
+    }
+  ]
+}

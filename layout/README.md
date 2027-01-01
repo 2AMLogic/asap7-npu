@@ -6,11 +6,15 @@ Predicted results against ASAP7, a predictive PDK. This block is never fabricate
 via-pad trim run.** `records/2026-12-28-rerun-asap7-n8` holds the routed GDS,
 DEF and post-route netlist, and `records/2026-12-28-repro-asap7-n8` is a second
 run on its own instance whose three files are byte for byte the same. Their
-DEF supplies the [0.00025 µm item 2 stream](records/2026-12-30-worker-grid-from-def-asap7-n8/).
-The worker replay used the batch runner's pinned klt, the mapped layers and
-the same via-trim bound as the [0.001 µm replay](records/2026-12-29-nosampler-from-def-asap7-n8/).
-The DEF's 94 top-level pin names are present on the text layers. The tip check
-counts 8,904 hits and the M4 repair leaves 44,777 grid targets. Two earlier replays of the same DEF are recorded in `records/2026-12-29-from-def-asap7-n8` and
+DEF supplies the [0.00025 µm item 2 stream](records/2027-01-01-finfet-grid-from-def-asap7-n8/),
+a batch-fleet DEF replay with the pinned klt, the mapped layers and the same
+via-trim bound as the [0.001 µm replay](records/2026-12-29-nosampler-from-def-asap7-n8/).
+A [dispatch-worker replay](records/2026-12-30-worker-grid-from-def-asap7-n8/)
+two days earlier wrote the same bytes. The DEF's 94 top-level pin names are
+present on the text layers. The tip check counts 8,904 hits and the M4 repair
+leaves 44,777 grid targets. The grid is refined at writeout, so the stream
+keeps the 1 nm rounding of the merge (its record lists the limits). Two
+earlier replays of the same DEF are recorded in `records/2026-12-29-from-def-asap7-n8` and
 `records/2026-12-29-repro-from-def-asap7-n8`: both died with SIGSEGV while
 `merge-def.sh`'s stack sampler was writing a dump, which is why the sampler is
 off by default. The earlier finished records,
@@ -134,7 +138,8 @@ not committed.
 | [December 29 via-trimmed DEF replay, sampler off](records/2026-12-29-nosampler-from-def-asap7-n8/) | `9f4e484` | the same replay, `KLT_STACK_INTERVAL_S=0` | on-demand `m6i.4xlarge`, klt `6d58cf55`, no stack sampler | 6600 s | **finished**: 29:20 wall, 3.3 GiB peak, `layer_map.resolution: exact`, `via_pad_trim` `trimmed` in 1,115 s, `tip_check` `violations` (8,904 left, 7,869 on via pads); the DEF's 94 pin names on 40/251, 50/251 and 60/251. |
 | [December 29 mapped target STA](records/2026-12-29-mapped-target-sta-postroute-asap7-n8/) | klt 0.10.15 | December 28 routed DEF, two-pass OpenRCX extraction, 1.0 ns | native OpenROAD, 2 threads | 1800 s/stage | STA finished in 1,264.66 s. Annotation complete. Predicted setup fails at all three corners, hold at FF. |
 | [December 29 mapped fallback STA](records/2026-12-29-mapped-fallback-sta-postroute-asap7-n8/) | klt 0.10.15 | Same DEF and SPEF, 2.0 ns | native OpenROAD, 2 threads | 2700 s/stage | STA finished in 984.01 s. Annotation complete. Predicted setup fails at SS and TT, hold at FF. |
-| [December 30 FinFET-grid DEF replay](records/2026-12-30-worker-grid-from-def-asap7-n8/) | `72a1f1d` | December 28 DEF, 0.00025 µm DBU, 1,000,000 via-placement cap | shared dispatch worker, `batch-route.sh`, klt `6d58cf55` | 6600 s | **Finished** in 1,014.64 s with 3,452,744 KiB peak RSS. Exact layer map, via trim completed, 94 DEF pin names verified. Item 2 cites this stream. |
+| [December 30 FinFET-grid DEF replay](records/2026-12-30-worker-grid-from-def-asap7-n8/) | `72a1f1d` | December 28 DEF, 0.00025 µm DBU, 1,000,000 via-placement cap | shared dispatch worker, `batch-route.sh`, klt `6d58cf55` | 6600 s | **Finished** in 1,014.64 s with 3,452,744 KiB peak RSS. Exact layer map, via trim completed, 94 DEF pin names verified. The fleet replay below wrote the same bytes. |
+| [January 1 FinFET-grid DEF replay](records/2027-01-01-finfet-grid-from-def-asap7-n8/) | `e327111` | the same replay: December 28 DEF, 0.00025 µm DBU, 1,000,000 via-placement cap | on-demand `m6i.4xlarge`, klt `6d58cf55`, no stack sampler | 6600 s | **finished**: 29:58 wall, 3.26 GiB peak, `layer_map.resolution: exact`, `via_pad_trim` `trimmed` in 1,144 s, `tip_check` `violations` (8,904 left, 7,869 on via pads); the GDS is byte for byte the worker replay's. **Attested for item 2.** |
 
 The three 2026-12-07 runs each stopped at its own flow timeout inside the
 detailed router, which runs up to 64 optimization iterations; each README has
@@ -144,12 +149,14 @@ turned the route is the PDN: the hand-written straps left M5 and M6 one
 leaves 4.66 um and 4.70 um. `records/2026-12-08-asap7-n8/README.md` has the
 comparison and lists the limits of that stream, which was written without the
 layer map. The attested stream is the via-trimmed replay of the mapped
-December 28 route on the FinFET grid. Its [record](records/2026-12-30-worker-grid-from-def-asap7-n8/) lists its limits.
+December 28 route on the FinFET grid. Its [record](records/2027-01-01-finfet-grid-from-def-asap7-n8/) lists its limits.
 
 ### Flat LVS on the FinFET grid (#25)
 
-The KLayout engine ran the packaged `asap7` deck on the December 30 stream
-against the matching December 28 post-route netlist. Both sides were
+The KLayout engine ran the packaged `asap7` deck of klt 0.10.15 (`1b91a1d1`)
+on the FinFET-grid stream (sha256 `5c59c0e7…`, read from the December 30
+worker record; the item 2 record holds the same bytes) against the matching
+December 28 post-route netlist. The run was on the dispatch worker. Both sides were
 flattened with stack normalization enabled. The assumed FinFET bulk ties
 were NMOS to `VSS` and PMOS to `VDD`. Power connectivity was requested for
 both supplies. The SRAM banks have empty reference bodies, so macro pin
@@ -160,7 +167,9 @@ limit stopped the run during `device_extraction` at 4,566,704 KiB peak RSS.
 klt emitted extraction heartbeats. It produced no comparison report, warning
 list or power-connectivity status or reason. Item 4 remains unmet.
 [Request, inputs and log](lvs/2026-12-30-finfet-grid/) ·
-[Scaling record](tool-scaling/2026-12-30-lvs-8x8-flat-01.json).
+[Scaling record](tool-scaling/2026-12-30-lvs-8x8-flat-02.json) (corrects the
+gap link of the [original](tool-scaling/2026-12-30-lvs-8x8-flat-01.json)) ·
+[Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/12536).
 
 ### Via-in-pin trial (#170)
 
@@ -262,48 +271,69 @@ batch fleet has not been tried.
 
 ## DRC
 
-**Not DRC clean.** One flat `klt drc` run of the stream attested for item 2
-finished with 2,369,295 violations (T1 item 3 `unmet` / `check_failed`, carried
-by issue #179). A tool result against a predictive PDK.
+**Not DRC clean.** The flat `klt drc` run of the stream attested for item 2
+finished with 429,201 violations (T1 item 3 `unmet` / `check_failed`). A tool
+result against a predictive PDK.
 
 | | |
 |---|---|
-| Report | [`tool-scaling/2026-12-30-drc-8x8-flat-1.report.json`](tool-scaling/2026-12-30-drc-8x8-flat-1.report.json) |
-| Scaling record | [Current record for the flat run](tool-scaling/2026-12-30-drc-8x8-flat-3.json) (corrects [coverage](tool-scaling/2026-12-30-drc-8x8-flat-2.json) of the [original](tool-scaling/2026-12-30-drc-8x8-flat-1.json)) |
-| Stream | `records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz`, sha256 `2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14`; 24,271,766 flattened polygons, 109 cells |
+| Report | [`tool-scaling/2027-01-01-drc-8x8-flat-1.report.json`](tool-scaling/2027-01-01-drc-8x8-flat-1.report.json) |
+| Scaling record | [`tool-scaling/2027-01-01-drc-8x8-flat-1.json`](tool-scaling/2027-01-01-drc-8x8-flat-1.json) |
+| Stream | `records/2027-01-01-finfet-grid-from-def-asap7-n8/npu_top.gds.gz`, sha256 `5c59c0e75d3dedf0899ad599ff4d2596cb7f56cf417ddb672afa96b044ef3938`, 0.00025 µm per database unit; 24,271,766 flattened polygons, 189 cells. The run read the same bytes from `records/2026-12-30-worker-grid-from-def-asap7-n8/`, the path its record names |
 | Deck | the one decision 0003 adopts, `sha256:08dba3ee047a3ec68b3cd761f982809c62a0d128b8d34ef4e76a28f61221aa6a`, 263 rule categories |
 | Writer | klt 0.10.15 (`1b91a1d1`) with KLayout 0.30.12. klt was tested against 0.30.14 and warns that counts may differ. The counts are provisional pending comparison with the ratified writer. [Decision 0007](../spec/decisions/0007-flat-drc-report-writer.md) proposes this writer. |
-| Cost | 1,379 s (22:59) wall on one core, 10,000,944 KiB (9.54 GiB) peak, on-demand `m6i.4xlarge`, the only job on its instance |
+| Cost | 1,129 s (18:49) wall on one core, 8,207,492 KiB (7.83 GiB) peak, on-demand `m6i.4xlarge`, the only job on its instance |
 
-Per rule: `GATE.S.3` 1,935,663; `M4.AUX.2` 179,108; `M4.AUX.1` 179,092;
-`M5.AUX.1` 24,312; `M5.AUX.2` 16,532; `SDT.ACTIVE.AUX.2` 8,435; `M1.S.4` 7,487;
-`GATE.S.1` 5,393; `M6.AUX.1` 5,120; `M6.AUX.2` 4,888; `M1.S.2` 1,409;
-`M7.AUX.1` 924; `M7.AUX.2` 924; `M1.S.5` 6; `M3.S.2` 2. Each rule's cause and
-next step are in the
+Per rule: `M4.AUX.2` 179,108; `M4.AUX.1` 179,092; `M5.AUX.1` 24,312;
+`M5.AUX.2` 16,532; `SDT.ACTIVE.AUX.2` 8,435; `M1.S.4` 7,487; `M6.AUX.1` 5,120;
+`M6.AUX.2` 4,888; `M1.S.2` 1,409; `M5.W.3` 962; `M7.AUX.1` 924; `M7.AUX.2` 924;
+`M1.S.5` 6; `M3.S.2` 2. The report lists the first 1,000 violations only
+(`violations_truncated: true`), all of them `M1.S.2`, so it gives no location
+for the other 13 rules; the counts are full totals. No waiver, disabled rule
+or deck edit was used. T1 item 3 stays `unmet`.
+
+**Against the run on the 0.001 µm stream.** The
+[first flat run](tool-scaling/2026-12-30-drc-8x8-flat-3.json) (its record
+corrects [coverage](tool-scaling/2026-12-30-drc-8x8-flat-2.json) of the
+[original](tool-scaling/2026-12-30-drc-8x8-flat-1.json);
+[report](tool-scaling/2026-12-30-drc-8x8-flat-1.report.json)) checked the same
+masks on the 1 nm grid: `records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz`,
+sha256 `2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14`, 109
+cells, the same deck and writer. It counted 2,369,295 violations in 1,379 s
+(22:59) at 10,000,944 KiB (9.54 GiB) peak. Three differences on the 0.00025 µm
+grid:
+
+- `GATE.S.3` (1,935,663 there) and `GATE.S.1` (5,393) count 0 here, as the
+  attribution record's fine-grid log has them.
+- The other 13 rules of that run keep their counts exactly.
+- `M5.W.3` counts 962 here and 0 there. It has no attribution: the
+  attribution record did not evaluate it on either grid.
+
+Each of those 13 rules' cause and next step are in the
 [attribution record](drc-attribution/records/2026-12-30-asap7-n8/README.md)
-(#179): the gate rules from the 1 nm database unit (#175), `M4`-`M7.AUX.*` from
-our track offsets and, probably, PDN strap position (their split is not
-established), and `M1`/`M3` tips from routing, mostly at router pin access
-(#190), and `SDT.ACTIVE.AUX.2` from five shipped library cells (#191).
-T1 item 3 stays `unmet`. Two newer decks did not finish on this stream in
-6,000 s, flat or hierarchical (see **Hierarchy** below)
+(#179), made on the 0.001 µm stream: `M4`-`M7.AUX.*` from our track offsets
+and, probably, PDN strap position (their split is not established), `M1`/`M3`
+tips from routing, mostly at router pin access (#190), and
+`SDT.ACTIVE.AUX.2` from five shipped library cells (#191). Two newer decks did
+not finish on the 0.001 µm stream in 6,000 s, flat or hierarchical (see
+**Hierarchy** below)
 ([decision 0009](../spec/decisions/0009-decline-newer-asap7-deck-and-hierarchical-mode.md)
-proposes not adopting them). The report lists the first 1,000 violations only
-(`violations_truncated: true`); the counts are full totals. No waiver, disabled
-rule or deck edit was used.
+proposes not adopting them); neither was run on the 0.00025 µm stream.
 
-**What the listed markers cover, and a grid limitation.** All 1,000 listed
-markers are `GATE.S.1`, so the report gives no location for the other 14
-rules, including `GATE.S.3`. In the stream, each marker's vertical midpoint
+**The 0.001 µm report's markers, and the grid limitation.** All 1,000 markers
+listed in that report are `GATE.S.1`, so it gives no location for its other 14
+rules, including `GATE.S.3`. In that stream, each marker's vertical midpoint
 has a 34 nm gap between two 20 nm gates, which is the specified 54 nm pitch.
 With the same writer, deck and KLayout 0.30.12, two such rectangles on the
 stream's 1 nm grid give one `GATE.S.1` and two `GATE.S.3` hits; the same
-rectangles on a 0.25 nm grid give no gate hits. The gate counts therefore
-include hits that depend on the database grid. The same geometry on a 0.25 nm
-grid gives 0 `GATE.S.1` and 0 `GATE.S.3`, so the grid explains both totals
-(attribution record above). [Upstream reproducer](https://github.com/2AMLogic/klayout-tools/issues/12232)
+rectangles on a 0.25 nm grid give no gate hits. That run's gate counts
+therefore include hits that depend on the database grid. The same geometry on
+a 0.25 nm grid gives 0 `GATE.S.1` and 0 `GATE.S.3`, so the grid explains both
+totals (attribution record above); the full-deck run on the 0.00025 µm stream
+agrees. [Upstream reproducer](https://github.com/2AMLogic/klayout-tools/issues/12232)
 
-**Coverage, quoted from the report's `coverage` block:**
+**Coverage, quoted from the report's `coverage` block** (the same values in
+both reports):
 
 | Field | Value |
 |---|---|
@@ -326,11 +356,12 @@ types with the adopted deck's `input()` pairs identifies these unread layers.
 
 The adopted deck declares 67 unimplemented DRM rule IDs in
 `NOT_IMPLEMENTED`. The pinned writer recognizes gap metadata for its packaged
-deck hash only, so this run's `unmodeled_rules` is empty. The original
-scaling record also gave `deck.rules_missing` as `[]`. Its append-only
+deck hash only, so each run's `unmodeled_rules` is empty. The first run's
+original scaling record also gave `deck.rules_missing` as `[]`. Its append-only
 correction takes the 67 missing IDs from the deck metadata and the empty
-`rules_skipped` list from the run report. Both records describe the same
-execution and cite the same report.
+`rules_skipped` list from the run report. Both of those records describe the
+same execution and cite the same report. The January 1 record carries the 67
+IDs and the empty `rules_skipped` list itself.
 [Deck metadata](flow/asap7-drc-deck.json) ·
 [Pinned coverage writer](https://github.com/2AMLogic/klayout-tools/blob/1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf/src/klayout_tools/drc_klayout_coverage.py#L138-L149) ·
 [Adopted deck inputs](https://github.com/2AMLogic/klayout-tools/blob/7ee09483b74867a47a05eb353015c2cf5ca33ef3/src/klayout_tools/decks/asap7.drc#L70-L103) ·
@@ -342,7 +373,8 @@ geometry of its own is checked. The routing around it is. No DRC result here
 says anything about memory internals.
 
 **Hierarchy.** The adopted `08dba3ee…` deck checks the whole layout flat; its
-run is the only one with a verdict. Upstream closed the hierarchy gap with a
+two runs are the only ones with a verdict. The runs below are all on the
+0.001 µm stream. Upstream closed the hierarchy gap with a
 newer deck (`978720e3…`) that accepts `--deck-var execution_mode=hierarchical`.
 Both runs of that deck timed out at 6,000 s
 ([flat](tool-scaling/2026-12-30-drc-8x8-flat-5.json),
@@ -361,15 +393,16 @@ either newer deck has a verdict.
 with the report writer at `1b91a1d1`:
 
 ```
-klt drc --check layout/tool-scaling/2026-12-30-drc-8x8-flat-1.report.json --deck-file <asap7.drc>
+klt drc --check layout/tool-scaling/2027-01-01-drc-8x8-flat-1.report.json --deck-file <asap7.drc>
 ```
 
-The signoff report marks this citation's `deck_drift` as `stale`: the pinned
-grader packages deck `82a03bff…`. The batch runner downloads and verifies the
+It answers `status: match` for the input and deck hashes. The signoff report
+marks this citation's `deck_drift` as `stale`: the pinned grader packages deck
+`82a03bff…`. The batch runner downloads and verifies the
 adopted deck in a temporary directory for each invocation.
 
-The original record, captured at `11a4fbc7`, contains the batch machine's
-hostname in `host.id`. Its command names the time executable and deck paths
+The first run's original record, captured at `11a4fbc7`, contains the batch
+machine's hostname in `host.id`. Its command names the time executable and deck paths
 used on that run. The correction uses klt's pseudonym for that host, names
 the executable as `time` and records exit 3 from the original GNU time
 sidecar. A second correction writes the command as `env time`, since a shell
@@ -389,7 +422,7 @@ reserving a sequence it hashes the GDS and requires a layout record under
 synthesis, directly or through the DEF it replayed. An alternate input path
 must contain those same bytes. A finished report must also identify that
 input digest.
-[Current item 2 layout record](records/2026-12-29-nosampler-from-def-asap7-n8/run.json)
+[Current item 2 layout record](records/2027-01-01-finfet-grid-from-def-asap7-n8/run.json)
 
 **Interrupted runs.** After HUP, INT or TERM the runner still writes the record
 (a killed run is `did_not_finish_other`, published as below) and exits with the

@@ -1,0 +1,4348 @@
+{
+  "def_net_names": {
+    "single_pin_markers": 157,
+    "unresolved_single_pin_nets": []
+  },
+  "def_path": "../2026-12-28-rerun-asap7-n8/npu_top.def.gz",
+  "from_def": {
+    "cell_gds": "$PDK_ROOT/asap7/asap7sc7p5t_28/views/asap7sc7p5t_28_R.gds",
+    "cell_lef": "$PDK_ROOT/asap7/asap7sc7p5t_28/views/asap7sc7p5t_28_R.lef",
+    "def_content_hash": "sha256:e9319afc01be0cb705f3373d412d3ce5df1e1bb720309ff0a629fc362076d4d8",
+    "def_path": {
+      "path": null,
+      "scope": "external"
+    },
+    "macro_gds": [],
+    "macro_lefs": [
+      {
+        "path": "layout/macros/npu_sram_bank.lef",
+        "scope": "repo"
+      },
+      {
+        "path": "layout/macros/npu_sram_bank.lef",
+        "scope": "repo"
+      },
+      {
+        "path": "layout/macros/npu_sram_bank.lef",
+        "scope": "repo"
+      },
+      {
+        "path": "layout/macros/npu_sram_bank.lef",
+        "scope": "repo"
+      }
+    ],
+    "tech_lef": "$PDK_ROOT/asap7/asap7sc7p5t_28/views/asap7_tech_1x.lef"
+  },
+  "gds_dbu_um": 0.00025,
+  "gds_path": "npu_top.gds.gz",
+  "hdl_toplevel": "npu_top",
+  "layer_map": {
+    "path": "$PDK_ROOT/asap7/klayout/tech/asap7.map",
+    "resolution": "exact"
+  },
+  "m4_grid_repair": {
+    "left": 44777,
+    "patches": 1112,
+    "reason": null,
+    "repaired": 556,
+    "status": "violations",
+    "targets": 45333
+  },
+  "min_area_repair": {
+    "patches": 0,
+    "reason": null,
+    "remaining": 0,
+    "repaired": 0,
+    "rules": [],
+    "status": "clean",
+    "unrepaired": []
+  },
+  "pin_conductor": {
+    "layers": [],
+    "status": "unchanged"
+  },
+  "power": {
+    "endcap_master": "TAPCELL_ASAP7_75t_R",
+    "evidence": "def",
+    "ground_net": "VSS",
+    "pdn": true,
+    "placed": {
+      "components": 658959,
+      "def_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "endcaps": 590,
+      "endcaps_in_blockage": 0,
+      "evidence": "def",
+      "fillers": 288104,
+      "missing": [],
+      "special_nets": [
+        {
+          "followpin_segments": 1761,
+          "name": "VDD",
+          "other_segments": 4718,
+          "stripe_layers": [
+            "M5",
+            "M6",
+            "M4",
+            "M3",
+            "M2"
+          ],
+          "stripe_segments": 19713,
+          "use": "POWER",
+          "vias": 20215
+        },
+        {
+          "followpin_segments": 1761,
+          "name": "VSS",
+          "other_segments": 4819,
+          "stripe_layers": [
+            "M5",
+            "M6",
+            "M4",
+            "M3",
+            "M2"
+          ],
+          "stripe_segments": 19685,
+          "use": "GROUND",
+          "vias": 20185
+        }
+      ],
+      "status": "complete",
+      "tapcells": 590,
+      "tapcells_in_blockage": 0,
+      "unavailable_reason": null
+    },
+    "power_net": "VDD",
+    "straps": [
+      {
+        "layer": "M5"
+      },
+      {
+        "layer": "M6"
+      }
+    ],
+    "tapcell_master": "TAPCELL_ASAP7_75t_R",
+    "tapless": false
+  },
+  "power_stack_repair": {
+    "m3_stub_spacing": {
+      "left": 0,
+      "repaired": 3034,
+      "targets": 3034
+    },
+    "patches": 14690,
+    "reason": null,
+    "status": "repaired",
+    "v4_m4_enclosure": {
+      "left": 0,
+      "repaired": 11546,
+      "targets": 11546
+    },
+    "v4_m5_enclosure": {
+      "left": 0,
+      "repaired": 110,
+      "targets": 110
+    }
+  },
+  "schema_version": 1,
+  "stage_reached": "merge",
+  "status": "ok",
+  "via_pad_trim": {
+    "cells_touched": 3,
+    "layers": [
+      {
+        "layer": [
+          19,
+          0
+        ],
+        "layer_name": "M1",
+        "pads_left": 1,
+        "pads_shrunk": 0,
+        "pads_trimmed": 3
+      },
+      {
+        "layer": [
+          20,
+          0
+        ],
+        "layer_name": "M2",
+        "pads_left": 2,
+        "pads_shrunk": 0,
+        "pads_trimmed": 3
+      },
+      {
+        "layer": [
+          30,
+          0
+        ],
+        "layer_name": "M3",
+        "pads_left": 2,
+        "pads_shrunk": 0,
+        "pads_trimmed": 0
+      }
+    ],
+    "m1_landing_pad_wire_pairs_extended": 1215,
+    "m1_landing_pairs_extended": 512,
+    "m1_landing_wire_tips_retracted": 0,
+    "m1_v1_enclosures_remaining": 6594,
+    "m1_v1_enclosures_repaired": 202701,
+    "pads_left": 5,
+    "pads_shrunk": 0,
+    "pads_trimmed": 6,
+    "reason": null,
+    "status": "trimmed",
+    "tip_check": {
+      "reason": null,
+      "router_fill_scan": {
+        "reason": null,
+        "status": "scanned",
+        "unresolved": 0
+      },
+      "router_fill_violations": 0,
+      "rules": [
+        {
+          "layer": [
+            19,
+            0
+          ],
+          "markers": [
+            {
+              "box_um": [
+                3.707,
+                40.275,
+                3.708,
+                40.293
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                4.031,
+                41.895,
+                4.032,
+                41.913
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                4.347,
+                47.845,
+                4.365,
+                47.869
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                6.083,
+                110.475,
+                6.084,
+                110.493
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                6.191,
+                49.347,
+                6.192,
+                49.365
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                6.3,
+                39.565,
+                6.309,
+                39.589
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                6.407,
+                111.987,
+                6.408,
+                112.005
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                6.623,
+                40.275,
+                6.624,
+                40.293
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                7.271,
+                49.887,
+                7.272,
+                49.905
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                8.459,
+                115.767,
+                8.46,
+                115.785
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                8.675,
+                30.015,
+                8.676,
+                30.033
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                8.685,
+                29.761,
+                8.703,
+                29.783
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.891,
+                26.775,
+                8.892,
+                26.793
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                9.431,
+                122.247,
+                9.432,
+                122.265
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                9.539,
+                112.095,
+                9.54,
+                112.113
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                9.855,
+                35.425,
+                9.873,
+                35.449
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.179,
+                35.425,
+                10.197,
+                35.449
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.719,
+                34.345,
+                10.737,
+                34.369
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.835,
+                24.075,
+                10.836,
+                24.093
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                10.835,
+                34.875,
+                10.836,
+                34.893
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                10.835,
+                113.607,
+                10.836,
+                113.625
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                10.835,
+                127.107,
+                10.836,
+                127.125
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                11.159,
+                37.035,
+                11.16,
+                37.053
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                12.023,
+                24.615,
+                12.024,
+                24.633
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                12.023,
+                113.067,
+                12.024,
+                113.085
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                12.239,
+                35.415,
+                12.24,
+                35.433
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                12.563,
+                118.035,
+                12.564,
+                118.053
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                12.887,
+                50.535,
+                12.888,
+                50.553
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                12.887,
+                135.315,
+                12.888,
+                135.333
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                12.995,
+                120.735,
+                12.996,
+                120.753
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                13.103,
+                38.547,
+                13.104,
+                38.565
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                13.211,
+                120.735,
+                13.212,
+                120.753
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                13.211,
+                133.155,
+                13.212,
+                133.173
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                13.239,
+                34.885,
+                13.257,
+                34.909
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.428,
+                147.791,
+                13.437,
+                147.815
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.455,
+                132.085,
+                13.473,
+                132.109
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.751,
+                148.815,
+                13.752,
+                148.833
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                13.779,
+                32.725,
+                13.797,
+                32.749
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.859,
+                126.675,
+                13.86,
+                126.693
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                13.959,
+                147.071,
+                13.977,
+                147.095
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.967,
+                30.555,
+                13.968,
+                30.573
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                13.967,
+                50.535,
+                13.968,
+                50.553
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                14.075,
+                143.415,
+                14.076,
+                143.433
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                14.399,
+                118.035,
+                14.4,
+                118.053
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                14.427,
+                31.105,
+                14.445,
+                31.129
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.507,
+                127.215,
+                14.508,
+                127.233
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                14.724,
+                35.785,
+                14.733,
+                35.809
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.859,
+                117.505,
+                14.877,
+                117.529
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.039,
+                107.111,
+                15.057,
+                107.135
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.047,
+                120.735,
+                15.048,
+                120.753
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                15.363,
+                39.611,
+                15.381,
+                39.635
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.723,
+                114.265,
+                15.741,
+                114.289
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.795,
+                124.931,
+                15.813,
+                124.955
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.803,
+                126.567,
+                15.804,
+                126.585
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                15.903,
+                32.591,
+                15.921,
+                32.615
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                15.903,
+                110.485,
+                15.921,
+                110.509
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                16.019,
+                114.795,
+                16.02,
+                114.813
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                16.119,
+                113.185,
+                16.137,
+                113.209
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                16.127,
+                38.655,
+                16.128,
+                38.673
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                16.127,
+                121.275,
+                16.128,
+                121.293
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                16.343,
+                23.535,
+                16.344,
+                23.553
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                16.343,
+                126.027,
+                16.344,
+                126.045
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                16.659,
+                32.185,
+                16.677,
+                32.209
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                16.883,
+                143.847,
+                16.884,
+                143.865
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                17.127,
+                28.405,
+                17.136,
+                28.429
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.307,
+                121.285,
+                17.325,
+                121.309
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.315,
+                28.935,
+                17.316,
+                28.953
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                17.343,
+                112.645,
+                17.361,
+                112.669
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.423,
+                32.607,
+                17.424,
+                32.625
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                17.451,
+                32.185,
+                17.469,
+                32.209
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.532,
+                23.905,
+                17.541,
+                23.929
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.739,
+                141.671,
+                17.757,
+                141.695
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.855,
+                16.515,
+                17.856,
+                16.533
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                17.856,
+                32.545,
+                17.865,
+                32.569
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                17.963,
+                38.115,
+                17.964,
+                38.133
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                18.071,
+                8.955,
+                18.072,
+                8.973
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                18.071,
+                16.515,
+                18.072,
+                16.533
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                18.279,
+                27.865,
+                18.297,
+                27.889
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                18.287,
+                19.215,
+                18.288,
+                19.233
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                18.395,
+                50.427,
+                18.396,
+                50.445
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                18.495,
+                121.825,
+                18.513,
+                121.849
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                18.719,
+                13.275,
+                18.72,
+                13.293
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                19.035,
+                35.291,
+                19.053,
+                35.315
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                19.043,
+                108.855,
+                19.044,
+                108.873
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                19.071,
+                139.105,
+                19.089,
+                139.129
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                19.151,
+                24.615,
+                19.152,
+                24.633
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                19.152,
+                50.591,
+                19.161,
+                50.615
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                19.26,
+                108.145,
+                19.269,
+                108.169
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                19.361,
+                27.855,
+                19.368,
+                27.873
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                19.367,
+                125.055,
+                19.368,
+                125.073
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                19.475,
+                16.515,
+                19.476,
+                16.533
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                19.799,
+                150.975,
+                19.8,
+                150.993
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                19.907,
+                21.375,
+                19.908,
+                21.393
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                19.907,
+                111.447,
+                19.908,
+                111.465
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                20.123,
+                7.335,
+                20.124,
+                7.353
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                20.123,
+                23.427,
+                20.124,
+                23.445
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                20.231,
+                12.735,
+                20.232,
+                12.753
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                20.555,
+                21.915,
+                20.556,
+                21.933
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                20.555,
+                146.115,
+                20.556,
+                146.133
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                20.583,
+                45.145,
+                20.601,
+                45.169
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                20.663,
+                13.707,
+                20.664,
+                13.725
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                20.771,
+                15.435,
+                20.772,
+                15.453
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                20.799,
+                37.045,
+                20.808,
+                37.069
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                20.879,
+                17.055,
+                20.88,
+                17.073
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                20.879,
+                46.215,
+                20.88,
+                46.233
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                20.987,
+                25.155,
+                20.988,
+                25.173
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                20.987,
+                150.435,
+                20.988,
+                150.453
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                21.015,
+                128.711,
+                21.033,
+                128.735
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                21.203,
+                122.355,
+                21.204,
+                122.373
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                21.447,
+                17.471,
+                21.465,
+                17.495
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                21.447,
+                108.191,
+                21.465,
+                108.215
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                21.447,
+                113.725,
+                21.465,
+                113.749
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                21.527,
+                12.195,
+                21.528,
+                12.213
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                21.635,
+                150.327,
+                21.636,
+                150.345
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                21.735,
+                35.965,
+                21.753,
+                35.989
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                21.743,
+                12.195,
+                21.744,
+                12.213
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                21.851,
+                13.167,
+                21.852,
+                13.185
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                21.879,
+                150.985,
+                21.897,
+                151.009
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                21.959,
+                4.635,
+                21.96,
+                4.653
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                22.391,
+                12.195,
+                22.392,
+                12.213
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                22.601,
+                108.207,
+                22.608,
+                108.225
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                22.607,
+                12.195,
+                22.608,
+                12.213
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                22.823,
+                115.875,
+                22.824,
+                115.893
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                22.823,
+                127.107,
+                22.824,
+                127.125
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                22.931,
+                3.555,
+                22.932,
+                3.573
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                23.067,
+                3.971,
+                23.085,
+                3.995
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                23.147,
+                48.915,
+                23.148,
+                48.933
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                23.255,
+                106.695,
+                23.256,
+                106.713
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                23.355,
+                134.111,
+                23.373,
+                134.135
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                23.363,
+                119.007,
+                23.364,
+                119.025
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                23.471,
+                43.515,
+                23.472,
+                43.533
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                23.579,
+                111.447,
+                23.58,
+                111.465
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                23.579,
+                146.115,
+                23.58,
+                146.133
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                23.687,
+                13.815,
+                23.688,
+                13.833
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                23.687,
+                124.515,
+                23.688,
+                124.533
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                23.903,
+                13.275,
+                23.904,
+                13.293
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                24.227,
+                150.435,
+                24.228,
+                150.453
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                24.327,
+                124.391,
+                24.345,
+                124.415
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                24.443,
+                108.315,
+                24.444,
+                108.333
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                24.551,
+                12.195,
+                24.552,
+                12.213
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                24.659,
+                18.567,
+                24.66,
+                18.585
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                24.875,
+                112.635,
+                24.876,
+                112.653
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                24.983,
+                20.295,
+                24.984,
+                20.313
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                25.307,
+                30.555,
+                25.308,
+                30.573
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                25.335,
+                43.525,
+                25.353,
+                43.549
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                25.415,
+                14.895,
+                25.416,
+                14.913
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                25.523,
+                32.175,
+                25.524,
+                32.193
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                25.631,
+                46.215,
+                25.632,
+                46.233
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                25.739,
+                126.135,
+                25.74,
+                126.153
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                25.847,
+                22.887,
+                25.848,
+                22.905
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                25.847,
+                142.875,
+                25.848,
+                142.893
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                25.955,
+                9.495,
+                25.956,
+                9.513
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                25.955,
+                51.507,
+                25.956,
+                51.525
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                26.064,
+                30.925,
+                26.073,
+                30.949
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                26.271,
+                126.551,
+                26.289,
+                126.575
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                26.28,
+                3.385,
+                26.289,
+                3.409
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                26.387,
+                139.527,
+                26.388,
+                139.545
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                26.495,
+                110.907,
+                26.496,
+                110.925
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                26.495,
+                148.815,
+                26.496,
+                148.833
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                26.603,
+                149.355,
+                26.604,
+                149.373
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                26.711,
+                15.435,
+                26.712,
+                15.453
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                26.739,
+                3.565,
+                26.748,
+                3.589
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                26.819,
+                4.095,
+                26.82,
+                4.113
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                27.027,
+                118.451,
+                27.045,
+                118.475
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                27.143,
+                144.495,
+                27.144,
+                144.513
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                27.359,
+                10.035,
+                27.36,
+                10.053
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                27.359,
+                139.635,
+                27.36,
+                139.653
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                27.899,
+                18.567,
+                27.9,
+                18.585
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                28.007,
+                13.275,
+                28.008,
+                13.293
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                28.007,
+                121.275,
+                28.008,
+                121.293
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                28.007,
+                143.955,
+                28.008,
+                143.973
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                28.115,
+                4.635,
+                28.116,
+                4.653
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                28.115,
+                17.595,
+                28.116,
+                17.613
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                28.115,
+                19.647,
+                28.116,
+                19.665
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                28.223,
+                150.867,
+                28.224,
+                150.885
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                28.331,
+                140.607,
+                28.332,
+                140.625
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                28.539,
+                5.185,
+                28.557,
+                5.209
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                28.547,
+                121.815,
+                28.548,
+                121.833
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                28.655,
+                20.835,
+                28.656,
+                20.853
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                28.655,
+                132.615,
+                28.656,
+                132.633
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                28.764,
+                115.705,
+                28.773,
+                115.729
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                28.871,
+                111.015,
+                28.872,
+                111.033
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                28.979,
+                19.215,
+                28.98,
+                19.233
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                29.195,
+                24.075,
+                29.196,
+                24.093
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                29.411,
+                116.955,
+                29.412,
+                116.973
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                29.411,
+                142.875,
+                29.412,
+                142.893
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                29.519,
+                29.475,
+                29.52,
+                29.493
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                29.519,
+                48.915,
+                29.52,
+                48.933
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                29.727,
+                123.445,
+                29.745,
+                123.469
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                29.843,
+                12.735,
+                29.844,
+                12.753
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                29.843,
+                108.855,
+                29.844,
+                108.873
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                29.951,
+                140.715,
+                29.952,
+                140.733
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                30.167,
+                132.075,
+                30.168,
+                132.093
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                30.195,
+                110.485,
+                30.213,
+                110.509
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                30.491,
+                25.587,
+                30.492,
+                25.605
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                30.599,
+                127.215,
+                30.6,
+                127.233
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                30.707,
+                3.987,
+                30.708,
+                4.005
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                30.707,
+                20.835,
+                30.708,
+                20.853
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                30.707,
+                23.535,
+                30.708,
+                23.553
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                30.815,
+                19.215,
+                30.816,
+                19.233
+              ],
+              "router_fill": false,
+              "via_pad": false
+            }
+          ],
+          "markers_truncated": true,
+          "router_fill": 0,
+          "rule": "M1.S.2",
+          "threshold_nm": 25.0,
+          "via_pads": 376,
+          "violations": 1409
+        },
+        {
+          "layer": [
+            19,
+            0
+          ],
+          "markers": [
+            {
+              "box_um": [
+                2.582,
+                51.696,
+                2.601,
+                51.707
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                3.276,
+                42.454,
+                3.303,
+                42.455
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                3.609,
+                39.249,
+                3.636,
+                39.251
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                4.145,
+                47.377,
+                4.167,
+                47.387
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                5.333,
+                38.196,
+                5.355,
+                38.207
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                5.436,
+                46.233,
+                5.463,
+                46.235
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                5.553,
+                39.589,
+                5.58,
+                39.591
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                5.765,
+                41.713,
+                5.787,
+                41.724
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                6.089,
+                109.477,
+                6.111,
+                109.487
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                6.192,
+                49.345,
+                6.219,
+                49.347
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                6.197,
+                43.333,
+                6.219,
+                43.344
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                6.197,
+                46.836,
+                6.219,
+                46.847
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                6.413,
+                42.253,
+                6.435,
+                42.264
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                6.521,
+                111.636,
+                6.543,
+                111.647
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                6.575,
+                45.756,
+                6.597,
+                45.767
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                6.632,
+                49.273,
+                6.651,
+                49.284
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                6.953,
+                47.376,
+                6.975,
+                47.387
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                7.007,
+                41.173,
+                7.029,
+                41.184
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                7.385,
+                38.473,
+                7.407,
+                38.484
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                7.385,
+                39.276,
+                7.407,
+                39.287
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                7.385,
+                111.636,
+                7.407,
+                111.647
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                7.709,
+                44.953,
+                7.731,
+                44.963
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                7.712,
+                33.876,
+                7.731,
+                33.887
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                7.712,
+                46.573,
+                7.731,
+                46.584
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                7.817,
+                41.977,
+                7.839,
+                41.987
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                7.817,
+                47.916,
+                7.839,
+                47.927
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                7.821,
+                50.049,
+                7.848,
+                50.051
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                7.821,
+                114.109,
+                7.848,
+                114.111
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                7.925,
+                37.117,
+                7.947,
+                37.127
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.028,
+                49.535,
+                8.055,
+                49.547
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.033,
+                39.817,
+                8.055,
+                39.827
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.141,
+                41.713,
+                8.163,
+                41.723
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.357,
+                34.693,
+                8.379,
+                34.704
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.357,
+                37.657,
+                8.379,
+                37.667
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.357,
+                109.476,
+                8.379,
+                109.487
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.465,
+                33.073,
+                8.487,
+                33.084
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.465,
+                44.413,
+                8.487,
+                44.423
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.573,
+                27.673,
+                8.595,
+                27.683
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.573,
+                43.873,
+                8.595,
+                43.884
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.573,
+                110.556,
+                8.595,
+                110.567
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.573,
+                117.853,
+                8.595,
+                117.864
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.676,
+                108.936,
+                8.703,
+                108.947
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.676,
+                112.993,
+                8.703,
+                113.004
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.681,
+                119.196,
+                8.703,
+                119.207
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.681,
+                129.733,
+                8.703,
+                129.743
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.685,
+                26.289,
+                8.712,
+                26.291
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.789,
+                47.653,
+                8.811,
+                47.664
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.793,
+                108.169,
+                8.82,
+                108.171
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                8.892,
+                115.693,
+                8.919,
+                115.704
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.005,
+                49.813,
+                9.027,
+                49.823
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.113,
+                47.376,
+                9.135,
+                47.387
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.116,
+                43.056,
+                9.135,
+                43.067
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.117,
+                125.649,
+                9.144,
+                125.651
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.275,
+                40.356,
+                9.297,
+                40.367
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.329,
+                33.876,
+                9.351,
+                33.887
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.432,
+                114.814,
+                9.459,
+                114.815
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.545,
+                25.513,
+                9.567,
+                25.524
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.545,
+                109.213,
+                9.567,
+                109.224
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.545,
+                128.376,
+                9.567,
+                128.387
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.653,
+                45.216,
+                9.675,
+                45.227
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.761,
+                30.913,
+                9.783,
+                30.924
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.761,
+                113.796,
+                9.783,
+                113.807
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.869,
+                111.373,
+                9.891,
+                111.384
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                9.977,
+                26.316,
+                9.999,
+                26.327
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.085,
+                50.617,
+                10.107,
+                50.627
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.085,
+                120.817,
+                10.107,
+                120.827
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.085,
+                131.893,
+                10.107,
+                131.904
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.089,
+                44.629,
+                10.116,
+                44.631
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.139,
+                26.316,
+                10.161,
+                26.327
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.193,
+                46.836,
+                10.215,
+                46.847
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.193,
+                107.316,
+                10.215,
+                107.327
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.301,
+                48.456,
+                10.323,
+                48.467
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.305,
+                45.025,
+                10.332,
+                45.027
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.409,
+                35.773,
+                10.431,
+                35.784
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.409,
+                44.953,
+                10.431,
+                44.964
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.409,
+                47.653,
+                10.431,
+                47.664
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.409,
+                116.496,
+                10.431,
+                116.507
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.463,
+                37.656,
+                10.485,
+                37.667
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.517,
+                39.276,
+                10.539,
+                39.287
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.517,
+                48.996,
+                10.539,
+                49.007
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.517,
+                125.676,
+                10.539,
+                125.687
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.52,
+                35.233,
+                10.539,
+                35.244
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.571,
+                47.653,
+                10.593,
+                47.664
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.625,
+                27.673,
+                10.647,
+                27.684
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.733,
+                119.473,
+                10.755,
+                119.484
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.733,
+                124.333,
+                10.755,
+                124.344
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.733,
+                130.536,
+                10.755,
+                130.547
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.79,
+                39.013,
+                10.809,
+                39.024
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.837,
+                124.405,
+                10.863,
+                124.407
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.841,
+                28.476,
+                10.863,
+                28.487
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.841,
+                31.453,
+                10.863,
+                31.464
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.841,
+                51.433,
+                10.863,
+                51.443
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.841,
+                114.073,
+                10.863,
+                114.084
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.944,
+                44.485,
+                10.971,
+                44.487
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.945,
+                114.145,
+                10.971,
+                114.147
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.949,
+                42.253,
+                10.971,
+                42.263
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.949,
+                123.253,
+                10.971,
+                123.264
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                10.952,
+                33.073,
+                10.971,
+                33.084
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.003,
+                25.513,
+                11.025,
+                25.524
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.057,
+                46.836,
+                11.079,
+                46.847
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.16,
+                127.296,
+                11.187,
+                127.307
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.165,
+                108.936,
+                11.187,
+                108.947
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.165,
+                121.896,
+                11.187,
+                121.907
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.169,
+                118.429,
+                11.196,
+                118.431
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.219,
+                46.836,
+                11.241,
+                46.847
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.273,
+                39.553,
+                11.295,
+                39.564
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.273,
+                131.616,
+                11.295,
+                131.627
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.277,
+                29.869,
+                11.304,
+                29.871
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.376,
+                108.936,
+                11.403,
+                108.947
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.489,
+                33.876,
+                11.511,
+                33.887
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.592,
+                106.585,
+                11.619,
+                106.586
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.597,
+                47.376,
+                11.619,
+                47.387
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.597,
+                48.733,
+                11.619,
+                48.744
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.705,
+                28.213,
+                11.727,
+                28.224
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.705,
+                42.516,
+                11.727,
+                42.527
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.705,
+                45.493,
+                11.727,
+                45.504
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.705,
+                111.636,
+                11.727,
+                111.647
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.705,
+                113.796,
+                11.727,
+                113.807
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.813,
+                120.816,
+                11.835,
+                120.827
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.817,
+                37.429,
+                11.844,
+                37.431
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.867,
+                111.636,
+                11.889,
+                111.647
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.916,
+                27.745,
+                11.943,
+                27.747
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.921,
+                31.993,
+                11.943,
+                32.004
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                11.925,
+                107.089,
+                11.952,
+                107.091
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.029,
+                46.296,
+                12.051,
+                46.307
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.029,
+                48.193,
+                12.051,
+                48.204
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.032,
+                47.653,
+                12.051,
+                47.664
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.132,
+                112.716,
+                12.159,
+                112.727
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.137,
+                46.573,
+                12.159,
+                46.584
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.137,
+                131.616,
+                12.159,
+                131.627
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.245,
+                36.313,
+                12.267,
+                36.324
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.249,
+                133.009,
+                12.276,
+                133.011
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.299,
+                131.616,
+                12.321,
+                131.627
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.461,
+                34.693,
+                12.483,
+                34.704
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.461,
+                112.993,
+                12.483,
+                113.003
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.461,
+                119.196,
+                12.483,
+                119.207
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.569,
+                133.513,
+                12.591,
+                133.524
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.623,
+                34.693,
+                12.645,
+                34.704
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.623,
+                119.196,
+                12.645,
+                119.207
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.785,
+                43.056,
+                12.807,
+                43.067
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.785,
+                128.113,
+                12.807,
+                128.124
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                12.893,
+                26.053,
+                12.915,
+                26.064
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.001,
+                48.996,
+                13.023,
+                49.007
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.001,
+                117.036,
+                13.023,
+                117.047
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.001,
+                131.076,
+                13.023,
+                131.087
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.005,
+                134.289,
+                13.032,
+                134.291
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.104,
+                41.785,
+                13.131,
+                41.787
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.104,
+                114.685,
+                13.131,
+                114.687
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.109,
+                46.296,
+                13.131,
+                46.307
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.109,
+                120.276,
+                13.131,
+                120.287
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.109,
+                121.896,
+                13.131,
+                121.907
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.109,
+                127.033,
+                13.131,
+                127.044
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.109,
+                147.553,
+                13.131,
+                147.563
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.113,
+                30.409,
+                13.14,
+                30.411
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.163,
+                48.996,
+                13.185,
+                49.007
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.163,
+                111.373,
+                13.185,
+                111.384
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.217,
+                114.876,
+                13.239,
+                114.887
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.217,
+                126.217,
+                13.239,
+                126.227
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.379,
+                114.876,
+                13.401,
+                114.887
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.382,
+                112.176,
+                13.401,
+                112.187
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.541,
+                45.216,
+                13.563,
+                45.227
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.541,
+                50.893,
+                13.563,
+                50.903
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.541,
+                115.417,
+                13.563,
+                115.427
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.541,
+                141.613,
+                13.563,
+                141.624
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.545,
+                43.909,
+                13.572,
+                43.911
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.545,
+                109.989,
+                13.572,
+                109.991
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.545,
+                139.149,
+                13.572,
+                139.151
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.649,
+                36.853,
+                13.671,
+                36.864
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.649,
+                123.793,
+                13.671,
+                123.804
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.649,
+                131.353,
+                13.671,
+                131.364
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.653,
+                35.469,
+                13.68,
+                35.471
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.653,
+                129.969,
+                13.68,
+                129.971
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.653,
+                148.669,
+                13.68,
+                148.671
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.757,
+                26.316,
+                13.779,
+                26.327
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.757,
+                47.376,
+                13.779,
+                47.387
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.865,
+                107.593,
+                13.887,
+                107.604
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.865,
+                119.473,
+                13.887,
+                119.484
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.865,
+                130.536,
+                13.887,
+                130.547
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.869,
+                142.389,
+                13.896,
+                142.391
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.973,
+                33.613,
+                13.995,
+                33.624
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.973,
+                108.396,
+                13.995,
+                108.407
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.973,
+                113.257,
+                13.995,
+                113.267
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                13.977,
+                38.709,
+                14.004,
+                38.711
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.076,
+                121.093,
+                14.103,
+                121.104
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.081,
+                23.893,
+                14.103,
+                23.904
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.081,
+                40.093,
+                14.103,
+                40.104
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.081,
+                48.456,
+                14.103,
+                48.467
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.081,
+                49.536,
+                14.103,
+                49.547
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.193,
+                50.076,
+                14.215,
+                50.087
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.243,
+                48.456,
+                14.265,
+                48.467
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.297,
+                31.993,
+                14.319,
+                32.004
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.297,
+                46.573,
+                14.319,
+                46.584
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.354,
+                141.876,
+                14.373,
+                141.887
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.409,
+                150.489,
+                14.436,
+                150.491
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.567,
+                25.776,
+                14.589,
+                25.787
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.621,
+                47.376,
+                14.643,
+                47.387
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.621,
+                109.477,
+                14.643,
+                109.487
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.621,
+                111.096,
+                14.643,
+                111.107
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.621,
+                114.336,
+                14.643,
+                114.347
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                14.621,
+                121.896,
+                14.643,
+                121.907
+              ],
+              "router_fill": false,
+              "via_pad": true
+            }
+          ],
+          "markers_truncated": true,
+          "router_fill": 0,
+          "rule": "M1.S.4",
+          "threshold_nm": 31.0,
+          "via_pads": 7487,
+          "violations": 7487
+        },
+        {
+          "layer": [
+            19,
+            0
+          ],
+          "markers": [
+            {
+              "box_um": [
+                31.344,
+                144.111,
+                31.365,
+                144.119
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                43.173,
+                4.921,
+                43.191,
+                4.923
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                61.317,
+                6.541,
+                61.335,
+                6.543
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                74.416,
+                15.786,
+                74.444,
+                15.804
+              ],
+              "router_fill": false,
+              "via_pad": false
+            },
+            {
+              "box_um": [
+                127.302,
+                111.301,
+                127.323,
+                111.309
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                139.396,
+                116.496,
+                139.424,
+                116.514
+              ],
+              "router_fill": false,
+              "via_pad": false
+            }
+          ],
+          "markers_truncated": false,
+          "router_fill": 0,
+          "rule": "M1.S.5",
+          "threshold_nm": 31.0,
+          "via_pads": 4,
+          "violations": 6
+        },
+        {
+          "layer": [
+            30,
+            0
+          ],
+          "markers": [
+            {
+              "box_um": [
+                40.041,
+                54.034,
+                40.059,
+                54.068
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                80.649,
+                54.238,
+                80.667,
+                54.26
+              ],
+              "router_fill": false,
+              "via_pad": true
+            }
+          ],
+          "markers_truncated": false,
+          "router_fill": 0,
+          "rule": "M3.S.2",
+          "threshold_nm": 25.0,
+          "via_pads": 2,
+          "violations": 2
+        }
+      ],
+      "status": "violations",
+      "via_pad_violations": 7869,
+      "violations": 8904
+    }
+  },
+  "warnings": []
+}
