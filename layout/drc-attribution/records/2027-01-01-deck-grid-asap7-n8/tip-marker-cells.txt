@@ -1,0 +1,26 @@
+RULE M1.S.5 violations=18 via_pads=18 masters={'AO21x2_ASAP7_75t_R': 18}
+  (21.57, 35.701) um: AO21x2_ASAP7_75t_R u_array/g_row\[5\].g_col\[5\].u_pe/_0844_ at (21276, 35640) nm via_pad
+  (22.002, 30.301) um: AO21x2_ASAP7_75t_R u_array/g_row\[7\].g_col\[5\].u_pe/_0844_ at (21708, 30240) nm via_pad
+  (32.37, 118.321) um: AO21x2_ASAP7_75t_R u_array/g_row\[4\].g_col\[1\].u_pe/_0844_ at (32076, 118260) nm via_pad
+  (49.326, 122.101) um: AO21x2_ASAP7_75t_R u_array/g_row\[1\].g_col\[5\].u_pe/_0844_ at (49032, 122040) nm via_pad
+  (60.612, 136.141) um: AO21x2_ASAP7_75t_R u_array/g_row\[5\].g_col\[0\].u_pe/_0844_ at (60318, 136080) nm via_pad
+  (63.366, 41.101) um: AO21x2_ASAP7_75t_R u_array/g_row\[7\].g_col\[2\].u_pe/_0844_ at (63072, 41040) nm via_pad
+  (70.332, 45.961) um: AO21x2_ASAP7_75t_R u_array/g_row\[6\].g_col\[2\].u_pe/_0844_ at (70038, 45900) nm via_pad
+  (92.094, 41.101) um: AO21x2_ASAP7_75t_R u_array/g_row\[5\].g_col\[2\].u_pe/_0844_ at (91800, 41040) nm via_pad
+  (95.982, 133.981) um: AO21x2_ASAP7_75t_R u_array/g_row\[4\].g_col\[4\].u_pe/_0844_ at (95688, 133920) nm via_pad
+  (109.266, 117.781) um: AO21x2_ASAP7_75t_R u_array/g_row\[0\].g_col\[6\].u_pe/_0844_ at (108972, 117720) nm via_pad
+  (110.13, 37.861) um: AO21x2_ASAP7_75t_R u_array/g_row\[6\].g_col\[6\].u_pe/_0844_ at (109836, 37800) nm via_pad
+  (114.396, 135.601) um: AO21x2_ASAP7_75t_R u_array/g_row\[1\].g_col\[4\].u_pe/_0844_ at (114102, 135540) nm via_pad
+  (136.914, 21.661) um: AO21x2_ASAP7_75t_R u_array/g_row\[7\].g_col\[7\].u_pe/_0844_ at (136620, 21600) nm via_pad
+  (138.048, 28.141) um: AO21x2_ASAP7_75t_R u_array/g_row\[5\].g_col\[7\].u_pe/_0844_ at (137754, 28080) nm via_pad
+  (144.15, 67.431) um: AO21x2_ASAP7_75t_R u_array/g_row\[3\].g_col\[6\].u_pe/_0844_ at (143856, 67230) nm via_pad
+  (144.312, 52.981) um: AO21x2_ASAP7_75t_R u_array/g_row\[4\].g_col\[7\].u_pe/_0844_ at (144018, 52920) nm via_pad
+  (144.474, 55.011) um: AO21x2_ASAP7_75t_R u_array/g_row\[6\].g_col\[3\].u_pe/_0844_ at (144180, 54810) nm via_pad
+  (146.202, 72.421) um: AO21x2_ASAP7_75t_R u_array/g_row\[4\].g_col\[3\].u_pe/_0844_ at (145908, 72360) nm via_pad
+RULE M3.S.2 violations=6 via_pads=6 masters={'npu_sram_bank': 4, 'TAPCELL_ASAP7_75t_R': 1, 'OAI21xp33_ASAP7_75t_R': 1}
+  (50.481, 52.939) um: npu_sram_bank u_banks/g_bank_1_u_bank at (38988, 52920) nm via_pad
+  (55.089, 52.939) um: npu_sram_bank u_banks/g_bank_1_u_bank at (38988, 52920) nm via_pad
+  (79.317, 53.05) um: npu_sram_bank u_banks/g_bank_2_u_bank at (73548, 52920) nm via_pad
+  (82.485, 53.371) um: TAPCELL_ASAP7_75t_R PHY_EDGE_ROW_193_3_Right_1758 at (71388, 53190) nm via_pad
+  (111.573, 53.014) um: npu_sram_bank u_banks/g_bank_3_u_bank at (108108, 52920) nm via_pad
+  (142.965, 35.083) um: OAI21xp33_ASAP7_75t_R u_array/g_row\[6\].g_col\[7\].u_pe/_1105_ at (142722, 34830) nm via_pad

@@ -1,0 +1,57 @@
+# M4-M7 W.3 of the adopted asap7 deck (sha256 08dba3ee...): the width across
+# the track may not be an even multiple of the track width. The rule measures
+# 0.25 nm above each even multiple, so it is empty on a 0.001 um stream and
+# counts only on the 0.00025 um grid. The deck evaluates it on the layer's
+# whole edge set, so it also pairs the edges of two different polygons
+# (klayout-tools#7226, fixed in a later deck). Prints each layer's count and,
+# per width, how many markers lie inside one merged polygon (a real width) and
+# the shape classes of the merged polygons the markers touch. A diagnostic for
+# attribution: not a DRC verdict (see README.md).
+#
+#   klayout -b -r width_multiples.drc -rd input=<stream.gds> [-rd layers=m5,m6]
+source($input)
+def vert(l); l.edges.with_angle(90); end
+def horz(l); l.edges.with_angle(0); end
+
+want = ($layers || "m4,m5,m6,m7").split(",")
+{ "m4" => [40, :h, 24, 480], "m5" => [50, :v, 24, 480],
+  "m6" => [60, :h, 32, 640], "m7" => [70, :v, 32, 640] }.each do |key, (num, dir, g, wmax)|
+  next unless want.include?(key)
+  m = input(num, 0)
+  edges = dir == :h ? horz(m) : vert(m)
+  total = 0
+  lines = []
+  (2 * g).step(wmax, 2 * g).each do |w|
+    hits = edges.width((w + 0.25).nm, projection).with_distance(w.nm, (w + 0.25).nm)
+    n = hits.data.count
+    next if n == 0
+    total += n
+    marks = RBA::Region.new
+    spans = RBA::Region.new
+    spans.merged_semantics = false
+    hits.data.each do |pair|
+      marks.insert(pair.bbox.enlarged(1, 1))
+      spans.insert(pair.bbox)
+    end
+    merged = m.data.merged
+    carriers = merged.interacting(marks)
+    in_one = spans.inside(merged).count
+    shapes = Hash.new(0)
+    carriers.each do |p|
+      b = p.bbox
+      across = dir == :h ? b.height : b.width
+      along = dir == :h ? b.width : b.height
+      centre = dir == :h ? (b.bottom + b.top) / 2.0 : (b.left + b.right) / 2.0
+      shapes[[p.is_box?, (across * dbu * 1000).round(2), (along * dbu * 1000).round(2),
+              ((centre * dbu * 1000) % (2 * g)).round(2)]] += 1
+    end
+    lines << "  width=#{w} nm markers=#{n} inside_one_polygon=#{in_one} merged_polygons_touched=#{carriers.count}"
+    shapes.sort_by { |_, c| -c }.first(6).each do |(box, across, along, centre), c|
+      lines << "    rectangle=#{box} across=#{across} along=#{along} centre_mod_#{2 * g}=#{centre} polygons=#{c}"
+    end
+    first = hits.data.each.first.bbox
+    lines << "    first marker at (#{(first.left * dbu).round(4)}, #{(first.bottom * dbu).round(4)}) um"
+  end
+  puts "RULE #{key.upcase}.W.3 count=#{total}"
+  lines.each { |l| puts l }
+end

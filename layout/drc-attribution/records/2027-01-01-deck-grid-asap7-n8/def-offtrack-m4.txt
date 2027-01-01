@@ -1,0 +1,102 @@
+M4 tracks: y = 12 + 48 k nm
+M4 patch off track by 12 nm: 2
+M4 patch off track by 24 nm: 10
+M4 patch off track by 36 nm: 3
+M4 patch on track: 5904
+M4 via   off track by 12 nm: 2
+M4 via   off track by 24 nm: 10
+M4 via   off track by 36 nm: 3
+M4 via   on track: 7034
+M4 wire  on track: 41277
+off-track M4 points: 15
+  (53244, 12420) nm, y is 24 nm past a track, net u_rq/_14274_
+    via   NEW M4 ( 53244 12420 ) VIA45
+    patch NEW M4 ( 53244 12420 ) RECT ( 0 -12 61 12 )
+    other layers at this point: NEW M3 ( 53244 10944 ) ( * 12420 )
+    other layers at this point: NEW M3 ( 53244 12420 ) VIA34
+    other layers at this point: NEW M5 ( 53244 12420 ) ( * 12876 )
+  (52668, 23760) nm, y is 36 nm past a track, net u_rq/net3380
+    via   NEW M4 ( 52668 23760 ) VIA45
+    patch NEW M4 ( 52668 23760 ) RECT ( -61 -12 0 12 )
+    other layers at this point: NEW M3 ( 52668 23436 ) ( * 23760 )
+    other layers at this point: NEW M3 ( 52668 23760 ) VIA34
+    other layers at this point: NEW M5 ( 52668 23760 ) ( * 24156 )
+  (54540, 42660) nm, y is 24 nm past a track, net u_host/_1294_
+    via   NEW M4 ( 54540 42660 ) VIA45
+    patch NEW M4 ( 54540 42660 ) RECT ( -61 -12 0 12 )
+    other layers at this point: NEW M3 ( 54540 42660 ) ( * 43308 )
+    other layers at this point: NEW M3 ( 54540 42660 ) VIA34
+    other layers at this point: NEW M5 ( 54540 42540 ) ( * 42660 )
+  (145260, 57780) nm, y is 24 nm past a track, net u_array/b_w\[51\][4]
+    via   NEW M4 ( 145260 57780 ) VIA45
+    patch NEW M4 ( 145260 57780 ) RECT ( -61 -12 0 12 )
+    other layers at this point: NEW M3 ( 145260 57780 ) ( * 57996 )
+    other layers at this point: NEW M3 ( 145260 57780 ) VIA34
+    other layers at this point: NEW M5 ( 145260 57180 ) ( * 57780 )
+  (149148, 57780) nm, y is 24 nm past a track, net _3972_
+    via   NEW M4 ( 149148 57780 ) VIA45
+    patch NEW M4 ( 149148 57780 ) RECT ( -61 -12 0 12 )  ;
+    other layers at this point: NEW M3 ( 149148 57780 ) ( * 61740 )
+    other layers at this point: NEW M3 ( 149148 57780 ) VIA34
+    other layers at this point: NEW M5 ( 149148 57612 ) ( * 57780 )
+  (155916, 103140) nm, y is 24 nm past a track, net u_array/g_row\[1\].g_col\[3\].u_pe/_0128_
+    via   NEW M4 ( 155916 103140 ) VIA45
+    patch NEW M4 ( 155916 103140 ) RECT ( -61 -12 0 12 )  ;
+    other layers at this point: NEW M3 ( 155916 103140 ) ( * 103284 )
+    other layers at this point: NEW M3 ( 155916 103140 ) VIA34
+    other layers at this point: NEW M5 ( 155916 102972 ) ( * 103140 )
+  (156204, 103140) nm, y is 24 nm past a track, net u_array/net2749
+    via   NEW M4 ( 156204 103140 ) VIA45
+    patch NEW M4 ( 156204 103140 ) RECT ( -61 -12 0 12 )
+    other layers at this point: NEW M3 ( 156204 103140 ) ( * 103248 )
+    other layers at this point: NEW M3 ( 156204 103140 ) VIA34
+    other layers at this point: NEW M5 ( 156204 103020 ) ( * 103140 )
+  (9900, 109620) nm, y is 24 nm past a track, net u_array/g_row\[6\].g_col\[1\].u_pe/_0735_
+    via   NEW M4 ( 9900 109620 ) VIA45
+    patch NEW M4 ( 9900 109620 ) RECT ( -61 -12 0 12 )  ;
+    other layers at this point: NEW M3 ( 9900 109116 ) ( * 109620 )
+    other layers at this point: NEW M3 ( 9900 109620 ) VIA34
+    other layers at this point: NEW M5 ( 9900 109620 ) ( * 110556 )
+  (94140, 112320) nm, y is 36 nm past a track, net u_array/g_row\[2\].g_col\[2\].u_pe/_0092_
+    via   NEW M4 ( 94140 112320 ) VIA45
+    patch NEW M4 ( 94140 112320 ) RECT ( -61 -12 0 12 )
+    other layers at this point: NEW M3 ( 94140 111888 ) ( * 112320 )
+    other layers at this point: NEW M3 ( 94140 112320 ) VIA34
+    other layers at this point: NEW M5 ( 94140 112320 ) ( * 113052 )
+  (50076, 129600) nm, y is 36 nm past a track, net u_array/g_skew_b\[5\].g_delay.dly\[4\]\[6\]
+    via   NEW M4 ( 50076 129600 ) VIA45
+    patch NEW M4 ( 50076 129600 ) RECT ( -61 -12 0 12 )  ;
+    other layers at this point: NEW M3 ( 50076 126432 ) ( * 129600 )
+    other layers at this point: NEW M3 ( 50076 129600 ) VIA34
+    other layers at this point: NEW M5 ( 50076 129600 ) ( * 129660 )
+  (20124, 133380) nm, y is 24 nm past a track, net u_array/net2755
+    via   NEW M4 ( 20124 133380 ) VIA45
+    patch NEW M4 ( 20124 133380 ) RECT ( -61 -12 0 12 )
+    other layers at this point: NEW M3 ( 20124 133380 ) ( * 133596 )
+    other layers at this point: NEW M3 ( 20124 133380 ) VIA34
+    other layers at this point: NEW M5 ( 20124 133212 ) ( * 133380 )
+  (48636, 133380) nm, y is 24 nm past a track, net u_array/g_skew_a\[6\].g_delay.dly\[5\]\[6\]
+    via   NEW M4 ( 48636 133380 ) VIA45
+    patch NEW M4 ( 48636 133380 ) RECT ( -61 -12 0 12 )  ;
+    other layers at this point: NEW M3 ( 48636 133380 ) ( * 133704 )
+    other layers at this point: NEW M3 ( 48636 133380 ) VIA34
+    other layers at this point: NEW M5 ( 48636 133260 ) ( * 133380 )
+  (146988, 133380) nm, y is 24 nm past a track, net u_array/g_row\[0\].g_col\[3\].u_pe/net3197
+    via   NEW M4 ( 146988 133380 ) VIA45
+    patch NEW M4 ( 146988 133380 ) RECT ( -61 -12 0 12 )
+    other layers at this point: NEW M3 ( 146988 133380 ) ( * 133416 )
+    other layers at this point: NEW M3 ( 146988 133380 ) VIA34
+    other layers at this point: NEW M5 ( 146988 133164 ) ( * 133380 )
+  (47340, 137160) nm, y is 12 nm past a track, net u_array/g_skew_b\[5\].g_delay.dly\[4\]\[2\]
+    via   NEW M4 ( 47340 137160 ) VIA45
+    patch NEW M4 ( 47340 137160 ) RECT ( -61 -12 0 12 )
+    other layers at this point: NEW M3 ( 47340 137088 ) ( * 137160 )
+    other layers at this point: NEW M3 ( 47340 137160 ) VIA34
+    other layers at this point: NEW M5 ( 47340 137160 ) ( * 138780 )
+  (47916, 137160) nm, y is 12 nm past a track, net u_array/g_skew_a\[6\].g_delay.dly\[5\]\[2\]
+    via   NEW M4 ( 47916 137160 ) VIA45
+    patch NEW M4 ( 47916 137160 ) RECT ( -61 -12 0 12 )
+    other layers at this point: NEW M3 ( 47916 136584 ) ( * 137160 )
+    other layers at this point: NEW M3 ( 47916 137160 ) RECT ( -9 17 9 23 )  ;
+    other layers at this point: NEW M3 ( 47916 137160 ) VIA34
+    other layers at this point: NEW M5 ( 47916 137160 ) ( * 137724 )

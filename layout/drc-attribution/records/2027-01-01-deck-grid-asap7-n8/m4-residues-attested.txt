@@ -1,0 +1,7 @@
+markers=179092
+edge_y_mod_24=[12.0] markers=32
+edge_y_mod_24=[15.0] markers=179060
+edge_y_mod_24=[12.0] polygons=8
+  bbox_centre_mod_48=24 bbox_height=24 rectangle=True polygons=8
+edge_y_mod_24=[15.0] polygons=44765
+  bbox_centre_mod_48=3 bbox_height=24 rectangle=True polygons=44765
