@@ -208,8 +208,9 @@ log = open(os.path.join(out, "openroad.log")).read()
 def drivers(kind):
     m = re.search(rf"Found (\d+) {kind} drivers", log)
     return int(m.group(1)) if m else None
-netlist = open(os.path.join(rec_in, "npu_top_postroute.v")).read()
-banks = re.findall(r"^ *npu_sram_bank \\(\S+)", netlist, re.M)
+bank_decl = re.compile(r"^ *npu_sram_bank \\(\S+)")
+with open(os.path.join(rec_in, "npu_top_postroute.v")) as netlist:
+    banks = [match[1] for line in netlist if (match := bank_decl.match(line))]
 total = nonzero = bank = bank_zero = bank_clk = 0
 # The one decompression of the SDF: hash the exact bytes while counting. A
 # damaged archive raises here, before its digests or run.json are written.

@@ -157,7 +157,7 @@ def check_interconnect_sinks():
 
 # A small OpenSTA-shaped stream exercises wire, conditional cell and signed
 # timing-check delays. Keep the PVT fields and indexed ports in the comparison.
-PS = """(DELAYFILE
+PS = r"""(DELAYFILE
  (VOLTAGE 0.630::0.630)
  (TEMPERATURE 100.000::100.000)
  (TIMESCALE 1ps)
@@ -166,6 +166,7 @@ PS = """(DELAYFILE
   (INSTANCE)
   (DELAY (ABSOLUTE
     (INTERCONNECT bus[10] flop.D (1::3) (6))
+    (INTERCONNECT clk u_banks\/g_bank_0_u_bank.clk (3.168))
     (COND (~A & B)
      (IOPATH C Y (45.474:45.780:46.086) (7:8:9)))))
   (TIMINGCHECK
@@ -198,7 +199,10 @@ def prepare_export(root):
     route.mkdir(parents=True)
     design = gzip.compress(b"design", mtime=0)
     (route / "npu_top.def.gz").write_bytes(design)
-    (route / "npu_top_postroute.v").write_text("module npu_top; endmodule\n")
+    (route / "npu_top_postroute.v").write_text(r"""module npu_top(input clk);
+  npu_sram_bank \u_banks/g_bank_0_u_bank  (.clk(clk));
+endmodule
+""")
     artifacts = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in route.iterdir()}
     (route / "run.json").write_text(json.dumps({"artifact_sha256": artifacts}))
     (route / "request.json").write_text('{"constraints":{"clock_period_ns":2}}')
@@ -342,7 +346,12 @@ def check_sdf_digests():
         assert (record["sdf"]["sha256_stream"], record["sdf"]["sha256_gz"]) == (stream, packed)
         assert (out / "inputs.sha256").read_text().endswith(
             f"sha256 (gunzipped stream)  {stream}  npu_top_RVT_SS.sdf\n{packed}  npu_top_RVT_SS.sdf.gz\n")
-        assert record["annotation"]["interconnect_entries"] == 1, record
+        annotation = record["annotation"]
+        assert annotation["interconnect_entries"] == 2, annotation
+        assert annotation["bank_instances"] == 1, annotation
+        assert annotation["bank_interconnect_entries"] == 1, annotation
+        assert annotation["bank_clock_interconnect_entries"] == 1, annotation
+        assert annotation["bank_interconnect_zero"] == 0, annotation
 
         # Cut the footer off the exporter's archive only: gunzip also runs gzip.
         gzip_stub = root / "gzip"
@@ -405,6 +414,7 @@ def check_round_trip():
             actual = Path(request["options"]["sdf"]["file"]).read_text()
             expected = (PS.replace("1ps", "1ns").replace("(1::3)", "(0.001::0.003)")
                         .replace("(6)", "(0.006)")
+                        .replace("(3.168)", "(0.003168)")
                         .replace("45.474:45.780:46.086", "0.045474:0.045780:0.046086")
                         .replace("(7:8:9)", "(0.007:0.008:0.009)")
                         .replace("-6.168:-7.313:-8.457", "-0.006168:-0.007313:-0.008457"))
