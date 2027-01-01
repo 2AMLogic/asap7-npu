@@ -38,7 +38,9 @@ step() { echo "$1" > "${OUT}/step.txt"; echo "batch-external-drc: $1"; }
 exec 2> >(tee "${OUT}/job-stderr.txt" >&2)
 
 step klt-bootstrap
-source layout/flow/batch-klt.sh layout/flow/batch-drc-candidate-requirements.txt
+DECK_FIELDS="$(python3 -I layout/flow/write-drc-record.py deck-spec "${DECK_SPEC}")"
+read -r DECK_COMMIT DECK_SHA256 RULE_CATEGORIES REQUIREMENTS <<<"${DECK_FIELDS}"
+source layout/flow/batch-klt.sh "${REQUIREMENTS}"
 KLAYOUT="${KLT_KLAYOUT_BINARY:-$(type -P klayout)}"
 GNU_TIME="$(type -P time)"
 echo "${KLT_VERSION}" > "${OUT}/klt-version.txt"
@@ -56,8 +58,6 @@ printf '{"bytes": %s, "sha256": "%s"}\n' "${bytes}" "${digest}" > "${OUT}/asset.
     || { echo "asset mismatch: ${bytes} bytes, sha256 ${digest}" >&2; exit 3; }
 
 step fetch-deck
-read -r DECK_COMMIT DECK_SHA256 RULE_CATEGORIES _ \
-    <<<"$(python3 -I layout/flow/write-drc-record.py deck-spec "${DECK_SPEC}")"
 curl --fail --silent --show-error --location --retry 3 \
     "https://raw.githubusercontent.com/2AMLogic/klayout-tools/${DECK_COMMIT}/src/klayout_tools/decks/asap7.drc" \
     -o "${SCRATCH}/asap7.drc"
