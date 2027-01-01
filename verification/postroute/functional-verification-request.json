@@ -3,6 +3,7 @@
   "engine": "icarus",
   "sources": [
     "../../rtl/pdk/asap7-sim/npu_sram_bank.v",
+    "sim_portbuf.v",
     "cells/asap7sc7p5t_AO_RVT_TT_201020.v",
     "cells/asap7sc7p5t_INVBUF_RVT_TT_201020.v",
     "cells/asap7sc7p5t_OA_RVT_TT_201020.v",

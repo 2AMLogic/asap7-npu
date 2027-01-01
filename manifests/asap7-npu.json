@@ -10,6 +10,10 @@
       "file": "manifests/attestations/item-2.json",
       "content_hash": "sha256:5c59c0e75d3dedf0899ad599ff4d2596cb7f56cf417ddb672afa96b044ef3938"
     },
+    "3": {
+      "file": "layout/tool-scaling/2026-12-30-drc-8x8-flat-1.report.json",
+      "content_hash": "sha256:2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14"
+    },
     "5": [
       {
         "file": "verification/records/20261226T130901Z-0730a2a6/fv.json",
@@ -31,7 +35,7 @@
     },
     "9": {
       "file": "manifests/attestations/item-9.json",
-      "content_hash": "sha256:b931caf1fdc58230491c60e8403fda7dac76d5a92aa818011c8aec9214973009"
+      "content_hash": "sha256:a02a944f36503a64c2bd1667ec6537927b770782c625ca78dc914d3a0025e81c"
     },
     "10": {
       "file": "manifests/attestations/item-10.json",

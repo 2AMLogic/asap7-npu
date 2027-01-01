@@ -1,0 +1,24 @@
+{
+  "command": "klt drc chip_v1p1.gds.gz --backend batch --wait-for-capacity 600 --engine klayout --pdk asap7 --deck-file asap7.drc --expect-deck-hash sha256:6368c0a04bb2632bfd3487703d9f3cfb20a21f19e56c0a8e4c3cb057156853aa --expect-rule-categories 272 --deck-var execution_mode=flat --max-violations 0 --omit-deck-output --portable-paths --format json",
+  "exit_code": 1,
+  "wall_seconds": 3.429,
+  "peak_rss_kib": 146432,
+  "inputs": {
+    "chip_v1p1.gds.gz": {
+      "bytes": 573625959,
+      "sha256": "53f1bbb4385c9197728969f490652bc0c32a24938599e36c002bf0178fece900"
+    },
+    "asap7.drc": {
+      "bytes": 57181,
+      "sha256": "6368c0a04bb2632bfd3487703d9f3cfb20a21f19e56c0a8e4c3cb057156853aa"
+    }
+  },
+  "stderr": {
+    "schema_version": 1,
+    "error": {
+      "command": "drc",
+      "message": "--backend batch input tree under <batch-root> is 573683140 bytes uncompressed across 2 git-tracked files, above the 67108864-byte cap; pass a narrower --batch-root, or select the needed files with --batch-include <glob> / --batch-exclude <glob>",
+      "code": "batch_input_too_large"
+    }
+  }
+}

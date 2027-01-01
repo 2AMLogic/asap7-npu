@@ -48,40 +48,11 @@ for t in openroad yosys python3 git /usr/bin/time; do
 done
 # The job venv is first on PATH. Use the CLI installed by the verified
 # distribution for both the version log and the route.
-PIN="$(sed -n 's/^klayout-tools @ .*@\([0-9a-f]\{40\}\)$/\1/p' layout/flow/batch-requirements.txt)"
-[[ -n "${PIN}" ]] || { echo "batch-route: no klt pin in batch-requirements.txt" >&2; exit 2; }
-KLT="$(python3 -I - "$PIN" <<'PY'
-import json
-import os
-import sys
-import sysconfig
-from importlib.metadata import PackageNotFoundError, distribution
-from pathlib import Path
-
-try:
-    dist = distribution("klayout-tools")
-except PackageNotFoundError:
-    sys.exit("batch-route: klayout-tools is missing from the job's Python environment")
-
-direct_url = json.loads(dist.read_text("direct_url.json") or "{}")
-commit = direct_url.get("vcs_info", {}).get("commit_id", "")
-pin = sys.argv[1]
-if commit != pin:
-    sys.exit(f"batch-route: klt is not the pinned build (have {commit!r}, want {pin})")
-
-cli = Path(sysconfig.get_path("scripts")) / "klt"
-if not any(os.path.abspath(dist.locate_file(file)) == str(cli) for file in dist.files or ()):
-    sys.exit(f"batch-route: pinned distribution has no installed klt executable at {cli}")
-if cli.is_symlink() or not cli.is_file() or not os.access(cli, os.X_OK):
-    sys.exit(f"batch-route: pinned klt is not an executable file at {cli}")
-print(cli)
-PY
-)" || exit 2
-KLT_VERSION="$("$KLT" --version)"
+source layout/flow/batch-klt.sh layout/flow/batch-requirements.txt
 echo "batch-route: klt pin ${PIN} (${KLT}); ${KLT_VERSION}"
 export KLT
 export KLT_COMMIT="${PIN}"
-export PATH="$(pwd)/layout/flow/batch-bin:${PATH}"   # uvx stand-in (the image has no uv)
+export PATH="${PWD}/layout/flow/batch-bin:${PATH}"   # uvx stand-in (the image has no uv)
 export OPENROAD_THREADS="${OPENROAD_THREADS:-$(nproc)}"
 export FLOW_TIMEOUT_S="${2:-${FLOW_TIMEOUT_S:-6600}}"
 if [[ "${3:-}" == VIA_IN_PIN=* || "${3:-}" == VIA_PAD_MAX_PLACEMENTS=* ]]; then

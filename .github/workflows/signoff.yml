@@ -20,16 +20,16 @@
 # so a floating install would churn the committed report. Bump the SHA
 # deliberately, in the same change as a regenerated report.
 #
-# 1b91a1d1 (v0.10.15) is the pin since issue #82. Its `klt
-# functional-verification` carries a `COND`-only cell arc by a generated
-# conditional-path wrapper (klayout-tools #11246, PR #11469, merged as
-# 0032921e after v0.10.13), and since v0.10.15 also the instances whose SDF
-# name is an escaped identifier with a single `/` (klayout-tools #11653, PR
-# #11691), 4,311 of which 06e558f0 (v0.10.14) still refused before the
-# build; v0.10.15 also indexes the per-cell lookup of that pass
-# (klayout-tools #11654, PR #11682). Every envelope that records the pin
-# (items 1, 2, 9 and 10) is re-attested at it in the same change (this file
-# is an inventoried hygiene file).
+# 377a3719 (v0.10.16) is the pin since issue #82. Its `klt
+# functional-verification` indexes the physical-only pass (klayout-tools
+# #11968, PR #12034), which stalled for hours on the post-route netlist at
+# v0.10.15, and refuses before the build the two nonzero INTERCONNECT shapes
+# Icarus cannot annotate (#11977, PR #12024; #11990, PR #12031), which
+# verification/postroute/prepare_sim.py rewrites in the simulation copy. It
+# keeps the conditional-path wrappers of v0.10.14 and v0.10.15 (#11246,
+# #11653). Every envelope that records the pin (items 1, 2, 9 and 10) is
+# re-attested at it in the same change (this file is an inventoried hygiene
+# file).
 
 name: signoff
 
@@ -53,7 +53,7 @@ jobs:
 
       - name: Install the pinned klt (klayout-tools)
         run: |
-          uv tool install "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf"
+          uv tool install "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@377a371962bfb448fdf6ff67c444ed79983102dc"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Re-run klt signoff and diff against the committed report

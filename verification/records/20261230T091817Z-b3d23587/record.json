@@ -1,0 +1,75 @@
+{
+ "schema": "verification-postroute-record/1",
+ "id": "b3d23587",
+ "utc": "2026-12-30T09:18:17Z",
+ "issue": 82,
+ "kind": "klt-functional-verification",
+ "basis": "predicted ASAP7 timing model, simulated",
+ "toplevel": "npu_top",
+ "testcase": "test_workload_mm_smoke",
+ "outcome": "test_passed_report_refused",
+ "repo_commit": "b424efa549064a779e523d2a76894be7f8d5585a",
+ "klt": {
+  "version": "0.10.16",
+  "git_commit": "377a371962bfb448fdf6ff67c444ed79983102dc",
+  "unmodified": true,
+  "exit_code": 1,
+  "envelope": "error.json"
+ },
+ "tools": {
+  "icarus": "13.0",
+  "cocotb": "2.1.0"
+ },
+ "random_seed": 1041897654,
+ "env": {
+  "ARRAY_N": "8",
+  "NPU_SEED": "1041897654",
+  "TESTCASE": "test_workload_mm_smoke"
+ },
+ "route": {
+  "record": "layout/records/2026-12-08-asap7-n8",
+  "sdf_record": "layout/records/2026-12-26-spef-sta-postroute-n8",
+  "corresponds_to_item_2_stream": false
+ },
+ "sdf": {
+  "library_corner": "RVT_SS (0.63 V / 100 C)",
+  "triplet_member": "max",
+  "annotated": null,
+  "sha256_export_stream": "def5513c8fb2b10ed6644419ee64d08381ad4e606ab9e12c66426ee88d2de871",
+  "sha256_ns_copy": "2cabf6a0a5b2fa72a060ea964d97ef8dd6c3aed7b85016748420a159424887fd",
+  "sha256_netlist_routed": "a7ed2b69b8acb5197361731cad4d5522187c1921c87dc43aa925f943a2711d5e",
+  "sha256_netlist_simulated": "b3d23587cf010f7554be56d3cdea0c854668494177318093422fd62e31f85be3",
+  "sha256_sdf_simulated": "9974ae5c36be3c2f6d50e876538e245b34a0042216d355ee08f7f503d9246537",
+  "dropped": {
+   "iopath_cond_expression": 133643,
+   "timingcheck": 4585
+  },
+  "extraction_unannotated_drivers": 864
+ },
+ "interconnect": {
+  "rejected_distinct": 29,
+  "file": "klt_sdf_deferred_bus_ports.sdf",
+  "ports": [
+   "wb_adr_i[2:3]",
+   "wb_dat_i[0:3]"
+  ],
+  "list": "failing-interconnects.txt",
+  "previously_rejected_28": "none rejected"
+ },
+ "tests": [
+  {
+   "name": "test_workload_mm_smoke",
+   "status": "passed",
+   "sim_time_ns": 6895.0,
+   "real_time_s": 4087.5,
+   "real_time_note": "cocotb test wall time, including $sdf_annotate at time 0"
+  }
+ ],
+ "tests_not_started": 10,
+ "run_wall_time": "1:11:56",
+ "peak_rss_kib": 2405404,
+ "host": "shared 16-vCPU worker, load average 20 to 32",
+ "verdict": {
+  "item_7": "unmet"
+ }
+}

@@ -34,7 +34,7 @@ from pathlib import Path
 
 FLOW = Path(__file__).resolve().parents[1]
 REAL = ("merge-def.sh", "runner-setup.sh", "write-merge-record.py", "record_common.py",
-        "sample-peak-rss.py", "stack-sampler/sitecustomize.py")
+        "sample-peak-rss.py", "proc_scan.py", "stack-sampler/sitecustomize.py")
 SYNTH = "rtl/synth/records/2026-10-27-asap7-n8"
 DEF_REC = "layout/records/2026-12-08-asap7-n8"
 DEF = b"DESIGN npu_top ;\n"
@@ -154,6 +154,11 @@ def main():
             refused(run(DEF_REC, supplied_sha),
                     f"SHA-256 mismatch against {DEF_REC}/run.json: {path.relative_to(repo)}")
             path.write_bytes(original)
+        for missing in pins:
+            remaining = {name: digest for name, digest in pins.items() if name != missing}
+            (rec / "run.json").write_text(json.dumps({"synth_record": SYNTH, "artifact_sha256": remaining}))
+            refused(run(DEF_REC, sha), f"SHA-256 mismatch against {DEF_REC}/run.json: {DEF_REC}/{missing}")
+        (rec / "run.json").write_text(json.dumps({"synth_record": SYNTH, "artifact_sha256": pins}))
         (repo / "layout/records/2027-01-01-from-def-asap7-n8").mkdir()
         refused(run(DEF_REC, sha, RECORD_DATE="2027-01-01"), "records are append-only")
         assert "COMPRESSED" in run("--help").stdout
@@ -171,6 +176,8 @@ def main():
         assert meta["def_sha256"] == {"committed_npu_top.def.gz": sha,
                                       "unpacked_npu_top.def": hashlib.sha256(DEF).hexdigest()}
         assert meta["klt_commit"] == "c" * 40
+        assert meta["host"]["note"] == "shared dispatch host; other jobs run concurrently"
+        assert "source" not in meta
         assert meta["gds_raw_bytes"] == len(b"gds bytes"), meta
         grid = {"output_dbu_um": 0.00025}
         effective = (out / "request.json").read_bytes()
@@ -189,14 +196,19 @@ def main():
         for name, digest in pins.items():
             assert inputs[f"../{rec.name}/{name}"] == digest
         check_version(out, meta, "stub-klt 0.0.1")
-        assert gzip.decompress((out / "npu_top.gds.gz").read_bytes()) == b"gds bytes"
+        archive = (out / "npu_top.gds.gz").read_bytes()
+        assert meta["artifact_sha256"] == {"npu_top.gds.gz": hashlib.sha256(archive).hexdigest()}
+        assert gzip.decompress(archive) == b"gds bytes"
         report = json.loads((out / "report.json").read_text())
         assert report["gds_path"] == "npu_top.gds.gz" and report["via_pad_trim"] == {"status": "stub"}
 
-        # Stage both changes on a historical request.
-        result = run(DEF_REC, sha, RECORD_DATE="2027-01-07", VIA_PAD_MAX_PLACEMENTS="1000000")
+        # Stage both changes on a historical request, as a batch fleet job.
+        result = run(DEF_REC, sha, RECORD_DATE="2027-01-07", VIA_PAD_MAX_PLACEMENTS="1000000",
+                     RS_SYNTHETIC_HEAD="1", RS_COMMIT="0123abcd", RS_SRC_SHA256="f" * 64)
         assert result.returncode == 0, result.stderr
         out, meta = record("2027-01-07")
+        assert meta["host"]["note"] == "batch fleet repo-script job; this instance runs no other job"
+        assert meta["source"] == {"commit": "0123abcd", "tarball_sha256": "f" * 64}
         assert json.loads((out / "request.json").read_text()) == {
             **json.loads(REQUEST), **grid, "via_pad_max_placements": 1000000}
         assert (rec / "request.json").read_bytes() == REQUEST
@@ -233,8 +245,12 @@ def main():
             "method": "faulthandler.dump_traceback_later watchdog thread inside the klt process "
                       "(layout/flow/stack-sampler/sitecustomize.py)",
             "enabled": False, "interval_s": 0.0, "count": 0, "runs": []}, meta["samples"]
+        # A label of its own: the default is today's date, which the append-only
+        # guard refuses first on any day a record above is named after.
         for bad in ("-1", "x"):
-            refused(run(DEF_REC, sha, KLT_STACK_INTERVAL_S=bad), "must be a number of seconds")
+            refused(run(DEF_REC, sha, RECORD_DATE="2027-01-11", KLT_STACK_INTERVAL_S=bad),
+                    "must be a number of seconds")
+        assert not (repo / "layout/records/2027-01-11-from-def-asap7-n8").exists()
 
         # negative controls: non-zero exit, and outliving the timeout; the
         # version reaches both outputs of each record as it did the finished one

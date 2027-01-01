@@ -4,16 +4,69 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-31
+
+- **PR #208**: feat: record worker DRC runs on the external 262,144-MAC array stream
+- **PR #207**: feat: record external layout DRC batch refusals
+- **PR #198**: Skip the unused SHA-256 read when publishing the OpenRCX SPEF
+- **Issue #142** (closed): layout/tool-scaling: record klt drc on the released 262,144-MAC array GDS (arXiv 2612.36377) as an external scale test
+- **Issue #162** (closed): Skip the unused digest when publishing the OpenRCX SPEF archive
+
+### 2026-12-30
+
+- **PR #197**: Generate macro views directly in STA request inputs
+- **PR #202**: Share route artifact pin validation across replay, SDF and STA
+- **PR #201**: layout: record SDF checksums and annotation coverage with one decompression
+- **PR #200**: layout: load only TT Liberty for Yosys netlist preparation
+- **PR #199**: layout: share the /proc parent-PID scan between DRC cleanup and RSS sampling
+- **PR #196**: refactor: share run provenance in route and merge records
+- **Issue #182** (closed): Generate validated STA macro views directly in the request directory
+- **Issue #181** (closed): Consolidate route-record artifact pin validation
+- **Issue #178** (closed): Record SDF checksums and annotation coverage with one decompression
+- **Issue #184** (closed): Load only TT Liberty for Yosys netlist preparation
+- **Issue #187** (closed): Share the Linux parent-PID scan between DRC cleanup and RSS sampling
+- **Issue #188** (closed): Share run host and batch-source provenance between the route and merge record writers
+- **PR #194**: layout: record the named asap7 DRC deck 978720e3 (flat and hierarchical) and decline it
+- **PR #193**: layout: attribute the 15 failing DRC rules; record the newer deck's unfinished runs
+- **PR #192**: spec: propose avoiding the library masters behind SDT.ACTIVE.AUX.2
+- **PR #189**: test: record an accepted SDF-annotated post-route smoke report (Part of #82)
+- **PR #186**: test: move klt pin to v0.10.16 and annotate the previously refused post-route arcs (Part of #82)
+- **PR #180**: T1 item 3: flat klt drc of the routed NPU, with its tool-scaling record
+- **PR #176**: Fix undriven aliases in the 8×8 route input
+- **Issue #179** (closed): Record flat and hierarchical DRC runs of the named asap7 deck 978720e3 on the attested stream
+- **Issue #191** (closed): Decide how to handle SDT.ACTIVE.AUX.2 from five shipped library cells
+- **Issue #24** (closed): T1 item 3 (DRC clean): klt drc on the routed NPU, flat and hierarchical, with tool-scaling records
+- **Issue #172** (closed): Make the prepared 8×8 netlist pass pinned klt open-input preflight
+
 ### 2026-12-29
 
 - #169 replayed the mapped route with via-pad trimming and refreshed the layout attestation (#105).
 - #168 recorded the first SDF-annotated smoke test. The test passed bit-exactly, but 28 unapplied nonzero delays still prevent a report (#82).
 - #167 attested the shipped testbenches (#166).
+- **PR #174**: layout: router via-in-pin trial on the 8x8 route (tip_check 8,904 -> 21)
+- **PR #173**: Record SPEF-annotated timing on the mapped 8 × 8 route
+- **PR #168**: test: move the klt pin to v0.10.15; record the first post-route SDF-annotated runs (#82)
+- **PR #169**: layout: replay the mapped n8 DEF with the via-pad trim and rebind item 2
+- **PR #167**: manifests: attest and cite T1 item 9 (testbenches shipped)
+- **Issue #170** (closed): Try the router's via-in-pin setting on the 8x8 route to cut the via-landing DRC hits
+- **Issue #105** (closed): layout/flow: run via-pad trim on the mapped ASAP7 n8 stream and refresh item 2
+- **Issue #166** (closed): T1 item 9: attest the shipped testbenches and cite the attestation in the manifest
 
 ### 2026-12-28
 
 - #165 completed the mapped 8 × 8 route after #164 preserved pin names during DEF import.
 - #161 consolidated OpenRCX digest calculation (#153).
+- **PR #165**: layout: finish the mapped ASAP7 n8 route and refresh item 2
+- **PR #164**: fix(layout): keep top-level pin names through the DEF import
+- **PR #161**: refactor(flow): digest each OpenRCX pass once for both evidence lines
+- **PR #158**: refactor(flow): probe klt --version once for each route, merge and pre-route STA record
+- **PR #159**: refactor(flow): share the macro-view regeneration check between the three layout runners
+- **PR #156**: refactor(flow): share the archived SPEF unpack-and-digest between SDF export and STA replay
+- **Issue #163** (closed): layout: asap7.map drops top-level pin labels from the routed GDS
+- **Issue #160** (closed): Remove the second digest read of each OpenRCX extraction pass
+- **Issue #157** (closed): Use one klt version probe for each route, merge and pre-route STA record
+- **Issue #154** (closed): Consolidate the SRAM macro-view checks in the three layout runners
+- **Issue #153** (closed): Share archived OpenRCX SPEF verification between STA replay and SDF export
 
 ## Archives
 

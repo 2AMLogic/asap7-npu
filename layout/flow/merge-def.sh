@@ -64,23 +64,25 @@ if [[ -n "${VIA_PAD_MAX_PLACEMENTS:-}" ]]; then
   [[ "${VIA_PAD_MAX_PLACEMENTS}" =~ ^[1-9][0-9]*$ ]] \
     || refuse "VIA_PAD_MAX_PLACEMENTS must be a positive integer: ${VIA_PAD_MAX_PLACEMENTS}"
 fi
-GOT_SHA="$(sha256sum "${DEF_GZ}" | cut -d' ' -f1)"
-[[ "${GOT_SHA}" == "${WANT_SHA}" ]] || refuse "sha256 of ${DEF_GZ} is ${GOT_SHA}, not ${WANT_SHA}"
-NETLIST_SHA="$(sha256sum "${DEF_REC}/npu_top_postroute.v" | cut -d' ' -f1)"
-SYNTH="$(python3 -I - "${DEF_REC}" "${GOT_SHA}" "${NETLIST_SHA}" <<'PY'
-import json
+ROUTE_INFO="$(python3 -I - "${HERE}" "${DEF_REC}" "${WANT_SHA}" <<'PY'
 import sys
-from pathlib import Path
 
-record, def_sha, netlist_sha = sys.argv[1:]
-route = json.loads((Path(record) / "run.json").read_text())
-pins = route.get("artifact_sha256", {})
-for name, digest in (("npu_top.def.gz", def_sha), ("npu_top_postroute.v", netlist_sha)):
-    if pins.get(name) != digest:
-        sys.exit(f"merge-def.sh: SHA-256 mismatch against {record}/run.json: {record}/{name}")
+sys.path.insert(0, sys.argv[1])
+from record_common import verify_route_artifacts
+
+record, want_sha = sys.argv[2:]
+try:
+    route = verify_route_artifacts(record, ("npu_top.def.gz", "npu_top_postroute.v"),
+                                   supplied={"npu_top.def.gz": want_sha})
+except ValueError as error:
+    sys.exit(f"merge-def.sh: {error}")
 print(route["synth_record"])
+print(route["artifact_sha256"]["npu_top_postroute.v"])
 PY
 )" || exit 2
+# The last line is the verified digest. Keep the synthesis path verbatim.
+NETLIST_SHA="${ROUTE_INFO##*$'\n'}"
+SYNTH="${ROUTE_INFO%$'\n'*}"
 
 # die, N, DATE, the environment defaults and the klt command, as run.sh has them.
 . "${HERE}/runner-setup.sh" "${SYNTH}"
@@ -149,11 +151,11 @@ cp "${WORK}/klt.stderr" "${OUT}/klt.stderr.txt"
 while IFS= read -r f; do cp "${f}" "${OUT}/"; done < <(find "${WORK}" -name '*_post_route_progress.json')
 if [[ -f /etc/eda-batch-image.json ]]; then cp /etc/eda-batch-image.json "${OUT}/batch-image.json"; fi
 python3 -I "${HERE}/write-merge-record.py" "${WORK}" "${OUT}" "${RC}" "${START}" "${END}" \
-  "${LOAD_BEFORE}" "${LOAD_AFTER}" "${DEF_REC}" "${GOT_SHA}" "${NETLIST_SHA}" "${KLT_VERSION}" "${TIMEOUT_S}"
+  "${LOAD_BEFORE}" "${LOAD_AFTER}" "${DEF_REC}" "${WANT_SHA}" "${NETLIST_SHA}" "${KLT_VERSION}" "${TIMEOUT_S}"
 (
   cd "${OUT}"
   sha256sum request.json ../../macros/npu_sram_bank.lef
-  printf '%s  %s\n' "${GOT_SHA}" "../$(basename "${DEF_REC}")/npu_top.def.gz" \
+  printf '%s  %s\n' "${WANT_SHA}" "../$(basename "${DEF_REC}")/npu_top.def.gz" \
     "${NETLIST_SHA}" "../$(basename "${DEF_REC}")/npu_top_postroute.v"
 ) >"${OUT}/inputs.sha256"
 {

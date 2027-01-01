@@ -28,6 +28,7 @@ merge-only `records/2026-12-25-from-def-asap7-n8`, which stopped in klt's
 `m4_grid_repair` pass; both are kept the same way. The P&R stage reports use
 estimated parasitics. The [post-route STA records](#post-route-sta) evaluate
 the predicted clock targets with the routed DEF and its OpenRCX extraction.
+**The stream is not DRC clean**: see [DRC](#drc).
 
 | Path | What |
 |---|---|
@@ -38,18 +39,21 @@ the predicted clock targets with the routed DEF and its OpenRCX extraction.
 | `flow/spef_common.py` | The one copy of the archived OpenRCX SPEF unpack-and-hash code, for the two flows that read a committed `npu_top.spef.gz` back: `postroute-sdf.sh` (from its heredoc) and `sta-postroute.py`. Each caller passes the `*DATE` lines it drops and keeps its own acceptance rule: the SDF export drops every `*DATE` line and asks only that the record's `without *DATE:` digests equal its normalized digest, STA replay drops OpenRCX's own `*DATE` line and also pins the raw first pass. The exporter unpacks the archive once and hands OpenROAD the file it checked; records of both flows inventory the module (`tests/test-postroute-sdf.py`, `tests/test-sta-postroute.py`). |
 | `flow/sta-postroute.sh`, `flow/sta-postroute.py`, `flow/sta-postroute-request.json`, `flow/sta-postroute-rcx.tcl` | Multi-corner STA on the routed DEF identified by `DEF_RECORD` and its recorded synthesis input. Set `PERIOD_NS` (default 2.0) and `STA_SPEF` (`extracted`, an extraction record directory, or `none`). Each run reserves `records/<RECORD_DATE>-sta-postroute[-nospef]-asap7-n<N>/`. |
 | `flow/make-pdk-root.sh` | Builds the throwaway ASAP7 PDK root (Liberty root of `rtl/synth/make-pdk-root.sh`, plus the cell LEF, tech LEF and GDS; asap7sc7p5t_28 @ `f970bd3`, decision 0001 pin). |
-| `flow/prep-netlist.sh`, `flow/prep-netlist.py` | Derive the netlist OpenROAD reads from item 1's attested netlist, which is **not** modified: Yosys `hilomap` onto TIEHIx1/TIELOx1 tie cells, then the macro parameter blocks and escaped names. |
+| `flow/prep-netlist.sh`, `flow/prep-netlist.py` | Derive the OpenROAD input from item 1's attested netlist. Yosys removes unused bus slices and aliases, then maps live constants to TIEHIx1/TIELOx1. The Python step rewrites the memory instances for their LEF views. Run the Yosys regression with `python3 -I layout/flow/tests/test-prep-ties.py`. |
 | `flow/make-request.py` | Writes the `klt place-and-route` request on the 0.00025 µm output grid required by the ASAP7 FinFET deck. The array size enters only through the synthesis record given to `run.sh`; the PDN is klt's `asap7sc7p5t` preset; the post-route corner sweep covers `RVT_SS`, `RVT_TT` and `RVT_FF` (FF provisional), each with the macro's placeholder Liberty view; the route itself is at `RVT_TT`. Macro origins sit on a grid the placement site, the row and the track pitches of the macro's pin layers all divide, so every macro pin is on a routing track (`tests/test-make-request.py`). |
 | `flow/postroute-sdf.sh`, `flow/postroute-sdf.tcl` | The post-route SS SDF of a committed routed DEF (issue #82): one `openroad` run that reads the DEF and its committed OpenRCX SPEF (`read_spef`), after checking both against their records' hashes, written as record `records/<date>-sta-postroute-n<N>`. Predicted timing against ASAP7; no arc through a memory bank is timed. |
 | `flow/gen-macro-lef.py` | Deterministic generator for `macros/npu_sram_bank.lef`. Writes to stdout; parses no arguments. |
 | `flow/write-record.py` | Writes the run record: outcome, wall time, peak memory, host and load, and copies the stream in (the GDS and the DEF gzip-compressed, as `npu_top.gds.gz` and `npu_top.def.gz`). A run that does **not** finish is recorded too, and `finished` requires klt exit 0, `status: ok` and all three artifacts copied into the record. |
+| `flow/batch-drc.sh`, `flow/write-drc-record.py`, `flow/supervise.py`, `flow/batch-drc-requirements.txt` | One flat `klt drc` of a committed stream as a batch-fleet job, with the deck decision 0003 adopts (`--deck-spec` and `--mode` select another deck and hierarchical execution; `flow/klayout-sync/` keeps the deck's mode line through a timeout); writes one tool-scaling record under `tool-scaling/`, finished or not (`tests/test-drc-record.py`). See [DRC](#drc). |
+| `tool-scaling/` | Append-only records of DRC runs (`../spec/tool-scaling-record.md`), each with its report. |
 | `flow/sample-peak-rss.py` | Samples the peak resident set of the run's process tree (`VmHWM`) beside `/usr/bin/time -v`, which cannot see a process the timeout killed. |
+| `flow/proc_scan.py` | The one `/proc` parent-PID scan, shared by `supervise.py` and `sample-peak-rss.py`; each keeps its own traversal. A copy of either script needs it beside it. |
 | `flow/bin/openroad` | PATH shim that caps `openroad` at `OPENROAD_THREADS` (this host is shared). Mode `755`; inert without `+x`. |
 | `flow/batch-route.sh`, `flow/batch-bin/uvx` | Run the same flow as a `repo-script` batch-fleet job, where one long P&R unit fits. Verifies the installed klt is the pin in `flow/batch-requirements.txt` and refuses any other; with a DEF record and hash as arguments 3 and 4 it runs `merge-def.sh` instead, and argument 5 is that runner's via bound. |
 | `flow/tests/` | Regression tests for the steps that used to fail silently or misreport: the netlist prep post-conditions, the record written when `/usr/bin/time` left no output, the macro pins' track alignment and the memory sampler. Run by `.github/workflows/flow-tests.yml`, mostly plain `python3 -I` with the standard library. `tests/test-asap7-map.py` also needs the KLayout Python module: it reads the committed DEF's pins with `flow/asap7.map` and checks that the GDS keeps their names on texttype 251. `tests/test-record-pin-text.py` reads the attested record's `npu_top.gds.gz` back the same way and compares its top-level pin names, on every layer the map gives a `NAME` line, with the source DEF's `PINS`. |
 | `flow/smoke/` | Hand-written one-bank netlist for trying the flow on a small case; not a synthesis result. |
 | `macros/npu_sram_bank.lef` | Abstract macro view (`MACRO`/`PIN`/`OBS`) for the memory bank: no internal layout and no bitcell, per decision 0002. **Generated; do not hand-edit.** |
-| `studies/` | Comparison studies of outside flows. `studies/2026-12-26-arxiv-2612.36377-comparison.md` sets the released 262,144-MAC ASAP7 array (arXiv 2612.36377) against this flow, with a verdict per idea and the two silent-failure checks against `klt`. |
+| `studies/` | Comparison studies of outside flows. `studies/2026-12-26-arxiv-2612.36377-comparison.md` sets the released 262,144-MAC ASAP7 array (arXiv 2612.36377) against this flow, with a verdict per idea and the two silent-failure checks against `klt`. `studies/sdt-aux2-cell-counts.py` gives the per-master geometry count behind [decision 0008](../spec/decisions/0008-sdt-active-aux-2-library-cells.md). |
 
 ## Run it
 
@@ -177,8 +181,9 @@ Records: [comparison and limits](records/2026-12-29-via-in-pin-from-def-asap7-n8
 [STA](records/2026-12-29-via-in-pin-sta-postroute-asap7-n8/). Two route attempts
 at klt `6d58cf55` stopped on undriven nets in the prepared netlist (#172):
 [with](records/2026-12-29-via-in-pin-asap7-n8/) and
-[without](records/2026-12-29-via-control-asap7-n8/) the setting. A fresh route
-at the pinned klt is blocked until that is fixed.
+[without](records/2026-12-29-via-control-asap7-n8/) the setting. The
+[December 30 preflight](records/2026-12-30-prep-netlist-asap7-n8/) traces all
+14 findings and checks the repaired input with the same klt pin.
 
 A full route takes the setting from `VIA_IN_PIN=M1:M2` (`flow/run.sh`, or a
 `flow/batch-route.sh` argument).
@@ -254,6 +259,173 @@ git excludes (klayout-tools#10993), so `.gitignore` ignores the files of
 `records/2026-12-25-workdir-smoke-asap7-n1` shows a smoke route recorded
 `finished` with its GDS, DEF and netlist. No n8 route has run this way, and the
 batch fleet has not been tried.
+
+## DRC
+
+**Not DRC clean.** One flat `klt drc` run of the stream attested for item 2
+finished with 2,369,295 violations (T1 item 3 `unmet` / `check_failed`, carried
+by issue #179). A tool result against a predictive PDK.
+
+| | |
+|---|---|
+| Report | [`tool-scaling/2026-12-30-drc-8x8-flat-1.report.json`](tool-scaling/2026-12-30-drc-8x8-flat-1.report.json) |
+| Scaling record | [Current record for the flat run](tool-scaling/2026-12-30-drc-8x8-flat-3.json) (corrects [coverage](tool-scaling/2026-12-30-drc-8x8-flat-2.json) of the [original](tool-scaling/2026-12-30-drc-8x8-flat-1.json)) |
+| Stream | `records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz`, sha256 `2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14`; 24,271,766 flattened polygons, 109 cells |
+| Deck | the one decision 0003 adopts, `sha256:08dba3ee047a3ec68b3cd761f982809c62a0d128b8d34ef4e76a28f61221aa6a`, 263 rule categories |
+| Writer | klt 0.10.15 (`1b91a1d1`) with KLayout 0.30.12. klt was tested against 0.30.14 and warns that counts may differ. The counts are provisional pending comparison with the ratified writer. [Decision 0007](../spec/decisions/0007-flat-drc-report-writer.md) proposes this writer. |
+| Cost | 1,379 s (22:59) wall on one core, 10,000,944 KiB (9.54 GiB) peak, on-demand `m6i.4xlarge`, the only job on its instance |
+
+Per rule: `GATE.S.3` 1,935,663; `M4.AUX.2` 179,108; `M4.AUX.1` 179,092;
+`M5.AUX.1` 24,312; `M5.AUX.2` 16,532; `SDT.ACTIVE.AUX.2` 8,435; `M1.S.4` 7,487;
+`GATE.S.1` 5,393; `M6.AUX.1` 5,120; `M6.AUX.2` 4,888; `M1.S.2` 1,409;
+`M7.AUX.1` 924; `M7.AUX.2` 924; `M1.S.5` 6; `M3.S.2` 2. Each rule's cause and
+next step are in the
+[attribution record](drc-attribution/records/2026-12-30-asap7-n8/README.md)
+(#179): the gate rules from the 1 nm database unit (#175), `M4`-`M7.AUX.*` from
+our track offsets and, probably, PDN strap position (their split is not
+established), and `M1`/`M3` tips from routing, mostly at router pin access
+(#190), and `SDT.ACTIVE.AUX.2` from five shipped library cells (#191).
+T1 item 3 stays `unmet`. Two newer decks did not finish on this stream in
+6,000 s, flat or hierarchical (see **Hierarchy** below)
+([decision 0009](../spec/decisions/0009-decline-newer-asap7-deck-and-hierarchical-mode.md)
+proposes not adopting them). The report lists the first 1,000 violations only
+(`violations_truncated: true`); the counts are full totals. No waiver, disabled
+rule or deck edit was used.
+
+**What the listed markers cover, and a grid limitation.** All 1,000 listed
+markers are `GATE.S.1`, so the report gives no location for the other 14
+rules, including `GATE.S.3`. In the stream, each marker's vertical midpoint
+has a 34 nm gap between two 20 nm gates, which is the specified 54 nm pitch.
+With the same writer, deck and KLayout 0.30.12, two such rectangles on the
+stream's 1 nm grid give one `GATE.S.1` and two `GATE.S.3` hits; the same
+rectangles on a 0.25 nm grid give no gate hits. The gate counts therefore
+include hits that depend on the database grid. The same geometry on a 0.25 nm
+grid gives 0 `GATE.S.1` and 0 `GATE.S.3`, so the grid explains both totals
+(attribution record above). [Upstream reproducer](https://github.com/2AMLogic/klayout-tools/issues/12232)
+
+**Coverage, quoted from the report's `coverage` block:**
+
+| Field | Value |
+|---|---|
+| `deck_layers` | `[]` |
+| `layers_checked` | `[]` |
+| `layers_in_stream_without_rules` | `[]` |
+| `rules_skipped` | `[]` |
+| `deck_scope` | `[]` |
+| `unmodeled_rules` | `[]` |
+
+The pinned native engine leaves `deck_layers`, `layers_checked` and
+`layers_in_stream_without_rules` uncomputed. The report names no manual
+chapters in `deck_scope`. Comparing `klt stats --per-layer` and the stream's shape
+types with the adopted deck's `input()` pairs identifies these unread layers.
+
+| Layer/datatype | Stream contents outside the deck inputs |
+|---|---|
+| `100/0` | 658,956 flattened polygons or boxes |
+| `1/251`, `3/251`, `19/251`, `40/251`, `50/251`, `60/251` | Text only |
+
+The adopted deck declares 67 unimplemented DRM rule IDs in
+`NOT_IMPLEMENTED`. The pinned writer recognizes gap metadata for its packaged
+deck hash only, so this run's `unmodeled_rules` is empty. The original
+scaling record also gave `deck.rules_missing` as `[]`. Its append-only
+correction takes the 67 missing IDs from the deck metadata and the empty
+`rules_skipped` list from the run report. Both records describe the same
+execution and cite the same report.
+[Deck metadata](flow/asap7-drc-deck.json) ·
+[Pinned coverage writer](https://github.com/2AMLogic/klayout-tools/blob/1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf/src/klayout_tools/drc_klayout_coverage.py#L138-L149) ·
+[Adopted deck inputs](https://github.com/2AMLogic/klayout-tools/blob/7ee09483b74867a47a05eb353015c2cf5ca33ef3/src/klayout_tools/decks/asap7.drc#L70-L103) ·
+[Declared rule gaps](https://github.com/2AMLogic/klayout-tools/blob/7ee09483b74867a47a05eb353015c2cf5ca33ef3/src/klayout_tools/decks/asap7_rules.py#L578-L635)
+
+**Memory macros are black boxes** (decision 0002). `npu_sram_bank` is in the
+stream as an empty cell (0 shapes, 0 instances): neither its interior nor any
+geometry of its own is checked. The routing around it is. No DRC result here
+says anything about memory internals.
+
+**Hierarchy.** The adopted `08dba3ee…` deck checks the whole layout flat; its
+run is the only one with a verdict. Upstream closed the hierarchy gap with a
+newer deck (`978720e3…`) that accepts `--deck-var execution_mode=hierarchical`.
+Both runs of that deck timed out at 6,000 s
+([flat](tool-scaling/2026-12-30-drc-8x8-flat-5.json),
+[hierarchical](tool-scaling/2026-12-30-drc-8x8-hierarchical-2.json), whose
+[deck stdout](tool-scaling/2026-12-30-drc-8x8-hierarchical-2.deck-stdout.txt)
+shows it ran hierarchically), as did both runs of its successor `6368c0a0…`
+([flat](tool-scaling/2026-12-30-drc-8x8-flat-4.json),
+[hierarchical](tool-scaling/2026-12-30-drc-8x8-hierarchical-1.json)). No run of
+either newer deck has a verdict.
+[Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/12088) ·
+[Implementation](https://github.com/2AMLogic/klayout-tools/pull/12149) ·
+[Decision 0009](../spec/decisions/0009-decline-newer-asap7-deck-and-hierarchical-mode.md)
+
+**Re-check the report.** The deck file is not committed. Take
+`src/klayout_tools/decks/asap7.drc` from klayout-tools at `7ee09483b748`, then,
+with the report writer at `1b91a1d1`:
+
+```
+klt drc --check layout/tool-scaling/2026-12-30-drc-8x8-flat-1.report.json --deck-file <asap7.drc>
+```
+
+The signoff report marks this citation's `deck_drift` as `stale`: the pinned
+grader packages deck `82a03bff…`. The batch runner downloads and verifies the
+adopted deck in a temporary directory for each invocation.
+
+The original record, captured at `11a4fbc7`, contains the batch machine's
+hostname in `host.id`. Its command names the time executable and deck paths
+used on that run. The correction uses klt's pseudonym for that host, names
+the executable as `time` and records exit 3 from the original GNU time
+sidecar. A second correction writes the command as `env time`, since a shell
+reads a bare `time` as its keyword. New runs use portable commands and scrub machine paths and
+hostnames from published sidecars.
+
+**Repeating a run.** `flow/batch-drc.sh` takes the first unused sequence on
+the given date. Any existing file for a sequence reserves it, including logs
+from an interrupted run. For batch jobs starting from separate copies of the
+same checkout, pass distinct `--seq N` values before the date. The runner's
+header gives the batch submit command. `TIMEOUT_S` is whole seconds. The
+runner probes the engine `klt` will run (`KLT_KLAYOUT_BINARY`, else `PATH`).
+With no GDS argument it runs the stream that item 2 attests
+(`manifests/attestations/item-2.json`), held to the attested digest. Before
+reserving a sequence it hashes the GDS and requires a layout record under
+`records/` that publishes that digest and traces to an `ARRAY_N = 8`
+synthesis, directly or through the DEF it replayed. An alternate input path
+must contain those same bytes. A finished report must also identify that
+input digest.
+[Current item 2 layout record](records/2026-12-29-nosampler-from-def-asap7-n8/run.json)
+
+**Interrupted runs.** After HUP, INT or TERM the runner still writes the record
+(a killed run is `did_not_finish_other`, published as below) and exits with the
+signal's status. `flow/supervise.py` kills the whole timed process tree when
+the signal reaches it, so klt and the engine do not outlive the record. A
+signal to the runner alone lets the run finish. The record is published before
+the `klt stats` and `klt cells` size queries. A signal during them leaves
+`shape_count` and `cell_count` null. A signal to the supervisor or the process
+group also ends GNU time, so
+the runner keeps its own elapsed time (`<stem>.elapsed.txt`) and samples the
+peak memory of the run every second (`<stem>.peak-rss.txt`); an unfinished
+record takes what GNU time lost from these. SIGKILL or a lost host cannot be caught: the files left behind
+have no `<stem>.json`, and `tests/test-drc-record.py` rejects them if committed.
+
+**Publishing a failed run.** Collect the batch output, including the
+`<stem>.pending.json`, timing and diagnostic files. File the tool gap and
+use the filed issue URL to finalize the saved record from the repo root.
+
+```sh
+python3 -I layout/flow/write-drc-record.py finalize layout/tool-scaling/<stem>.pending.json --gap-issue <issue-url>
+```
+
+The command writes `<stem>.json` with the URL. Commit it with the report or
+diagnostic output and any timing log. A completed record requires a GNU time
+sidecar with the matching exit status, wall time and positive peak RSS.
+Incomplete measurements are retained with the diagnostics in the pending
+record. A timeout records the configured seconds.
+For an OOM with a confirmed memory ceiling, pass `--memory-limit-gib <GiB>`.
+An unknown ceiling is `null`. The record gives host capacity separately in `host.ram_gib`.
+
+**External layout scale test.** The flat and hierarchical batch requests for
+the 262,144-MAC release both reached klt's 64 MiB input limit before launch.
+The [submission records](tool-scaling/external/) give the client costs for
+the original requests and one repeat of each with captured timing and stderr.
+[Decision 0010](../spec/decisions/0010-external-layout-scale-records.md)
+identifies the input, the deck and the upstream gap.
 
 ## Regenerate the macro LEF
 

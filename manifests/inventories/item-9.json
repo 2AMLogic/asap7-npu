@@ -87,7 +87,7 @@
       "reason": "behavioral RTL regression under Icarus; no PDK file is consumed. The project's ASAP7 pin is in spec/decisions/0001-asap7-pin-and-klt-bring-up.md."
     },
     "tools": {
-      "klt": "0.10.15",
+      "klt": "0.10.16",
       "iverilog": "13.0",
       "cocotb": "2.0.1",
       "python": "3.12.3"

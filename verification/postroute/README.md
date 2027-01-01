@@ -7,7 +7,15 @@ through the pinned `klt functional-verification`: T1 item 7 (issue #82).
 **Item 7 remains unmet.** All attempts used the December 8 post-route
 netlist. The manifest has no item 7 citation.
 
-- [klt 0.10.15, the current pin](../records/20261229T075234Z-74f6d3b2/). The
+- [klt 0.10.16, the current pin](../records/20261230T105323Z-5c08ad68/).
+  On the rewritten simulation copy (below), klt returned a report with
+  `environment.sdf.annotated: true` (`partial: true`) and
+  `test_workload_mm_smoke` passing bit-exactly. The other ten tests have not
+  run.
+- [klt 0.10.16, first rewrite](../records/20261230T091817Z-b3d23587/). The
+  smoke test passed and klt refused the report: 29 `INTERCONNECT` entries from
+  `wb_adr_i` and `wb_dat_i` bits did not annotate.
+- [klt 0.10.15](../records/20261229T075234Z-74f6d3b2/). The
   request **passes klt's pre-build gate** for the first time: both fixes of
   v0.10.15 do what they claim against this design
   ([klayout-tools#11653](https://github.com/2AMLogic/klayout-tools/issues/11653)
@@ -73,6 +81,26 @@ netlist. The manifest has no item 7 citation.
 | `functional-verification-request.json` | Request template for the bank model, five ASAP7 RVT Verilog models, stamped `test_bitexact` and SDF corner `max`. The materializer adds the netlist from the selected layout record and the simulation SDF. |
 | `run.sh` | Verifies the selected netlist, archive and decompressed stream, then runs klt with a private 1 ns SDF. |
 | `cells/` | The PDK's own Verilog cell models (`asap7sc7p5t_28` @ `f970bd3`, `Verilog/*_RVT_TT_201020/220101.v`), BSD-3, pinned by `cells/cells.sha256`. The TT tag is the file name: the models' specify paths are zero-delay placeholders the SDF overrides. |
+
+## The simulation copy
+
+`materialize.py` calls `prepare_sim.py`, which rewrites the routed netlist and
+its SDF into shapes Icarus can annotate. No delay value changes.
+
+- A bit of an internal bus between two cell pins moves to a scalar wire
+  (klayout-tools#11977). On a bus that also feeds a bank port, every
+  cell-driven bit moves, because a concatenation mixing bus bits and scalars
+  loses an arc. An `assign` that reads the whole bus or a part of it keeps the
+  moved bits assigned back to the bus. A bank port that does so is refused,
+  because Icarus cannot annotate the arcs onto it.
+- Each cell load of a fanned-out top-level input bit, direct or through an
+  `assign`, gets its own zero-delay buffer (`sim_portbuf.v`), and its SDF
+  entry starts at the buffer output (klayout-tools#11990). The buffers are not
+  cells of the routed netlist.
+
+`simulation-inputs.json` in the run directory records the input and output
+digests and the rewrite counts. Test:
+`python3 -I verification/postroute/tests/test_prepare_sim.py`.
 
 ## The two corners, recorded separately
 
@@ -148,41 +176,16 @@ current `run.sh` on the same record selects the 1 ns simulation copy.
 
 ## What would make item 7 pass
 
-The full suite needs a simulator path that preserves the conditional
-`IOPATH` delays and finishes all 11 tests with `environment.sdf.annotated:
-true`. Selecting only interconnect would discard all cell delays. In order:
+A report with `environment.sdf.annotated: true` and all 11 tests passing.
 
-1. **The request passes klt's pre-build gate** since klt 0.10.15
-   (klayout-tools#11653): all 19,543 `COND`-only instances are carried.
-2. **klt's preparation has to finish in bounded time.** It does not at the
-   pin: after the gate (1 min 15 s) the #2363 physical-only pass classifies
-   19,631 distinct cell names with one regex scan of every source text each,
-   several hours here, with no artifact meanwhile
-   ([klayout-tools#11968](https://github.com/2AMLogic/klayout-tools/issues/11968)).
-   The December 29 probe's launcher used an indexed lookup. The timed
-   steps after the gate, including that pass, took 61 of the 73 s to the shim.
-3. **Every `INTERCONNECT` has to annotate, with its delay.** Two separate
-   blockers fail in `vvp` 13 with `Could not insert/find intermodpath`, and
-   klt's diagnostic gate refuses a report that carries either:
-   - 24 nonzero entries onto internal bus bits
-     ([klayout-tools#11977](https://github.com/2AMLogic/klayout-tools/issues/11977)).
-     Renaming the bus does not help: a plain bus name fails too.
-   - 4 nonzero entries from the `wb_sel_i` input port bits, each of which
-     fans out to two pins
-     ([klayout-tools#11990](https://github.com/2AMLogic/klayout-tools/issues/11990)).
-
-   The fix has to preserve the delays before a result is cited. Refusing
-   earlier, or dropping and counting the entries, is not enough.
-4. **Icarus's own annotation and simulation throughput have to fit the
-   budget.** On December 29, `vvp` spent about 85 min annotating the 49 MB
-   SDF before the first clock. The smoke test then took at most 0.31 s per
-   cycle. The [RTL suite](../records/20261226T130901Z-0730a2a6/fv.json)
-   ran for roughly 2.8 x 10^5 cycles. If the full suite averaged 0.31 s
-   per cycle on this host, simulation would take about a day plus one
-   annotation. The suite needs a long-running lane and a per-cycle figure
-   for a test that keeps the whole array busy.
-5. **The GEMM mismatch has no established cause.** It did not recur for
-   `mm-smoke` in the 08:27 record, which changed the SDF units, the wire
-   delays and klt at once; a controlled comparison would be needed to
-   attribute it. The other ten tests have not run on the netlist with these
-   changes.
+1. **The rewritten inputs clear the `INTERCONNECT` rejection.** The December
+   30 run had no `intermodpath` diagnostic. Its report is still
+   `partial: true`, with 4,585 unsupported timing checks dropped. Annotation
+   takes about an hour.
+2. **The full suite has to fit a lane.** On December 30 the smoke test took
+   49 to 68 min of test wall time, mostly annotation, on a shared host. On December 29 the 689 cycles after annotation took at most 0.31 s
+   per cycle. The [RTL suite](../records/20261226T130901Z-0730a2a6/fv.json) ran
+   for roughly 2.8 x 10^5 cycles, so at that rate the full suite needs about a
+   day. The suite needs a long-running lane.
+3. **The December 26 GEMM mismatch has no established cause.** It did not recur
+   for `mm-smoke` on December 29 or 30. The other ten tests have not run.

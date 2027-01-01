@@ -77,6 +77,7 @@ def check_edges():
     assert parse_gnu_time('\tCommand being timed: "klt sta"\n\tCommand terminated by signal 9\n') == (None, None)
     assert parse_gnu_time(GNU.format("1:02:03.50", "0")) == (3723.5, 0)
     assert parse_gnu_time(GNU.format("0:00.00", "31744")) == (0.0, 31744)
+    assert parse_gnu_time(GNU.format("0:", "31744")) == (None, 31744)
     print("ok   empty, cut-short, hours-and-zero-RSS and zero-elapsed output decode as before")
 
 

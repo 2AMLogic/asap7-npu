@@ -33,7 +33,7 @@ from pathlib import Path
 
 # `python3 -I` leaves the script's directory off sys.path.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from record_common import copy_artifact, sha256, timing  # noqa: E402
+from record_common import copy_artifact, host_and_source, sha256, timing, version_line  # noqa: E402
 
 FRAME = re.compile(r'^  File "(.*)", line (\d+) in (\S+)$')
 
@@ -80,7 +80,9 @@ def main():
     merged = list(Path(work).rglob("*_from_def.gds"))
     if rc == "0" and rep.get("status") == "ok" and len(merged) == 1 and merged[0].stat().st_size > 0:
         gds_bytes = merged[0].stat().st_size
-        copied["npu_top.gds.gz"] = copy_artifact(merged[0], os.path.join(out, "npu_top.gds.gz"), True)
+        dest = Path(out) / "npu_top.gds.gz"
+        copy_artifact(merged[0], dest, gz=True)
+        copied[dest.name] = sha256(dest)
     if "gds_path" in rep:
         rep["gds_path"] = "npu_top.gds.gz" if copied else None
     if "def_path" in rep:
@@ -96,7 +98,7 @@ def main():
     open(os.path.join(out, "stack-samples.txt"), "w").write(text)
     interval = float(os.environ.get("KLT_STACK_INTERVAL_S", "0"))
 
-    batch = os.environ.get("RS_SYNTHETIC_HEAD") == "1"
+    host, source = host_and_source(load_before, load_after)
     overrides = json.loads((Path(work) / "request-overrides.json").read_text())
     netlist = os.path.join("..", os.path.basename(def_rec), "npu_top_postroute.v")
     meta = {
@@ -110,7 +112,7 @@ def main():
         "request_overrides": overrides,
         "outcome": "finished" if copied else "did_not_finish",
         "klt_exit_code": int(rc),
-        "klt_version": next(iter(klt_version.strip().splitlines()), None),
+        "klt_version": version_line(klt_version),
         # batch-route.sh exports the commit it verified the installed klt against.
         "klt_commit": os.environ.get("KLT_COMMIT") or None,
         "timeout_seconds": int(timeout_s),
@@ -119,23 +121,15 @@ def main():
         "peak_rss_source": peak_source,
         "started_utc": start,
         "ended_utc": end,
-        "host": {
-            "id": os.uname().nodename,
-            "cpu_cores": os.cpu_count(),
-            "load_avg_before": load_before,
-            "load_avg_after": load_after,
-            "note": ("batch fleet repo-script job; this instance runs no other job"
-                     if batch else "shared dispatch host; other jobs run concurrently"),
-        },
+        "host": host,
         "samples": summarize(parse_samples(text), interval),
         "artifact_sha256": copied,
         # The merged GDS as klt wrote it, before the record compressed it; 0 when
         # klt wrote none (or an empty one) and the outcome is did_not_finish.
         "gds_raw_bytes": gds_bytes,
     }
-    if batch:
-        meta["source"] = {"commit": os.environ.get("RS_COMMIT") or None,
-                          "tarball_sha256": os.environ.get("RS_SRC_SHA256")}
+    if source is not None:
+        meta["source"] = source
     json.dump(meta, open(os.path.join(out, "run.json"), "w"), indent=2)
     print(json.dumps({k: meta[k] for k in ("outcome", "wall_seconds", "peak_rss_kib")}))
 

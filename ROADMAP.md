@@ -28,18 +28,18 @@ accepts `ARRAY_N` 4 and 8 only, and the origin deferred 16 and keeps 32 outside
 its spec ([`spec/npu.md`](spec/npu.md), Open questions).
 
 T1 checklist as graded by the `klt` pin in
-[`.github/workflows/signoff.yml`](.github/workflows/signoff.yml) (`1b91a1d1`,
-v0.10.15): 4 met, 1 not applicable, 6 unmet of 11.
+[`.github/workflows/signoff.yml`](.github/workflows/signoff.yml) (`377a3719`,
+v0.10.16): 4 met, 1 not applicable, 6 unmet of 11.
 
 | Item | State | Evidence or owner |
 |---|---|---|
 | 1 Design sources | met | `manifests/attestations/item-1.json`; stamped RTL in `rtl/common/` (pin in `reuse.lock.json`), netlist in `rtl/synth/records/2026-10-27-asap7-n8/`; re-attested in CI (#71) |
 | 2 Layout | met | `manifests/attestations/item-2.json`, bound to the [0.00025 µm stream](layout/records/2026-12-30-worker-grid-from-def-asap7-n8/). The December 28 DEF replay preserves mask geometry across all 31 GDS layer/datatype pairs and all 94 top-level pin names (#175) |
-| 3 DRC clean | unmet | #24; the via-trimmed stream is committed, `tip_check` leaves 8,904 hits and `m4_grid_repair` 44,777 targets (#105) |
+| 3 DRC clean | unmet (`check_failed`) | Flat DRC reported 2,369,295 violations on the attested stream. #179 carries item 3. [Run and coverage](layout/README.md#drc) |
 | 4 LVS clean | unmet | #25; the [flat run](layout/lvs/2026-12-30-finfet-grid/) passed the grid guard and timed out during device extraction. The comparison and power-connectivity verdicts are pending |
 | 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The mapped n8 route fails predicted timing at both the [1.0 ns target](layout/records/2026-12-29-mapped-target-sta-postroute-asap7-n8/) and [2.0 ns fallback](layout/records/2026-12-29-mapped-fallback-sta-postroute-asap7-n8/). #81 remains open. |
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
-| 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the merged suite on the routed netlist. At the `klt` 0.10.15 pin the request passes klt's pre-build gate (all 19,543 `COND`-only instances carried, in 1 min 15 s) but then stalls in klt's physical-only pass, O(distinct cells x source bytes) per wrapped instance ([klayout-tools#11968](https://github.com/2AMLogic/klayout-tools/issues/11968)). On December 29 a probe with an indexed lookup ran `test_workload_mm_smoke` to the first **bit-exact pass** on the annotated netlist. After about 85 min of `vvp` annotation the smoke test took at most 0.31 s per cycle. klt refused the report because 28 nonzero `INTERCONNECT` entries do not annotate: 24 onto internal bus bits ([klayout-tools#11977](https://github.com/2AMLogic/klayout-tools/issues/11977)) and 4 from fanned-out top-level input port bits ([klayout-tools#11990](https://github.com/2AMLogic/klayout-tools/issues/11990)); the other ten tests have not run ([record](verification/records/20261229T082700Z-74f6d3b2/)) |
+| 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the whole merged suite on the routed netlist. At the `klt` 0.10.16 pin klt accepts an annotated report on the simulation copy with `test_workload_mm_smoke` passing bit-exactly ([record](verification/records/20261230T105323Z-5c08ad68/)); the other ten tests have not run, and the full suite is estimated at about a day |
 | 8 Characterization report | unmet | #83, needs items 3, 4, 5 and 7 |
 | 9 Testbenches shipped | met | `manifests/attestations/item-9.json`: the [cold start](verification/port/COLD_START.md) of the shipped bit-exact suite at `ARRAY_N` 8 and 4 and its one-bit negative control; bound files re-hashed in CI (#166) |
 | 10 Repo hygiene | met | `manifests/attestations/item-10.json` |
@@ -68,9 +68,11 @@ Landed since the previous snapshot (`af4b608`, 2026-11-14):
   [Runner record](verification/records/20261225T150604Z-11151c2a/record.json)
   · [Memory seam](spec/decisions/0006-simulation-memory-seam.md)
 
-The first packaged DRC and ERC runs are pending. The first
-[flat LVS scaling record](layout/tool-scaling/2026-12-30-lvs-8x8-flat-01.json)
+The [corrected record for the first flat DRC run](layout/tool-scaling/2026-12-30-drc-8x8-flat-3.json)
+reports 1,379 s wall time and 10,000,944 KiB peak RSS on the 0.001 µm stream.
+The first [flat LVS scaling record](layout/tool-scaling/2026-12-30-lvs-8x8-flat-01.json)
 records a 3,600 s timeout and 4,566,704 KiB peak RSS on the dispatch worker.
+The first ERC run is pending.
 
 **The limits of the committed stream.** The attested GDS is written with the
 layer map (`layer_map.resolution: exact`), carries the DEF's top-level pin
@@ -84,19 +86,21 @@ stream byte for byte. See the
 
 ## Now
 
-1. **Item 3, DRC on the via-trimmed stream** (#24, `loom:important`), next
-   below. Item 2 cites the FinFET-grid replay of the mapped December 28 DEF.
-   The replay used klt `6d58cf55`, preserved the via-trim bound from #105 and
-   finished in 1,014.64 s at 3,452,744 KiB peak RSS on the dispatch worker.
+1. **Item 3, DRC on the via-trimmed stream** (#179). Attribute the 15 rules
+   with violations in #24's flat report. Item 2 cites the FinFET-grid replay
+   of the mapped December 28 DEF. The replay used klt `6d58cf55`, preserved
+   the via-trim bound from #105 and finished in 1,014.64 s at 3,452,744 KiB
+   peak RSS on the dispatch worker. A fresh route at that pin has not been
+   run; the replay carries the December 28 DEF and netlist.
 
 ## Next
 
-- **Item 3, DRC** (#24, `loom:important`) on #105's mapped stream. Done when
-  flat and hierarchical `klt drc` runs each have a record in
-  `layout/tool-scaling/` (a did-not-finish is a valid record, with a gap
-  issue filed at klayout-tools), the coverage fields and the memory macros'
-  black-box treatment are disclosed, and item 3 is graded from them. This is
-  the measurement the repo exists to make.
+- **Item 3, hierarchical DRC** (#179). Decide whether to adopt the upstream
+  hierarchy-capable deck and writer in a new decision record. After adoption,
+  record a flat and a hierarchical run on the same attested stream, including
+  the actual execution mode, coverage, wall time and peak RSS. For a run that
+  stops early, publish its diagnostic record with the filed gap issue.
+  [Upstream hierarchy support](https://github.com/2AMLogic/klayout-tools/pull/12149)
 - **Item 4, LVS** (#25, `loom:important`) on the same stream. Done when
   `klt lvs` against the post-route netlist, with `power_connectivity`, is
   recorded the same way. Together with item 3 this answers the spec's open
@@ -130,12 +134,11 @@ stream byte for byte. See the
 
 ## Blocked and waiting
 
-- **#81 needs a route that closes timing.** The mapped DEF now has complete
-  SPEF annotation at SS, TT and FF. A fresh route at the batch pin also
-  needs the netlist-preparation fix in #172. Its input check finds 14
-  undriven nets in the prepared netlist used for the December 28 route.
+- **#81 needs a route that closes timing.** The mapped DEF has complete
+  SPEF annotation at SS, TT and FF. The prepared 8 x 8 netlist now passes
+  the batch pin's open-input check for a fresh route (#172).
   [Annotation record](layout/records/2026-12-29-mapped-target-sta-postroute-asap7-n8/)
-  · [Netlist issue](https://github.com/2AMLogic/asap7-npu/issues/172)
+  · [Netlist preflight](layout/records/2026-12-30-prep-netlist-asap7-n8/)
 
 ## Not planned
 

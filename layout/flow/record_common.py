@@ -1,5 +1,4 @@
-"""What write-record.py and write-merge-record.py both do: read the wall time
-and peak memory of the timed command, and copy an artifact into a record.
+"""Shared run provenance, timing and artifact handling for the record writers.
 
 The peak memory is the larger of `/usr/bin/time -v`'s figure (time-v.txt) and
 the process-tree sample of peak-rss.txt (sample-peak-rss.py), because
@@ -14,9 +13,33 @@ records of one stream hold byte-identical files.
 """
 import gzip
 import hashlib
+import json
 import os
 import re
 import shutil
+
+
+def version_line(probe):
+    """Return the first line of the captured klt version, or None for a blank probe."""
+    return next(iter(probe.strip().splitlines()), None)
+
+
+def host_and_source(load_before, load_after):
+    """Return the run's host details and, for a batch repo-script job, its source."""
+    batch = os.environ.get("RS_SYNTHETIC_HEAD") == "1"
+    host = {
+        "id": os.uname().nodename,
+        "cpu_cores": os.cpu_count(),
+        "load_avg_before": load_before,
+        "load_avg_after": load_after,
+        "note": ("batch fleet repo-script job; this instance runs no other job"
+                 if batch else "shared dispatch host; other jobs run concurrently"),
+    }
+    source = None
+    if batch:
+        source = {"commit": os.environ.get("RS_COMMIT") or None,
+                  "tarball_sha256": os.environ.get("RS_SRC_SHA256")}
+    return host, source
 
 
 def sha256(path):
@@ -27,8 +50,33 @@ def sha256(path):
     return h.hexdigest()
 
 
+def verify_route_artifacts(record, names, *, supplied=None, snapshot_dir=None):
+    """Return run.json after checking the named files against their recorded
+    hashes and any independently supplied hashes. Hash each file once.
+
+    If snapshot_dir is a private scratch directory, copy and validate the
+    artifacts there so the caller can consume the same verified bytes.
+    """
+    run_json = os.path.join(record, "run.json")
+    with open(run_json) as fh:
+        route = json.load(fh)
+    pins = route.get("artifact_sha256", {})
+    for name in names:
+        path = os.path.join(record, name)
+        checked = path
+        if snapshot_dir is not None:
+            checked = os.path.join(snapshot_dir, name)
+            copy_artifact(path, checked, gz=False)
+        digest = sha256(checked)
+        if supplied is not None and name in supplied and digest != supplied[name]:
+            raise ValueError(f"sha256 of {path} is {digest}, not {supplied[name]}")
+        if pins.get(name) != digest:
+            raise ValueError(f"SHA-256 mismatch against {run_json}: {path}")
+    return route
+
+
 def copy_artifact(src_path, dest_path, gz):
-    """Copy (gzip-compressed if `gz`) and return the sha256 of the copy."""
+    """Copy the artifact, using deterministic gzip compression when requested."""
     with open(src_path, "rb") as src, open(dest_path, "wb") as dst:
         if gz:
             # filename="": GzipFile would otherwise take the name from the
@@ -37,7 +85,6 @@ def copy_artifact(src_path, dest_path, gz):
                 shutil.copyfileobj(src, z)
         else:
             shutil.copyfileobj(src, dst)
-    return sha256(dest_path)
 
 
 def parse_gnu_time(tv):
@@ -47,11 +94,12 @@ def parse_gnu_time(tv):
         m = re.search(pattern, tv)
         return m.group(1) if m else None
 
-    wall = label(r"Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): (\S+)")
+    duration = r"([0-9]+(?::[0-9]{2}){1,2}(?:\.[0-9]+)?)(?=\s|$)"
+    wall = label(r"Elapsed \(wall clock\) time \(h:mm:ss or m:ss\): " + duration)
     secs = None
     if wall:
         secs = sum(float(v) * 60 ** i for i, v in enumerate(reversed(wall.split(":"))))
-    peak = label(r"Maximum resident set size \(kbytes\): (\d+)")
+    peak = label(r"Maximum resident set size \(kbytes\): ([0-9]+)(?=\s|$)")
     return secs, None if peak is None else int(peak)
 
 

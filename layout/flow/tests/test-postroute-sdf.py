@@ -34,8 +34,7 @@ def check_parasitics():
 
 
 def check_route_digests():
-    # A DEF or netlist differing from the route's run.json stops the export
-    # before the PDK root is built or OpenROAD runs.
+    # Each artifact needs a matching pin before PDK setup or OpenROAD.
     for bad in ("npu_top.def.gz", "npu_top_postroute.v"):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -45,25 +44,53 @@ def check_route_digests():
             (root / ROUTE).mkdir(parents=True)
             for name in ("run.json", "npu_top.def.gz", "npu_top_postroute.v"):
                 shutil.copy(REPO / ROUTE / name, root / ROUTE)
+
+            def refused():
+                result = subprocess.run(
+                    [root / "layout/flow/postroute-sdf.sh"], capture_output=True,
+                    env={**os.environ, "PDK_ROOT": str(root / "pdk"), "RECORD_DATE": "test"})
+                assert result.returncode != 0, result.stdout
+                expected = f"SHA-256 mismatch against {ROUTE}/run.json: {ROUTE / bad}"
+                assert expected.encode() in result.stderr, result.stderr
+                assert not (root / "pdk").exists()
+                assert not (root / "layout/flow/postroute-sdf-work").exists()
+
+            run_json = root / ROUTE / "run.json"
+            record = json.loads(run_json.read_text())
+            del record["artifact_sha256"][bad]
+            run_json.write_text(json.dumps(record))
+            refused()
+            shutil.copy(REPO / ROUTE / "run.json", run_json)
             (root / ROUTE / bad).write_bytes(b"not the routed artifact\n")
-            result = subprocess.run(
-                [root / "layout/flow/postroute-sdf.sh"], capture_output=True,
-                env={**os.environ, "PDK_ROOT": str(root / "pdk"), "RECORD_DATE": "test"})
-            assert result.returncode != 0, result.stdout
-            assert b"SHA-256 mismatch" in result.stderr and bad.encode() in result.stderr, result.stderr
-            assert not (root / "pdk").exists()
-            assert not (root / "layout/flow/postroute-sdf-work").exists()
+            refused()
 
 
 def prepare_runner(root):
     postroute = root / "verification/postroute"
     postroute.mkdir(parents=True)
-    for name in ("run.sh", "materialize.py", "functional-verification-request.json"):
+    for name in ("run.sh", "materialize.py", "prepare_sim.py", "sim_portbuf.v",
+                 "functional-verification-request.json"):
         shutil.copy(REPO / "verification/postroute" / name, postroute)
     stub = root / "klt"
     stub.write_text('#!/bin/sh\ncat "$2"\n')
     stub.chmod(0o755)
     return postroute / "run.sh", {**os.environ, "KLT": str(stub)}
+
+
+def check_simulation_inputs(request, netlist_digest):
+    """The two files klt is handed hash to what simulation-inputs.json records,
+    and were derived from the selected netlist and the checksummed ns SDF."""
+    netlist = Path(request["sources"][0])
+    sdf = Path(request["options"]["sdf"]["file"])
+    assert netlist.parent == sdf.parent
+    manifest = json.loads((sdf.parent / "simulation-inputs.json").read_text())
+    digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    assert manifest["outputs"] == {p.name: digest(p) for p in (netlist, sdf)}, manifest
+    intermediate = sdf.parent / "simulation.ns.sdf"
+    assert manifest["inputs"] == {"npu_top_postroute.v": netlist_digest,
+                                  intermediate.name: digest(intermediate)}, manifest
+    sidecar = (sdf.parent / "simulation.ns.sdf.sha256").read_text()
+    assert sidecar == f"{digest(intermediate)}  {intermediate.name}\n"
 
 
 def check_runner():
@@ -86,7 +113,7 @@ def check_runner():
 
         first = Path(probe["options"]["sdf"]["file"])
         first_digest = hashlib.sha256(first.read_bytes()).hexdigest()
-        assert (first.parent / "simulation.ns.sdf.sha256").read_text() == f"{first_digest}  {first.name}\n"
+        check_simulation_inputs(probe, hashlib.sha256((root / netlist).read_bytes()).hexdigest())
         assert hashlib.sha256((first.parent / "export.sdf").read_bytes()).hexdigest() == run["sdf"]["sha256_stream"]
 
         # A second run over another record must leave the first run's SDF alone.
@@ -289,6 +316,49 @@ def check_committed_spef():
     print(f"ok   committed archive unpacks to its pass 1 digest {raw} at both entry points")
 
 
+def check_sdf_digests():
+    # The stream digest is of the exact decompressed bytes (CRLF and a missing
+    # final newline included), and a truncated archive leaves no run.json.
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        flow, route, artifacts, env = prepare_export(root)
+        payload = PS.replace("\n", "\r\n").rstrip().encode()
+        (root / "example.sdf").write_bytes(payload)
+        spef = root / "layout/records/spef"
+        (spef / "spef-derivation").mkdir(parents=True)
+        (spef / "npu_top.spef.gz").write_bytes(gzip.compress(b"spef"))
+        (spef / "inputs.sha256").write_text(f"{artifacts['npu_top.def.gz']}  {ROUTE}/npu_top.def.gz\n")
+        (spef / "spef-derivation/determinism.txt").write_text(
+            f"without *DATE: {hashlib.sha256(b'spef').hexdigest()}\n")
+        env["SPEF_RECORD"] = "./layout/records/spef"
+
+        subprocess.run([flow / "postroute-sdf.sh"], env={**env, "RECORD_DATE": "whole"},
+                       check=True, stdout=subprocess.DEVNULL)
+        out = root / "layout/records/whole-sta-postroute-n8"
+        record = json.loads((out / "run.json").read_text())
+        archive = (out / "npu_top_RVT_SS.sdf.gz").read_bytes()
+        stream = hashlib.sha256(payload).hexdigest()
+        packed = hashlib.sha256(archive).hexdigest()
+        assert (record["sdf"]["sha256_stream"], record["sdf"]["sha256_gz"]) == (stream, packed)
+        assert (out / "inputs.sha256").read_text().endswith(
+            f"sha256 (gunzipped stream)  {stream}  npu_top_RVT_SS.sdf\n{packed}  npu_top_RVT_SS.sdf.gz\n")
+        assert record["annotation"]["interconnect_entries"] == 1, record
+
+        # Cut the footer off the exporter's archive only: gunzip also runs gzip.
+        gzip_stub = root / "gzip"
+        real = shutil.which("gzip")
+        gzip_stub.write_text(f'#!/bin/sh\n[ "$1" = "-n" ] || exec {real} "$@"\n'
+                             f'{real} "$@" | head -c -4\n')
+        gzip_stub.chmod(0o755)
+        result = subprocess.run([flow / "postroute-sdf.sh"], env={**env, "RECORD_DATE": "cut"},
+                                capture_output=True)
+        assert result.returncode != 0 and b"EOFError" in result.stderr, result.stderr
+        out = root / "layout/records/cut-sta-postroute-n8"
+        assert not (out / "run.json").exists()
+        assert "npu_top_RVT_SS.sdf" not in (out / "inputs.sha256").read_text()
+        print("ok   SDF digests cover the exact bytes; a truncated archive leaves no run.json")
+
+
 def check_round_trip():
     """Carry a selected route from the exporter through the real materializer."""
     # A developer-supplied KLT must never displace the runner fixture.
@@ -331,7 +401,7 @@ def check_round_trip():
             invocation = {**runner_env, "SDF_RECORD": str(exported)}
             result = subprocess.run([runner], env=invocation, capture_output=True, check=True)
             request = json.loads(result.stdout)
-            assert Path(request["sources"][0]) == root / selected
+            check_simulation_inputs(request, artifacts[selected.name])
             actual = Path(request["options"]["sdf"]["file"]).read_text()
             expected = (PS.replace("1ps", "1ns").replace("(1::3)", "(0.001::0.003)")
                         .replace("(6)", "(0.006)")
@@ -351,6 +421,7 @@ if __name__ == "__main__":
     check_route_digests()
     check_spef_rule()
     check_committed_spef()
+    check_sdf_digests()
     check_round_trip()
     check_runner()
     check_interconnect_sinks()

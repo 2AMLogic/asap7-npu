@@ -1,0 +1,17 @@
+{
+  "inputs": {
+    "npu_top_postroute.v": "a7ed2b69b8acb5197361731cad4d5522187c1921c87dc43aa925f943a2711d5e",
+    "simulation.ns.sdf": "2cabf6a0a5b2fa72a060ea964d97ef8dd6c3aed7b85016748420a159424887fd"
+  },
+  "outputs": {
+    "npu_top_sim.v": "b3d23587cf010f7554be56d3cdea0c854668494177318093422fd62e31f85be3",
+    "simulation.sdf": "9974ae5c36be3c2f6d50e876538e245b34a0042216d355ee08f7f503d9246537"
+  },
+  "rewrites": {
+    "internal_bus_bits_split": 4856,
+    "internal_bus_interconnects": 17579,
+    "split_bits_assigned_back_to_bus": 0,
+    "port_buffers_added": 4,
+    "port_interconnects_resourced": 4
+  }
+}

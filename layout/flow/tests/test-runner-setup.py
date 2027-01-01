@@ -68,7 +68,7 @@ N16 = "rtl/synth/records/2026-11-02-asap7-n16"
 # scratch tools they run.
 REAL = ("run.sh", "sta-preroute.sh", "runner-setup.sh", "gen-macro-lef.py",
         "gen-macro-lib.py", "macro-lib-params.json", "sample-peak-rss.py",
-        "write-record.py", "record_common.py", "bin/openroad")
+        "proc_scan.py", "write-record.py", "record_common.py", "bin/openroad")
 # bash sets these on the way to a command; they are not the runners' doing.
 BASH_OWN = ("SHLVL", "_", "PWD", "OLDPWD")
 # runner: its scratch directory, its record directory, the klt verb, the request,
@@ -295,9 +295,8 @@ def check_stale_views(checkout, runner):
 
 
 def check_sta_views(checkout):
-    """Item 8. sta-preroute.sh's request reads the macro views under sta-inputs/
-    -- the LEF regenerated there and the three validated Liberty files copied
-    in beside it -- so every path it names resolves to the committed bytes."""
+    """Item 8. The LEF and three Liberty views generated in sta-inputs/
+    match the committed bytes at every path the pre-route STA request names."""
     work = checkout.flow / RUNNERS["sta-preroute.sh"][0]
     macro = json.loads((work / "sta-request.json").read_text(encoding="utf-8"))["macros"][0]
     for rel in (macro["lef"], *macro["lib"].values()):

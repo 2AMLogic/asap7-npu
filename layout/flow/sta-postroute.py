@@ -50,18 +50,21 @@ def version(stages, name, command, work):
     return result
 
 
-def record_inputs(stages, work, out, def_rec, synth, pdk, klt, mode, source):
+def record_inputs(stages, work, out, def_rec, def_sha, synth, pdk, klt, mode, source):
     macros = FLOW.parent / "macros"
+    def_archive = def_rec / "npu_top.def.gz"
     files = [out / "sta-request.json", FLOW / "sta-postroute-request.json", FLOW / "sta-postroute-rcx.tcl",
              FLOW / "spef_common.py",
              macros / "npu_sram_bank.lef", *(macros / f"npu_sram_bank_{c}.lib" for c in ("ss", "tt", "ff")),
-             def_rec / "npu_top.def.gz", synth / "npu_top_synth.v"]
+             def_archive, synth / "npu_top_synth.v"]
     if source is not None:
         files.extend(source / name for name in ("inputs.sha256", "tool-versions.txt",
                                                 "spef-derivation/determinism.txt", "npu_top.spef.gz"))
     with (out / "inputs.sha256").open("w") as log:
         for path in files:
-            print(f"{sha256(path)}  {os.path.relpath(path, out)}", file=log)
+            # Record the compressed DEF digest verified in scratch during setup.
+            digest = def_sha if path == def_archive else sha256(path)
+            print(f"{digest}  {os.path.relpath(path, out)}", file=log)
 
     # bin/openroad is the thread-capping shim. Identify the launcher it execs.
     search = [p for p in os.get_exec_path() if p != str(FLOW / "bin")]
@@ -200,23 +203,22 @@ class Stages:
             raise subprocess.CalledProcessError(code, command)
 
 
-def check_extraction_pin(source, pins, path, recorded_name=None):
+def check_extraction_pin(source, pins, path, actual, recorded_name=None):
     recorded_name = recorded_name or path.name
     hashes = []
     for pin in pins:
         digest, _, filename = pin.partition("  ")
         if Path(filename).name == recorded_name:
             hashes.append(digest)
-    actual = sha256(path)
     if hashes != [actual]:
         raise ValueError(f"{path.name} has SHA-256 {actual}, but {source} records {hashes} for {recorded_name}")
 
 
-def restore_spef(source, target, def_rec, macro_lef, pdk):
+def restore_spef(source, target, def_rec, def_sha, macro_lef, pdk):
     """Bind the archived first pass to the extraction geometry and both normalized passes."""
     pins = (source / "inputs.sha256").read_text().splitlines()
-    check_extraction_pin(source, pins, def_rec / "npu_top.def.gz")
-    check_extraction_pin(source, pins, macro_lef)
+    check_extraction_pin(source, pins, def_rec / "npu_top.def.gz", def_sha)
+    check_extraction_pin(source, pins, macro_lef, sha256(macro_lef))
     versions = (source / "tool-versions.txt").read_text().splitlines()
     pdk_pins = [line.removeprefix("pdk-lef: ") for line in versions if line.startswith("pdk-lef: ")]
     # OpenRCX reads the named files below. STA uses the replay PDK's mapped views.
@@ -227,8 +229,8 @@ def restore_spef(source, target, def_rec, macro_lef, pdk):
         cell_lef = pdk.parent / views["cell_lef"]
     except (KeyError, TypeError) as error:
         raise ValueError(f"{descriptor} lacks the nominal technology and cell LEF mapping for {pdk.name}") from error
-    check_extraction_pin(source, pdk_pins, tech_lef, TECH_LEF)
-    check_extraction_pin(source, pdk_pins, cell_lef, CELL_LEF)
+    check_extraction_pin(source, pdk_pins, tech_lef, sha256(tech_lef), TECH_LEF)
+    check_extraction_pin(source, pdk_pins, cell_lef, sha256(cell_lef), CELL_LEF)
     raw, normalized = unpack_spef(source / "npu_top.spef.gz", target, DATE_LINE)
     evidence = (source / "spef-derivation/determinism.txt").read_text().splitlines()
     expected = [f"pass 1: {raw}  npu_top.spef",
@@ -285,7 +287,7 @@ def extract_spef(stages, work, out, pdk):
 
 
 def run(stages, work, out, def_rec, synth):
-    period, mode, record, *klt = sys.argv[5:]
+    def_sha, period, mode, record, *klt = sys.argv[5:]
     source = Path(record) if mode == "replay" else None
     timeout = stages.timeout
     pdk_root = Path(os.environ["PDK_ROOT"])
@@ -315,12 +317,12 @@ def run(stages, work, out, def_rec, synth):
                 signal.signal(sig, stages.interrupt)
             request_path.write_text(json.dumps(request, indent=2) + "\n")
             shutil.copyfile(request_path, out / request_path.name)
-            record_inputs(stages, work, out, def_rec, synth, pdk, klt, mode, source)
+            record_inputs(stages, work, out, def_rec, def_sha, synth, pdk, klt, mode, source)
             if mode == "extracted":
                 extract_spef(stages, work, out, pdk)
             elif source is not None:
                 stages.current = "spef-restore"
-                restore_spef(source, work / request["spef"], def_rec, work / request["macros"][0]["lef"], pdk)
+                restore_spef(source, work / request["spef"], def_rec, def_sha, work / request["macros"][0]["lef"], pdk)
 
             report = out / "sta.json"
             stages.run("sta", [*klt, "sta", request_path, "--pdk", "asap7", "--pdk-root", pdk_root, "--format", "json"],

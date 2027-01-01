@@ -1,0 +1,68 @@
+{
+ "schema": "verification-postroute-record/1",
+ "id": "5c08ad68",
+ "utc": "2026-12-30T10:53:23Z",
+ "issue": 82,
+ "kind": "klt-functional-verification",
+ "basis": "predicted ASAP7 timing model, simulated",
+ "toplevel": "npu_top",
+ "testcase": "test_workload_mm_smoke",
+ "outcome": "one_test_passed_report_accepted",
+ "repo_commit": "d883e04fd6ca3c2f594ab9d4f74c2b82d9fb91dc",
+ "klt": {
+  "version": "0.10.16",
+  "git_commit": "377a371962bfb448fdf6ff67c444ed79983102dc",
+  "unmodified": true,
+  "exit_code": 0,
+  "envelope": "fv.json.gz"
+ },
+ "tools": {
+  "icarus": "13.0",
+  "cocotb": "2.1.0"
+ },
+ "random_seed": 1041897654,
+ "env": {
+  "ARRAY_N": "8",
+  "NPU_SEED": "1041897654",
+  "TESTCASE": "test_workload_mm_smoke"
+ },
+ "route": {
+  "record": "layout/records/2026-12-08-asap7-n8",
+  "sdf_record": "layout/records/2026-12-26-spef-sta-postroute-n8",
+  "corresponds_to_item_2_stream": false
+ },
+ "sdf": {
+  "library_corner": "RVT_SS (0.63 V / 100 C)",
+  "triplet_member": "max",
+  "annotated": true,
+  "sha256_export_stream": "def5513c8fb2b10ed6644419ee64d08381ad4e606ab9e12c66426ee88d2de871",
+  "sha256_ns_copy": "2cabf6a0a5b2fa72a060ea964d97ef8dd6c3aed7b85016748420a159424887fd",
+  "sha256_netlist_routed": "a7ed2b69b8acb5197361731cad4d5522187c1921c87dc43aa925f943a2711d5e",
+  "sha256_netlist_simulated": "5c08ad686fb7ba70ede40a9db5ae2274403938f5a3d5588d7f1b9eff29fc503b",
+  "sha256_sdf_simulated": "1b13c7b58f52da32ef0a6f28f37391e693a05a107cec69e00de499f5047efae5",
+  "dropped": {
+   "iopath_cond_expression": 133643,
+   "timingcheck": 4585
+  },
+  "extraction_unannotated_drivers": 864,
+  "partial": true,
+  "renamed_instances": 53498
+ },
+ "tests": [
+  {
+   "name": "test_workload_mm_smoke",
+   "status": "passed",
+   "sim_time_ns": 6895.0,
+   "real_time_s": 2914.729,
+   "real_time_note": "cocotb test wall time, including $sdf_annotate at time 0"
+  }
+ ],
+ "tests_not_started": 10,
+ "verdict": {
+  "item_7": "unmet"
+ },
+ "run_wall_time": "1:02:02",
+ "peak_rss_kib": 2406712,
+ "host": "shared 16-vCPU worker",
+ "provenance_input_content_hash": "sha256:7ce5048dea8aa41a7bc032ad031ae56d522cb40f66b078f93a573df1420ed76b"
+}

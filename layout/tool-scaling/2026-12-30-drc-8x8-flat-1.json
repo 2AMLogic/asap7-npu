@@ -1,0 +1,37 @@
+{
+  "schema": "tool-scaling-record/1",
+  "record_id": "2026-12-30-drc-8x8-flat-1",
+  "corrects": null,
+  "tool": "drc",
+  "array_size": "8x8",
+  "mode": "flat",
+  "layout": {
+    "path": "layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz",
+    "sha256": "2490914d0f9c3ac9bca346a3a038b1d33660193ea7e6e3e1844d8e526f852a14",
+    "shape_count": 24271766,
+    "cell_count": 109
+  },
+  "deck": {
+    "name": "asap7.drc",
+    "content_hash": "sha256:08dba3ee047a3ec68b3cd761f982809c62a0d128b8d34ef4e76a28f61221aa6a",
+    "rules_missing": []
+  },
+  "klt_version": "klt 0.10.15",
+  "klayout_version": "KLayout 0.30.12",
+  "host": {
+    "id": "ip-172-31-79-106",
+    "cpu_cores": 16,
+    "ram_gib": 61.8,
+    "load": "load average before 0.88 0.34 0.12, after 1.00 1.00 0.85"
+  },
+  "command": "/usr/bin/time -v klt drc layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz --engine klayout --deck-file .drc-deck/asap7.drc --timeout-s 6000 --expect-rule-categories 263 --max-violations 1000 --portable-paths --format json -o layout/tool-scaling/2026-12-30-drc-8x8-flat-1.report.json",
+  "wall_seconds": 1379.32,
+  "peak_rss_kib": 10000944,
+  "outcome": "finished_violations",
+  "violations": 2369295,
+  "waivers": 0,
+  "limit_hit": null,
+  "gap_issue": null,
+  "report": "layout/tool-scaling/2026-12-30-drc-8x8-flat-1.report.json",
+  "notes": "klt drc exit 3. shape_count is klt stats' flattened_polygon_count, cell_count the number of cells klt cells lists. peak_rss_kib is the largest single process under /usr/bin/time, not the sum of klt and klayout. deck.content_hash is the hash of the deck file run, as in the report."
+}
