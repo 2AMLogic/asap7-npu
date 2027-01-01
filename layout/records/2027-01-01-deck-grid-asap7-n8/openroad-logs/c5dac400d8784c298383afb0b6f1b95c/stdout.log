@@ -1,0 +1,289 @@
+OpenROAD 26Q4-1310-g98c6045c72 
+Features included (+) or not (-): -GPU +GUI -Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 16 thread(s).
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903582, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903615, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903648, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903681, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903714, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903747, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903780, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905176, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905209, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905242, timing group from output port.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20270101T203559Z-b95c967e-72a07feaa1d27b17f55956941c03ec80-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20270101T203559Z-b95c967e-72a07feaa1d27b17f55956941c03ec80-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20270101T203559Z-b95c967e-72a07feaa1d27b17f55956941c03ec80-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+Found 4 macro blocks.
+Using 2 tracks default min distance between IO pins.
+[INFO PPL-0001] Number of available slots 6564
+[INFO PPL-0002] Number of I/O             92
+[INFO PPL-0003] Number of I/O w/sink      90
+[INFO PPL-0004] Number of I/O w/o sink    2
+[INFO PPL-0005] Slots per section         200
+[INFO PPL-0008] Successfully assigned pins to sections.
+[INFO PPL-0012] I/O nets HPWL: 7457.07 um.
+[INFO GPL-0190] Using 8 of 16 threads for placement: one per core, SMT siblings idle.
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 1000
+[INFO GPL-0003] SiteSize: (  0.054  0.270 ) um
+[INFO GPL-0004] CoreBBox: (  2.268  1.080 ) ( 156.978 155.790 ) um
+[INFO GPL-0016] Core area:                   23935.184 um^2
+[INFO GPL-0036] Movable instances area:       7770.557 um^2
+[INFO GPL-0037] Total instances area:        13860.040 um^2
+[INFO GPL-0035] Pin density area adjust:       763.525 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:             81331
+[INFO GPL-0007] Movable instances:               77831
+[INFO GPL-0008] Fixed instances:                  3484
+[INFO GPL-0009] Dummy instances:                    16
+[INFO GPL-0010] Number of nets:                  78144
+[INFO GPL-0011] Number of pins:                 259854
+[INFO GPL-0012] Die BBox:       (  0.000  0.000 ) ( 159.030 159.030 ) um
+[INFO GPL-0013] Placement BBox: (  2.268  1.080 ) ( 156.978 155.790 ) um
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                 23935.184 um^2
+[INFO GPL-0017] Fixed instances area:         7504.122 um^2
+[INFO GPL-0018] Movable instances area:       8534.082 um^2
+[INFO GPL-0019] Utilization:                    51.939 %
+[INFO GPL-0020] Standard cells area:          8534.082 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0005] ---- Execute Conjugate Gradient Initial Placement.
+[INFO GPL-0051] Source of initial instance position counters:
+	Odb location = 0	Core center = 77831	Region center = 0
+[InitialPlace]  Iter: 1 conjugate gradient residual: 0.06383555 HPWL: 159355938
+[InitialPlace]  Iter: 2 conjugate gradient residual: 0.00109881 HPWL: 137477461
+[InitialPlace]  Iter: 3 conjugate gradient residual: 0.00006378 HPWL: 129571117
+[InitialPlace]  Iter: 4 conjugate gradient residual: 0.00004406 HPWL: 130513393
+[InitialPlace]  Iter: 5 conjugate gradient residual: 0.00003736 HPWL: 130793104
+[InitialPlace]  Iter: 6 conjugate gradient residual: 0.00004303 HPWL: 131094896
+[InitialPlace]  Iter: 7 conjugate gradient residual: 0.00002563 HPWL: 131297237
+[InitialPlace]  Iter: 8 conjugate gradient residual: 0.00002263 HPWL: 131424342
+[InitialPlace]  Iter: 9 conjugate gradient residual: 0.00002412 HPWL: 131515176
+[InitialPlace]  Iter: 10 conjugate gradient residual: 0.00002023 HPWL: 131628025
+[InitialPlace]  Iter: 11 conjugate gradient residual: 0.00001970 HPWL: 131687011
+[InitialPlace]  Iter: 12 conjugate gradient residual: 0.00005979 HPWL: 131817333
+[InitialPlace]  Iter: 13 conjugate gradient residual: 0.00000946 HPWL: 131865848
+[INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
+[INFO GPL-0023] Placement target density:       0.6000
+[INFO GPL-0024] Movable insts average area:      0.110 um^2
+[INFO GPL-0025] Ideal bin area:                  0.183 um^2
+[INFO GPL-0026] Ideal bin count:                130974
+[INFO GPL-0027] Total bin area:              23935.184 um^2
+[INFO GPL-0028] Bin count (X, Y):         256 ,    256
+[INFO GPL-0029] Bin size (W * H):       0.604 *  0.604 um
+[INFO GPL-0030] Number of bins:                  65536
+[INFO GPL-0084] ---- Execute Nesterov Global Placement.
+[INFO GPL-0031] HPWL: Half-Perimeter Wirelength
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+        0 |   0.9984 |  5.339248e+04 |   +0.00% |  1.38e-14 |      
+       10 |   0.9961 |  5.832881e+04 |   +9.25% |  2.25e-14 |      
+       20 |   0.9946 |  5.985309e+04 |   +2.61% |  3.67e-14 |      
+       30 |   0.9937 |  6.020877e+04 |   +0.59% |  5.97e-14 |      
+       40 |   0.9920 |  6.073564e+04 |   +0.88% |  9.72e-14 |      
+       50 |   0.9900 |  6.129690e+04 |   +0.92% |  1.58e-13 |      
+       60 |   0.9889 |  6.168212e+04 |   +0.63% |  2.58e-13 |      
+       70 |   0.9885 |  6.181814e+04 |   +0.22% |  4.20e-13 |      
+       80 |   0.9885 |  6.171941e+04 |   -0.16% |  6.84e-13 |      
+       90 |   0.9886 |  6.149940e+04 |   -0.36% |  1.11e-12 |      
+      100 |   0.9888 |  6.128848e+04 |   -0.34% |  1.82e-12 |      
+      110 |   0.9892 |  6.118370e+04 |   -0.17% |  2.96e-12 |      
+      120 |   0.9894 |  6.124917e+04 |   +0.11% |  4.82e-12 |      
+      130 |   0.9893 |  6.155599e+04 |   +0.50% |  7.85e-12 |      
+      140 |   0.9891 |  6.221582e+04 |   +1.07% |  1.28e-11 |      
+      150 |   0.9888 |  6.336290e+04 |   +1.84% |  2.08e-11 |      
+      160 |   0.9886 |  6.515224e+04 |   +2.82% |  3.39e-11 |      
+      170 |   0.9882 |  6.774760e+04 |   +3.98% |  5.52e-11 |      
+      180 |   0.9874 |  7.144466e+04 |   +5.46% |  8.99e-11 |      
+      190 |   0.9869 |  7.696676e+04 |   +7.73% |  1.46e-10 |      
+      200 |   0.9847 |  8.533771e+04 |  +10.88% |  2.38e-10 |      
+      210 |   0.9797 |  9.798946e+04 |  +14.83% |  3.88e-10 |      
+      220 |   0.9729 |  1.143705e+05 |  +16.72% |  6.30e-10 |      
+      230 |   0.9557 |  1.343715e+05 |  +17.49% |  1.02e-09 |      
+      240 |   0.9203 |  1.564706e+05 |  +16.45% |  1.66e-09 |      
+      250 |   0.8756 |  1.778609e+05 |  +13.67% |  2.70e-09 |      
+      260 |   0.8332 |  1.946914e+05 |   +9.46% |  4.40e-09 |      
+      270 |   0.7800 |  2.062929e+05 |   +5.96% |  7.15e-09 |      
+      280 |   0.7346 |  2.097461e+05 |   +1.67% |  1.16e-08 |      
+      290 |   0.7041 |  2.117242e+05 |   +0.94% |  1.90e-08 |      
+      300 |   0.6670 |  2.189041e+05 |   +3.39% |  3.09e-08 |      
+[INFO GPL-0100] Timing-driven iteration 1/2, virtual: false.
+[INFO GPL-0101]    Iter: 309, overflow: 0.631, keep resizer changes at: 1, HPWL: 224807218
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |     78144
+    final |     +0.8% |     582 |     970 |           607 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0034] Found 600 slew violations.
+[INFO RSZ-0035] Found 66 fanout violations.
+[INFO RSZ-0036] Found 3 capacitance violations.
+[INFO RSZ-0039] Resized 582 instances.
+[INFO RSZ-0038] Inserted 970 buffers in 607 nets.
+   Iter   |    Area   | Removed | Inserted |   Pins
+          |           | Buffers | Buffers  | Remaining
+-------------------------------------------------------
+        0 |     +0.0% |       0 |        0 |     78086
+     7800 |     +0.2% |       4 |      304 |     70286
+    15600 |     +0.2% |      25 |      365 |     62486
+    23400 |     +0.2% |      36 |      391 |     54686
+    31200 |     +0.2% |      57 |      423 |     46886
+    39000 |     +0.3% |      75 |      517 |     39086
+    46800 |     +0.3% |     190 |      641 |     31286
+    54600 |     +0.2% |     446 |      858 |     23486
+    62400 |     +0.2% |     721 |     1123 |     15686
+    70200 |     +0.2% |     954 |     1394 |      7886
+    78000 |     +0.2% |     968 |     1430 |        86
+    final |     +0.2% |     968 |     1430 |         0
+-------------------------------------------------------
+[INFO GPL-0106] Timing-driven: worst slack 2.2847524e-10
+[INFO GPL-0107] Timing-driven: repair_design delta area: 125.747 um^2 (+1.47%)
+[INFO GPL-0108] Timing-driven: repair_design, gpl delta gcells: 1432 (+1.84%)
+[INFO GPL-0109] Timing-driven: repair_design, gcells created: 2400, deleted: 968
+[INFO GPL-0110] Timing-driven: new target density: 0.6076531
+[INFO GPL-0111] Timing-driven: restarting Nesterov momentum.
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+      310 |   0.6379 |  2.182009e+05 |   -0.32% |  5.02e-08 |      
+      320 |   0.6300 |  2.186379e+05 |   +0.20% |  8.18e-08 |      
+      330 |   0.5971 |  2.223674e+05 |   +1.71% |  1.33e-07 |      
+[INFO GPL-0038] Routability snapshot saved at iter = 331
+      330 |   0.5971 |  2.223674e+05 |          |           |      
+      340 |   0.5484 |  2.264837e+05 |   +1.85% |  2.17e-07 |      
+      350 |   0.4973 |  2.299304e+05 |   +1.52% |  3.53e-07 |      
+      360 |   0.4494 |  2.333098e+05 |   +1.47% |  5.75e-07 |      
+      370 |   0.4032 |  2.366012e+05 |   +1.41% |  9.37e-07 |      
+      380 |   0.3557 |  2.384120e+05 |   +0.77% |  1.53e-06 |      
+      390 |   0.3160 |  2.385769e+05 |   +0.07% |  2.32e-06 |      
+[WARNING GRT-0281] Net clk has a large fanout of 4590 terminals.
+[INFO GPL-0040] Routability pass 1: weighted congestion 0.5121 (target 1.0100), 4 of 31083 actionable tiles overflowed (0.0%).
+[INFO GPL-0050] Weighted routing congestion is lower than target routing congestion(1.0100), end routability optimization.
+[INFO GPL-0090] Routability finished. Target routing congestion achieved succesfully.
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+      400 |   0.2792 |  2.393199e+05 |   +0.31% |  3.41e-06 |      
+      410 |   0.2485 |  2.401018e+05 |   +0.33% |  5.02e-06 |      
+      420 |   0.2190 |  2.400875e+05 |   -0.01% |  7.40e-06 |      
+[INFO GPL-0100] Timing-driven iteration 2/2, virtual: false.
+[INFO GPL-0101]    Iter: 430, overflow: 0.194, keep resizer changes at: 1, HPWL: 240329129
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |     79576
+    final |     +0.1% |      32 |      66 |            63 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0034] Found 63 slew violations.
+[INFO RSZ-0039] Resized 32 instances.
+[INFO RSZ-0038] Inserted 66 buffers in 63 nets.
+   Iter   |    Area   | Removed | Inserted |   Pins
+          |           | Buffers | Buffers  | Remaining
+-------------------------------------------------------
+        0 |     +0.0% |       0 |        0 |     78086
+     7800 |     -0.2% |     304 |        5 |     70286
+    15600 |     -0.2% |     365 |       32 |     62486
+    23400 |     -0.2% |     391 |       47 |     54686
+    31200 |     -0.2% |     424 |       62 |     46886
+    39000 |     -0.3% |     520 |       98 |     39086
+    46800 |     -0.3% |     655 |      218 |     31286
+    54600 |     -0.3% |     873 |      384 |     23486
+    62400 |     -0.3% |    1185 |      659 |     15686
+    70200 |     -0.3% |    1460 |      962 |      7886
+    78000 |     -0.3% |    1496 |     1016 |        86
+    final |     -0.3% |    1496 |     1016 |         0
+-------------------------------------------------------
+[INFO GPL-0106] Timing-driven: worst slack -1.2031842e-10
+[INFO GPL-0107] Timing-driven: repair_design delta area: -36.606 um^2 (-0.42%)
+[INFO GPL-0108] Timing-driven: repair_design, gpl delta gcells: -414 (-0.52%)
+[INFO GPL-0109] Timing-driven: repair_design, gcells created: 1082, deleted: 1496
+[INFO GPL-0110] Timing-driven: new target density: 0.6054252
+[INFO GPL-0111] Timing-driven: restarting Nesterov momentum.
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+      430 |   0.1957 |  2.402430e+05 |   +0.06% |  1.09e-05 |      
+      440 |   0.1706 |  2.388719e+05 |   -0.57% |  1.61e-05 |      
+      450 |   0.1459 |  2.388819e+05 |   +0.00% |  2.37e-05 |      
+      460 |   0.1254 |  2.390642e+05 |   +0.08% |  3.49e-05 |      
+      470 |   0.1080 |  2.392601e+05 |   +0.08% |  5.14e-05 |      
+      476 |   0.0989 |  2.394021e+05 |          |  6.73e-05 |      
+---------------------------------------------------------------
+[INFO GPL-1001] Global placement finished at iteration 476
+[INFO GPL-1017] Routability mode iteration count: 64
+[INFO GPL-1005] Routability final weighted congestion: 0.3922
+[INFO GPL-1002] Placed Cell Area             8623.2225
+[INFO GPL-1003] Available Free Area         16431.0622
+[INFO GPL-1004] Minimum Feasible Density        0.5200 (cell_area / free_area)
+[INFO GPL-1006]   Suggested Target Densities:
+[INFO GPL-1007]     - For 90% usage of free space: 0.5831
+[INFO GPL-1008]     - For 80% usage of free space: 0.6560
+[INFO GPL-1011] Original area (um^2): 8534.08
+[INFO GPL-1012] Total routability artificial inflation: 0.00 (+0.00%)
+[INFO GPL-1013] Total timing-driven delta area: 89.14 (+1.04%)
+[INFO GPL-1014] Final placement area: 8623.22 (+1.04%)
+[INFO GPL-1018] Final HPWL (um): 239998.87
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |     79162
+    final |     +0.0% |       0 |       1 |             1 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0034] Found 1 slew violations.
+[INFO RSZ-0038] Inserted 1 buffers in 1 nets.
+[INFO RSZ-0504] Runtime: 5.47s
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
+[INFO RSZ-0094] Found 24 endpoints with setup violations.
+[INFO RSZ-0099] Repairing 24 out of 24 (100.00%) violating endpoints...
+   Iter   | Removed | Resized | Inserted | Cloned |  Pin  |   Area   |    WNS   |    TNS     |  Viol  |  Worst
+          | Buffers |  Gates  | Buffers  |  Gates | Swaps |          |          |            | Endpts | Endpoint
+------------------------------------------------------------------------------------------------------------------------------
+       0* |       0 |       0 |        0 |      0 |     0 |    +0.0% |   -0.136 |       -1.8 |     24 | u_rq/_28969_/D
+      39* |       0 |      12 |        5 |      0 |     1 |    +0.0% |    0.009 |        0.0 |     24 | u_rq/_28954_/D
+    final |       0 |      12 |        5 |      0 |     1 |    +0.0% |    0.009 |        0.0 |      0 | u_rq/_28954_/D
+------------------------------------------------------------------------------------------------------------------------------
+[INFO RSZ-0040] Inserted 5 buffers.
+[INFO RSZ-0051] Resized 12 instances: 12 up, 0 up match, 0 down, 0 VT
+[INFO RSZ-0043] Swapped pins on 1 instances.
+[INFO RSZ-0505] Runtime: 0.91s
+[INFO RSZ-0033] No hold violations found.
+[INFO RSZ-0506] Runtime: 0.02s
+[INFO DPL-0006] Core area: 23935.18 um^2
+[INFO DPL-0007] Movable instances area: 7873.48 um^2
+[INFO DPL-0008] Fixed instances area within core: 6089.48 um^2
+[INFO DPL-0009] Utilization: 58.3%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-500 sites, +/-100 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (2 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 82335 cells
+[INFO DPL-0393]   height 185 row(s): 4 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |      10462 |      3136 |      7323
+        1 |          6 |         2 |         4
+        2 |         14 |         2 |        12
+        3 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 3.
+[INFO DPL-0500] Runtime: 1.42s
+Detailed Placement Analysis
+---------------------------------
+legalizer            negotiation
+total moves               80446
+total displacement      22650.2 u
+average displacement        0.3 u
+max displacement           26.9 u
+original HPWL          240008.2 u
+legalized HPWL         254504.2 u
+delta HPWL                    6 %
+
+[WARNING STA-2402] power activity propagation through registers did not converge after 50 passes.
+===KLT_SETUP_VIOLATIONS_BEGIN===
+No paths found.
+
+===KLT_SETUP_VIOLATIONS_END===
+===KLT_HOLD_VIOLATIONS_BEGIN===
+No paths found.
+
+===KLT_HOLD_VIOLATIONS_END===

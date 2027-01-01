@@ -1,0 +1,564 @@
+OpenROAD 26Q4-1310-g98c6045c72 
+Features included (+) or not (-): -GPU +GUI -Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 16 thread(s).
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903582, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903615, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903648, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903681, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903714, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903747, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 903780, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905176, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905209, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-6844df35962dd9cce2eb733c.lib line 905242, timing group from output port.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20270101T203559Z-b95c967e-72a07feaa1d27b17f55956941c03ec80-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20270101T203559Z-b95c967e-72a07feaa1d27b17f55956941c03ec80-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20270101T203559Z-b95c967e-72a07feaa1d27b17f55956941c03ec80-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[INFO ODB-0227] LEF file: /opt/pdk/asap7/asap7sc7p5t_28/views/asap7_tech_1x.lef, created 24 layers, 9 vias
+[WARNING ODB-1220] LEF file: /opt/pdk/asap7/asap7sc7p5t_28/views/asap7_tech_1x.lef, rounded 36 conversions that are not on the 1000 DBU/micron grid (first: 0.01825 um -> 18 DBU near line 101). 4000 DBU/micron would represent them exactly.
+[INFO ODB-0227] LEF file: /opt/pdk/asap7/asap7sc7p5t_28/views/asap7sc7p5t_28_R.lef, created 212 library cells
+[INFO ODB-0227] LEF file: /var/tmp/eda-job-rs-20270101T203559Z-b95c967e-72a07feaa1d27b17f55956941c03ec80-s00/src/layout/macros/npu_sram_bank.lef, created 1 library cells
+[INFO IFP-0001] Added 573 rows of 2865 site asap7sc7p5t.
+[INFO IFP-0100] Die BBox:  (  0.000  0.000 ) ( 159.030 159.030 ) um
+[INFO IFP-0101] Core BBox: (  2.268  1.080 ) ( 156.978 155.790 ) um
+[INFO IFP-0102] Core area:                        23935.184 um^2
+[INFO IFP-0103] Total instances area:             13758.563 um^2
+[INFO IFP-0104] Effective utilization:                0.575
+[INFO IFP-0105] Number of instances:                  77835
+[INFO MPL-0035] Macro u_banks/g_bank_0_u_bank placed. Bounding box (4.428um, 52.920um), (34.398um, 102.870um). Orientation R0
+[INFO MPL-0035] Macro u_banks/g_bank_1_u_bank placed. Bounding box (38.988um, 52.920um), (68.958um, 102.870um). Orientation R0
+[INFO MPL-0035] Macro u_banks/g_bank_2_u_bank placed. Bounding box (73.548um, 52.920um), (103.518um, 102.870um). Orientation R0
+[INFO MPL-0035] Macro u_banks/g_bank_3_u_bank placed. Bounding box (108.108um, 52.920um), (138.078um, 102.870um). Orientation R0
+[INFO ODB-0303] The initial 573 rows (1641645 sites) were cut with 4 shapes for a total of 1176 rows (1133919 sites).
+[INFO TAP-0004] Inserted 1146 endcaps.
+[INFO TAP-0005] Inserted 1128 tapcells.
+[INFO PDN-0001] Inserting grid: grid
+[INFO PDN-0001] Inserting grid: macro_u_banks/g_bank_0_u_bank - u_banks/g_bank_0_u_bank
+[INFO PDN-0001] Inserting grid: macro_u_banks/g_bank_1_u_bank - u_banks/g_bank_1_u_bank
+[INFO PDN-0001] Inserting grid: macro_u_banks/g_bank_2_u_bank - u_banks/g_bank_2_u_bank
+[INFO PDN-0001] Inserting grid: macro_u_banks/g_bank_3_u_bank - u_banks/g_bank_3_u_bank
+[INFO PDN-0500] Runtime: 0.55s
+===KLT_UNCONNECTED_SUPPLIES_BEGIN===
+KLT_UNCONNECTED_SUPPLY_COUNT 0
+KLT_CROSSED_SUPPLY_COUNT 0
+===KLT_UNCONNECTED_SUPPLIES_END===
+KLT_PIN_TRACKS UNITS 1000 1
+KLT_PIN_TRACKS LAYER M1 VERTICAL 0
+KLT_PIN_TRACKS PATTERN M1 X 36 4417 36
+KLT_PIN_TRACKS PATTERN M1 Y 36 4417 36
+KLT_PIN_TRACKS LAYER M2 HORIZONTAL 1
+KLT_PIN_TRACKS PATTERN M2 X 36 4417 36
+KLT_PIN_TRACKS PATTERN M2 Y 36 4417 36
+KLT_PIN_TRACKS LAYER M3 VERTICAL 1
+KLT_PIN_TRACKS PATTERN M3 X 36 4417 36
+KLT_PIN_TRACKS PATTERN M3 Y 36 4417 36
+KLT_PIN_TRACKS LAYER M4 HORIZONTAL 1
+KLT_PIN_TRACKS PATTERN M4 X 12 3313 48
+KLT_PIN_TRACKS PATTERN M4 Y 12 3313 48
+KLT_PIN_TRACKS LAYER M5 VERTICAL 1
+KLT_PIN_TRACKS PATTERN M5 X 12 3313 48
+KLT_PIN_TRACKS PATTERN M5 Y 12 3313 48
+KLT_PIN_TRACKS LAYER M6 HORIZONTAL 1
+KLT_PIN_TRACKS PATTERN M6 X 16 2485 64
+KLT_PIN_TRACKS PATTERN M6 Y 16 2485 64
+KLT_PIN_TRACKS LAYER M7 VERTICAL 1
+KLT_PIN_TRACKS PATTERN M7 X 16 2485 64
+KLT_PIN_TRACKS PATTERN M7 Y 16 2485 64
+KLT_PIN_TRACKS INSTANCE u_banks/g_bank_0_u_bank npu_sram_bank BLOCK 1 4428 52920 R0 4428 52920
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank clk M3 1143 0 1161 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_en M3 1431 0 1449 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_we[0] M3 1719 0 1737 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_we[1] M3 2007 0 2025 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_we[2] M3 2295 0 2313 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_we[3] M3 2583 0 2601 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_addr[0] M3 2871 0 2889 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_addr[1] M3 3159 0 3177 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_addr[2] M3 3447 0 3465 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_addr[3] M3 3735 0 3753 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_addr[4] M3 4023 0 4041 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_addr[5] M3 4311 0 4329 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_addr[6] M3 4599 0 4617 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_addr[7] M3 4887 0 4905 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_addr[8] M3 5175 0 5193 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_addr[9] M3 5463 0 5481 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[0] M3 5751 0 5769 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[1] M3 6039 0 6057 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[2] M3 6327 0 6345 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[3] M3 6615 0 6633 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[4] M3 6903 0 6921 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[5] M3 7191 0 7209 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[6] M3 7479 0 7497 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[7] M3 7767 0 7785 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[8] M3 8055 0 8073 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[9] M3 8343 0 8361 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[10] M3 8631 0 8649 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[11] M3 8919 0 8937 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[12] M3 9207 0 9225 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[13] M3 9495 0 9513 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[14] M3 9783 0 9801 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[15] M3 10071 0 10089 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[16] M3 10359 0 10377 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[17] M3 10647 0 10665 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[18] M3 10935 0 10953 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[19] M3 11223 0 11241 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[20] M3 11511 0 11529 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[21] M3 11799 0 11817 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[22] M3 12087 0 12105 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[23] M3 12375 0 12393 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[24] M3 12663 0 12681 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[25] M3 12951 0 12969 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[26] M3 13239 0 13257 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[27] M3 13527 0 13545 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[28] M3 13815 0 13833 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[29] M3 14103 0 14121 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[30] M3 14391 0 14409 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_wdata[31] M3 14679 0 14697 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_en M3 14967 0 14985 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_addr[0] M3 15255 0 15273 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_addr[1] M3 15543 0 15561 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_addr[2] M3 15831 0 15849 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_addr[3] M3 16119 0 16137 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_addr[4] M3 16407 0 16425 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_addr[5] M3 16695 0 16713 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_addr[6] M3 16983 0 17001 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_addr[7] M3 17271 0 17289 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_addr[8] M3 17559 0 17577 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_addr[9] M3 17847 0 17865 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[0] M3 1143 49374 1161 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[1] M3 1431 49374 1449 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[2] M3 1719 49374 1737 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[3] M3 2007 49374 2025 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[4] M3 2295 49374 2313 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[5] M3 2583 49374 2601 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[6] M3 2871 49374 2889 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[7] M3 3159 49374 3177 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[8] M3 3447 49374 3465 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[9] M3 3735 49374 3753 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[10] M3 4023 49374 4041 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[11] M3 4311 49374 4329 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[12] M3 4599 49374 4617 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[13] M3 4887 49374 4905 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[14] M3 5175 49374 5193 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[15] M3 5463 49374 5481 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[16] M3 5751 49374 5769 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[17] M3 6039 49374 6057 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[18] M3 6327 49374 6345 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[19] M3 6615 49374 6633 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[20] M3 6903 49374 6921 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[21] M3 7191 49374 7209 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[22] M3 7479 49374 7497 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[23] M3 7767 49374 7785 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[24] M3 8055 49374 8073 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[25] M3 8343 49374 8361 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[26] M3 8631 49374 8649 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[27] M3 8919 49374 8937 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[28] M3 9207 49374 9225 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[29] M3 9495 49374 9513 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[30] M3 9783 49374 9801 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank rw_rdata[31] M3 10071 49374 10089 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[0] M3 10359 49374 10377 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[1] M3 10647 49374 10665 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[2] M3 10935 49374 10953 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[3] M3 11223 49374 11241 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[4] M3 11511 49374 11529 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[5] M3 11799 49374 11817 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[6] M3 12087 49374 12105 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[7] M3 12375 49374 12393 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[8] M3 12663 49374 12681 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[9] M3 12951 49374 12969 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[10] M3 13239 49374 13257 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[11] M3 13527 49374 13545 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[12] M3 13815 49374 13833 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[13] M3 14103 49374 14121 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[14] M3 14391 49374 14409 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[15] M3 14679 49374 14697 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[16] M3 14967 49374 14985 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[17] M3 15255 49374 15273 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[18] M3 15543 49374 15561 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[19] M3 15831 49374 15849 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[20] M3 16119 49374 16137 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[21] M3 16407 49374 16425 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[22] M3 16695 49374 16713 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[23] M3 16983 49374 17001 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[24] M3 17271 49374 17289 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[25] M3 17559 49374 17577 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[26] M3 17847 49374 17865 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[27] M3 18135 49374 18153 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[28] M3 18423 49374 18441 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[29] M3 18711 49374 18729 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[30] M3 18999 49374 19017 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_0_u_bank r_rdata[31] M3 19287 49374 19305 49950
+KLT_PIN_TRACKS INSTANCE u_banks/g_bank_1_u_bank npu_sram_bank BLOCK 1 38988 52920 R0 38988 52920
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank clk M3 1143 0 1161 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_en M3 1431 0 1449 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_we[0] M3 1719 0 1737 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_we[1] M3 2007 0 2025 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_we[2] M3 2295 0 2313 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_we[3] M3 2583 0 2601 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_addr[0] M3 2871 0 2889 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_addr[1] M3 3159 0 3177 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_addr[2] M3 3447 0 3465 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_addr[3] M3 3735 0 3753 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_addr[4] M3 4023 0 4041 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_addr[5] M3 4311 0 4329 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_addr[6] M3 4599 0 4617 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_addr[7] M3 4887 0 4905 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_addr[8] M3 5175 0 5193 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_addr[9] M3 5463 0 5481 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[0] M3 5751 0 5769 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[1] M3 6039 0 6057 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[2] M3 6327 0 6345 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[3] M3 6615 0 6633 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[4] M3 6903 0 6921 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[5] M3 7191 0 7209 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[6] M3 7479 0 7497 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[7] M3 7767 0 7785 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[8] M3 8055 0 8073 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[9] M3 8343 0 8361 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[10] M3 8631 0 8649 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[11] M3 8919 0 8937 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[12] M3 9207 0 9225 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[13] M3 9495 0 9513 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[14] M3 9783 0 9801 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[15] M3 10071 0 10089 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[16] M3 10359 0 10377 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[17] M3 10647 0 10665 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[18] M3 10935 0 10953 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[19] M3 11223 0 11241 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[20] M3 11511 0 11529 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[21] M3 11799 0 11817 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[22] M3 12087 0 12105 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[23] M3 12375 0 12393 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[24] M3 12663 0 12681 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[25] M3 12951 0 12969 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[26] M3 13239 0 13257 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[27] M3 13527 0 13545 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[28] M3 13815 0 13833 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[29] M3 14103 0 14121 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[30] M3 14391 0 14409 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_wdata[31] M3 14679 0 14697 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_en M3 14967 0 14985 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_addr[0] M3 15255 0 15273 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_addr[1] M3 15543 0 15561 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_addr[2] M3 15831 0 15849 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_addr[3] M3 16119 0 16137 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_addr[4] M3 16407 0 16425 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_addr[5] M3 16695 0 16713 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_addr[6] M3 16983 0 17001 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_addr[7] M3 17271 0 17289 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_addr[8] M3 17559 0 17577 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_addr[9] M3 17847 0 17865 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[0] M3 1143 49374 1161 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[1] M3 1431 49374 1449 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[2] M3 1719 49374 1737 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[3] M3 2007 49374 2025 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[4] M3 2295 49374 2313 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[5] M3 2583 49374 2601 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[6] M3 2871 49374 2889 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[7] M3 3159 49374 3177 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[8] M3 3447 49374 3465 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[9] M3 3735 49374 3753 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[10] M3 4023 49374 4041 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[11] M3 4311 49374 4329 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[12] M3 4599 49374 4617 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[13] M3 4887 49374 4905 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[14] M3 5175 49374 5193 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[15] M3 5463 49374 5481 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[16] M3 5751 49374 5769 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[17] M3 6039 49374 6057 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[18] M3 6327 49374 6345 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[19] M3 6615 49374 6633 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[20] M3 6903 49374 6921 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[21] M3 7191 49374 7209 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[22] M3 7479 49374 7497 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[23] M3 7767 49374 7785 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[24] M3 8055 49374 8073 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[25] M3 8343 49374 8361 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[26] M3 8631 49374 8649 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[27] M3 8919 49374 8937 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[28] M3 9207 49374 9225 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[29] M3 9495 49374 9513 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[30] M3 9783 49374 9801 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank rw_rdata[31] M3 10071 49374 10089 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[0] M3 10359 49374 10377 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[1] M3 10647 49374 10665 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[2] M3 10935 49374 10953 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[3] M3 11223 49374 11241 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[4] M3 11511 49374 11529 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[5] M3 11799 49374 11817 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[6] M3 12087 49374 12105 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[7] M3 12375 49374 12393 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[8] M3 12663 49374 12681 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[9] M3 12951 49374 12969 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[10] M3 13239 49374 13257 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[11] M3 13527 49374 13545 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[12] M3 13815 49374 13833 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[13] M3 14103 49374 14121 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[14] M3 14391 49374 14409 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[15] M3 14679 49374 14697 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[16] M3 14967 49374 14985 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[17] M3 15255 49374 15273 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[18] M3 15543 49374 15561 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[19] M3 15831 49374 15849 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[20] M3 16119 49374 16137 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[21] M3 16407 49374 16425 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[22] M3 16695 49374 16713 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[23] M3 16983 49374 17001 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[24] M3 17271 49374 17289 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[25] M3 17559 49374 17577 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[26] M3 17847 49374 17865 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[27] M3 18135 49374 18153 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[28] M3 18423 49374 18441 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[29] M3 18711 49374 18729 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[30] M3 18999 49374 19017 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_1_u_bank r_rdata[31] M3 19287 49374 19305 49950
+KLT_PIN_TRACKS INSTANCE u_banks/g_bank_2_u_bank npu_sram_bank BLOCK 1 73548 52920 R0 73548 52920
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank clk M3 1143 0 1161 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_en M3 1431 0 1449 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_we[0] M3 1719 0 1737 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_we[1] M3 2007 0 2025 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_we[2] M3 2295 0 2313 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_we[3] M3 2583 0 2601 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_addr[0] M3 2871 0 2889 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_addr[1] M3 3159 0 3177 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_addr[2] M3 3447 0 3465 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_addr[3] M3 3735 0 3753 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_addr[4] M3 4023 0 4041 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_addr[5] M3 4311 0 4329 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_addr[6] M3 4599 0 4617 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_addr[7] M3 4887 0 4905 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_addr[8] M3 5175 0 5193 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_addr[9] M3 5463 0 5481 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[0] M3 5751 0 5769 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[1] M3 6039 0 6057 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[2] M3 6327 0 6345 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[3] M3 6615 0 6633 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[4] M3 6903 0 6921 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[5] M3 7191 0 7209 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[6] M3 7479 0 7497 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[7] M3 7767 0 7785 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[8] M3 8055 0 8073 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[9] M3 8343 0 8361 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[10] M3 8631 0 8649 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[11] M3 8919 0 8937 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[12] M3 9207 0 9225 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[13] M3 9495 0 9513 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[14] M3 9783 0 9801 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[15] M3 10071 0 10089 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[16] M3 10359 0 10377 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[17] M3 10647 0 10665 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[18] M3 10935 0 10953 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[19] M3 11223 0 11241 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[20] M3 11511 0 11529 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[21] M3 11799 0 11817 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[22] M3 12087 0 12105 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[23] M3 12375 0 12393 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[24] M3 12663 0 12681 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[25] M3 12951 0 12969 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[26] M3 13239 0 13257 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[27] M3 13527 0 13545 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[28] M3 13815 0 13833 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[29] M3 14103 0 14121 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[30] M3 14391 0 14409 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_wdata[31] M3 14679 0 14697 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_en M3 14967 0 14985 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_addr[0] M3 15255 0 15273 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_addr[1] M3 15543 0 15561 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_addr[2] M3 15831 0 15849 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_addr[3] M3 16119 0 16137 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_addr[4] M3 16407 0 16425 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_addr[5] M3 16695 0 16713 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_addr[6] M3 16983 0 17001 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_addr[7] M3 17271 0 17289 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_addr[8] M3 17559 0 17577 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_addr[9] M3 17847 0 17865 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[0] M3 1143 49374 1161 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[1] M3 1431 49374 1449 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[2] M3 1719 49374 1737 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[3] M3 2007 49374 2025 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[4] M3 2295 49374 2313 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[5] M3 2583 49374 2601 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[6] M3 2871 49374 2889 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[7] M3 3159 49374 3177 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[8] M3 3447 49374 3465 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[9] M3 3735 49374 3753 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[10] M3 4023 49374 4041 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[11] M3 4311 49374 4329 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[12] M3 4599 49374 4617 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[13] M3 4887 49374 4905 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[14] M3 5175 49374 5193 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[15] M3 5463 49374 5481 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[16] M3 5751 49374 5769 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[17] M3 6039 49374 6057 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[18] M3 6327 49374 6345 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[19] M3 6615 49374 6633 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[20] M3 6903 49374 6921 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[21] M3 7191 49374 7209 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[22] M3 7479 49374 7497 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[23] M3 7767 49374 7785 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[24] M3 8055 49374 8073 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[25] M3 8343 49374 8361 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[26] M3 8631 49374 8649 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[27] M3 8919 49374 8937 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[28] M3 9207 49374 9225 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[29] M3 9495 49374 9513 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[30] M3 9783 49374 9801 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank rw_rdata[31] M3 10071 49374 10089 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[0] M3 10359 49374 10377 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[1] M3 10647 49374 10665 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[2] M3 10935 49374 10953 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[3] M3 11223 49374 11241 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[4] M3 11511 49374 11529 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[5] M3 11799 49374 11817 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[6] M3 12087 49374 12105 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[7] M3 12375 49374 12393 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[8] M3 12663 49374 12681 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[9] M3 12951 49374 12969 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[10] M3 13239 49374 13257 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[11] M3 13527 49374 13545 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[12] M3 13815 49374 13833 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[13] M3 14103 49374 14121 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[14] M3 14391 49374 14409 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[15] M3 14679 49374 14697 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[16] M3 14967 49374 14985 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[17] M3 15255 49374 15273 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[18] M3 15543 49374 15561 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[19] M3 15831 49374 15849 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[20] M3 16119 49374 16137 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[21] M3 16407 49374 16425 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[22] M3 16695 49374 16713 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[23] M3 16983 49374 17001 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[24] M3 17271 49374 17289 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[25] M3 17559 49374 17577 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[26] M3 17847 49374 17865 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[27] M3 18135 49374 18153 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[28] M3 18423 49374 18441 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[29] M3 18711 49374 18729 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[30] M3 18999 49374 19017 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_2_u_bank r_rdata[31] M3 19287 49374 19305 49950
+KLT_PIN_TRACKS INSTANCE u_banks/g_bank_3_u_bank npu_sram_bank BLOCK 1 108108 52920 R0 108108 52920
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank clk M3 1143 0 1161 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_en M3 1431 0 1449 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_we[0] M3 1719 0 1737 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_we[1] M3 2007 0 2025 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_we[2] M3 2295 0 2313 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_we[3] M3 2583 0 2601 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_addr[0] M3 2871 0 2889 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_addr[1] M3 3159 0 3177 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_addr[2] M3 3447 0 3465 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_addr[3] M3 3735 0 3753 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_addr[4] M3 4023 0 4041 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_addr[5] M3 4311 0 4329 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_addr[6] M3 4599 0 4617 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_addr[7] M3 4887 0 4905 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_addr[8] M3 5175 0 5193 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_addr[9] M3 5463 0 5481 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[0] M3 5751 0 5769 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[1] M3 6039 0 6057 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[2] M3 6327 0 6345 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[3] M3 6615 0 6633 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[4] M3 6903 0 6921 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[5] M3 7191 0 7209 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[6] M3 7479 0 7497 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[7] M3 7767 0 7785 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[8] M3 8055 0 8073 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[9] M3 8343 0 8361 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[10] M3 8631 0 8649 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[11] M3 8919 0 8937 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[12] M3 9207 0 9225 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[13] M3 9495 0 9513 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[14] M3 9783 0 9801 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[15] M3 10071 0 10089 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[16] M3 10359 0 10377 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[17] M3 10647 0 10665 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[18] M3 10935 0 10953 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[19] M3 11223 0 11241 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[20] M3 11511 0 11529 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[21] M3 11799 0 11817 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[22] M3 12087 0 12105 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[23] M3 12375 0 12393 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[24] M3 12663 0 12681 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[25] M3 12951 0 12969 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[26] M3 13239 0 13257 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[27] M3 13527 0 13545 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[28] M3 13815 0 13833 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[29] M3 14103 0 14121 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[30] M3 14391 0 14409 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_wdata[31] M3 14679 0 14697 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_en M3 14967 0 14985 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_addr[0] M3 15255 0 15273 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_addr[1] M3 15543 0 15561 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_addr[2] M3 15831 0 15849 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_addr[3] M3 16119 0 16137 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_addr[4] M3 16407 0 16425 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_addr[5] M3 16695 0 16713 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_addr[6] M3 16983 0 17001 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_addr[7] M3 17271 0 17289 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_addr[8] M3 17559 0 17577 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_addr[9] M3 17847 0 17865 576
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[0] M3 1143 49374 1161 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[1] M3 1431 49374 1449 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[2] M3 1719 49374 1737 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[3] M3 2007 49374 2025 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[4] M3 2295 49374 2313 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[5] M3 2583 49374 2601 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[6] M3 2871 49374 2889 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[7] M3 3159 49374 3177 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[8] M3 3447 49374 3465 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[9] M3 3735 49374 3753 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[10] M3 4023 49374 4041 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[11] M3 4311 49374 4329 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[12] M3 4599 49374 4617 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[13] M3 4887 49374 4905 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[14] M3 5175 49374 5193 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[15] M3 5463 49374 5481 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[16] M3 5751 49374 5769 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[17] M3 6039 49374 6057 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[18] M3 6327 49374 6345 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[19] M3 6615 49374 6633 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[20] M3 6903 49374 6921 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[21] M3 7191 49374 7209 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[22] M3 7479 49374 7497 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[23] M3 7767 49374 7785 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[24] M3 8055 49374 8073 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[25] M3 8343 49374 8361 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[26] M3 8631 49374 8649 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[27] M3 8919 49374 8937 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[28] M3 9207 49374 9225 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[29] M3 9495 49374 9513 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[30] M3 9783 49374 9801 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank rw_rdata[31] M3 10071 49374 10089 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[0] M3 10359 49374 10377 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[1] M3 10647 49374 10665 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[2] M3 10935 49374 10953 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[3] M3 11223 49374 11241 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[4] M3 11511 49374 11529 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[5] M3 11799 49374 11817 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[6] M3 12087 49374 12105 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[7] M3 12375 49374 12393 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[8] M3 12663 49374 12681 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[9] M3 12951 49374 12969 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[10] M3 13239 49374 13257 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[11] M3 13527 49374 13545 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[12] M3 13815 49374 13833 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[13] M3 14103 49374 14121 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[14] M3 14391 49374 14409 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[15] M3 14679 49374 14697 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[16] M3 14967 49374 14985 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[17] M3 15255 49374 15273 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[18] M3 15543 49374 15561 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[19] M3 15831 49374 15849 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[20] M3 16119 49374 16137 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[21] M3 16407 49374 16425 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[22] M3 16695 49374 16713 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[23] M3 16983 49374 17001 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[24] M3 17271 49374 17289 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[25] M3 17559 49374 17577 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[26] M3 17847 49374 17865 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[27] M3 18135 49374 18153 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[28] M3 18423 49374 18441 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[29] M3 18711 49374 18729 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[30] M3 18999 49374 19017 49950
+KLT_PIN_TRACKS PIN u_banks/g_bank_3_u_bank r_rdata[31] M3 19287 49374 19305 49950
