@@ -7,6 +7,9 @@ Per cell name, each layer the FEOL, MOL and M1 rules read is XORed between the
 stream's cell and the library's. Then every placed cell's SDT horizontal edges
 that touch no ACTIVE horizontal edge of the same cell are counted per cell and
 multiplied by its placements.
+
+A stream refined to 0.00025 um holds snapped variants of a master, named
+`<master>$VAR<n>`. Each is compared with, and counted as, its master.
 """
 import collections
 
@@ -17,9 +20,15 @@ stream.read(input)  # noqa: F821 (klayout -rd)
 lib.read(library)  # noqa: F821
 top = stream.top_cell()
 
+def master(name):
+    return name.split("$VAR")[0]
+
+
 placements = collections.Counter()
+variants = collections.defaultdict(set)
 for inst in top.each_inst():
-    placements[inst.cell.name] += inst.size()
+    placements[master(inst.cell.name)] += inst.size()
+    variants[master(inst.cell.name)].add(inst.cell.name)
 
 LAYERS = (7, 10, 11, 17, 18, 19, 88)
 
@@ -42,7 +51,8 @@ for name in cells:
         missing.append(name)
         continue
     for num in LAYERS:
-        if not (region(stream, stream.cell(name), num) ^ region(lib, ref, num)).is_empty():
+        if any(not (region(stream, stream.cell(v), num) ^ region(lib, ref, num)).is_empty()
+               for v in sorted(variants[name])):
             differing[num].append(name)
 print(f"std cell masters={len(cells)} placements={sum(placements[c] for c in cells)} "
       f"missing_from_library={len(missing)}")

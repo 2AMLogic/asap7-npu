@@ -12,9 +12,10 @@ instances (RENAMES, from prep-netlist.py). Everything else is a fixed flow input
 
 Floorplan rule: core area = std-cell area / STD_UTIL + the macro slots (macro
 footprint plus HALO on each side); the core is a square of whole rows, the die
-adds a margin of whole rows. Macros are packed left to right, wrapping, in a band
-centred vertically in the core to the macro grid. These are flow inputs, not
-results.
+is that square plus 2 * MARGIN on each axis, and the core origin (CORE_X,
+CORE_Y) is the one that puts the PDN preset's straps on the DRC deck's grid.
+Macros are packed left to right, wrapping, in a band centred vertically in the
+core to the macro grid. These are flow inputs, not results.
 """
 import argparse
 import json
@@ -48,17 +49,38 @@ STD_UTIL = 0.47          # std-cell area / (core area - macro slots)
 HALO = 2.0               # um, keep-out on each side of a macro
 ROW = 0.27               # um, one ASAP7 7.5-track row
 SITE = 0.054             # um, one placement site
-MARGIN = 8 * ROW         # die margin around the core
+MARGIN = 8 * ROW         # mean die margin: the die is the core side plus 2 * MARGIN
+# The core origin, on the site grid in x and the row grid in y. pdngen measures
+# the PDN preset's strap offsets from it, and the adopted DRC deck checks M5
+# edges against a 24 nm grid and M6 edges against a 32 nm grid (M5.AUX.1,
+# M6.AUX.1). klt's asap7sc7p5t preset puts the first M5 edge at core x + 204 nm
+# and the first M6 edge at core y + 200 nm (offsets 0.312 and 0.344 um, widths
+# 0.216 and 0.288 um; its pitches and strap-pair steps are multiples of the
+# grid), so the core x must be 12 mod 24 nm and the core y 24 mod 32 nm: a
+# whole number of sites that is 2 mod 4, and of rows that is 4 mod 16. At
+# (2.16, 2.16) um, the origin of every route before 2027-01-01, all 109 M5 and
+# 58 M6 stripes of layout/records/2026-12-28-rerun-asap7-n8 had off-grid edges
+# (issue #190). An even number of sites and of rows keeps the cells on the
+# M1-M3 tracks as before. tests/test-make-request.py pins the arithmetic.
+CORE_X = 42 * SITE       # um, 2.268
+CORE_Y = 4 * ROW         # um, 1.08
 CLOCK_PERIOD_NS = 2.0    # the 500 MHz fallback target; a flow input, not a claim
 # The post-route corner sweep: every Liberty corner the PDK root has, by its
 # klt-pdk.json name -- RVT_TT from make-pdk-root.sh, RVT_SS and RVT_FF from
 # sta-add-corners.sh, which run.sh calls. FF is provisional (the SIMPLE_RVT_FF
 # header anomaly, spec/npu.md PVT corners). The route itself is at RVT_TT.
 SWEEP_CORNERS = ("RVT_SS", "RVT_TT", "RVT_FF")
-TRACK = {  # um: explicit tracks, because the tech LEF's M2 OFFSET -0.27 aborts a bare make_tracks
+# um: explicit tracks, because the tech LEF's M2 OFFSET -0.27 aborts a bare
+# make_tracks. M4-M7 are on the adopted DRC deck's grid: its M4-M7 AUX.1 and
+# AUX.2 rules want a minimum-width wire centred at 12 mod 48 nm on M4 and M5
+# and at 16 mod 64 nm on M6 and M7, which are the offsets klt documents for
+# this library (docs/cli/place-and-route.md, "Explicit tracks") and ORFS's
+# make_tracks uses. Until 2027-01-01 they were 0.003 on M4 and 0 on M5-M7,
+# which put every minimum-width wire of those layers off that grid (#179, #190).
+TRACK = {
     "M1": (0.0, 0.036, 0.0, 0.036), "M2": (0.0, 0.036, 0.0, 0.036), "M3": (0.0, 0.036, 0.0, 0.036),
-    "M4": (0.003, 0.048, 0.003, 0.048), "M5": (0.0, 0.048, 0.0, 0.048),
-    "M6": (0.0, 0.064, 0.0, 0.064), "M7": (0.0, 0.064, 0.0, 0.064),
+    "M4": (0.012, 0.048, 0.012, 0.048), "M5": (0.012, 0.048, 0.012, 0.048),
+    "M6": (0.016, 0.064, 0.016, 0.064), "M7": (0.016, 0.064, 0.016, 0.064),
 }
 
 
@@ -69,13 +91,27 @@ def lcm_um(*pitches):
     return out / 1000
 
 
-# A macro origin is a multiple of a grid that the site (or the row) and the track
-# pitches of the macro's pin layers both divide, so every pin, an integer number
-# of pitches from the origin, is on a track. On the site grid alone a macro lands
-# half an M3 track off and the router reports each of its pins as off the routing
-# grid (DRT-0418): record 2026-12-07-asap7-n8.
-GRID_X = lcm_um(SITE, TRACK["M3"][1], TRACK["M5"][1])
-GRID_Y = lcm_um(ROW, TRACK["M3"][3], TRACK["M5"][3])
+# A macro origin repeats on a grid that the site (or the row) and the track
+# pitches of the macro's pin layers all divide. Its pins are vertical stubs on
+# M3 and stripes on M5, each an integer number of that layer's pitches from the
+# origin in x (gen-macro-lef.py), so a pin is on a track when the origin is at
+# the layer's track offset modulo its pitch. MACRO_PHASE_X is the one such x
+# within GRID_X that is also a whole number of sites from the core origin. On
+# the site grid alone a macro lands half an M3 track off and the router reports
+# each of its pins as off the routing grid (DRT-0418): record
+# 2026-12-07-asap7-n8. With M5 at offset 0.012 a multiple of GRID_X is no
+# longer on an M5 track, which is why the phase is computed and not assumed 0.
+PIN_LAYERS = ("M3", "M5")
+GRID_X = lcm_um(SITE, *(TRACK[layer][1] for layer in PIN_LAYERS))
+GRID_Y = lcm_um(ROW, *(TRACK[layer][3] for layer in PIN_LAYERS))
+nm = lambda um: round(um * 1000)
+phases = [p for p in range(nm(GRID_X))
+          if (p - nm(CORE_X)) % nm(SITE) == 0
+          and all((p - nm(TRACK[layer][0])) % nm(TRACK[layer][1]) == 0 for layer in PIN_LAYERS)]
+if len(phases) != 1:
+    sys.exit(f"make-request: no macro x puts the {'/'.join(PIN_LAYERS)} pins on tracks on the site grid "
+             f"from core x {CORE_X} um")
+MACRO_PHASE_X = phases[0] / 1000
 
 env = json.loads((record / "envelope.json").read_text())
 std_area = env["area_um2"]
@@ -84,7 +120,9 @@ mw, mh = float(size.group(1)), float(size.group(2))
 macros = json.loads(renames.read_text())
 n = len(macros)
 slot_w, slot_h = mw + 2 * HALO, mh + 2 * HALO
-x0, y0 = math.ceil(HALO / GRID_X) * GRID_X, math.ceil(HALO / GRID_Y) * GRID_Y
+# x0, y0: the first macro's origin from the core origin, at least HALO in.
+first_x = nm(MACRO_PHASE_X) + math.ceil((nm(CORE_X + HALO) - nm(MACRO_PHASE_X)) / nm(GRID_X)) * nm(GRID_X)
+x0, y0 = (first_x - nm(CORE_X)) / 1000, math.ceil(HALO / GRID_Y) * GRID_Y
 step_w, step_h = (math.ceil((x0 + mw + HALO) / GRID_X) * GRID_X,
                   math.ceil((y0 + mh + HALO) / GRID_Y) * GRID_Y)
 
@@ -98,7 +136,9 @@ while True:
     side += ROW
 r3 = lambda v: round(v, 3)
 die = [0, 0, r3(side + 2 * MARGIN), r3(side + 2 * MARGIN)]
-core = [r3(MARGIN), r3(MARGIN), r3(MARGIN + side), r3(MARGIN + side)]
+core = [r3(CORE_X), r3(CORE_Y), r3(CORE_X + side), r3(CORE_Y + side)]
+if not (0 < CORE_X < 2 * MARGIN and 0 < CORE_Y < 2 * MARGIN):
+    sys.exit(f"make-request: core origin ({CORE_X}, {CORE_Y}) um leaves no die margin")
 
 band_y = round((side - rows_needed * step_h) / 2 / GRID_Y) * GRID_Y
 placed = []
@@ -112,8 +152,8 @@ for i, m in enumerate(macros):
         # macro was never characterised, so no slack through it is a memory
         # timing result. Without them klt leaves the bank an untimed black box.
         "lib": {c: f"../../macros/{lef.stem}_{c.rsplit('_', 1)[1].lower()}.lib" for c in SWEEP_CORNERS},
-        "x_um": r3(MARGIN + x0 + c * step_w),
-        "y_um": r3(MARGIN + band_y + y0 + r * step_h),
+        "x_um": r3(CORE_X + x0 + c * step_w),
+        "y_um": r3(CORE_Y + band_y + y0 + r * step_h),
         "orientation": "R0",
         "halo": HALO,
     })

@@ -1,0 +1,26 @@
+[harness 2027-01-01T20:38:34Z] watchdog armed: unconditional poweroff in 90m
+[harness 2027-01-01T20:38:34Z] instance=i-0d47f3c6242937143 type=m6i.4xlarge az=us-east-1d ami=ami-0b9d55da80622d603 lifecycle=on-demand
+[harness 2027-01-01T20:38:34Z] job=rs-20270101T203559Z-b95c967e-72a07feaa1d27b17f55956941c03ec80-s00 bucket=2am-batch-jobs-221082181346 prefix=jobs
+[harness 2027-01-01T20:38:34Z] watchdog armed: unconditional poweroff in 126m
+[harness 2027-01-01T20:38:34Z] profile=heavy
+[harness 2027-01-01T20:38:34Z] aws CLI already on the image
+[harness 2027-01-01T20:38:34Z] cpu: vcpus=16 physical_cores=8
+[harness 2027-01-01T20:38:41Z] concurrency: 8 (cores_per_job=1, physical_cores=8, vcpus=16)
+[harness 2027-01-01T20:38:41Z] status=running (fetching inputs)
+[harness 2027-01-01T20:38:43Z] inputs: 3 listed object(s) present (aws s3 cp exit 0)
+[harness 2027-01-01T20:38:44Z] status=running (executing)
+[harness 2027-01-01T20:38:44Z] running (timeout 7200s): RS_SRC_SHA256=0bb1469adc763dea49cd41f42482970bedc79ceaf1a97f6652249a04706f3c31 bash "$EDA_INPUT_DIR/repo-script-run.sh"
+[repo-script-run 2027-01-01T20:39:35Z] running layout/flow/batch-route.sh (4 args)
+batch-route: openroad -> /usr/local/bin/openroad
+batch-route: yosys -> /usr/local/bin/yosys
+batch-route: python3 -> /var/tmp/eda-job-rs-20270101T203559Z-b95c967e-72a07feaa1d27b17f55956941c03ec80-s00/venv/bin/python3
+batch-route: git -> /usr/bin/git
+batch-route: /usr/bin/time -> /usr/bin/time
+batch-route: klt pin 6d58cf55ed89ca5180fa3491c66f56496bca5339 (/var/tmp/eda-job-rs-20270101T203559Z-b95c967e-72a07feaa1d27b17f55956941c03ec80-s00/venv/bin/klt); klt 0.10.16.dev6+g6d58cf55ed89
+PDK root ready: /opt/pdk (pass --pdk asap7 --pdk-root /opt/pdk)
+physical views mapped in /opt/pdk/asap7/klt-pdk.json
+corner groups added to /opt/pdk/asap7/klt-pdk.json: RVT_FF: 5 libs, RVT_SS: 5 libs
+core 154.71 um square, die 159.03 um, 4 macros in 1 row(s)
+{"outcome": "finished", "wall_seconds": 1835.59, "peak_rss_kib": 9625852}
+run.sh: record layout/records/2027-01-01-deck-grid-asap7-n8 (klt exit 0)
+[repo-script-run 2027-01-01T21:11:36Z] complete: all 1 declared output(s) present
