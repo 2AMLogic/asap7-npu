@@ -4,6 +4,7 @@
 import binascii
 import gzip
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -134,6 +135,61 @@ def check_runner():
         result = subprocess.run([runner], env=env, capture_output=True)
         assert result.returncode != 0 and b"SHA-256 mismatch" in result.stderr
         assert not result.stdout
+
+
+def check_digest_reuse():
+    """One read of the ns SDF feeds its sidecar and the manifest's input
+    entry, and the sidecar is written before the rewrite can fail."""
+    spec = importlib.util.spec_from_file_location(
+        "materialize", REPO / "verification/postroute/materialize.py")
+    materializer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(materializer)
+    digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        route = root / "route"
+        route.mkdir()
+        netlist = route / "npu_top_postroute.v"
+        netlist.write_text("module npu_top; endmodule\n")
+        record = root / "record"
+        record.mkdir()
+        archive = record / "npu_top_RVT_SS.sdf.gz"
+        archive.write_bytes(gzip.compress(PS.encode(), mtime=0))
+        (record / "run.json").write_text(json.dumps({
+            "route_record": str(route),
+            "route_record_sha256": {str(netlist): digest(netlist)},
+            "sdf": {"file": archive.name, "sha256_gz": digest(archive),
+                    "sha256_stream": hashlib.sha256(PS.encode()).hexdigest()},
+        }))
+        output = root / "run" / "request.json"
+        output.parent.mkdir()
+        routed_sdf = output.parent / "simulation.ns.sdf"
+        sidecar = routed_sdf.with_suffix(".sdf.sha256")
+
+        def materialize():
+            hashed = []
+            real = materializer.digest
+            with patch.object(materializer, "digest",
+                              side_effect=lambda p: hashed.append(p) or real(p)):
+                materializer.materialize(record, output, "")
+            return hashed
+
+        hashed = materialize()
+        assert hashed.count(routed_sdf) == 1, hashed
+        expected = digest(routed_sdf)
+        assert sidecar.read_text() == f"{expected}  {routed_sdf.name}\n"
+        check_simulation_inputs(json.loads(output.read_text()), digest(netlist))
+
+        sidecar.unlink()
+        with patch.object(materializer, "load_prepare_sim", side_effect=RuntimeError("rewrite refused")):
+            try:
+                materialize()
+            except RuntimeError:
+                pass
+            else:
+                raise AssertionError("a failed rewrite must propagate")
+        assert sidecar.read_text() == f"{expected}  {routed_sdf.name}\n"
+        print("ok   the ns SDF is hashed once for its sidecar and the manifest, before the rewrite")
 
 
 def check_interconnect_sinks():
@@ -424,5 +480,6 @@ if __name__ == "__main__":
     check_sdf_digests()
     check_round_trip()
     check_runner()
+    check_digest_reuse()
     check_interconnect_sinks()
     print("test-postroute-sdf: all checks passed")

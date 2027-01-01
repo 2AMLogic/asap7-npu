@@ -66,7 +66,10 @@ def load_prepare_sim():
 
 
 def write_simulation_copies(netlist, routed_sdf, directory):
-    """Write the netlist and SDF klt simulates, with their digests and counts."""
+    """Checksum the ns SDF once, then write the netlist and SDF klt simulates,
+    with their digests and counts."""
+    routed_digest = digest(routed_sdf)
+    routed_sdf.with_suffix(".sdf.sha256").write_text(f"{routed_digest}  {routed_sdf.name}\n")
     text, lines, stats = load_prepare_sim().prepare(
         netlist.read_text(), routed_sdf.read_text().splitlines(keepends=True)
     )
@@ -75,7 +78,7 @@ def write_simulation_copies(netlist, routed_sdf, directory):
     sim_sdf = directory / "simulation.sdf"
     sim_sdf.write_text("".join(lines))
     manifest = {
-        "inputs": {p.name: digest(p) for p in (netlist, routed_sdf)},
+        "inputs": {netlist.name: digest(netlist), routed_sdf.name: routed_digest},
         "outputs": {p.name: digest(p) for p in (sim_netlist, sim_sdf)},
         "rewrites": stats,
     }
@@ -103,8 +106,6 @@ def materialize(record, output, testcase):
 
     simulation = output.parent / "simulation.ns.sdf"
     write_simulation_sdf(stream, simulation)
-    simulation.with_suffix(".sdf.sha256").write_text(f"{digest(simulation)}  {simulation.name}\n")
-
     sim_netlist, sim_sdf = write_simulation_copies(netlist, simulation, output.parent)
 
     request["sources"] = [str(sim_netlist.resolve())] + [
