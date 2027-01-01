@@ -102,6 +102,24 @@ def main():
         assert result.returncode == 2 and "unknown route option" in result.stderr, result
         assert "place-and-route" not in result.stdout, result.stdout
 
+        # KLT_REQUIREMENTS names another pin file; the job's klt is held to it
+        other = flow / "other-requirements.txt"
+        other.write_text(f"klayout-tools @ git+https://example.invalid/klayout-tools@{wrong_pin}\n", encoding="utf-8")
+        option = f"KLT_REQUIREMENTS={other.relative_to(root)}"
+        result = route("42", option, "VIA_IN_PIN=M1:M2")
+        assert result.returncode == 2 and "not the pinned build" in result.stderr, result
+        assert "place-and-route" not in result.stdout, result.stdout
+        set_commit(wrong_pin)
+        result = route("42", option, "VIA_IN_PIN=M1:M2")
+        assert result.returncode == 0 and "opts=M1:M2,unset" in result.stdout, result
+        assert f"klt pin {wrong_pin} ({pinned})" in result.stdout, result.stdout
+        result = route("42", "VIA_IN_PIN=M1:M2", option)
+        assert result.returncode == 0 and f"klt pin {wrong_pin} ({pinned})" in result.stdout, result
+        result = route("42", "KLT_REQUIREMENTS=layout/flow/absent.txt")
+        assert result.returncode == 2 and "no klt pin file" in result.stderr, result
+        assert "place-and-route" not in result.stdout, result.stdout
+        set_commit(pin)
+
         set_commit(wrong_pin)
         result = route(KLT_PIN_CHECK="0")
         assert result.returncode == 2 and "not the pinned build" in result.stderr, result

@@ -61,7 +61,8 @@ from pathlib import Path
 
 FLOW = Path(__file__).resolve().parents[1]
 MACROS = FLOW.parent / "macros"
-N8 = "rtl/synth/records/2026-10-27-asap7-n8"
+# The record the runners read when given none: runner-setup.sh names it.
+N8 = "rtl/synth/records/2027-01-01-asap7-n8"
 N16 = "rtl/synth/records/2026-11-02-asap7-n16"
 # Copied from layout/flow into the stand-in checkout: the runners, the setup
 # they source, the view generators whose output they compare, and the

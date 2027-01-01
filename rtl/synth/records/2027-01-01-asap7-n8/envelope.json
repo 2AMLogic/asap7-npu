@@ -1,0 +1,283 @@
+{
+  "schema_version": 2,
+  "engine": "yosys",
+  "engine_version": "0.67+post",
+  "hdl_toplevel": "npu_top",
+  "parameters": {
+    "ARRAY_N": 8
+  },
+  "defines": {},
+  "run_id": "run-44df6ad8ca384b909376bc311e589fe2",
+  "status": "ok",
+  "instance_count": 77840,
+  "area_um2": 7770.81924,
+  "sequential_area_um2": 1336.986,
+  "modules": [
+    {
+      "module": "$paramod$76262d0a1abd3945437394a17bde00351a0ac489\\npu_banks",
+      "instances": 1,
+      "area_um2": 83.26638,
+      "sequential_area_um2": 0.5832,
+      "instance_count": 1132
+    },
+    {
+      "module": "$paramod$e7fd8e0eca7ce7b6416f60123ae2344f347f40c4\\npu_ctrl",
+      "instances": 1,
+      "area_um2": 128.98926,
+      "sequential_area_um2": 37.0332,
+      "instance_count": 1237
+    },
+    {
+      "module": "$paramod$e7fd8e0eca7ce7b6416f60123ae2344f347f40c4\\npu_host",
+      "instances": 1,
+      "area_um2": 252.35064,
+      "sequential_area_um2": 131.8032,
+      "instance_count": 2133
+    },
+    {
+      "module": "$paramod\\npu_array\\ARRAY_N=s32'00000000000000000000000000001000",
+      "instances": 1,
+      "area_um2": 5579.12448,
+      "sequential_area_um2": 1026.432,
+      "instance_count": 54144
+    },
+    {
+      "module": "npu_pe",
+      "instances": 64,
+      "area_um2": 84.82644,
+      "sequential_area_um2": 13.9968,
+      "instance_count": 832
+    },
+    {
+      "module": "npu_requant",
+      "instances": 1,
+      "area_um2": 1412.17506,
+      "sequential_area_um2": 103.518,
+      "instance_count": 14816
+    },
+    {
+      "module": "npu_top",
+      "instances": 1,
+      "area_um2": 7770.81924,
+      "sequential_area_um2": 1336.986,
+      "instance_count": 77840
+    }
+  ],
+  "instance_counts_by_type": {
+    "A2O1A1Ixp33_ASAP7_75t_R": 584,
+    "A2O1A1O1Ixp25_ASAP7_75t_R": 364,
+    "AND2x2_ASAP7_75t_R": 1644,
+    "AND3x1_ASAP7_75t_R": 595,
+    "AND4x1_ASAP7_75t_R": 158,
+    "AND5x1_ASAP7_75t_R": 28,
+    "AO211x2_ASAP7_75t_R": 4,
+    "AO21x1_ASAP7_75t_R": 1018,
+    "AO221x1_ASAP7_75t_R": 14,
+    "AO22x1_ASAP7_75t_R": 10,
+    "AO31x2_ASAP7_75t_R": 6,
+    "AO32x1_ASAP7_75t_R": 19,
+    "AOI211xp5_ASAP7_75t_R": 623,
+    "AOI21xp33_ASAP7_75t_R": 2824,
+    "AOI221xp5_ASAP7_75t_R": 74,
+    "AOI22xp33_ASAP7_75t_R": 1090,
+    "AOI311xp33_ASAP7_75t_R": 36,
+    "AOI31xp33_ASAP7_75t_R": 177,
+    "AOI32xp33_ASAP7_75t_R": 52,
+    "DFFHQNx1_ASAP7_75t_R": 4585,
+    "INVx1_ASAP7_75t_R": 9543,
+    "MAJIxp5_ASAP7_75t_R": 4824,
+    "MAJx2_ASAP7_75t_R": 618,
+    "NAND2xp33_ASAP7_75t_R": 8826,
+    "NAND3xp33_ASAP7_75t_R": 993,
+    "NAND4xp25_ASAP7_75t_R": 131,
+    "NAND5xp2_ASAP7_75t_R": 101,
+    "NOR2xp33_ASAP7_75t_R": 5527,
+    "NOR3xp33_ASAP7_75t_R": 1491,
+    "NOR4xp25_ASAP7_75t_R": 82,
+    "NOR5xp2_ASAP7_75t_R": 31,
+    "O2A1O1Ixp33_ASAP7_75t_R": 1340,
+    "OA211x2_ASAP7_75t_R": 365,
+    "OA21x2_ASAP7_75t_R": 1084,
+    "OA221x2_ASAP7_75t_R": 1,
+    "OA222x2_ASAP7_75t_R": 8,
+    "OA22x2_ASAP7_75t_R": 12,
+    "OA31x2_ASAP7_75t_R": 3,
+    "OAI211xp5_ASAP7_75t_R": 132,
+    "OAI21xp33_ASAP7_75t_R": 5064,
+    "OAI221xp5_ASAP7_75t_R": 55,
+    "OAI222xp33_ASAP7_75t_R": 10,
+    "OAI22xp5_ASAP7_75t_R": 1278,
+    "OAI311xp33_ASAP7_75t_R": 31,
+    "OAI31xp33_ASAP7_75t_R": 608,
+    "OAI321xp33_ASAP7_75t_R": 91,
+    "OAI32xp33_ASAP7_75t_R": 52,
+    "OR2x2_ASAP7_75t_R": 1546,
+    "OR3x1_ASAP7_75t_R": 499,
+    "OR4x1_ASAP7_75t_R": 41,
+    "OR5x1_ASAP7_75t_R": 3,
+    "XNOR2xp5_ASAP7_75t_R": 12686,
+    "XOR2xp5_ASAP7_75t_R": 6855,
+    "npu_sram_bank": 4
+  },
+  "macros": [],
+  "macro_instance_counts_by_type": {},
+  "macro_instance_count": 0,
+  "cells_without_area": [
+    "npu_sram_bank"
+  ],
+  "leakage_power_nw": null,
+  "leakage_by_type_nw": null,
+  "timing": null,
+  "clock_targets": {
+    "clocks": [],
+    "delay_target_ps": null,
+    "delay_target_basis": "none",
+    "per_clock_enforced": false
+  },
+  "sta": null,
+  "sta_unavailable_reason": "the optional klt_statime_native extension is not installed (it is not shipped with the published klayout-tools package), so no gate-level static timing analysis was attempted -- from a repo checkout, run `uv sync --group statime` (or `maturin develop --release` inside native/statime/) and re-run to populate `sta`; from an installed package, `klt sta` with a `verilog` request gives a netlist-level timing estimate (needs OpenSTA)",
+  "structural": {
+    "latches": 0,
+    "expected_latches": 0,
+    "unexpected_latches": 0,
+    "comb_loops": 0,
+    "multi_driven": 0,
+    "open_input_pins": 0,
+    "undriven_nets": 0,
+    "unchecked_cells": [
+      "npu_sram_bank"
+    ],
+    "open_inputs": [],
+    "has_critical": false
+  },
+  "cell_exclusions": {
+    "mode": "additive",
+    "requested": [
+      "AO33x2_ASAP7_75t_R",
+      "BUFx2_ASAP7_75t_R",
+      "BUFx4_ASAP7_75t_R",
+      "BUFx4f_ASAP7_75t_R",
+      "CKINVDCx9p33_ASAP7_75t_R",
+      "ICGx2p67DC_ASAP7_75t_R",
+      "ICGx4DC_ASAP7_75t_R",
+      "ICGx5p33DC_ASAP7_75t_R",
+      "ICGx6p67DC_ASAP7_75t_R",
+      "OAI22xp33_ASAP7_75t_R"
+    ],
+    "library_defaults": [],
+    "effective": [
+      "AO33x2_ASAP7_75t_R",
+      "BUFx2_ASAP7_75t_R",
+      "BUFx4_ASAP7_75t_R",
+      "BUFx4f_ASAP7_75t_R",
+      "CKINVDCx9p33_ASAP7_75t_R",
+      "ICGx2p67DC_ASAP7_75t_R",
+      "ICGx4DC_ASAP7_75t_R",
+      "ICGx5p33DC_ASAP7_75t_R",
+      "ICGx6p67DC_ASAP7_75t_R",
+      "OAI22xp33_ASAP7_75t_R"
+    ],
+    "validated": true,
+    "engine_supports_dont_use": true
+  },
+  "abc_constr": {
+    "source": null,
+    "driving_cell": null,
+    "load_ff": null
+  },
+  "warnings": {
+    "total": 46,
+    "by_category": {
+      "cells_without_liberty_area": 1,
+      "other": 44,
+      "unsupported_cell_library": 1
+    },
+    "representatives": [
+      {
+        "category": "cells_without_liberty_area",
+        "count": 1,
+        "text": "area_um2 excludes instantiated cell type(s) with no liberty area: npu_sram_bank"
+      },
+      {
+        "category": "other",
+        "count": 44,
+        "text": "Replacing memory \\g_skew_b[7].g_delay.dly with list of registers. See rtl/common/npu_array.v:51"
+      },
+      {
+        "category": "unsupported_cell_library",
+        "count": 1,
+        "text": "cell_library 'asap7sc7p5t_28' has no verified mapping for: ABC -constr (driving cell/output load), load-driven sizing/buffering and ABC timing (timing is null); setundef -zero/hilomap (bare 0/1/x constants may remain unroutable in place-and-route). These capabilities were skipped. The closest cell_library with a verified tie-cell mapping is 'asap7sc7p5t_28_R'; the keys that do have one are: asap7sc7p5t_28_R, asap7sc7p5t_rvt, gf180mcu_fd_sc_mcu7t5v0, gf180mcu_fd_sc_mcu9t5v0, sg13cmos5l_stdcell, sg13g2_stdcell, sky130_fd_sc_hd -- pass one of these as pdk.cell_library if it is the library you meant."
+      }
+    ]
+  },
+  "sources_unused": [],
+  "memory_mapping": {
+    "status": "lowered_to_logic",
+    "reason": null,
+    "modules": [
+      {
+        "module": "$paramod$e7fd8e0eca7ce7b6416f60123ae2344f347f40c4\\npu_host",
+        "status": "lowered_to_logic",
+        "elaborated_memories": 1,
+        "elaborated_memory_bits": 256,
+        "pre_lowering_memories": 1,
+        "final_memories": 0
+      }
+    ],
+    "script_path": {
+      "path": "rtl/synth/.klt/synthesize/run-44df6ad8ca384b909376bc311e589fe2/npu_top_memory_evidence.ys",
+      "scope": "repo"
+    }
+  },
+  "blackbox_modules": [
+    "npu_sram_bank"
+  ],
+  "netlist_path": {
+    "path": "rtl/synth/.klt/synthesize/run-44df6ad8ca384b909376bc311e589fe2/npu_top_synth.v",
+    "scope": "repo"
+  },
+  "netlist_sha256": "f08ca3f99f069344835b14e502e198efe53ee17b06c1d359a3b9957a43ea9ba8",
+  "netlist_sha256_banner_normalised": "cff128d85faec9bbfd10c59de3f3cfe81aa7c327c7a9d7ce5b294c4fdb39ab78",
+  "script_path": {
+    "path": "rtl/synth/.klt/synthesize/run-44df6ad8ca384b909376bc311e589fe2/synth_npu_top.ys",
+    "scope": "repo"
+  },
+  "run_script_path": {
+    "path": "rtl/synth/.klt/synthesize/run-44df6ad8ca384b909376bc311e589fe2/synth_npu_top.ys",
+    "scope": "repo"
+  },
+  "fsm_encoding_path": null,
+  "provenance": {
+    "klt_version": "0.10.19.dev237+gbf6b636815bd",
+    "klt_git_commit": "bf6b636815bdd2881a26e94a6cf0633181285a87",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@bf6b636815bdd2881a26e94a6cf0633181285a87",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "asap7",
+      "source": "--pdk-root flag",
+      "version": null,
+      "install": null,
+      "store_layout": "flat"
+    },
+    "deck": {
+      "name": "asap7sc7p5t_28__RVT_TT",
+      "content_hash": "sha256:2a5e3beb957dfadb9157430d2d255277e257e8152ab4f01eef6953c95f3756da",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:6cdf0ddcb98a1ab6e706e70483df11666c0786c1ed002b2956f2605c51aeb9ea",
+      "ordered_content_hash": "sha256:c8c6fff72e64a6aa737f9040e1a4d78565982663c40efbd0c06948d64c2a8955",
+      "role": "source"
+    },
+    "parameters": {
+      "ARRAY_N": 8
+    },
+    "defines": {},
+    "yosys_timeout_s": 3000.0
+  },
+  "yosys_timeout_s": 3000.0,
+  "equivalence": null,
+  "restructuring": null,
+  "arithmetic": null,
+  "baseline": null
+}

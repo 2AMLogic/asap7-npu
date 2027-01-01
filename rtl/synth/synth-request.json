@@ -14,5 +14,19 @@
   "hdl_toplevel": "npu_top",
   "parameters": { "ARRAY_N": 8 },
   "pdk": { "cell_library": "asap7sc7p5t_28", "corner": "RVT_TT" },
-  "constraints": { "clock_period_ns": null }
+  "constraints": {
+    "clock_period_ns": null,
+    "dont_use": [
+      "AO33x2_ASAP7_75t_R",
+      "BUFx2_ASAP7_75t_R",
+      "BUFx4_ASAP7_75t_R",
+      "BUFx4f_ASAP7_75t_R",
+      "CKINVDCx9p33_ASAP7_75t_R",
+      "ICGx2p67DC_ASAP7_75t_R",
+      "ICGx4DC_ASAP7_75t_R",
+      "ICGx5p33DC_ASAP7_75t_R",
+      "ICGx6p67DC_ASAP7_75t_R",
+      "OAI22xp33_ASAP7_75t_R"
+    ]
+  }
 }

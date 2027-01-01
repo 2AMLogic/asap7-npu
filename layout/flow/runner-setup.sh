@@ -26,7 +26,7 @@
 SELF="$(basename "${BASH_SOURCE[1]}")"
 die() { echo "${SELF}: $*" >&2; exit "${2:-2}"; }
 
-REC_IN="${1:-rtl/synth/records/2026-10-27-asap7-n8}"
+REC_IN="${1:-rtl/synth/records/2027-01-01-asap7-n8}"
 REC_IN="${REC_IN%/}"
 [[ -f "${REC_IN}/npu_top_synth.v" && -f "${REC_IN}/envelope.json" ]] || die "not a synthesis record: ${REC_IN}"
 [[ "$(basename "${REC_IN}")" =~ -asap7-n([0-9]+)$ ]] || die "record name must end in -asap7-n<N>: ${REC_IN}"

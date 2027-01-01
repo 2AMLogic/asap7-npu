@@ -46,6 +46,15 @@ Also pinned, because each is a choice a reader would otherwise undo:
    built by the real sta-add-corners.sh over empty stand-in Liberty archives,
    on the RVT_TT group rtl/synth/make-pdk-root.sh writes. Negative controls
    show the check fails on a missing view and on an unknown corner name.
+4. The ten library masters that carry the `SDT.ACTIVE.AUX.2` geometry are
+   kept out of the block (spec/decisions/0008, issue #214). The list has one
+   home, the synthesis record's `synth-request.json`, and the request's
+   `library.dont_use` repeats it: synthesis alone leaves the resizer and CTS
+   free to insert a master, and place-and-route alone leaves the ones already
+   in the netlist. The CTS buffer is not one of them, because klt rejects an
+   exclusion that covers it. Negative controls: the 2026-10-27 record, which
+   predates the list, gets no `library.dont_use`; a list that names the CTS
+   buffer is refused.
 """
 import copy
 import json
@@ -59,7 +68,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FLOW = os.path.dirname(HERE)
 REPO = os.path.dirname(os.path.dirname(FLOW))
 MAKE_REQUEST = os.path.join(FLOW, "make-request.py")
-SYNTH_RECORD = "rtl/synth/records/2026-10-27-asap7-n8"
+SYNTH_RECORD = "rtl/synth/records/2027-01-01-asap7-n8"
+# The record every route before 2027-01-02 read; its request has no dont_use.
+SYNTH_RECORD_BEFORE = "rtl/synth/records/2026-10-27-asap7-n8"
+# Decision 0008: the masters of the pinned library with SDT.ACTIVE.AUX.2 edges.
+SDT_MASTERS = ["AO33x2", "BUFx2", "BUFx4", "BUFx4f", "CKINVDCx9p33",
+               "ICGx2p67DC", "ICGx4DC", "ICGx5p33DC", "ICGx6p67DC", "OAI22xp33"]
 MACRO_LEF = "layout/macros/npu_sram_bank.lef"
 HALO = 2.0
 VERTICAL = {"M1", "M3", "M5", "M7", "M9"}
@@ -114,11 +128,11 @@ def strap_problems(core):
     return problems
 
 
-def make_request(renames, *options, script=MAKE_REQUEST):
+def make_request(renames, *options, script=MAKE_REQUEST, record=SYNTH_RECORD):
     """The request make-request.py writes for the n8 record and four macros."""
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "request.json")
-        p = subprocess.run([sys.executable, "-I", script, SYNTH_RECORD, MACRO_LEF, renames, out, *options],
+        p = subprocess.run([sys.executable, "-I", script, record, MACRO_LEF, renames, out, *options],
                            cwd=REPO, capture_output=True, text=True, timeout=120)
         if p.returncode != 0:
             raise RuntimeError(p.stderr)
@@ -188,6 +202,21 @@ with tempfile.TemporaryDirectory() as d:
             make_request(renames, *bad)
         except RuntimeError:
             refused.append(bad)
+    before = make_request(renames, record=SYNTH_RECORD_BEFORE)
+    # A copy of the record whose exclusion list also names the CTS buffer.
+    covered = os.path.join(d, "2027-01-01-asap7-n8")
+    os.mkdir(covered)
+    for name in ("envelope.json", "synth-request.json"):
+        with open(os.path.join(REPO, SYNTH_RECORD, name), encoding="utf-8") as f:
+            doc = json.load(f)
+        if name == "synth-request.json":
+            doc["constraints"]["dont_use"].append(req["library"]["cts_buffer"])
+        json.dump(doc, open(os.path.join(covered, name), "w"))
+    try:
+        make_request(renames, record=covered)
+        cts_refusal = ""
+    except RuntimeError as exc:
+        cts_refusal = str(exc)
 
 field = {"via_in_pin_bottom_layer": "M1", "via_in_pin_top_layer": "M2"}
 check("the default request has neither opt-in key",
@@ -196,9 +225,22 @@ check("--via-in-pin adds only route_pin_access", pin_only == {**req, "route_pin_
 check("both options add only their two keys",
       opted == {**req, "route_pin_access": field, "via_pad_max_placements": 1000000})
 check("malformed option values are refused", len(refused) == 3, refused)
+with open(os.path.join(REPO, SYNTH_RECORD, "synth-request.json"), encoding="utf-8") as f:
+    synth_dont_use = json.load(f)["constraints"]["dont_use"]
+check("the synthesis record excludes the ten SDT.ACTIVE.AUX.2 masters and nothing else",
+      synth_dont_use == [f"{cell}_ASAP7_75t_R" for cell in SDT_MASTERS], synth_dont_use)
+check("place-and-route excludes what the synthesis record excluded",
+      req["library"].get("dont_use") == synth_dont_use, req["library"].get("dont_use"))
+check("the CTS buffer is not an excluded master", req["library"]["cts_buffer"] not in synth_dont_use,
+      req["library"]["cts_buffer"])
+check("negative control: a record with no exclusion list gets no library.dont_use",
+      "dont_use" not in before["library"], before["library"].get("dont_use"))
+check("negative control: an exclusion list that names the CTS buffer is refused",
+      "CTS buffer" in cts_refusal, cts_refusal)
 # Retain every other input of the December 28 route: the request differs from
-# it in the output grid, the M4-M7 track offsets, and the core origin with the
-# macros that follow it, and in nothing else.
+# it in the output grid, the M4-M7 track offsets, the core origin with the
+# macros that follow it, the excluded masters with the CTS buffer that is not
+# one of them, and in nothing else.
 with open(os.path.join(REPO, "layout/records/2026-12-28-rerun-asap7-n8/request.json"), encoding="utf-8") as f:
     dec28 = json.load(f)
 moved = (round(req["floorplan"]["core_area_um"][0] - dec28["floorplan"]["core_area_um"][0], 3),
@@ -212,8 +254,12 @@ for t in expected["floorplan"]["tracks"]:
         t["x_offset_um"] = t["y_offset_um"] = DECK_GRID_NM[t["layer"]] / 2 / 1000
 for m in expected["macros"]:
     m["x_um"], m["y_um"] = shift([m["x_um"], m["y_um"]])
-check("the request is the December 28 route's but for the output grid, the M4-M7 track offsets and the core origin",
-      req == expected, f"core and macros moved by {moved} um")
+check("negative control: the December 28 route's CTS buffer is an excluded master",
+      dec28["library"]["cts_buffer"] in synth_dont_use, dec28["library"]["cts_buffer"])
+expected["library"]["cts_buffer"] = "BUFx5_ASAP7_75t_R"
+expected["library"]["dont_use"] = synth_dont_use
+check("the request is the December 28 route's but for the output grid, the M4-M7 track offsets, the core origin "
+      "and the excluded masters", req == expected, f"core and macros moved by {moved} um")
 check("the die is the December 28 route's", req["floorplan"]["die_area_um"] == dec28["floorplan"]["die_area_um"],
       req["floorplan"]["die_area_um"])
 dec28_tracks = {t["layer"]: t for t in dec28["floorplan"]["tracks"]}

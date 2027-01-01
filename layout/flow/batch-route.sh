@@ -13,6 +13,10 @@
 # A full route may instead take request options as arguments 3 and on, each
 # `VIA_IN_PIN=<bottom>:<top>` or `VIA_PAD_MAX_PLACEMENTS=<n>` (run.sh):
 #       --shard "<RECORD_DATE> <FLOW_TIMEOUT_S> VIA_IN_PIN=M1:M2 VIA_PAD_MAX_PLACEMENTS=1000000"
+# `KLT_REQUIREMENTS=<file>` among them names another klt pin file than
+# layout/flow/batch-requirements.txt, for a route that compares two pins from
+# one commit. The job must then be submitted with that file as --requirements;
+# the pin check below holds the job's klt to the file named here.
 #
 # Argument 1 is the record date label (run.sh's RECORD_DATE); argument 2, if
 # given, is run.sh's FLOW_TIMEOUT_S and must leave the job's boot, setup and
@@ -46,22 +50,31 @@ for t in openroad yosys python3 git /usr/bin/time; do
   if command -v "$t" >/dev/null 2>&1; then echo "batch-route: $t -> $(command -v "$t")"
   else echo "batch-route: MISSING tool: $t" >&2; fi
 done
+# Route options are read before klt is looked up: one of them names the pin.
+REQUIREMENTS=layout/flow/batch-requirements.txt
+ROUTE_OPTIONS=
+if [[ "${3:-}" == VIA_IN_PIN=* || "${3:-}" == VIA_PAD_MAX_PLACEMENTS=* || "${3:-}" == KLT_REQUIREMENTS=* ]]; then
+  ROUTE_OPTIONS=1
+  for opt in "${@:3}"; do
+    case "${opt}" in
+      VIA_IN_PIN=?*|VIA_PAD_MAX_PLACEMENTS=?*) export "${opt?}" ;;
+      KLT_REQUIREMENTS=?*) REQUIREMENTS="${opt#KLT_REQUIREMENTS=}" ;;
+      *) echo "batch-route: unknown route option: ${opt}" >&2; exit 2 ;;
+    esac
+  done
+  [[ -f "${REQUIREMENTS}" ]] || { echo "batch-route: no klt pin file ${REQUIREMENTS}" >&2; exit 2; }
+fi
 # The job venv is first on PATH. Use the CLI installed by the verified
 # distribution for both the version log and the route.
-source layout/flow/batch-klt.sh layout/flow/batch-requirements.txt
+source layout/flow/batch-klt.sh "${REQUIREMENTS}"
 echo "batch-route: klt pin ${PIN} (${KLT}); ${KLT_VERSION}"
 export KLT
 export KLT_COMMIT="${PIN}"
 export PATH="${PWD}/layout/flow/batch-bin:${PATH}"   # uvx stand-in (the image has no uv)
 export OPENROAD_THREADS="${OPENROAD_THREADS:-$(nproc)}"
 export FLOW_TIMEOUT_S="${2:-${FLOW_TIMEOUT_S:-6600}}"
-if [[ "${3:-}" == VIA_IN_PIN=* || "${3:-}" == VIA_PAD_MAX_PLACEMENTS=* ]]; then
-  for opt in "${@:3}"; do
-    case "${opt}" in
-      VIA_IN_PIN=?*|VIA_PAD_MAX_PLACEMENTS=?*) export "${opt?}" ;;
-      *) echo "batch-route: unknown route option: ${opt}" >&2; exit 2 ;;
-    esac
-  done
+if [[ -n "${ROUTE_OPTIONS}" ]]; then
+  :
 elif [[ -n "${3:-}" ]]; then
   if [[ -n "${5:-}" ]]; then export VIA_PAD_MAX_PLACEMENTS="${5}"; fi
   if [[ -n "${6:-}" ]]; then export KLT_STACK_INTERVAL_S="${6}"; fi
