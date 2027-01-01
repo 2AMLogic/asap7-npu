@@ -1,0 +1,42 @@
+{
+  "schema": "tool-scaling-record/1",
+  "record_id": "2026-12-30-lvs-8x8-flat-03",
+  "corrects": "2026-12-30-lvs-8x8-flat-02",
+  "tool": "lvs",
+  "array_size": "8x8",
+  "mode": "flat",
+  "layout": {
+    "path": "layout/records/2026-12-30-worker-grid-from-def-asap7-n8/npu_top.gds.gz",
+    "sha256": "5c59c0e75d3dedf0899ad599ff4d2596cb7f56cf417ddb672afa96b044ef3938",
+    "shape_count": 24271766,
+    "cell_count": 189
+  },
+  "deck": {
+    "name": "asap7",
+    "content_hash": "sha256:5c58a50e5f6a9099810b3fde37eaa8d93b0897653cb6597a831baac1f5ebee76",
+    "rules_missing": []
+  },
+  "klt_version": "klt 0.10.15",
+  "klayout_version": "0.30.14",
+  "host": {
+    "id": "host-6faa4662",
+    "cpu_cores": 32,
+    "ram_gib": 124.444,
+    "load_avg_before": "13.56 18.80 20.97",
+    "load_avg_after": "20.03 15.31 16.85",
+    "note": "Shared dispatch worker. The independent GDS geometry readback ran concurrently during early extraction."
+  },
+  "command": "env time -v -o layout/lvs/2026-12-30-finfet-grid/time-v.txt timeout -k 60 3600 klt lvs layout/lvs/2026-12-30-finfet-grid/request.json --format json -o layout/lvs/2026-12-30-finfet-grid/report.json.gz > layout/lvs/2026-12-30-finfet-grid/stdout.txt 2> layout/lvs/2026-12-30-finfet-grid/stderr.txt",
+  "wall_seconds": 3600.0,
+  "peak_rss_kib": 4566704,
+  "peak_rss_source": "process-tree VmHWM sampler (layout/flow/sample-peak-rss.py)",
+  "outcome": "did_not_finish_timeout",
+  "violations": null,
+  "waivers": 0,
+  "limit_hit": {
+    "timeout_s": 3600
+  },
+  "gap_issue": "https://github.com/2AMLogic/klayout-tools/issues/12536",
+  "report": "layout/lvs/2026-12-30-finfet-grid/stderr.txt",
+  "notes": "Corrects the shape count and host ID of 2026-12-30-lvs-8x8-flat-02 and describes the same execution. shape_count is klt stats' flattened_polygon_count, the convention of the DRC records, and equals that of 2027-01-01-drc-8x8-flat-1 on the same stream. flat-02 gave 939,821, which counts shapes once per cell definition and includes texts. cell_count is the number of cell definitions. host.id is klt's opaque_host_id of the recorded hostname. The stream bytes are also those of layout/records/2027-01-01-finfet-grid-from-def-asap7-n8/npu_top.gds.gz, the item 2 stream (same sha256). The packaged deck reached l2n_extract_netlist (192–593 s total), past its 0.00025 µm DBU guard. The last heartbeat was device_extraction at 3565 s total. The external timeout returned 124 before klt wrote a report, comparison, violation count or power-connectivity verdict. The retained report path is the original stderr transcript. The external sampler observed the extraction descendants' lifetime VmHWM starting at 01:08:29 UTC. GNU time accounted for 141152 KiB. FinFET black-box pin comparison is separately tracked at 2AMLogic/klayout-tools#12082. The empty reference bank body leaves macro interiors and macro pin connections unverified."
+}

@@ -14,11 +14,17 @@ from pathlib import Path
 import klayout.db as kdb
 
 
+def check(ok, *detail):
+    # Not `assert`: python -O drops those, and the JSON would still claim success.
+    if not ok:
+        raise SystemExit(f"FAIL: {detail}")
+
+
 def read_record(directory, dbu):
     layout = kdb.Layout()
     layout.read(str(Path(directory) / "npu_top.gds.gz"))
-    assert layout.dbu == dbu, (directory, layout.dbu, dbu)
-    assert [c.name for c in layout.top_cells()] == ["npu_top"], directory
+    check(layout.dbu == dbu, directory, layout.dbu, dbu)
+    check([c.name for c in layout.top_cells()] == ["npu_top"], directory, "top cell")
     return layout
 
 
@@ -42,7 +48,11 @@ def anchors(texts):
 
 
 def compare_layer(old, new, info):
+    # By default the store splits complex polygons, which hides a difference in
+    # the number drawn. Zero turns both limits off.
     store = kdb.DeepShapeStore()
+    store.max_vertex_count = 0
+    store.max_area_ratio = 0
     regions, labels, bounds = [], [], []
     for layout in (old, new):
         index = layout.find_layer(info)
@@ -51,11 +61,11 @@ def compare_layer(old, new, info):
         labels.append(kdb.Texts(cell.begin_shapes_rec(index), store))
         box = cell.dbbox_per_layer(index)
         bounds.append([box.left, box.bottom, box.right, box.top])
-    assert bounds[0] == bounds[1], (info, "physical bounds", bounds)
+    check(bounds[0] == bounds[1], str(info), "physical bounds", bounds)
     a, b = regions
-    assert a.count() == b.count(), (info, "placed polygons", a.count(), b.count())
-    assert (a ^ b).is_empty(), (info, "nonempty mask XOR")
-    assert anchors(labels[0]) == anchors(labels[1]), (info, "label names or positions differ")
+    check(a.count() == b.count(), str(info), "placed polygons", a.count(), b.count())
+    check((a ^ b).is_empty(), str(info), "nonempty mask XOR")
+    check(anchors(labels[0]) == anchors(labels[1]), str(info), "label names or positions differ")
     return {"bounds_um": bounds[0], "placed_polygons": a.count(), "placed_texts": labels[0].count()}
 
 
@@ -63,9 +73,9 @@ def main(old_record, new_record):
     old = read_record(old_record, 0.001)
     new = read_record(new_record, 0.00025)
     before, after = summary(old, old_record), summary(new, new_record)
-    assert before["instances"] == after["instances"], (before, after)
+    check(before["instances"] == after["instances"], "instances", before, after)
     layers = sorted(old.layer_infos(), key=lambda info: (info.layer, info.datatype))
-    assert set(map(str, layers)) == set(map(str, new.layer_infos())), "layer set differs"
+    check(set(map(str, layers)) == set(map(str, new.layer_infos())), "layer set differs")
 
     # Compare physical extents on one integer grid. The source uses an exact
     # global transform. klt's writeout may create cell variants for mirrored

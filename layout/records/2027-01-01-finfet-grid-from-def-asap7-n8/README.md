@@ -2,6 +2,16 @@
 
 Append-only record. A tool result against a predictive model, not a measurement.
 
+**Correction.** `geometry.json` and the placed polygon total below count
+pieces: KLayout's deep region store split the complex polygons on layer 19/0.
+[`geometry-corrected.json`](geometry-corrected.json) counts them as drawn:
+2,191,183 on 19/0 in place of 2,473,892, and **24,271,766** in all in place of
+24,554,475, the same in both streams and equal to klt stats'
+`flattened_polygon_count`. Every other value is unchanged, including the empty
+XOR on all 31 layer/datatype pairs. The LVS scaling
+record cited below is corrected by
+[a later one](../../tool-scaling/2026-12-30-lvs-8x8-flat-03.json).
+
 **Outcome: `finished`.** `klt place-and-route <request> --from-def <DEF>` on
 the committed routed DEF of `../2026-12-28-rerun-asap7-n8/` exited 0 with
 `status: ok` on the batch fleet and wrote the stream at **0.00025 µm per

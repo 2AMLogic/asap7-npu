@@ -1,5 +1,13 @@
 # December 30 DEF replay on the ASAP7 FinFET grid
 
+**Correction.** `geometry.json` and the placed polygon total below count
+pieces: KLayout's deep region store split the complex polygons on layer 19/0.
+[`geometry-corrected.json`](geometry-corrected.json) counts them as drawn:
+2,191,183 on 19/0 in place of 2,473,892, and **24,271,766** in all in place of
+24,554,475, the same in both streams and equal to klt stats'
+`flattened_polygon_count`. Every other value is unchanged, including the empty
+XOR on all 31 layer/datatype pairs.
+
 The pinned batch runner ran on a shared dispatch worker at source commit
 `72a1f1dc8cfe4be55a76c375e190a00640ca6e0c`. GNU time recorded 1,014.64 s
 wall and 3,448,596 KiB peak RSS. The process-tree sampler observed the

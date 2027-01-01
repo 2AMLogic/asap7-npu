@@ -54,7 +54,7 @@ the predicted clock targets with the routed DEF and its OpenRCX extraction.
 | `flow/proc_scan.py` | The one `/proc` parent-PID scan, shared by `supervise.py` and `sample-peak-rss.py`; each keeps its own traversal. A copy of either script needs it beside it. |
 | `flow/bin/openroad` | PATH shim that caps `openroad` at `OPENROAD_THREADS` (this host is shared). Mode `755`; inert without `+x`. |
 | `flow/batch-route.sh`, `flow/batch-bin/uvx` | Run the same flow as a `repo-script` batch-fleet job, where one long P&R unit fits. Verifies the installed klt is the pin in `flow/batch-requirements.txt` and refuses any other; with a DEF record and hash as arguments 3 and 4 it runs `merge-def.sh` instead, and argument 5 is that runner's via bound. |
-| `flow/tests/` | Regression tests for the steps that used to fail silently or misreport: the netlist prep post-conditions, the record written when `/usr/bin/time` left no output, the macro pins' track alignment and the memory sampler. Run by `.github/workflows/flow-tests.yml`, mostly plain `python3 -I` with the standard library. `tests/test-asap7-map.py` also needs the KLayout Python module: it reads the committed DEF's pins with `flow/asap7.map` and checks that the GDS keeps their names on texttype 251. `tests/test-record-pin-text.py` reads the attested record's `npu_top.gds.gz` back the same way and compares its top-level pin names, on every layer the map gives a `NAME` line, with the source DEF's `PINS`. |
+| `flow/tests/` | Regression tests for the steps that used to fail silently or misreport: the netlist prep post-conditions, the record written when `/usr/bin/time` left no output, the macro pins' track alignment and the memory sampler. Run by `.github/workflows/flow-tests.yml`, mostly plain `python3 -I` with the standard library. `tests/test-asap7-map.py` also needs the KLayout Python module: it reads the committed DEF's pins with `flow/asap7.map` and checks that the GDS keeps their names on texttype 251. `tests/test-record-pin-text.py` reads the attested record's `npu_top.gds.gz` back the same way and compares its top-level pin names, on every layer the map gives a `NAME` line, with the source DEF's `PINS`. `tests/test-record-grid.py` compares the masks, polygon counts and labels of a 0.001 µm record and its 0.00025 µm replay. It takes minutes on the routed stream and is run by hand. `tests/test-grid-readback.py` checks on small streams that it refuses a split or moved mask. |
 | `flow/smoke/` | Hand-written one-bank netlist for trying the flow on a small case; not a synthesis result. |
 | `macros/npu_sram_bank.lef` | Abstract macro view (`MACRO`/`PIN`/`OBS`) for the memory bank: no internal layout and no bitcell, per decision 0002. **Generated; do not hand-edit.** |
 | `studies/` | Comparison studies of outside flows. `studies/2026-12-26-arxiv-2612.36377-comparison.md` sets the released 262,144-MAC ASAP7 array (arXiv 2612.36377) against this flow, with a verdict per idea and the two silent-failure checks against `klt`. `studies/sdt-aux2-cell-counts.py` gives the per-master geometry count behind [decision 0008](../spec/decisions/0008-sdt-active-aux-2-library-cells.md). |
@@ -167,8 +167,9 @@ limit stopped the run during `device_extraction` at 4,566,704 KiB peak RSS.
 klt emitted extraction heartbeats. It produced no comparison report, warning
 list or power-connectivity status or reason. Item 4 remains unmet.
 [Request, inputs and log](lvs/2026-12-30-finfet-grid/) ·
-[Scaling record](tool-scaling/2026-12-30-lvs-8x8-flat-02.json) (corrects the
-gap link of the [original](tool-scaling/2026-12-30-lvs-8x8-flat-01.json)) ·
+[Scaling record](tool-scaling/2026-12-30-lvs-8x8-flat-03.json) (corrects the
+shape count and host ID of the [second](tool-scaling/2026-12-30-lvs-8x8-flat-02.json),
+which corrected the gap link of the [original](tool-scaling/2026-12-30-lvs-8x8-flat-01.json)) ·
 [Upstream issue](https://github.com/2AMLogic/klayout-tools/issues/12536).
 
 ### Via-in-pin trial (#170)

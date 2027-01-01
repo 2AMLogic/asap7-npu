@@ -72,7 +72,7 @@ The [corrected record for the first flat DRC run](layout/tool-scaling/2026-12-30
 reports 1,379 s wall time and 10,000,944 KiB peak RSS on the 0.001 µm stream.
 The [flat DRC run on the 0.00025 µm stream](layout/tool-scaling/2027-01-01-drc-8x8-flat-1.json)
 reports 1,129 s and 8,207,492 KiB.
-The first [flat LVS scaling record](layout/tool-scaling/2026-12-30-lvs-8x8-flat-02.json)
+The first [flat LVS scaling record](layout/tool-scaling/2026-12-30-lvs-8x8-flat-03.json)
 records a 3,600 s timeout and 4,566,704 KiB peak RSS on the dispatch worker.
 The first ERC run is pending.
 

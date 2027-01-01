@@ -43,6 +43,8 @@ the host load, stream hash and deck hash; its
 [correction](../../tool-scaling/2026-12-30-lvs-8x8-flat-02.json) links the
 upstream issue for the extraction limit,
 [klayout-tools#12536](https://github.com/2AMLogic/klayout-tools/issues/12536).
+A [second correction](../../tool-scaling/2026-12-30-lvs-8x8-flat-03.json) gives
+the flattened polygon count and klt's pseudonymous host ID.
 The [timeout finding on #25](https://github.com/2AMLogic/asap7-npu/issues/25#issuecomment-8206491263)
 was written before it was filed.
 
