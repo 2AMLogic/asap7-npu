@@ -58,7 +58,8 @@ extraction; none has run on the January 1 route.
 | `flow/make-request.py` | Writes the `klt place-and-route` request on the 0.00025 µm output grid required by the ASAP7 FinFET deck. The array size enters only through the synthesis record given to `run.sh`; the PDN is klt's `asap7sc7p5t` preset; the post-route corner sweep covers `RVT_SS`, `RVT_TT` and `RVT_FF` (FF provisional), each with the macro's placeholder Liberty view; the route itself is at `RVT_TT`. The M4-M7 tracks are on the adopted DRC deck's grid (offsets 0.012 µm on M4 and M5, 0.016 µm on M6 and M7), and the core origin is (2.268, 1.08) µm, where the preset's M5 and M6 strap edges are on that grid too (#190); the die is unchanged. Macro origins follow the core origin on a grid the placement site, the row and the track pitches of the macro's pin layers all divide, at the x phase that puts every macro pin on a routing track (`tests/test-make-request.py`). |
 | `flow/postroute-sdf.sh`, `flow/postroute-sdf.tcl` | The post-route SS SDF of a committed routed DEF (issue #82): one `openroad` run that reads the DEF and its committed OpenRCX SPEF (`read_spef`), after checking both against their records' hashes, written as record `records/<date>-sta-postroute-n<N>`. Predicted timing against ASAP7; no arc through a memory bank is timed. |
 | `flow/gen-macro-lef.py` | Deterministic generator for `macros/npu_sram_bank.lef`. Writes to stdout; parses no arguments. |
-| `flow/write-record.py` | Writes the run record: outcome, wall time, peak memory, host and load, and copies the stream in (the GDS and the DEF gzip-compressed, as `npu_top.gds.gz` and `npu_top.def.gz`). A run that does **not** finish is recorded too, and `finished` requires klt exit 0, `status: ok` and all three artifacts copied into the record. |
+| `flow/write-record.py` | Writes the run record: outcome, wall time, peak memory, host and load, and holds the stream: the DEF gzip-compressed (`npu_top.def.gz`), the netlist as written, and the GDS by its size as produced, in Git (`npu_top.gds.gz`) or in the fleet artifact store (see [Where a record holds its GDS](#where-a-record-holds-its-gds)). A run that does **not** finish is recorded too, and `finished` requires klt exit 0, `status: ok` and all three artifacts held. |
+| `flow/layout_custody.py`, `flow/local_store.py` | The one place the record writers decide where a GDS is held, and what every reader of a record's GDS goes through: `fetch` (verified bytes of a stored stream), `check-regenerated`, `check-release-asset`, `check-tree` (the hosted check that no over-limit layout is tracked) and `preflight`. `local_store.py` is a loopback stand-in for the artifact broker, for the preflight probe and the tests; it is never a custody store. |
 | `flow/batch-drc.sh`, `flow/write-drc-record.py`, `flow/supervise.py`, `flow/batch-drc-requirements.txt` | One flat `klt drc` of a committed stream as a batch-fleet job, with the deck decision 0003 adopts (`--deck-spec` and `--mode` select another deck and hierarchical execution; `flow/klayout-sync/` keeps the deck's mode line through a timeout); writes one tool-scaling record under `tool-scaling/`, finished or not (`tests/test-drc-record.py`). See [DRC](#drc). |
 | `tool-scaling/` | Append-only records of DRC runs (`../spec/tool-scaling-record.md`), each with its report. |
 | `flow/sample-peak-rss.py` | Samples the peak resident set of the run's process tree (`VmHWM`) beside `/usr/bin/time -v`, which cannot see a process the timeout killed. |
@@ -107,9 +108,11 @@ Records are written to `layout/records/<RECORD_DATE>-asap7-n<N>/` and are
 versions, `/usr/bin/time -v` output, the OpenROAD transcripts and per-stage
 records `klt` left (`openroad-logs/`, `stages/`) and `run.json`, whose
 `outcome` is `finished` only when the routed GDS, DEF and post-route netlist
-are all in the record (`artifact_sha256` is their sha256). A finished record
-holds them as `npu_top.gds.gz`, `npu_top.def.gz` and `npu_top_postroute.v`:
-the n8 GDS and DEF are over GitHub's 100 MB per-file limit raw, and KLayout
+are all held (`artifact_sha256` is their sha256). A finished record holds the
+DEF and the netlist as `npu_top.def.gz` and `npu_top_postroute.v`, and the GDS
+either as `npu_top.gds.gz` or, over the Git per-file limit, in the fleet
+artifact store with a manifest in the record
+([Where a record holds its GDS](#where-a-record-holds-its-gds)). KLayout
 reads a gzip-compressed stream by content. `peak_rss_kib` is the larger of
 `/usr/bin/time -v`'s figure and the process-tree sample, because
 `/usr/bin/time` cannot account the engine process a timeout kills;
@@ -118,6 +121,120 @@ image's identity (`batch-image.json`) and, in `run.json`, the source commit
 it ran. `layout/records/` is committed evidence, like
 `rtl/synth/records/`; the flow's scratch directory `layout/flow/work/` is
 not committed.
+
+### Where a record holds its GDS
+
+The fleet rule on large generated files (in force since 2027-01-01) holds a
+generated file over 5 MB in the fleet artifact store instead of Git. The limit
+is read here as 5,000,000 bytes and applies to the GDS **as klt wrote it**:
+compressing a stream does not make it committable, and Git LFS is not used.
+`flow/layout_custody.py` is the one place both record writers
+(`write-record.py` for a route, `write-merge-record.py` for a DEF replay)
+decide:
+
+| GDS as produced | The record holds | `artifact_sha256` in `run.json` |
+|---|---|---|
+| 5,000,000 bytes or fewer | `npu_top.gds.gz`, deterministically compressed, as before | `npu_top.gds.gz`: sha256 of that file |
+| more | `npu_top.gds.manifest.json`, `npu_top.gds.verify.json`, `npu_top.gds.summary.json`; the original bytes are in the store | `npu_top.gds`: sha256 of the raw stream |
+
+For a stored stream the writer runs `klt artifact put` with `--name` set to
+the path the stream would have had in the tree
+(`layout/records/<record>/npu_top.gds`) and then a store-backed
+`klt artifact verify` of that entry. The record is `finished` only when that
+report is `mode: store` with an `ok` row matching the entry's name, URI, size
+and sha256. The manifest entry carries the name, the raw `sha256` and the
+`media_type`; the summary carries the design revision, the tool and PDK pins,
+the producing command and the checks. A record directory is one revision, so
+every revision has its own manifest and none is rewritten. `layout_custody`
+in `run.json` says how the stream is held (`git`, `store` or `none`) with its
+size and sha256 as produced.
+
+An upload that is refused, or a verification that does not come back `ok`
+from the store, leaves `custody-failure.json` (the commands, exit codes and
+output) and neither manifest nor report: the record is `did_not_finish` and
+claims no GDS. Its DEF and netlist are still recorded, so `merge-def.sh` can
+replay the DEF where the store is reachable. A schema check, a `--local`
+verify, the summary, a release asset and a regenerated file do not establish
+custody.
+
+The 12 records that track an `npu_top.gds.gz` predate the rule. Each is over
+the limit as produced, and each stays in Git as it is, including the stream
+attested for item 2. No record is moved or rewritten. This covers the GDS; a
+record's DEF and post-route netlist are still tracked files.
+
+**What the store needs.** The artifact verbs run through `KLT_ARTIFACT`
+(default: the flow's `klt`) against the broker in `KLT_ARTIFACT_BROKER`, which
+fleet identities reach. `klt` names the object's repository from
+`KLT_ARTIFACT_REPO`, else the checkout's `origin` remote, which a batch job's
+source tarball does not have. They need a `klt` at or after `ea83103c` (the signoff
+pin): an older verify report has no mode and no entry URI, and both the writer
+and `klt signoff` refuse it. The route pin in `flow/batch-requirements.txt`
+(`6d58cf55`) is older, so a route or replay that should hold its stream names
+a newer client, for example
+
+```
+KLT_ARTIFACT='uvx --from "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@<signoff pin>" klt' \
+  layout/flow/merge-def.sh <DEF_RECORD> <DEF_GZ_SHA256>
+```
+
+`batch-route.sh` logs, before the route, whether the job can hold its stream
+(`layout_custody.py preflight`: a broker setting, and a probe upload and
+verification against a loopback store with the job's client). It warns and
+runs the route either way. The probe shows what the client can produce, not
+that the fleet broker will accept the upload: `klt artifact preflight`
+(klayout-tools #12545, in `klt` after `ea83103c`) asks the broker itself, and
+can replace the probe when the artifact client moves.
+
+**Reading a stored stream.** A clean checkout has no bytes. Where the store
+is reachable, `python3 -I layout/flow/layout_custody.py fetch
+layout/records/<record>/npu_top.gds` runs `klt artifact get` to that path
+(ignored by Git) and re-hashes the result against the manifest entry;
+`batch-drc.sh`, `flow/tests/test-record-pin-text.py`,
+`flow/tests/test-record-grid.py` and `drc-attribution/run-stream.sh` go
+through it. Bytes that are missing, do not re-hash, or belong to another
+stream stop the reader before the engine runs.
+
+**Reproducing a stream.** `python3 -I layout/flow/layout_custody.py
+check-regenerated layout/records/<record> <regenerated raw GDS>` compares a
+regenerated stream with the manifest entry's sha256 for a stored record, and
+with the tracked `npu_top.gds.gz` (the deterministic compression of the
+regenerated stream) for a Git record. Neither needs the store, and one
+changed byte fails either. No committed record carries a rerun claim today.
+
+**In hosted CI.** `flow-tests.yml` runs `layout_custody.py check-tree`: no
+over-limit GDS is tracked raw, compressed or through LFS, a new record that
+tracks a compressed stream records its size as produced, and each stored
+record has its manifest entry, a store-mode `ok` verification and a complete
+summary. `signoff.yml` grades item 2 from that committed evidence without the
+store ([`manifests/README.md`](../manifests/README.md#a-stream-held-in-the-artifact-store)).
+
+### Publishing a stored layout
+
+This repository is public, so a layout that moves to the store is still
+published. No layout is stored yet. The change that commits the first stored
+record also does the following; #211 covers the wider release bundle.
+
+1. Publish the GDS as a GitHub release asset, outside Git. It may be
+   gzip-compressed. State the sha256 of the **uncompressed** stream in the
+   release notes: it is the manifest entry's `sha256`.
+2. Download the asset as published and hold it to the manifest entry:
+
+   ```
+   python3 -I layout/flow/layout_custody.py check-release-asset \
+     layout/records/<record> <downloaded asset>
+   ```
+
+3. Commit `layout/records/<record>/npu_top.gds.release.json`,
+   `{"url": "<asset download URL>", "sha256": "<uncompressed sha256>"}`.
+   `check-tree` holds it to the manifest entry, and the pin readback in
+   `flow-tests.yml` downloads that URL, checks it the same way and reads the
+   pin names from it, because a hosted runner cannot reach the store.
+4. Link the asset from the top-level `README.md` (an inventoried hygiene
+   file: re-attest item 10 in the same change) and give any preview that
+   renders the layout the asset as its input.
+
+The asset is the public copy, not the custody record. Item 2 still needs the
+committed manifest entry and the store-backed `klt artifact verify` report.
 
 ### The records so far
 
