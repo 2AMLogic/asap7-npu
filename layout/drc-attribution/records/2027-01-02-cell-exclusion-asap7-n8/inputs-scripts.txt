@@ -1,0 +1,19 @@
+KLayout 0.30.12
+1bfc7ce31ab0eddfdeec49eed57fa421287662e5f68438d0326d222fc9da47a1  layout/records/2027-01-01-deck-grid-asap7-n8/npu_top.gds.gz
+fcfc8f6d3d38d4e0158aa473a0378ff26d1ced402237ac99352e776eae61304f  layout/records/2027-01-01-cell-exclusion-asap7-n8/npu_top.gds.gz
+a495373d259e958224bd4524ef13fae9783b7b5f0bb3c878f89175193809907f  layout/records/2027-01-01-cell-exclusion-6d58cf55-asap7-n8/npu_top.gds.gz
+67437f4014706b07894ca3ddb400ed39055c2083a95bfaed717fba8239ac82cb  layout/records/2027-01-01-cell-exclusion-asap7-n8/npu_top.def.gz
+b2a5df8c67734e6d3b28fc73939c0a751e8837de0009c4d3fb06e0e5bf03a7b2  layout/records/2027-01-01-cell-exclusion-6d58cf55-asap7-n8/npu_top.def.gz
+cee6e1671bf1db555dff128d6ede64d06a4802c799a66dff4f95fb5d3b36f5aa  layout/tool-scaling/2027-01-01-drc-8x8-flat-2.report.json
+abb78d5bc38454a78b872a297370ded324fa23eba652119f19c7237b86fdfbdf  layout/tool-scaling/2027-01-02-drc-8x8-flat-1.report.json
+6676ee07f876a410ab19a5bace35673b7a81c840ec0ccdfc93c5c3e89ca163ca  layout/tool-scaling/2027-01-02-drc-8x8-flat-2.report.json
+e976057143f5c2c20b5b4f7d4262e42b2e1d057d2be9b420cd0432b1f36384cc  layout/macros/npu_sram_bank.lef
+d0ad5f925f31fdc7f7eeab8c5e08d107659d8c90515b2ae6b84f905c97e3b262  layout/records/2027-01-01-cell-exclusion-asap7-n8/request.json
+f43d5b33df635cf9e66cbca66b6bdd05364f824d8040cd21528b9e12808b9263  asap7sc7p5t_28_R_220121a.gds (the PDK's standard-cell stream, not committed)
+79c0ec9cd94c6d0c175535e2680095a476a97e03155c806d97602abae3d9d943  tip_marker_edges.py
+aff1c0b39c81136848ad17c028be8df3f84643dd63de696537dca90ddc73c33d  v3_m4_width.py
+6eb68e53c6ed1d1294d012ec63c770962b8216639c441eecb35b901b35381c08  macro_pin_pad.py
+9598f201b48fdad54a44a83cd83bbcaeea97c163065d3c03d2eb8b0f1015137b  pin_notch_pad.py
+70bc08aff558d4555b76af3119099c828158eb70ad36342fc6c75019010ead4c  def_offtrack_m4.py
+fe3df41a244a69d2b77ed9ef7dd4bca26b0d6c408fda61e180eb82952fb8e898  def_cells_at.py
+5bb7c1371d6149bbc3804c1a33c178259402ef48a9b8aeb1d4eaa87279bfa92e  layout/studies/sdt-aux2-cell-counts.py

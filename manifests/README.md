@@ -121,7 +121,12 @@ The freshness check no longer depends on which `klt` is on `PATH`: until #54
 (operator ruling of 2026-11-23; the dated note in decision 0004)
 `rtl/synth/check-fresh.sh` compared it with the record's `klt-version.txt` and
 a newer klt failed that check. It now compares inputs and netlist only. The
-synthesis-time build (`0.8.1.dev55+g879d39bad82b`) is provenance, reproduced by
+netlist attested since #214 is
+`rtl/synth/records/2027-01-01-asap7-n8/npu_top_synth.v`, synthesized without
+the ten library masters of decision 0008 with klt
+`0.10.19.dev237+gbf6b636815bd` (the record's `klt-version.txt`). The record
+before it, `2026-10-27-asap7-n8`, stays in place; its synthesis-time build
+(`0.8.1.dev55+g879d39bad82b`) is provenance, reproduced by
 `uvx --from "klayout-tools @
 git+https://github.com/2AMLogic/klayout-tools@879d39bad82b67abbcc02e482a2c05f17140d18e"`.
 
@@ -185,10 +190,13 @@ are append-only and still name the original commits, which the tag
 
 `attestations/item-2.json` is the `klt signoff --attest 2 --input` envelope
 for the 0.00025 µm GDS in
-[`2027-01-01-deck-grid-asap7-n8`](../layout/records/2027-01-01-deck-grid-asap7-n8/),
-a batch-fleet route with the M4-M7 tracks and the PDN straps on the adopted
-DRC deck's grid, router via-in-pin and the via-pad trim enabled (#190). The
-[layout records](../layout/README.md) retain the stream it replaced, the
+[`2027-01-01-cell-exclusion-asap7-n8`](../layout/records/2027-01-01-cell-exclusion-asap7-n8/),
+a batch-fleet route at klt `557ca43a` of the netlist synthesized without the
+ten `SDT.ACTIVE.AUX.2` library masters, with the same exclusion in
+place-and-route (#214). The [layout records](../layout/README.md) retain the
+streams it replaced: the January 1 route on the DRC deck's grid in
+[`2027-01-01-deck-grid-asap7-n8`](../layout/records/2027-01-01-deck-grid-asap7-n8/)
+(#190), the
 replay of the December 28 route in
 [`2027-01-01-finfet-grid-from-def-asap7-n8`](../layout/records/2027-01-01-finfet-grid-from-def-asap7-n8/),
 and the 0.001 µm stream before that, with their provenance. Records keep the GDS
@@ -224,15 +232,18 @@ klt signoff --attest 2 --input layout/records/<record>/npu_top.gds.gz \
 ## Item 3 evidence (DRC)
 
 The manifest cites the flat `klt drc` report
-`layout/tool-scaling/2027-01-01-drc-8x8-flat-2.report.json` itself, with
+`layout/tool-scaling/2027-01-02-drc-8x8-flat-2.report.json` itself, with
 `content_hash` the report's `provenance.input.content_hash` (the stream's
-sha256, as item 2). It has 9,679 violations, so item 3 grades `unmet` /
+sha256, as item 2). It has 1,321 violations, so item 3 grades `unmet` /
 `check_failed`. A new stream for item 2 needs a new DRC run and record here:
 the grader compares the two hashes, and grades item 2 `unmet` /
 `layout_stream_mismatch` while item 3 cites a report on another stream. The
-[scaling record](../layout/tool-scaling/2027-01-01-drc-8x8-flat-2.json)
+[scaling record](../layout/tool-scaling/2027-01-02-drc-8x8-flat-2.json)
 lists the deck's 67 unimplemented rule IDs and the run's zero skipped checks.
-The report it replaces here, on the replay of the December 28 route, is
+The report it replaces here, on the January 1 deck-grid route, is
+`layout/tool-scaling/2027-01-01-drc-8x8-flat-2.report.json` (9,679
+violations, [scaling record](../layout/tool-scaling/2027-01-01-drc-8x8-flat-2.json)).
+Before that, on the replay of the December 28 route, it was
 `layout/tool-scaling/2027-01-01-drc-8x8-flat-1.report.json` (429,201
 violations, [scaling record](../layout/tool-scaling/2027-01-01-drc-8x8-flat-1.json)).
 Before that, on the 0.001 µm stream, it was
@@ -248,14 +259,44 @@ of either report, supply the adopted file from outside the checkout with
 
 ## Item 4 evidence (LVS)
 
-Item 4 has no citation. The [January 1 run](../layout/tool-scaling/2027-01-01-lvs-8x8-flat-1.json)
-timed out in netlist cleanup before comparison, leaving only diagnostics.
-The [January 1 LVS recipe](../layout/lvs/2027-01-01-deck-grid/README.md#repeat)
-verifies the item 2 GDS, its route's gate-level Verilog and the CDL inputs
-before running the comparison. Keep each run and its external time and
-memory record, including a timeout. Cite a report only after checking its
-layout and reference digests, `status: match` and a `power_connectivity.status`
-other than `mismatch`. Item 11 requires a power connectivity match.
+Item 4 has no citation. The [deck-grid run](../layout/tool-scaling/2027-01-01-lvs-8x8-flat-1.json)
+timed out in netlist cleanup before comparison. The [repeat recipe](../layout/lvs/2027-01-01-deck-grid/README.md#repeat)
+replays that earlier stream.
+
+For the **cell-exclusion route** (#214), use the [new request](../layout/lvs/2027-01-01-cell-exclusion/request.json).
+Only the inputs have been checked. Use the same Python environment and RVT
+CDL as in the repeat recipe, staging the CDL in the new request directory.
+Check the hashes and confirm that the GDS is still attested before spending
+a run. On a dedicated worker with GNU time, from the repo root, use a fresh
+output directory and keep the process-tree sampler running through teardown.
+
+```sh
+set -e
+case_dir=layout/lvs/2027-01-01-cell-exclusion
+(cd "$case_dir" && sha256sum -c inputs.sha256)
+gds=layout/records/2027-01-01-cell-exclusion-asap7-n8/npu_top.gds.gz
+test "$(jq -r .source manifests/attestations/item-2.json)" = "$gds"
+test "$(jq -r .provenance.input.content_hash manifests/attestations/item-2.json)" = \
+  "sha256:$(sha256sum "$gds" | cut -d' ' -f1)"
+out=$(mktemp -d)
+python3 -I layout/flow/sample-peak-rss.py "$$" "$out/peak-rss.txt" 1 &
+sampler=$!
+rc=0
+python3 -I layout/flow/supervise.py --elapsed "$out/elapsed.txt" -- \
+  env time -v -o "$out/time-v.txt" klt lvs "$case_dir/request.json" \
+  --progress --format json -o "$out/report.json.gz" \
+  > "$out/stdout.txt" 2> "$out/stderr.txt" || rc=$?
+kill "$sampler" 2>/dev/null || true
+wait "$sampler" || true
+echo "$rc" > "$out/exit-code.txt"
+echo "$out"
+```
+
+Record each attempt under [tool-scaling](../spec/tool-scaling-record.md)
+with the host load, elapsed time, peak RSS and any limit hit. Cite a report
+only after checking its layout and reference digests, `status: match` and a
+`power_connectivity.status` other than `mismatch`. Item 11 requires a power
+connectivity match.
 
 ## Item 6 evidence (`not_applicable`)
 

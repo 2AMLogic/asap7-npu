@@ -1,0 +1,32 @@
+{
+  "schema": "layout-pnr-record/1",
+  "record_id": "2027-01-01-cell-exclusion-asap7-n8",
+  "synth_record": "rtl/synth/records/2027-01-01-asap7-n8",
+  "outcome": "finished",
+  "klt_exit_code": 0,
+  "klt_version": "klt 0.10.19.dev244+g557ca43addf5",
+  "openroad_version": "26Q4-1310-g98c6045c72",
+  "openroad_threads": 16,
+  "wall_seconds": 1819.45,
+  "peak_rss_kib": 9501068,
+  "peak_rss_source": "process-tree VmHWM sampler (layout/flow/sample-peak-rss.py)",
+  "started_utc": "2027-01-01T23:55:48Z",
+  "ended_utc": "2027-01-02T00:26:07Z",
+  "host": {
+    "id": "ip-172-31-89-105",
+    "cpu_cores": 16,
+    "load_avg_before": "1.27 0.54 0.20",
+    "load_avg_after": "1.00 3.19 6.08",
+    "note": "batch fleet repo-script job; this instance runs no other job"
+  },
+  "artifact_sha256": {
+    "npu_top.gds.gz": "fcfc8f6d3d38d4e0158aa473a0378ff26d1ced402237ac99352e776eae61304f",
+    "npu_top.def.gz": "67437f4014706b07894ca3ddb400ed39055c2083a95bfaed717fba8239ac82cb",
+    "npu_top_postroute.v": "3b2d588c178f1872b45994b71e5045f09bada35d1b283eb119bf64b50a99c299"
+  },
+  "predicted": true,
+  "source": {
+    "commit": "5817b4b7fd52c16a3acc3ea3a7da1b667817df3c",
+    "tarball_sha256": "94738790009c5cb74758a194f6f519948921a07c65cfce23090b970c84f85012"
+  }
+}

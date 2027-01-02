@@ -17,7 +17,7 @@
   ],
   "derived": [
     {
-      "path": "rtl/synth/records/2026-10-27-asap7-n8/npu_top_synth.v",
+      "path": "rtl/synth/records/2027-01-01-asap7-n8/npu_top_synth.v",
       "generator": "klt synthesize (rtl/synth/synth.sh), ARRAY_N = 8",
       "check": { "argv": ["rtl/synth/check-fresh.sh"] }
     }

@@ -1,0 +1,4 @@
+c4c10fd43516407d7fa508eeeae08827eced922d3eeced2cdea073069547dc9d  layout/drc-attribution/check_bank_m3.py
+e976057143f5c2c20b5b4f7d4262e42b2e1d057d2be9b420cd0432b1f36384cc  layout/macros/npu_sram_bank.lef
+fcfc8f6d3d38d4e0158aa473a0378ff26d1ced402237ac99352e776eae61304f  layout/records/2027-01-01-cell-exclusion-asap7-n8/npu_top.gds.gz
+6676ee07f876a410ab19a5bace35673b7a81c840ec0ccdfc93c5c3e89ca163ca  layout/tool-scaling/2027-01-02-drc-8x8-flat-2.report.json

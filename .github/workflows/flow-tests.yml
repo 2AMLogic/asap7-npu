@@ -73,7 +73,7 @@ jobs:
           gds=$(jq -er '.source' manifests/attestations/item-2.json)
           /tmp/klayout-venv/bin/python -I layout/flow/tests/test-record-pin-text.py "$(dirname "$gds")"
 
-      - name: Deck-grid LVS inputs and scaling evidence
+      - name: LVS input pairs and deck-grid scaling evidence
         run: /tmp/klayout-venv/bin/python -I layout/flow/tests/test-lvs-record.py
 
       - name: the FinFET-grid readback refuses a split or moved mask

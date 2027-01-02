@@ -70,3 +70,15 @@ from it must come from a 0.00025 um stream.
 
 klayout-tools#12297 is resolved, or a run of a newer deck finishes on a
 0.00025 um stream.
+
+## The revisit condition was met (2027-01-02, #214)
+
+Added after the record was written; the status above is unchanged.
+
+A later deck, `8f7edc4d…` at klt `557ca43a`, finished on 0.00025 um streams,
+flat and hierarchical
+([`2027-01-01 flat-3`](../../layout/tool-scaling/2027-01-01-drc-8x8-flat-3.json),
+[`2027-01-02 hierarchical-1`](../../layout/tool-scaling/2027-01-02-drc-8x8-hierarchical-1.json)).
+klayout-tools#12297 is closed.
+[Decision 0011](0011-drc-deck-and-macro-pin-view-after-cell-exclusion.md)
+proposes adopting that deck, flat, and withdrawing this decline.

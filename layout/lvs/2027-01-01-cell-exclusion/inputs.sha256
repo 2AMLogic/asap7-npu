@@ -1,0 +1,6 @@
+fcfc8f6d3d38d4e0158aa473a0378ff26d1ced402237ac99352e776eae61304f  ../../records/2027-01-01-cell-exclusion-asap7-n8/npu_top.gds.gz
+3b2d588c178f1872b45994b71e5045f09bada35d1b283eb119bf64b50a99c299  ../../records/2027-01-01-cell-exclusion-asap7-n8/npu_top_postroute.v
+c2cebab0449c7858e446549d6f662e4d042bb95499faf1d7a6dae12dc55db24a  request.json
+702c67cd5717675e1ccbb2185d21f1d1015a6ce31bb674cb308b410bc310e5dd  ../2026-12-30-finfet-grid/npu_sram_bank.cdl
+444a08c16f5a44b4ec6f64e5ad4112d0dd8ca5a3fe5da7a7644e63f538bf681e  asap7sc7p5t_28_R.cdl
+e976057143f5c2c20b5b4f7d4262e42b2e1d057d2be9b420cd0432b1f36384cc  ../../macros/npu_sram_bank.lef

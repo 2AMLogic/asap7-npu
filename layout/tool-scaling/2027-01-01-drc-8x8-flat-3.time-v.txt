@@ -1,0 +1,24 @@
+Command exited with non-zero status 3
+	Command being timed: "env time -v -o layout/tool-scaling/2027-01-01-drc-8x8-flat-3.time-v.txt klt drc layout/records/2027-01-01-deck-grid-asap7-n8/npu_top.gds.gz --engine klayout --deck-file '<external-deck>/asap7.drc' --timeout-s 6000 --expect-rule-categories 272 --max-violations 1000 --portable-paths --format json -o layout/tool-scaling/2027-01-01-drc-8x8-flat-3.report.json"
+	User time (seconds): 1540.41
+	System time (seconds): 16.97
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 26:02.72
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 10303484
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 733
+	Minor (reclaiming a frame) page faults: 12340453
+	Voluntary context switches: 55513
+	Involuntary context switches: 7340
+	Swaps: 0
+	File system inputs: 68720
+	File system outputs: 7320
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 3
