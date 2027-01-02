@@ -1,0 +1,7 @@
+KLayout 0.30.12
+1bfc7ce31ab0eddfdeec49eed57fa421287662e5f68438d0326d222fc9da47a1  layout/records/2027-01-01-deck-grid-asap7-n8/npu_top.gds.gz
+cee6e1671bf1db555dff128d6ede64d06a4802c799a66dff4f95fb5d3b36f5aa  layout/tool-scaling/2027-01-01-drc-8x8-flat-2.report.json
+e976057143f5c2c20b5b4f7d4262e42b2e1d057d2be9b420cd0432b1f36384cc  layout/macros/npu_sram_bank.lef
+d005ca43b91117535e89438c854291929fd82fdb300f64e589d7ed99e5f72158  layout/records/2027-01-01-deck-grid-asap7-n8/request.json
+79c0ec9cd94c6d0c175535e2680095a476a97e03155c806d97602abae3d9d943  tip_marker_edges.py
+be6daabeee8f218ad2e3fdfd212fbaa1f927cb7a2459ec8f2df90a34167feefc  v3_m4_width.py

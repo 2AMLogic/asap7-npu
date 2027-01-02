@@ -144,7 +144,7 @@ for rule in RULES:
         print(f"  marker ({nm(box.left):g}, {nm(box.bottom):g})-({nm(box.right):g}, {nm(box.top):g}) nm "
               f"reproduced={'yes' if hits else 'no'} shapes_in_window={len(drawn)}")
         for pair in hits:
-            print(f"    distance {nm(pair.first.distance_abs(pair.second.p1)) if pair.first.is_parallel(pair.second) else nm(pair.bbox().width()):g} nm")
+            print(f"    distance {nm(pair.distance()):g} nm")
             for label, edge in (("edge 1", pair.first), ("edge 2", pair.second)):
                 print(f"    {label}: {describe(edge, region)}")
                 for carrier in carriers(edge, drawn, rule.split(".")[0]):

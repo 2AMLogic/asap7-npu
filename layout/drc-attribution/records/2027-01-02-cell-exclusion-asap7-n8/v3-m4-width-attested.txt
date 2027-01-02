@@ -1,0 +1,6 @@
+v3=87793 v3_overlapping_m4=87793 markers=1020
+v3_with_a_marker=510
+  v3=18x24 nm m4_polygons=1 m4_bbox=46x72 nm m4_past_v3_below=24 nm above=24 nm: 306 V3
+  v3=18x24 nm m4_polygons=1 m4_bbox=55x72 nm m4_past_v3_below=24 nm above=24 nm: 204 V3
+groups=2
+  m4_drawn_in=['VIA_VIA34', 'VIA_VIA45', 'top level']: 510 V3
