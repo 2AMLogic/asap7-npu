@@ -20,13 +20,17 @@ manifest against the T1 evidence tiers; CI re-grades it on every PR and push.
 
 The `klt` pin is a full commit SHA recorded in one place:
 [`.github/workflows/signoff.yml`](../.github/workflows/signoff.yml). It is
-`377a3719` (v0.10.16), the pin since issue #82: its `klt
+`ea83103c` (0.10.19.dev104, a `main` commit that no release carries yet), the
+pin since issue #212: its grader counts an item 2 layout held in the fleet
+artifact store as committed, offline, from a tracked manifest entry and a
+tracked store-backed `klt artifact verify` report (klayout-tools #12438,
+#12439). It keeps what `377a3719` (v0.10.16, issue #82) brought: `klt
 functional-verification` keeps the conditional-path wrappers of v0.10.14 and
-v0.10.15 (klayout-tools #11246, #11653), indexes the physical-only pass that
-stalled the post-route request at v0.10.15 (#11968), and refuses before the
-build the two nonzero `INTERCONNECT` shapes Icarus cannot annotate (#11977,
-#11990). All four envelopes (items 1, 2, 9 and 10) are re-attested at this
-pin in the same change.
+v0.10.15 (#11246, #11653), indexes the physical-only pass that stalled the
+post-route request at v0.10.15 (#11968), and refuses before the build the two
+nonzero `INTERCONNECT` shapes Icarus cannot annotate (#11977, #11990). All
+four envelopes (items 1, 2, 9 and 10) are re-attested at this pin in the same
+change.
 
 ## What `content_hash` cites
 
@@ -35,7 +39,7 @@ Read the hash from the evidence type used by each item.
 | Item | Value to put in the manifest |
 |---|---|
 | 1, design sources | Copy `provenance.input.content_hash` from the item 1 envelope. It binds every path in `provenance.input.paths`, including the inventory and its members. A change to any member changes this digest. |
-| 2, layout | SHA-256 of the committed compressed GDS. Re-attest and re-pin when replacing the stream. |
+| 2, layout | SHA-256 of the committed compressed GDS. For a stream held in the artifact store, the SHA-256 of the raw stream, which is its manifest entry's (see [A stream held in the artifact store](#a-stream-held-in-the-artifact-store)). Re-attest and re-pin when replacing the stream. |
 | 5, functional verification | Copy the report's RTL input digest. The request is verified separately. See [Item 5 evidence](#item-5-evidence-corner-verification). |
 | 6, statistical claims | SHA-256 of each cited file, `spec-rows.json` and `item6-na-statement.json`. |
 | 9, testbenches | SHA-256 of the inventory (the envelope's `provenance.input.content_hash`). A change to a bound harness file requires a fresh envelope; the manifest pin changes when the inventory changes. |
@@ -81,7 +85,9 @@ then regenerate the report last.
 its output differs from the committed report, or if `klt` exits with anything
 but 0 or 3. A manifest edit therefore lands together with a regenerated report,
 and **a `klt` pin bump lands with a regenerated report**. It then re-attests
-items 10, 1 and 9 and checks each committed envelope for freshness.
+items 10, 1 and 9 and checks each committed envelope for freshness, and runs
+`layout/flow/tests/test-store-grade.py`: a store-held layout grades item 2
+from committed evidence, with a temporary record and no fleet broker.
 
 ## Item 1 evidence
 
@@ -114,7 +120,7 @@ reader grades an envelope without them `unmet` /
 `provenance_narrower_than_attested`. So a pin bump from before 0.9.0 re-attests
 item 1 in the same change and re-pins its `content_hash` to the new input-set
 digest; that is what issue #81 did. The committed envelope is minted at
-`377a3719`, and the pinned `--check` legs pass on it. Why the bump waited,
+`ea83103c`, and the pinned `--check` legs pass on it. Why the bump waited,
 with the full version-pair trace, is kept in
 [`item-1-provenance-compatibility.md`](item-1-provenance-compatibility.md).
 The freshness check no longer depends on which `klt` is on `PATH`: until #54
@@ -191,9 +197,10 @@ DRC deck's grid, router via-in-pin and the via-pad trim enabled (#190). The
 [layout records](../layout/README.md) retain the stream it replaced, the
 replay of the December 28 route in
 [`2027-01-01-finfet-grid-from-def-asap7-n8`](../layout/records/2027-01-01-finfet-grid-from-def-asap7-n8/),
-and the 0.001 µm stream before that, with their provenance. Records keep the GDS
-gzip-compressed (`npu_top.gds.gz`; the n8 stream is over GitHub's per-file
-limit raw), and the envelope pins that committed file's sha256 -- KLayout
+and the 0.001 µm stream before that, with their provenance. These records keep the GDS
+gzip-compressed (`npu_top.gds.gz`; they predate the rule that holds a stream
+over the Git per-file limit in the artifact store, and stay as they are), and
+the envelope pins that committed file's sha256 -- KLayout
 reads the compressed stream, so the input is the `.gz` path. Mint it from the
 repo root with the pinned `klt`:
 
@@ -220,6 +227,56 @@ klt signoff --attest 2 --input layout/records/<record>/npu_top.gds.gz \
   [--generator "<flow script>" --regenerated-hash sha256:<hex>] \
   --check manifests/attestations/item-2.json
 ```
+
+### A stream held in the artifact store
+
+The attested stream is tracked in Git and grades as above. The next stream is
+over the Git per-file limit as produced, so its record holds a manifest entry
+instead of the bytes ([`layout/README.md`](../layout/README.md#where-a-record-holds-its-gds)).
+Item 2 is then attested and cited like this, on a fleet worker that reaches
+the store:
+
+```
+python3 -I layout/flow/layout_custody.py fetch layout/records/<record>/npu_top.gds
+klt signoff --attest 2 --input layout/records/<record>/npu_top.gds \
+  -o manifests/attestations/item-2.json
+```
+
+`fetch` runs `klt artifact get` to the path the manifest entry names and
+re-hashes the result; that path is ignored by Git, and `--attest 2` reads the
+untracked copy and records its repo-relative path. The block manifest cites
+the record's committed manifest and store verification beside the envelope:
+
+```json
+"2": {
+  "file": "manifests/attestations/item-2.json",
+  "content_hash": "sha256:<sha256 of the raw stream, the manifest entry's>",
+  "artifact_manifest": "layout/records/<record>/npu_top.gds.manifest.json",
+  "artifact_verification": "layout/records/<record>/npu_top.gds.verify.json"
+}
+```
+
+Graded in a clean checkout with no GDS and no broker, item 2 is `met` with
+`citation.content_hash_basis: "artifact_verification"`,
+`artifact_verification.layout_read: false` and both `input_verified` fields
+`null`: the grade rests on the recorded store verification and did not read
+the layout. The verification report must be `mode: "store"` with an `ok` row
+matching the entry's name, full URI, size and sha256. A `--local` report, a
+report from a `klt` before `ea83103c` (no mode, no URI), a `missing` row, a
+row for another entry or digest, the manifest alone and the summary each
+grade `unmet` / `artifact_unavailable`; a block that pins another digest
+grades `stale_evidence`. Passing `--artifact-manifest <manifest>` to the
+grading command asks for a fresh fetch instead, which needs the broker.
+`layout/flow/tests/test-store-grade.py` holds the pinned `klt` to all of this
+with a temporary record and a loopback store, and CI runs it.
+
+Item 3 must then cite a DRC report on that raw stream: `batch-drc.sh` fetches
+the attested stream by default, and a report on another stream (the current
+one is on the compressed file's digest) grades item 2 `unmet` /
+`layout_stream_mismatch`. A `--regenerated-hash` claim is the raw stream's
+sha256; `layout_custody.py check-regenerated` compares a regenerated stream
+with the manifest entry. The release asset a public repository publishes is
+not custody evidence.
 
 ## Item 3 evidence (DRC)
 

@@ -458,7 +458,7 @@
         "value": {
           "cocotb": "2.0.1",
           "iverilog": "13.0",
-          "klt": "0.10.16",
+          "klt": "0.10.19.dev104+gea83103c79b1",
           "python": "3.12.3"
         }
       },
@@ -467,15 +467,15 @@
         "role": "tool_version",
         "tool": "klt",
         "passed": true,
-        "value": "0.10.16"
+        "value": "0.10.19.dev104+gea83103c79b1"
       }
     ],
     "description": "Shipped RTL testbenches at ARRAY_N 8 (ratified) and 4: bit-exact cocotb suite and a one-bit negative control under Icarus, with a behavioral memory bank. Behavioral simulation only; ASAP7 is predictive and the block is never fabricated. The cold start is local_only: --check verifies the bound bytes and carries the recorded outcome."
   },
   "provenance": {
-    "klt_version": "0.10.16",
-    "klt_git_commit": "377a371962bfb448fdf6ff67c444ed79983102dc",
-    "klt_reinstall_spec": "klayout-tools==0.10.16",
+    "klt_version": "0.10.19.dev104+gea83103c79b1",
+    "klt_git_commit": "ea83103c79b1be03b3d9ed295555fed96c2718af",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@ea83103c79b1be03b3d9ed295555fed96c2718af",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
@@ -484,7 +484,7 @@
         "path": "manifests/inventories/item-9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:a02a944f36503a64c2bd1667ec6537927b770782c625ca78dc914d3a0025e81c"
+      "content_hash": "sha256:86f88e6df54a85778ac41a347a1307c2184c1cca0415737453b0890f5a68f8fe"
     }
   }
 }
