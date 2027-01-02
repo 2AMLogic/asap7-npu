@@ -34,6 +34,26 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def check_external_bootstrap(root, env):
+    """Both external shards must check the deck's pin before fetching the asset."""
+    flow = root / "layout/flow"
+    batch = flow / "batch-external-drc.sh"
+    shutil.copy2(FLOW / batch.name, batch)
+    candidate = flow / "asap7-drc-deck-candidate.json"
+    spec = json.loads((FLOW / candidate.name).read_text())
+    shutil.copy2(FLOW.parents[1] / spec["requirements"], root / spec["requirements"])
+    # Only the alternate requirements file asks for this (uninstalled) build.
+    other_pin = "a" * 40
+    (root / "alternate.txt").write_text(f"klayout-tools @ git+https://example.invalid/klt@{other_pin}\n")
+    for requirements, error in (("alternate.txt", f"want {other_pin}"), ("bad path", "invalid requirements")):
+        candidate.write_text(json.dumps({**spec, "requirements": requirements}))
+        for mode in ("flat", "hierarchical"):
+            result = subprocess.run([batch, mode, "5"], cwd=root, env=env,
+                                    text=True, capture_output=True, timeout=10)
+            assert result.returncode != 0 and error in result.stderr, result
+            assert (root / "job-out/step.txt").read_text().strip() == "klt-bootstrap", result
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp) / "checkout"
@@ -155,6 +175,8 @@ EOF
 *) exit 99 ;;
 esac
 ''')
+
+        check_external_bootstrap(root, env)
 
         def run(scenario, gds, seq=None, expected_digest=None):
             args = ["--seq", str(seq)] if seq else []

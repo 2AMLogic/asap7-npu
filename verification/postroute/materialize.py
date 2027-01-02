@@ -8,7 +8,6 @@ import json
 from decimal import Decimal
 from pathlib import Path
 import re
-import shutil
 import sys
 
 
@@ -20,6 +19,19 @@ def digest(path):
 def verify(path, expected):
     if digest(path) != expected:
         sys.exit(f"SHA-256 mismatch: {path}")
+
+
+def expand(archive, destination, expected):
+    """Inflate a pinned gzip, hashing the bytes as they are written."""
+    written = hashlib.sha256()
+    with gzip.open(archive, "rb") as src, destination.open("wb") as dst:
+        while chunk := src.read(1 << 20):
+            written.update(chunk)
+            dst.write(chunk)
+    # The gzip is read to its trailer and the destination closed before the
+    # comparison, so nothing downstream opens an unverified stream.
+    if written.hexdigest() != expected:
+        sys.exit(f"SHA-256 mismatch: {destination}")
 
 
 # OpenSTA writes one arc or timing check per line (possibly inside COND).
@@ -66,7 +78,10 @@ def load_prepare_sim():
 
 
 def write_simulation_copies(netlist, routed_sdf, directory):
-    """Write the netlist and SDF klt simulates, with their digests and counts."""
+    """Checksum the ns SDF once, then write the netlist and SDF klt simulates,
+    with their digests and counts."""
+    routed_digest = digest(routed_sdf)
+    routed_sdf.with_suffix(".sdf.sha256").write_text(f"{routed_digest}  {routed_sdf.name}\n")
     text, lines, stats = load_prepare_sim().prepare(
         netlist.read_text(), routed_sdf.read_text().splitlines(keepends=True)
     )
@@ -75,7 +90,7 @@ def write_simulation_copies(netlist, routed_sdf, directory):
     sim_sdf = directory / "simulation.sdf"
     sim_sdf.write_text("".join(lines))
     manifest = {
-        "inputs": {p.name: digest(p) for p in (netlist, routed_sdf)},
+        "inputs": {netlist.name: digest(netlist), routed_sdf.name: routed_digest},
         "outputs": {p.name: digest(p) for p in (sim_netlist, sim_sdf)},
         "rewrites": stats,
     }
@@ -97,14 +112,10 @@ def materialize(record, output, testcase):
     archive = record / sdf["file"]
     verify(archive, sdf["sha256_gz"])
     stream = output.parent / "export.sdf"
-    with gzip.open(archive, "rb") as src, stream.open("wb") as dst:
-        shutil.copyfileobj(src, dst)
-    verify(stream, sdf["sha256_stream"])
+    expand(archive, stream, sdf["sha256_stream"])
 
     simulation = output.parent / "simulation.ns.sdf"
     write_simulation_sdf(stream, simulation)
-    simulation.with_suffix(".sdf.sha256").write_text(f"{digest(simulation)}  {simulation.name}\n")
-
     sim_netlist, sim_sdf = write_simulation_copies(netlist, simulation, output.parent)
 
     request["sources"] = [str(sim_netlist.resolve())] + [

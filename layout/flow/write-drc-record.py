@@ -136,14 +136,14 @@ def read_timing(path):
     return wall, rss, rc
 
 
-def measurements(prefix, finished):
-    """Wall seconds and peak RSS of a run, from its sidecars.
+def measurements(prefix, timing, finished):
+    """Wall seconds and peak RSS from the same GNU time reading used for the verdict.
 
     A finished run uses GNU time alone. An unfinished one may have taken GNU
     time down with it, and GNU time leaves out a child it never reaped, so the
     runner's own elapsed time and process-tree peak fill in.
     """
-    wall, rss, _ = read_timing(prefix.with_suffix(".time-v.txt"))
+    wall, rss, _ = timing
     if finished:
         return wall, rss
     elapsed, sampled = (prefix.with_suffix(s) for s in (".elapsed.txt", ".peak-rss.txt"))
@@ -407,7 +407,7 @@ def capture():
         with stderr.open("a") as log:
             log.write(f"\nwrite-drc-record: {error}\n")
     finished = outcome.startswith("finished_")
-    wall, rss = measurements(prefix, finished)
+    wall, rss = measurements(prefix, timing, finished)
     mem_kib = next(int(l.split()[1]) for l in Path("/proc/meminfo").read_text().splitlines()
                    if l.startswith("MemTotal:"))
     skipped = (report.get("coverage") or {}).get("rules_skipped")
