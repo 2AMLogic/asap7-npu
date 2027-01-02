@@ -39,7 +39,7 @@ v0.10.16): 4 met, 1 not applicable, 6 unmet of 11.
 | 1 Design sources | met | `manifests/attestations/item-1.json`; stamped RTL in `rtl/common/` (pin in `reuse.lock.json`), netlist in `rtl/synth/records/2027-01-01-asap7-n8/`, synthesized without the ten masters of decision 0008 (#214); re-attested in CI (#71) |
 | 2 Layout | met | `manifests/attestations/item-2.json`, bound to the [January 1 route without the ten `SDT.ACTIVE.AUX.2` masters](layout/records/2027-01-01-cell-exclusion-asap7-n8/): a batch-fleet route at klt `557ca43a`, 0.00025 µm, with 0 router violations, the mapped layers and all 94 top-level pin names (#214). One job; no second job has reproduced its bytes |
 | 3 DRC clean | unmet (`check_failed`) | Flat DRC reported 1,321 violations on the attested stream, and 9,679 on the route before it (#214, #190). The 8,465 library-cell markers are gone; 1,219 are from a deck rule that pairs two polygons, and the rest are router via stacks and via landing pads with open upstream issues. [Run, coverage and causes](layout/README.md#drc). [Decision 0011](spec/decisions/0011-drc-deck-and-macro-pin-view-after-cell-exclusion.md) is proposed. Successor: #223 |
-| 4 LVS clean | unmet | #25; the [flat run](layout/lvs/2026-12-30-finfet-grid/), on the stream attested before #190, passed the grid guard and timed out during device extraction. No LVS has run on either January 1 route, the deck-grid one or the one attested since #214. The comparison and power-connectivity verdicts are pending |
+| 4 LVS clean | unmet | #25. The [deck-grid run](layout/lvs/2027-01-01-deck-grid/) timed out in `netlist.purge()` during extraction. The [cell-exclusion request](layout/lvs/2027-01-01-cell-exclusion/request.json) pairs the newly attested stream with its own post-route netlist. Its comparison and power-connectivity verdicts are pending |
 | 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The December 28 route, replaced as the attested stream in #190, fails predicted timing at both the [1.0 ns target](layout/records/2026-12-29-mapped-target-sta-postroute-asap7-n8/) and [2.0 ns fallback](layout/records/2026-12-29-mapped-fallback-sta-postroute-asap7-n8/). Neither the deck-grid route (#190) nor the attested cell-exclusion route (#214) has had extraction or post-route STA. #81 remains open. |
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
 | 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the whole merged suite on the routed netlist; the record below is on the December 28 route's netlist. At the `klt` 0.10.16 pin klt accepts an annotated report on the simulation copy with `test_workload_mm_smoke` passing bit-exactly ([record](verification/records/20261230T105323Z-5c08ad68/)); the other ten tests have not run, and the full suite is estimated at about a day |
@@ -86,6 +86,8 @@ on the deck-grid stream that deck took
 the first runs of a newer deck to finish on this block.
 The first [flat LVS scaling record](layout/tool-scaling/2026-12-30-lvs-8x8-flat-03.json)
 records a 3,600 s timeout and 4,566,704 KiB peak RSS on the dispatch worker.
+On the [January 1 deck-grid route](layout/tool-scaling/2027-01-01-lvs-8x8-flat-1.json),
+the 9,000 s limit ended the run after 9,001.95 s at 4,449,000 KiB peak RSS.
 The first ERC run is pending.
 
 **The limits of the committed stream.** The attested GDS is the
@@ -130,11 +132,11 @@ and no gate-level simulation, extraction or LVS has run on it.
   on the same attested stream. The [hierarchical counts on the deck-grid
   route](spec/decisions/0011-drc-deck-and-macro-pin-view-after-cell-exclusion.md#hierarchical-mode)
   agree with flat after accounting for repeated cell placements.
-- **Item 4, LVS** (#25, `loom:important`) on the same stream. Done when
-  `klt lvs` against the post-route netlist, with `power_connectivity`, is
-  recorded the same way. Together with item 3 this answers the spec's open
-  question on whether the abstract memory views pass DRC and LVS as black
-  boxes.
+- **Item 4, LVS** (#25, `loom:important`). Run the cell-exclusion request
+  on a dedicated worker with time for [netlist cleanup](https://github.com/2AMLogic/klayout-tools/issues/12536#issuecomment-8296239675)
+  and comparison. Record the verdict against the post-route netlist with
+  `power_connectivity`. Verifying the SRAM macro pins also needs
+  [FinFET black-box support](https://github.com/2AMLogic/klayout-tools/issues/12082).
 
 ## Later
 

@@ -1,0 +1,10 @@
+{
+  "id": "host-c11598e4",
+  "cpu_cores": 16,
+  "ram_gib": 30.81,
+  "python": "3.12.3",
+  "klt_version": "0.10.16",
+  "klt_commit": "377a371962bfb448fdf6ff67c444ed79983102dc",
+  "klayout_version": "0.30.14",
+  "deck_sha256": "5c58a50e5f6a9099810b3fde37eaa8d93b0897653cb6597a831baac1f5ebee76"
+}

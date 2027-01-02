@@ -1,0 +1,44 @@
+{
+  "schema": "tool-scaling-record/1",
+  "record_id": "2027-01-01-lvs-8x8-flat-1",
+  "corrects": null,
+  "tool": "lvs",
+  "array_size": "8x8",
+  "mode": "flat",
+  "executed_mode": null,
+  "layout": {
+    "path": "layout/records/2027-01-01-deck-grid-asap7-n8/npu_top.gds.gz",
+    "sha256": "1bfc7ce31ab0eddfdeec49eed57fa421287662e5f68438d0326d222fc9da47a1",
+    "shape_count": 24062698,
+    "cell_count": 190
+  },
+  "deck": {
+    "name": "asap7",
+    "content_hash": "sha256:5c58a50e5f6a9099810b3fde37eaa8d93b0897653cb6597a831baac1f5ebee76",
+    "rules_missing": []
+  },
+  "klt_version": "klt 0.10.16",
+  "klayout_version": "0.30.14",
+  "host": {
+    "id": "host-c11598e4",
+    "cpu_cores": 16,
+    "ram_gib": 30.81,
+    "load_avg_before": "6.72 8.68 14.83",
+    "load_avg_after": "80.00 58.93 45.21",
+    "note": "Shared dispatch worker. The extraction worker was swapping. See flat/worker.txt for CPU, major faults, RSS, swap and load samples starting at 00:11:54 UTC."
+  },
+  "command": "layout/lvs/2027-01-01-deck-grid/run.sh layout/lvs/2027-01-01-deck-grid/flat",
+  "exit_code": 124,
+  "wall_seconds": 9001.95,
+  "peak_rss_kib": 4449000,
+  "peak_rss_source": "Largest single-process VmHWM sampled every second by layout/flow/sample-peak-rss.py",
+  "outcome": "did_not_finish_timeout",
+  "violations": null,
+  "waivers": 0,
+  "limit_hit": {
+    "timeout_s": 9000
+  },
+  "gap_issue": "https://github.com/2AMLogic/klayout-tools/issues/12536#issuecomment-8296239675",
+  "report": "layout/lvs/2027-01-01-deck-grid/flat/stderr.txt",
+  "notes": "Shape and cell counts are the flattened polygon and cell definition counts from 2027-01-01-drc-8x8-flat-2 on the same GDS digest. The request uses the same route's npu_top_postroute.v. Both netlists were to be flattened after stack normalization. The FinFET extractor uses a recursive iterator. The separate layout.hierarchical option accepts only sky130 at this pin. Retaining netlist hierarchy would repeat the same extraction, which timed out before either comparison could run. l2n_extract_netlist took 4043.9 s. The trace reached netlist.purge() at +4186.607 s from CLI entry and never reached the following line. The diagnostic is stderr. No comparison, warnings list or power_connectivity verdict was produced. The four empty bank instances leave macro interiors and pin connections unverified (2AMLogic/klayout-tools#12082)."
+}

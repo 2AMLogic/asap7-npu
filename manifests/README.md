@@ -257,6 +257,47 @@ of either report, supply the adopted file from outside the checkout with
 `--deck-file`; that applies to all three reports. The 0.001 µm report's original in-checkout path was
 `.drc-deck/asap7.drc`.
 
+## Item 4 evidence (LVS)
+
+Item 4 has no citation. The [deck-grid run](../layout/tool-scaling/2027-01-01-lvs-8x8-flat-1.json)
+timed out in netlist cleanup before comparison. The [repeat recipe](../layout/lvs/2027-01-01-deck-grid/README.md#repeat)
+replays that earlier stream.
+
+For the **cell-exclusion route** (#214), use the [new request](../layout/lvs/2027-01-01-cell-exclusion/request.json).
+Only the inputs have been checked. Use the same Python environment and RVT
+CDL as in the repeat recipe, staging the CDL in the new request directory.
+Check the hashes and confirm that the GDS is still attested before spending
+a run. On a dedicated worker with GNU time, from the repo root, use a fresh
+output directory and keep the process-tree sampler running through teardown.
+
+```sh
+set -e
+case_dir=layout/lvs/2027-01-01-cell-exclusion
+(cd "$case_dir" && sha256sum -c inputs.sha256)
+gds=layout/records/2027-01-01-cell-exclusion-asap7-n8/npu_top.gds.gz
+test "$(jq -r .source manifests/attestations/item-2.json)" = "$gds"
+test "$(jq -r .provenance.input.content_hash manifests/attestations/item-2.json)" = \
+  "sha256:$(sha256sum "$gds" | cut -d' ' -f1)"
+out=$(mktemp -d)
+python3 -I layout/flow/sample-peak-rss.py "$$" "$out/peak-rss.txt" 1 &
+sampler=$!
+rc=0
+python3 -I layout/flow/supervise.py --elapsed "$out/elapsed.txt" -- \
+  env time -v -o "$out/time-v.txt" klt lvs "$case_dir/request.json" \
+  --progress --format json -o "$out/report.json.gz" \
+  > "$out/stdout.txt" 2> "$out/stderr.txt" || rc=$?
+kill "$sampler" 2>/dev/null || true
+wait "$sampler" || true
+echo "$rc" > "$out/exit-code.txt"
+echo "$out"
+```
+
+Record each attempt under [tool-scaling](../spec/tool-scaling-record.md)
+with the host load, elapsed time, peak RSS and any limit hit. Cite a report
+only after checking its layout and reference digests, `status: match` and a
+`power_connectivity.status` other than `mismatch`. Item 11 requires a power
+connectivity match.
+
 ## Item 6 evidence (`not_applicable`)
 
 The ratified spec has no statistical row, so item 6 is discharged by a recorded

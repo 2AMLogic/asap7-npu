@@ -15,9 +15,8 @@
 # re-grading and spends a `uv tool install` of the pinned klt to get there,
 # which these tests do not need. They are plain `python3 -I` over text fixtures
 # and committed records. The tie-cell regression runs Yosys. The SDF cell
-# regression checks the shipped buffer model's delay with Icarus. Three checks
-# use a pinned KLayout Python module: two read a committed DEF and the attested
-# record's GDS, and one writes its own small streams.
+# regression checks the shipped buffer model's delay with Icarus. Four checks
+# use a pinned KLayout Python module for the DEF, routed streams and small fixtures.
 #
 # No path filter: a filtered-out job looks the same as a passing one, and these
 # run in seconds.
@@ -73,6 +72,9 @@ jobs:
         run: |
           gds=$(jq -er '.source' manifests/attestations/item-2.json)
           /tmp/klayout-venv/bin/python -I layout/flow/tests/test-record-pin-text.py "$(dirname "$gds")"
+
+      - name: LVS input pairs and deck-grid scaling evidence
+        run: /tmp/klayout-venv/bin/python -I layout/flow/tests/test-lvs-record.py
 
       - name: the FinFET-grid readback refuses a split or moved mask
         run: /tmp/klayout-venv/bin/python -I layout/flow/tests/test-grid-readback.py

@@ -1,0 +1,32 @@
+{
+  "engine": "klayout",
+  "layout": {
+    "file": "../../records/2027-01-01-deck-grid-asap7-n8/npu_top.gds.gz",
+    "deck": "asap7",
+    "top": "npu_top"
+  },
+  "reference": {
+    "netlist": "../../records/2027-01-01-deck-grid-asap7-n8/npu_top_postroute.v",
+    "top": "npu_top",
+    "form": "gate-level-verilog",
+    "pin_order_files": [
+      "asap7sc7p5t_28_R.cdl",
+      "../2026-12-30-finfet-grid/npu_sram_bank.cdl"
+    ]
+  },
+  "options": {
+    "flatten_layout": true,
+    "flatten_reference": true,
+    "normalize_stacks": true,
+    "finfet_bulk": {
+      "nmos": "VSS",
+      "pmos": "VDD"
+    },
+    "power_connectivity": true,
+    "supply_nets": [
+      "VDD",
+      "VSS"
+    ]
+  },
+  "portable_paths": true
+}
