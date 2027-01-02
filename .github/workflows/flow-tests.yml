@@ -15,9 +15,16 @@
 # re-grading and spends a `uv tool install` of the pinned klt to get there,
 # which these tests do not need. They are plain `python3 -I` over text fixtures
 # and committed records. The tie-cell regression runs Yosys. The SDF cell
-# regression checks the shipped buffer model's delay with Icarus. Three checks
-# use a pinned KLayout Python module: two read a committed DEF and the attested
-# record's GDS, and one writes its own small streams.
+# regression checks the shipped buffer model's delay with Icarus. Four checks
+# use a pinned KLayout Python module: three read a committed DEF and the
+# attested record's GDS, and one writes its own small streams.
+#
+# None of them reaches the fleet artifact store, which this runner cannot: a
+# layout over the Git per-file limit is held there (layout/flow/
+# layout_custody.py), and what is checked here is the committed manifest, the
+# recorded store verification and hashes. The store verbs in these tests are a
+# stand-in (tests/stub_artifact_klt.py); signoff.yml runs the real client
+# against a loopback store.
 #
 # No path filter: a filtered-out job looks the same as a passing one, and these
 # run in seconds.
@@ -57,6 +64,12 @@ jobs:
       - name: run.sh step 5 and write-record.py
         run: python3 -I layout/flow/tests/test-write-record.py
 
+      - name: a GDS over the Git limit goes to the artifact store whole, one at or under it stays in Git
+        run: python3 -I layout/flow/tests/test-layout-custody.py
+
+      - name: no over-limit layout is tracked, and each stored one has its manifest, verification and summary
+        run: python3 -I layout/flow/layout_custody.py check-tree
+
       - name: git ignores run.sh's scratch files, not its directory
         run: python3 -I layout/flow/tests/test-work-dir.py
 
@@ -69,10 +82,31 @@ jobs:
           /tmp/klayout-venv/bin/pip install klayout==0.30.12
           /tmp/klayout-venv/bin/python -I layout/flow/tests/test-asap7-map.py
 
+      # A stream tracked in Git is read from the checkout. One held in the
+      # artifact store is not there and this runner cannot reach the store, so
+      # its published release asset is read instead, held to the manifest
+      # entry's sha256 first (layout/README.md, "Publishing a stored layout").
       - name: the attested GDS carries the DEF's pin names
         run: |
           gds=$(jq -er '.source' manifests/attestations/item-2.json)
-          /tmp/klayout-venv/bin/python -I layout/flow/tests/test-record-pin-text.py "$(dirname "$gds")"
+          record=$(dirname "$gds")
+          copy=()
+          if [ -f "$record/npu_top.gds.manifest.json" ]; then
+            curl --fail --silent --show-error --location \
+              "$(jq -er '.url' "$record/npu_top.gds.release.json")" -o "$RUNNER_TEMP/release-asset"
+            python3 -I layout/flow/layout_custody.py check-release-asset \
+              "$record" "$RUNNER_TEMP/release-asset" "$RUNNER_TEMP/npu_top.gds"
+            copy=(--gds "$RUNNER_TEMP/npu_top.gds")
+          fi
+          /tmp/klayout-venv/bin/python -I layout/flow/tests/test-record-pin-text.py "$record" "${copy[@]}"
+
+      # The stream attested when the large-file rule came into force stays in
+      # Git. Held as the rule would hold it, its bytes read back the same, and
+      # the missing-mapping control below holds on them too.
+      - name: the pin names read back the same from stored bytes, verified against the manifest entry
+        run: |
+          /tmp/klayout-venv/bin/python -I layout/flow/tests/test-stored-pin-text.py \
+            layout/records/2027-01-01-deck-grid-asap7-n8
 
       - name: the FinFET-grid readback refuses a split or moved mask
         run: /tmp/klayout-venv/bin/python -I layout/flow/tests/test-grid-readback.py

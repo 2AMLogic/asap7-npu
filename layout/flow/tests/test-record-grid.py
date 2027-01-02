@@ -3,7 +3,9 @@
 
     python -I layout/flow/tests/test-record-grid.py OLD_RECORD NEW_RECORD
 
-Requires the KLayout Python module. Write stdout to the geometry record.
+Requires the KLayout Python module. Write stdout to the geometry record. A
+record's stream is its tracked npu_top.gds.gz or, for one held in the artifact
+store, the verified bytes layout_custody.py finds or fetches (issue #212).
 """
 import hashlib
 import json
@@ -12,6 +14,9 @@ from collections import Counter
 from pathlib import Path
 
 import klayout.db as kdb
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # `python -I`
+from layout_custody import local_layout  # noqa: E402
 
 
 def check(ok, *detail):
@@ -22,19 +27,20 @@ def check(ok, *detail):
 
 def read_record(directory, dbu):
     layout = kdb.Layout()
-    layout.read(str(Path(directory) / "npu_top.gds.gz"))
+    layout.read(local_layout(str(directory))[0])
     check(layout.dbu == dbu, directory, layout.dbu, dbu)
     check([c.name for c in layout.top_cells()] == ["npu_top"], directory, "top cell")
     return layout
 
 
 def summary(layout, directory):
-    gds = Path(directory) / "npu_top.gds.gz"
+    gds = Path(local_layout(str(directory))[0])
     with gds.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     return {
         "record": gds.parent.name,
-        "gds_gz_sha256": digest,
+        # The file read: the tracked compressed stream, or a stored stream's raw bytes.
+        "gds_gz_sha256" if gds.suffix == ".gz" else "gds_sha256": digest,
         "dbu_um": layout.dbu,
         "cells": layout.cells(),
         "instances": sum(1 for c in layout.each_cell() for _ in c.each_inst()),

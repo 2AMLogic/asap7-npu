@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Exercise reservation, scratch cleanup and failed-record publication without a fleet job."""
+"""Exercise reservation, scratch cleanup and failed-record publication without a fleet job.
+
+A stream held in the artifact store (issue #212) is fetched with the job's
+`klt artifact get` to its path in the tree, on the default path (the stream
+attested for item 2) and on an explicit one. Verified 8x8 bytes run; a stream
+that is missing from the store, corrupt, another design or another digest
+stops before a sequence is reserved. tests/stub_artifact_klt.py stands in for
+the artifact verbs.
+"""
 
 import hashlib
 import json
@@ -63,7 +71,7 @@ def main():
         for directory in (flow, out, scratch):
             directory.mkdir(parents=True)
         for name in ("asap7-drc-deck.json", "batch-drc.sh", "batch-klt.sh", "batch-drc-requirements.txt",
-                     "write-drc-record.py", "record_common.py",
+                     "write-drc-record.py", "record_common.py", "layout_custody.py",
                      "sample-peak-rss.py", "supervise.py", "proc_scan.py"):
             shutil.copy2(FLOW / name, flow)
         shutil.copytree(FLOW / "klayout-sync", flow / "klayout-sync")
@@ -92,7 +100,10 @@ def main():
         (dist / "RECORD").write_text(os.path.relpath(bin_dir / "klt", site) + ",,\n")
         private_host = socket.gethostname()
         env = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}", "TMPDIR": str(scratch),
-               "PRIVATE_HOST": private_host, "RECORD_HOST_ID": private_host}
+               "PRIVATE_HOST": private_host, "RECORD_HOST_ID": private_host,
+               "STUB_STORE": str(Path(tmp) / "artifact store"),
+               "STUB_ARTIFACT": str(FLOW / "tests/stub_artifact_klt.py")}
+        env.pop("STUB_STORE_FAULT", None)
         package = site / "klayout_tools"
         package.mkdir()
         (package / "env_provenance.py").write_text(
@@ -123,6 +134,7 @@ exit "$rc"
 ''')
         executable(bin_dir / "klt", '''case "$1" in
 --version) echo "klt fixture" ;;
+artifact) exec python3 -I "$STUB_ARTIFACT" "$@" ;;
 stats)
     if [[ $SCENARIO == slow_stats ]]; then
         exec python3 -c 'import os, pathlib, time; pathlib.Path("started").write_text(str(os.getpid())); time.sleep(15)'
@@ -130,6 +142,7 @@ stats)
     echo '{"total":{"flattened_polygon_count":7}}' ;;
 cells) : > cells-called; echo '{"cell_count":3}' ;;
 drc)
+    : > drc-started
     gds=$2
     shift 2
     while [[ $1 != --deck-file ]]; do shift; done
@@ -194,7 +207,7 @@ esac
                                   cwd=root, text=True, capture_output=True, timeout=10)
 
         first = root / "first stream.gds"
-        second = Path(tmp) / "private input.gds"
+        second = Path(tmp) / "npu_top.gds"  # external even with a record's basename
         first.write_bytes(b"one")
         # The historical design record binds the 8x8 size to this one digest.
         # Model that binding for the fixture without trusting the job's digest.
@@ -492,6 +505,118 @@ esac
         # An unrelated layout with its own checksum is still rejected.
         second.write_bytes(b"different design")
         assert "8x8" in run("clean", second, seq=15).stderr and not path(15, "stderr.txt").exists()
+
+        # A stream its record holds in the artifact store. The checkout has the
+        # manifest and run.json only; the store has the bytes.
+        def store_record(name, content, design):
+            record = root / "layout/records" / name
+            record.mkdir(parents=True)
+            source = Path(tmp) / "produced.gds"
+            source.write_bytes(content)
+            logical = f"layout/records/{name}/npu_top.gds"
+            subprocess.run([sys.executable, "-I", env["STUB_ARTIFACT"], "artifact", "put", source,
+                            "--name", logical, "--media-type", "application/x-gdsii",
+                            "--manifest", record / "npu_top.gds.manifest.json"],
+                           env=env, check=True, capture_output=True)
+            (record / "run.json").write_text(json.dumps({"artifact_sha256": {"npu_top.gds": sha(source)}, **design}))
+            return logical, sha(source)
+
+        def drc(*args, **variables):
+            return subprocess.run([batch, *args], cwd=root, env={**env, "SCENARIO": "clean", **variables},
+                                  text=True, capture_output=True, timeout=20)
+
+        logical, digest = store_record("stored", b"stored 8x8 stream", {"def_record": "layout/records/route"})
+        attestation.write_text(json.dumps({
+            "source": logical, "attestation": {"checks": [{"content_hash": f"sha256:{digest}"}]}}))
+        fetched = root / logical
+        reserved = sorted(out.iterdir())
+        started = root / "drc-started"
+        started.unlink()
+        # Missing from the store, corrupt in transit, or a local copy that is
+        # not the stream: each stops before a sequence is reserved.
+        for variables, message in (({"STUB_STORE_FAULT": "get_missing"}, "klt artifact get exited 1"),
+                                   ({"STUB_STORE_FAULT": "get_corrupt"}, "do not re-hash to the manifest entry")):
+            for args in ((DATE,), (DATE, "5", logical, digest)):  # the default path and an explicit one
+                result = drc("--seq", "20", *args, **variables)
+                assert result.returncode != 0 and message in result.stderr, result
+                assert not started.exists() and sorted(out.iterdir()) == reserved and not fetched.exists(), result
+        # Another valid 8x8 record has different bytes of the same length. Even
+        # its correct digest cannot authorize those bytes under the first path.
+        alternate = b"second 8x8 stream"
+        _, alternate_digest = store_record("alternate", alternate, {"def_record": "layout/records/route"})
+        fetched.write_bytes(alternate)
+
+        def reject_cache(*args, message="do not re-hash to the manifest entry"):
+            result = drc("--seq", "20", DATE, *args)
+            assert result.returncode != 0 and message in result.stderr, result
+            assert not started.exists() and sorted(out.iterdir()) == reserved, result
+
+        reject_cache("5", logical, alternate_digest)
+        reject_cache("5", logical)
+        reject_cache()
+
+        # Attribution must stop before probing KLayout or opening any logs.
+        attribution = root / "layout/drc-attribution"
+        shutil.copytree(FLOW.parent / "drc-attribution", attribution, ignore=shutil.ignore_patterns("records"))
+        engine = bin_dir / "attribution-klayout"
+        executable(engine, ': > attribution-started\n')
+        logs = root / "attribution-logs"
+
+        def attribute(stream):
+            return subprocess.run([attribution / "run-stream.sh", stream, logs], cwd=root,
+                                  env={**env, "KLAYOUT": str(engine), "KLT_ARTIFACT": "/bin/false"},
+                                  text=True, capture_output=True, timeout=20, check=False)
+
+        # Removing the manifest must not turn the cache into an external
+        # input, even when another valid record recognizes its digest.
+        manifest = fetched.with_name("npu_top.gds.manifest.json")
+        original = manifest.read_bytes()
+        manifest.unlink()
+        reject_cache("5", logical, alternate_digest, message=manifest.name)
+        reject_cache("5", fetched, message=manifest.name)
+        alias = root / "cached.gds"
+        alias.symlink_to(fetched)
+        reject_cache("5", alias, message=manifest.name)
+        result = attribute(logical)
+        assert result.returncode == 2 and manifest.name in result.stderr, result
+        assert not (root / "attribution-started").exists() and not logs.exists(), result
+        fetched.write_bytes(b"stored 8x8 stream")
+        reject_cache(message=manifest.name)  # correct attested digest alone is insufficient
+
+        # The attested digest is correct, but the size in the manifest is wrong.
+        changed = json.loads(original)
+        changed["entries"][0]["size"] += 1
+        manifest.write_text(json.dumps(changed))
+        reject_cache()
+        manifest.write_bytes(original)
+        fetched.unlink()
+        # The wrong pin: the stream is the recorded one, the caller expected another.
+        result = drc("--seq", "20", DATE, "5", logical, sha(first))
+        assert result.returncode != 0 and "expected SHA-256" in result.stderr, result
+        assert sorted(out.iterdir()) == reserved, result
+        fetched.unlink()
+        # Another design: a stored stream whose record does not lead to the 8x8 netlist.
+        other, other_digest = store_record("stored-other", b"another design", {})
+        result = drc("--seq", "20", DATE, "5", other, other_digest)
+        assert result.returncode != 0 and "8x8" in result.stderr and sorted(out.iterdir()) == reserved, result
+        # Verified bytes run by default and by name. A valid cached copy also
+        # runs when the store cannot answer a fresh request.
+        for n, args, cached in ((20, (DATE,), False), (21, (DATE, "5", logical, digest), False),
+                                (22, (DATE, "5", logical), True)):
+            if not cached:
+                fetched.unlink(missing_ok=True)
+            result = drc("--seq", str(n), *args, STUB_STORE_FAULT="get_missing" if cached else "")
+            assert result.returncode == 0 and started.exists(), result
+            started.unlink()
+            stored_run = json.loads(path(n, "json").read_text())
+            assert stored_run["outcome"] == "finished_clean" and stored_run["array_size"] == "8x8", stored_run
+            assert stored_run["layout"] == {"path": logical, "sha256": digest, "shape_count": 7, "cell_count": 3}
+            assert fetched.read_bytes() == b"stored 8x8 stream"
+            check_record(root, path(n, "json"), stored_run)
+        result = attribute(fetched)
+        assert result.returncode == 0 and (root / "attribution-started").exists(), result
+        assert digest in (logs / "inputs.txt").read_text()
+        fetched.unlink()
 
         # Inspect all new artifacts, including diagnostics and GNU time's
         # command echo. The checkout, external layout, scratch and tool paths

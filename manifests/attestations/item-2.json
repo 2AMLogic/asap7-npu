@@ -34,9 +34,9 @@
     ]
   },
   "provenance": {
-    "klt_version": "0.10.16",
-    "klt_git_commit": "377a371962bfb448fdf6ff67c444ed79983102dc",
-    "klt_reinstall_spec": "klayout-tools==0.10.16",
+    "klt_version": "0.10.19.dev104+gea83103c79b1",
+    "klt_git_commit": "ea83103c79b1be03b3d9ed295555fed96c2718af",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@ea83103c79b1be03b3d9ed295555fed96c2718af",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,

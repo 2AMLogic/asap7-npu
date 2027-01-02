@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Exercise batch klt selection without running OpenROAD or installing klt."""
+"""Exercise batch klt selection without running OpenROAD or installing klt.
+
+The launcher also says, before dispatching, whether the job can hold a GDS
+over the Git limit in the artifact store (layout_custody.py preflight): no
+broker setting, or an artifact client that cannot produce store verification
+evidence, is a warning in the log and the route still runs.
+"""
 
 import json
 import os
@@ -24,7 +30,8 @@ def main():
         flow.mkdir(parents=True)
         batch = flow / "batch-route.sh"
         shutil.copy2(source / batch.name, batch)
-        shutil.copy2(source / "batch-klt.sh", flow)
+        for name in ("batch-klt.sh", "layout_custody.py", "local_store.py", "record_common.py"):
+            shutil.copy2(source / name, flow)
         (flow / "batch-requirements.txt").write_text(
             f"klayout-tools @ git+https://example.invalid/klayout-tools@{pin}\n",
             encoding="utf-8",
@@ -58,7 +65,8 @@ def main():
 
         def route(*args, **overrides):
             env = {**os.environ, "PATH": f"{shadow}:{scripts}:{os.environ['PATH']}"}
-            for key in ("KLT", "KLT_PIN_CHECK", "VIA_IN_PIN", "VIA_PAD_MAX_PLACEMENTS", "KLT_STACK_INTERVAL_S"):
+            for key in ("KLT", "KLT_PIN_CHECK", "VIA_IN_PIN", "VIA_PAD_MAX_PLACEMENTS", "KLT_STACK_INTERVAL_S",
+                        "KLT_ARTIFACT", "KLT_ARTIFACT_BROKER", "KLT_ARTIFACT_REPO", "STUB_STORE_FAULT"):
                 env.pop(key, None)
             return subprocess.run(
                 [batch, "fixture", *args], env={**env, **overrides},
@@ -74,6 +82,26 @@ def main():
             assert result.stdout.count("pinned-klt --version") == 1, result.stdout
             assert "pinned-klt place-and-route" in result.stdout, result.stdout
             assert "shadow-klt" not in result.stdout, result.stdout
+
+        # Whether the job can hold an over-limit GDS is logged before the route, which runs either way.
+        warning = "WARNING: this job cannot hold a GDS over the Git limit"
+        result = route()
+        assert result.returncode == 0 and f"{warning}: KLT_ARTIFACT_BROKER is not set" in result.stderr, result
+        broker = {"KLT_ARTIFACT_BROKER": "http://127.0.0.1:1"}
+        result = route(**broker, GIT_CEILING_DIRECTORIES=str(root.parent))  # a source tarball: no origin remote
+        assert result.returncode == 0 and f"{warning}: KLT_ARTIFACT_REPO is not set" in result.stderr, result
+        broker["KLT_ARTIFACT_REPO"] = "owner/name"
+        result = route(**broker)  # the route klt here prints no verification report
+        assert result.returncode == 0 and "pinned-klt place-and-route" in result.stdout, result
+        assert f"{warning}: the artifact client ({pinned}) cannot produce store verification" in result.stderr, result
+        client = {**broker, "KLT_ARTIFACT": str(source / "tests/stub_artifact_klt.py"), "STUB_STORE": str(root / "store")}
+        result = route(**client)
+        assert result.returncode == 0 and warning not in result.stderr, result
+        assert "batch-route: the artifact client and broker setting can hold an over-limit stream" in result.stdout
+        assert "pinned-klt place-and-route" in result.stdout, result.stdout
+        result = route(**client, STUB_STORE_FAULT="verify_old")  # a klt before ea83103c
+        assert result.returncode == 0 and f"{warning}: the artifact client" in result.stderr, result
+        assert "at or after ea83103c" in result.stderr and "pinned-klt place-and-route" in result.stdout, result
 
         def_sha = "c" * 64
         for def_record in ("a-record", "layout/records/2026-12-29-cap=1000000-asap7-n8"):

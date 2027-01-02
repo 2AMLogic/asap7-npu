@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 #
-# One flat DRC run of a committed stream. ASAP7 is a predictive PDK.
+# One flat DRC run of a committed stream: one tracked in Git, or one held in
+# the fleet artifact store and named by a record's committed manifest
+# (layout_custody.py). ASAP7 is a predictive PDK.
 # Submit from the repo root with:
 #
 #   <2am>/infra/aws/repo-script-submit.py --source-dir . --script layout/flow/batch-drc.sh \
@@ -16,6 +18,13 @@
 # Each run takes a fresh sequence. Use --seq N at the start of the shard
 # arguments to assign distinct numbers to jobs submitted from separate clones.
 # HUP, INT or TERM after the sequence is reserved still writes the record.
+#
+# A stored stream is absent from a clean checkout. It is fetched to the path it
+# would have had in the tree with the job's `klt artifact get`, which needs the
+# artifact broker (KLT_ARTIFACT_BROKER: a fleet worker or batch job), and is
+# re-hashed against the manifest entry. A stream that is missing from the
+# store, does not re-hash, is not a recorded 8x8 layout or is not the expected
+# digest stops here, before a sequence is reserved or the engine runs.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 SEQ=
@@ -48,14 +57,17 @@ if [[ -z "${GDS}" ]]; then
     read -r GDS GDS_DIGEST <<<"${ATTESTED}"
     EXPECTED=("${GDS_DIGEST}")
 fi
-# Verify the 8x8 design identity before reserving a sequence or running klt.
-GDS_SHA256="$(python3 -I layout/flow/write-drc-record.py verify-layout -- "${GDS}" "${EXPECTED[@]}")"
 # An incomplete spec is refused here, before a sequence is reserved or a run spent.
 DECK_FIELDS="$(python3 -I layout/flow/write-drc-record.py deck-spec "${DECK_SPEC}")"
 read -r DECK_COMMIT DECK_SHA256 RULE_CATEGORIES REQUIREMENTS <<<"${DECK_FIELDS}"
 OUT=layout/tool-scaling
 
 source layout/flow/batch-klt.sh "${REQUIREMENTS}"
+# A different 8x8 stream could pass the design check below. Require the
+# selected raw record's manifest even for a cached copy.
+GDS="$(KLT_ARTIFACT="${KLT}" python3 -I layout/flow/layout_custody.py fetch "${GDS}")"
+# Verify the 8x8 design identity before reserving a sequence or running the engine.
+GDS_SHA256="$(python3 -I layout/flow/write-drc-record.py verify-layout -- "${GDS}" "${EXPECTED[@]}")"
 # Probe the same engine klt will run: it honors KLT_KLAYOUT_BINARY over PATH.
 KLT_KLAYOUT_BINARY="${KLT_KLAYOUT_BINARY:-$(type -P klayout)}" || { echo "batch-drc: klayout is required" >&2; exit 2; }
 export KLT_KLAYOUT_BINARY

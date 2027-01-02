@@ -29,8 +29,8 @@ accepts `ARRAY_N` 4 and 8 only, and the origin deferred 16 and keeps 32 outside
 its spec ([`spec/npu.md`](spec/npu.md), Open questions).
 
 T1 checklist as graded by the `klt` pin in
-[`.github/workflows/signoff.yml`](.github/workflows/signoff.yml) (`377a3719`,
-v0.10.16): 4 met, 1 not applicable, 6 unmet of 11.
+[`.github/workflows/signoff.yml`](.github/workflows/signoff.yml) (`ea83103c`,
+0.10.19.dev104): 4 met, 1 not applicable, 6 unmet of 11.
 
 | Item | State | Evidence or owner |
 |---|---|---|

@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""layout/flow/tests/test-record-pin-text.py RECORD_DIR [MAP] -- the top-level pin
-names of a committed record's GDS, read back (issue #105).
+"""layout/flow/tests/test-record-pin-text.py RECORD_DIR [MAP] [--gds COPY] -- the
+top-level pin names of a committed record's GDS, read back (issue #105).
 
-Reads RECORD_DIR/npu_top.gds.gz with the KLayout Python module, collects every
+Reads the record's GDS with the KLayout Python module: RECORD_DIR/npu_top.gds.gz
+for a stream tracked in Git, or, for one the record holds in the fleet artifact
+store (issue #212, layout_custody.py), its bytes at RECORD_DIR/npu_top.gds,
+fetched with `klt artifact get` when absent (that needs the artifact broker: a
+fleet worker) or given as `--gds COPY` (the release asset, where the store is
+not reachable). Stored bytes are re-hashed against the manifest entry first,
+and the comparison does not start on bytes that do not match. Collects every
 text on the top cell, and compares the distinct names on each of the layer
 map's pin-text layers (`NAME <LEF layer>/PIN <gds> 251` in asap7.map) with the
 pin names the source DEF declares on that metal. The source DEF is
@@ -25,6 +31,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))  # `python -I` leaves the flow directory off sys.path
+from layout_custody import CustodyError, local_layout  # noqa: E402
 
 
 def declared_names(def_gz):
@@ -76,17 +84,28 @@ def read_texts(gds_path, out_path):
 
 
 def main():
-    record = os.path.abspath(sys.argv[1])
-    map_path = os.path.abspath(sys.argv[2] if len(sys.argv) > 2
+    args, copy = sys.argv[1:], None
+    if "--gds" in args:
+        at = args.index("--gds")
+        copy = os.path.abspath(args[at + 1])
+        del args[at:at + 2]
+    record = os.path.abspath(args[0])
+    map_path = os.path.abspath(args[1] if len(args) > 1
                                else os.path.join(HERE, "..", "asap7.map"))
     run = json.load(open(os.path.join(record, "run.json")))
     def_gz = os.path.join(record, "npu_top.def.gz")
     if not os.path.exists(def_gz):
         def_gz = os.path.join(record, "..", os.path.basename(run["def_record"].rstrip("/")), "npu_top.def.gz")
-    gds_gz = os.path.join(record, "npu_top.gds.gz")
+    try:
+        # A stored stream: bytes that re-hash to the manifest entry, or nothing.
+        gds_gz, stored = local_layout(record, gds=copy)
+    except CustodyError as exc:
+        sys.exit(f"FAIL: {exc}")
     assert os.path.getsize(gds_gz) > 0, f"empty GDS: {gds_gz}"
+    held = (f"bytes, verified against the manifest entry sha256 {stored['sha256']}" if stored
+            else "bytes compressed")
     print(f"record: {os.path.basename(record)}; gds: {os.path.basename(gds_gz)}"
-          f" ({os.path.getsize(gds_gz)} bytes compressed); def: {os.path.relpath(def_gz, record)};"
+          f" ({os.path.getsize(gds_gz)} {held}); def: {os.path.relpath(def_gz, record)};"
           f" map: {map_path}")
 
     declared = declared_names(def_gz)

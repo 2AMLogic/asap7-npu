@@ -20,9 +20,16 @@
 # so a floating install would churn the committed report. Bump the SHA
 # deliberately, in the same change as a regenerated report.
 #
-# 377a3719 (v0.10.16) is the pin since issue #82. Its `klt
-# functional-verification` indexes the physical-only pass (klayout-tools
-# #11968, PR #12034), which stalled for hours on the post-route netlist at
+# ea83103c (0.10.19.dev104, a `main` commit: v0.10.18 predates it and no
+# release carries it yet) is the pin since issue #212. Its grader counts a T1
+# item 2 layout held in the fleet artifact store as committed, from a tracked
+# manifest entry and a tracked store-backed `klt artifact verify` report, with
+# no broker and without reading the layout (klayout-tools #12438, #12439, PR
+# #12465). A layout over the Git per-file limit is held that way
+# (layout/flow/layout_custody.py); the stream attested today is tracked and
+# grades as before. The pin keeps what 377a3719 (v0.10.16, the pin since issue
+# #82) brought: `klt functional-verification` indexes the physical-only pass
+# (#11968, PR #12034), which stalled for hours on the post-route netlist at
 # v0.10.15, and refuses before the build the two nonzero INTERCONNECT shapes
 # Icarus cannot annotate (#11977, PR #12024; #11990, PR #12031), which
 # verification/postroute/prepare_sim.py rewrites in the simulation copy. It
@@ -53,7 +60,7 @@ jobs:
 
       - name: Install the pinned klt (klayout-tools)
         run: |
-          uv tool install "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@377a371962bfb448fdf6ff67c444ed79983102dc"
+          uv tool install "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@ea83103c79b1be03b3d9ed295555fed96c2718af"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Re-run klt signoff and diff against the committed report
@@ -105,3 +112,12 @@ jobs:
           klt signoff --attest 9 \
             --inventory manifests/inventories/item-9.json \
             --check manifests/attestations/item-9.json
+
+      # The next layout over the Git per-file limit is held in the fleet
+      # artifact store. With the pinned klt, a temporary record and a loopback
+      # store (no fleet broker, nothing uploaded): the record writer uploads
+      # and verifies, and a clean clone with no GDS and no broker grades item
+      # 2 `met` from the committed manifest and store verification, and
+      # `unmet` from anything less.
+      - name: A store-held layout grades item 2 offline from committed store verification
+        run: python3 layout/flow/tests/test-store-grade.py

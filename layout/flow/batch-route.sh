@@ -52,6 +52,20 @@ source layout/flow/batch-klt.sh layout/flow/batch-requirements.txt
 echo "batch-route: klt pin ${PIN} (${KLT}); ${KLT_VERSION}"
 export KLT
 export KLT_COMMIT="${PIN}"
+# Every routed stream so far is over the Git per-file limit, so the runner holds
+# its GDS in the fleet artifact store (layout_custody.py). Say now, in the job
+# log, whether this job can: the artifact verbs run through KLT_ARTIFACT
+# (default: the klt above) and need the artifact broker and a klt at or after
+# ea83103c, which the route pin 6d58cf55 is not. A job that cannot still
+# records its route: the record is `did_not_finish` with custody-failure.json
+# and keeps the DEF, which merge-def.sh replays where the store is reachable.
+export KLT_ARTIFACT="${KLT_ARTIFACT:-${KLT}}"
+if CUSTODY="$(python3 -I layout/flow/layout_custody.py preflight 2>&1)"; then
+  echo "batch-route: ${CUSTODY}"
+else
+  echo "batch-route: WARNING: this job cannot hold a GDS over the Git limit: ${CUSTODY#layout_custody: }" >&2
+  echo "batch-route: its record will be did_not_finish; replay its DEF with merge-def.sh where the store is reachable" >&2
+fi
 export PATH="${PWD}/layout/flow/batch-bin:${PATH}"   # uvx stand-in (the image has no uv)
 export OPENROAD_THREADS="${OPENROAD_THREADS:-$(nproc)}"
 export FLOW_TIMEOUT_S="${2:-${FLOW_TIMEOUT_S:-6600}}"
