@@ -1,6 +1,7 @@
 """Name the two edges, and the shapes that carry them, of each M1-M3 tip marker.
 
-    klayout -b -r tip_marker_edges.py -rd input=<stream.gds> -rd report=<klt drc report.json>
+    klayout -b -r tip_marker_edges.py -rd input=<stream.gds> -rd report=<klt drc report.json> \\
+        [-rd lef=<macro.lef> -rd request=<route request.json>]
 
 For every marker of a rule in RULES that the flat `klt drc` report lists, the
 M1 or M3 shapes within WINDOW_NM of the marker are read with the cell that
@@ -12,10 +13,17 @@ and the drawn shapes whose outline each edge lies on: a library master, a
 `VIA_*` landing pad, or a top-level wire. A marker with no such pair is printed as
 `reproduced=no`.
 
+With `lef` and `request`, each carrying shape that overlaps a pin rectangle of
+a placed macro (the LEF's PIN RECTs at the request's `macros[]` origins, R0)
+is also labelled with that pin. The memory bank is an empty cell in the
+stream (decision 0002), so its pin metal is not among the drawn shapes: a via
+pad on a bank pin stands in the stream without the stub it lands on.
+
 A diagnostic for attribution on a window of one layer, not a DRC verdict.
 ASAP7 is a predictive PDK; nothing here is a measurement.
 """
 import json
+import re
 
 import pya
 
@@ -36,6 +44,32 @@ dbu = lambda v_nm: round(v_nm * per_nm)
 nm = lambda v: round(v / per_nm, 2)
 
 
+def macro_pins():
+    """(layer name, instance, pin, placed box) for every pin rectangle of a placed macro."""
+    if "lef" not in globals() or "request" not in globals():
+        return []
+    text = open(lef).read()  # noqa: F821
+    rects = []
+    for m in re.finditer(r"^\s*PIN\s+(\S+)\s*$", text, re.M):
+        body = text[m.end():text.index("\n  END " + m.group(1), m.end())]
+        layer = None
+        for tok in re.findall(r"LAYER\s+(\S+)\s*;|RECT\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*;", body):
+            if tok[0]:
+                layer = tok[0]
+            else:
+                rects.append((layer, m.group(1), [float(v) * 1000 for v in tok[1:]]))
+    placed = []
+    for macro in json.load(open(request)).get("macros") or []:  # noqa: F821
+        ox, oy = macro["x_um"] * 1000, macro["y_um"] * 1000
+        for layer, pin, (x1, y1, x2, y2) in rects:
+            placed.append((layer, macro["instance"], pin,
+                           pya.Box(dbu(ox + x1), dbu(oy + y1), dbu(ox + x2), dbu(oy + y2))))
+    return placed
+
+
+MACRO_PINS = macro_pins()
+
+
 def pairs_of(rule, region):
     """The adopted deck's expression for `rule` on a merged region."""
     edges = region.edges()
@@ -51,7 +85,7 @@ def pairs_of(rule, region):
     raise ValueError(rule)
 
 
-def carriers(edge, drawn):
+def carriers(edge, drawn, layer_name):
     """The drawn shapes with an outline edge collinear with and overlapping `edge`."""
     found = []
     for name, kind, polygon in drawn:
@@ -59,8 +93,14 @@ def carriers(edge, drawn):
             if (outline.is_parallel(edge) and outline.distance_abs(edge.p1) == 0
                     and (outline.contains(edge.p1) or outline.contains(edge.p2) or edge.contains(outline.p1))):
                 box = polygon.bbox()
-                found.append(f"{name} {kind} {nm(box.width()):g}x{nm(box.height()):g} nm at "
-                             f"({nm(box.left):g}, {nm(box.bottom):g})")
+                line = (f"{name} {kind} {nm(box.width()):g}x{nm(box.height()):g} nm at "
+                        f"({nm(box.left):g}, {nm(box.bottom):g})")
+                for layer, instance, pin, rect in MACRO_PINS:
+                    if layer == layer_name and rect.overlaps(box):
+                        line += (f"; over macro pin {instance} {pin} "
+                                 f"{nm(rect.width()):g}x{nm(rect.height()):g} nm at "
+                                 f"({nm(rect.left):g}, {nm(rect.bottom):g}), not drawn in the stream")
+                found.append(line)
                 break
     return sorted(set(found)) or ["no drawn shape in the window (a merged outline)"]
 
@@ -80,7 +120,7 @@ def describe(part, region):
 
 
 markers = [v for v in json.load(open(report))["violations"] if v["rule"] in RULES]  # noqa: F821
-print(f"dbu_um={ly.dbu:g} markers={len(markers)} window_nm={WINDOW_NM}")
+print(f"dbu_um={ly.dbu:g} markers={len(markers)} window_nm={WINDOW_NM} macro_pin_rectangles={len(MACRO_PINS)}")
 for rule in RULES:
     listed = [v for v in markers if v["rule"] == rule]
     print(f"RULE {rule} markers_in_report={len(listed)}")
@@ -107,5 +147,5 @@ for rule in RULES:
             print(f"    distance {nm(pair.first.distance_abs(pair.second.p1)) if pair.first.is_parallel(pair.second) else nm(pair.bbox().width()):g} nm")
             for label, edge in (("edge 1", pair.first), ("edge 2", pair.second)):
                 print(f"    {label}: {describe(edge, region)}")
-                for carrier in carriers(edge, drawn):
+                for carrier in carriers(edge, drawn, rule.split(".")[0]):
                     print(f"      on: {carrier}")
