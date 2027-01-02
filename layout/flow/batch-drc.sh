@@ -63,8 +63,9 @@ read -r DECK_COMMIT DECK_SHA256 RULE_CATEGORIES REQUIREMENTS <<<"${DECK_FIELDS}"
 OUT=layout/tool-scaling
 
 source layout/flow/batch-klt.sh "${REQUIREMENTS}"
-# A stream its record holds in the artifact store: fetch the verified bytes.
-if [[ ! -e "${GDS}" && -f "$(dirname -- "${GDS}")/npu_top.gds.manifest.json" ]]; then
+# Check even cached bytes against this record. A different 8x8 stream
+# could pass the design check below. The reader fetches only a missing copy.
+if [[ -f "$(dirname -- "${GDS}")/npu_top.gds.manifest.json" ]]; then
     KLT_ARTIFACT="${KLT}" python3 -I layout/flow/layout_custody.py fetch "${GDS}" >/dev/null
 fi
 # Verify the 8x8 design identity before reserving a sequence or running the engine.

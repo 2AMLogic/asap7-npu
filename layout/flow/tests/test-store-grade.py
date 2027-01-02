@@ -3,7 +3,7 @@
 
     python3 layout/flow/tests/test-store-grade.py      # klt (the signoff pin) on PATH, or KLT
 
-The real klt throughout, with a temporary record and a loopback store
+The pinned klt with a temporary record and a loopback store
 (layout/flow/local_store.py) in place of the fleet broker. Nothing is
 uploaded anywhere, and no record, envelope or report of this repository is
 touched. Run by the `grade` job of .github/workflows/signoff.yml, which
@@ -20,8 +20,8 @@ bytes as produced, so over the limit although it compresses to 538 kB.
    configured, grades item 2 `met`: `layout_read: false`, both
    `input_verified` fields null, twice with identical output, and the store
    is not contacted. The fixture is not custody evidence, and
-   `layout_custody.py check-tree` says so of the clone: the loopback store's
-   keys mark the manifest entry.
+   `layout_custody.py check-tree` rejects both this record and a second
+   record written with tests/stub_artifact_klt.py in the same clone.
 3. The same clone grades item 2 `unmet` when the verification is a --local
    report, a report without the mode and URI (a klt before ea83103c), a
    `missing` row, a row for another name or another digest, when only the
@@ -80,7 +80,7 @@ def main():
         (repo / ".gitignore").write_text("layout/records/*/npu_top.gds\n")
         run([*git, "init", "-q"], repo, offline)
 
-        def merge_record(date, faults=()):
+        def merge_record(date, faults=(), env=online):
             """write-merge-record.py for a DEF replay that wrote the smoke stream."""
             shutil.rmtree(work, ignore_errors=True)
             (work / "stage").mkdir(parents=True)
@@ -94,7 +94,7 @@ def main():
             store.faults = set(faults)
             done = run([sys.executable, "-I", str(FLOW / "write-merge-record.py"), str(work), out, "0",
                         "2027-01-01T00:00:00Z", "2027-01-01T00:10:00Z", "1 1 1", "1 1 1",
-                        "layout/records/route", "0" * 64, "1" * 64, version, "600"], repo, online)
+                        "layout/records/route", "0" * 64, "1" * 64, version, "600"], repo, env)
             store.faults = set()
             return out, json.loads((repo / out / "run.json").read_text()), done
 
@@ -138,6 +138,13 @@ def main():
             shutil.rmtree(repo / failed)
         shutil.rmtree(repo / second)
 
+        # The directory-backed stub also emits an "ok" store report. Commit
+        # that writer's output alongside the loopback record for the CI gate.
+        stub, stub_meta, _ = merge_record("2027-01-06", env={
+            **offline, "KLT_ARTIFACT": str(HERE / "stub_artifact_klt.py"), "STUB_STORE": str(tmp / "stub"),
+            "STUB_STORE_FAULT": ""})
+        assert stub_meta["outcome"] == "finished" and stub_meta["layout_custody"]["held"] == "store", stub_meta
+
         # regeneration is compared with the manifest entry, offline
         regen = [sys.executable, "-I", str(FLOW / "layout_custody.py"), "check-regenerated", record, str(raw)]
         run(regen, repo, offline)
@@ -176,13 +183,13 @@ def main():
         clone = tmp / "clean"
         run([*git, "clone", "-q", str(repo), str(clone)], tmp, offline)
         assert not (clone / name).exists()
-        # klt cannot tell this fixture from fleet evidence; the repository's own hosted check can, by
-        # the loopback store's key, and refuses it. That is its only complaint about the clone.
+        # Both test stores must be refused by the repository gate even though
+        # the pinned grader accepts store reports offline.
         hosted = run([sys.executable, "-I", str(FLOW / "layout_custody.py"), "check-tree"], clone, offline, ok=(1,))
-        assert hosted.stderr.strip() == (f"layout_custody: {record}: the entry was made against the loopback "
-                                         "stand-in (local_store.py), which is not the fleet store: it is no "
-                                         "custody evidence"), hosted.stderr
-        assert "/loopback__not-custody/" in entry["uri"], entry
+        assert hosted.stderr.splitlines() == [
+            f"layout_custody: {path}: test store {owner} cannot establish custody"
+            for path, owner in ((record, "loopback__not-custody"), (stub, "stub__repo"))
+        ], hosted.stderr
 
         def grade(*extra, env=offline):
             done = run([*KLT, "signoff", "--manifest", BLOCK, *extra, "--format", "json"], clone, env, ok=(3,))

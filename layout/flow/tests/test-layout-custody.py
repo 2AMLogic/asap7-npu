@@ -20,8 +20,9 @@ the records are temporary. Pinned:
 5. Regeneration is compared with the manifest entry's sha256 for a stored
    stream and with the tracked file for a Git record; one byte of difference
    fails either. A release asset is held to the uncompressed sha256.
-6. check-tree, the hosted check, finds a stored stream tracked in Git raw or
-   compressed, a new compressed stream over the limit, and Git LFS.
+6. check-tree finds incomplete custody records, GDS fragments, Git LFS,
+   new oversized streams and copies of stored bytes. An unchanged historical
+   gzip remains valid when a rerun stores identical bytes.
 
 ASAP7 is a predictive PDK; nothing here is fabricated or measured.
 """
@@ -227,9 +228,17 @@ def main():
             git("add", "-A")
             return custody.check_tree(str(root))
 
-        shutil.rmtree(unfinished)
+        def example_store(directory):
+            # test-store-grade.py checks that the gate rejects both real test
+            # clients. Use a synthetic repository for the other tree checks.
+            for path in directory.glob("*.json"):
+                path.write_bytes(path.read_bytes().replace(b"/stub__repo/", b"/example__design/"))
+
+        example_store(first)
+        example_store(second)
         (root / "scratch.gds").unlink()
         git("init", "-q")
+        # An unfinished run that claims no stream needs no custody files.
         assert tree() == [], tree()
         assert cli("check-tree").returncode == 0
         for path, data, message in (
@@ -253,8 +262,21 @@ def main():
         (sneaked / custody.GDS_GZ).write_bytes(gzip.compress(at))
         assert any("does not record the tracked stream's size" in p for p in tree()), tree()
         shutil.rmtree(sneaked)
+        # Fragments alone must trigger the check, even without run.json.
+        split = root / "layout/records/split"
+        split.mkdir()
+        for suffix in (".part-", ".gz."):
+            parts = [split / (custody.GDS + suffix + str(i)) for i in range(2)]
+            parts[0].write_bytes(over[:LIMIT])
+            parts[1].write_bytes(over[LIMIT:])
+            problems = tree()
+            for part in parts:
+                assert any(part.name in p for p in problems), problems
+                part.unlink()
+
         # a stored record needs all of its evidence, and a store-mode ok row
         for name, change, message in (
+                (custody.MANIFEST, None, custody.MANIFEST),
                 (custody.VERIFICATION, None, "not tracked beside the manifest"),
                 (custody.SUMMARY, None, "not tracked beside the manifest"),
                 (custody.VERIFICATION, {"mode": "local"}, 'not `mode: "store"`'),
@@ -267,16 +289,22 @@ def main():
                 (first / name).write_text(json.dumps({**json.loads(saved), **change}))
             assert any(message in p for p in tree()), (name, change, tree())
             (first / name).write_bytes(saved)
-        assert tree() == [], tree()
-        # evidence made against the loopback stand-in is recognised by its key and is not custody
-        import local_store
-        assert local_store.KEY_OWNER == custody.LOOPBACK_KEY_OWNER
-        saved = {name: (first / name).read_bytes() for name in (custody.MANIFEST, custody.VERIFICATION)}
-        for name, data in saved.items():
-            (first / name).write_bytes(data.replace(b"/stub__repo/", f"/{local_store.KEY_OWNER}/".encode()))
-        assert [p for p in tree() if "loopback stand-in" in p] == tree() != [], tree()
-        for name, data in saved.items():
-            (first / name).write_bytes(data)
+        # run.json alone can claim either form of custody. A lone sidecar
+        # must also be noticed, even without a run.json to point to it.
+        orphan = root / "layout/records/orphan"
+        orphan.mkdir()
+        for meta, missing in (({"layout_custody": {"held": "git"}}, custody.GDS_GZ),
+                              ({"layout_custody": {"held": "store"}}, custody.MANIFEST),
+                              ({"artifact_sha256": {custody.GDS_GZ: sha(archive)}}, custody.GDS_GZ),
+                              ({"artifact_sha256": {custody.GDS: sha(over)}}, custody.MANIFEST)):
+            claim = orphan / "run.json"
+            claim.write_text(json.dumps(meta))
+            assert any(missing in p for p in tree()), (meta, tree())
+            claim.unlink()
+        for name in (custody.VERIFICATION, custody.SUMMARY, custody.RELEASE):
+            (orphan / name).write_text("{}")
+            assert any(custody.MANIFEST in p for p in tree()), (name, tree())
+            (orphan / name).unlink()
         assert tree() == [], tree()
         # the pointer to the published asset states the uncompressed sha256 of the manifest entry
         pointer = first / custody.RELEASE
@@ -286,6 +314,28 @@ def main():
             pointer.write_text(json.dumps({"url": url, "sha256": digest}))
             assert (tree() == []) == ok, (url, digest, tree())
         pointer.unlink()
+
+        # Only the exact historical path and blob are exempt. Reusing a
+        # directory name elsewhere or replacing the original must fail.
+        smoke = Path("layout/records/2026-12-25-workdir-smoke-asap7-n1") / custody.GDS_GZ
+        historical = root / smoke
+        historical.parent.mkdir()
+        packed = (FLOW.parents[1] / smoke).read_bytes()
+        historical.write_bytes(gzip.compress(stream(LIMIT + 1, b"\2")))
+        assert any(str(smoke) in p for p in tree()), tree()
+        historical.write_bytes(packed)
+        duplicate = root / "copy" / smoke
+        duplicate.parent.mkdir(parents=True)
+        duplicate.write_bytes(packed)
+        assert any("compression does not make it committable" in p for p in tree()), tree()
+        duplicate.unlink()
+        rerun, _ = hold(root, "rerun", gzip.decompress(packed))
+        example_store(rerun)
+        (root / "scratch.gds").unlink()
+        assert tree() == [], tree()
+        duplicate.write_bytes(packed)
+        assert any("tracked bytes of the stored stream" in p and "copy/" in p for p in tree()), tree()
+        duplicate.unlink()
 
         # the preflight: a broker setting, and a client that can produce the evidence
         reachable = {"KLT_ARTIFACT_BROKER": "http://127.0.0.1:1", "KLT_ARTIFACT_REPO": "owner/name"}

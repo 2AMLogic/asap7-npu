@@ -201,12 +201,15 @@ with the tracked `npu_top.gds.gz` (the deterministic compression of the
 regenerated stream) for a Git record. Neither needs the store, and one
 changed byte fails either. No committed record carries a rerun claim today.
 
-**In hosted CI.** `flow-tests.yml` runs `layout_custody.py check-tree`: no
-over-limit GDS is tracked raw, compressed or through LFS, a new record that
-tracks a compressed stream records its size as produced, and each stored
-record has its manifest entry, a store-mode `ok` verification and a complete
-summary. `signoff.yml` grades item 2 from that committed evidence without the
-store ([`manifests/README.md`](../manifests/README.md#a-stream-held-in-the-artifact-store)).
+**In hosted CI.** `flow-tests.yml` runs `layout_custody.py check-tree`. The
+12 historical gzip files are exempt only at their original paths with their
+original Git blob IDs, even if a stored rerun reproduces their bytes. The
+check rejects new oversized streams, GDS fragments in records and Git LFS.
+It checks the size as produced for new gzip files and requires the manifest,
+store-mode `ok` verification and summary for each stored stream. Both the
+loopback broker and the directory-backed test client use reserved keys that
+the check rejects. `signoff.yml` grades item 2 from committed evidence without
+the store ([`manifests/README.md`](../manifests/README.md#a-stream-held-in-the-artifact-store)).
 
 ### Publishing a stored layout
 

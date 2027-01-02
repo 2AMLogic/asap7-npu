@@ -75,16 +75,25 @@ SUMMARY = GDS + ".summary.json"
 RELEASE = GDS + ".release.json"
 FAILURE = "custody-failure.json"
 MEDIA_TYPE = "application/x-gdsii"
-LOOPBACK_KEY_OWNER = "loopback__not-custody"  # local_store.KEY_OWNER: a stand-in's keys
+TEST_STORE_OWNERS = ("loopback__not-custody", "stub__repo")  # local_store.py and tests/stub_artifact_klt.py
+STORE_SIDECARS = {MANIFEST, VERIFICATION, SUMMARY, RELEASE}
 SUMMARY_KEYS = ("name", "sha256", "size", "media_type", "design_revision", "pins", "command", "checks")
-# "Existing files stay": the records that tracked a compressed stream over the
-# limit before the rule. Nothing is moved or rewritten; nothing is added.
-GRANDFATHERED = frozenset((
-    "2026-12-08-asap7-n8", "2026-12-08-rerun-asap7-n8", "2026-12-25-workdir-smoke-asap7-n1",
-    "2026-12-28-repro-asap7-n8", "2026-12-28-rerun-asap7-n8", "2026-12-29-nosampler-from-def-asap7-n8",
-    "2026-12-29-via-control-bfd518-asap7-n8", "2026-12-29-via-in-pin-bfd518-asap7-n8",
-    "2026-12-29-via-in-pin-from-def-asap7-n8", "2026-12-30-worker-grid-from-def-asap7-n8",
-    "2027-01-01-deck-grid-asap7-n8", "2027-01-01-finfet-grid-from-def-asap7-n8"))
+# Exact paths and Git blob IDs from before the limit (git ls-tree -r de5f941).
+# A rerun can reproduce these bytes. Only the original files may stay in Git.
+HISTORICAL_GDS = {
+    "layout/records/2026-12-08-asap7-n8/npu_top.gds.gz": "66ef8a3c7a1c5714c45e61f45a19a2950e6d1e74",
+    "layout/records/2026-12-08-rerun-asap7-n8/npu_top.gds.gz": "66ef8a3c7a1c5714c45e61f45a19a2950e6d1e74",
+    "layout/records/2026-12-25-workdir-smoke-asap7-n1/npu_top.gds.gz": "cc77d02523f63e5645333fac7d550a37c7b5601d",
+    "layout/records/2026-12-28-repro-asap7-n8/npu_top.gds.gz": "3267278184e43e9dc37d4f293e3c764dad4ebf11",
+    "layout/records/2026-12-28-rerun-asap7-n8/npu_top.gds.gz": "3267278184e43e9dc37d4f293e3c764dad4ebf11",
+    "layout/records/2026-12-29-nosampler-from-def-asap7-n8/npu_top.gds.gz": "f4c36cd5b8f87b9114632cb6666be823467f6def",
+    "layout/records/2026-12-29-via-control-bfd518-asap7-n8/npu_top.gds.gz": "cd534aba6c76069605be3b567249f5f8e56f2b20",
+    "layout/records/2026-12-29-via-in-pin-bfd518-asap7-n8/npu_top.gds.gz": "156fab084b9b0afe1959672a35858abd4c0852dd",
+    "layout/records/2026-12-29-via-in-pin-from-def-asap7-n8/npu_top.gds.gz": "af9f7e47a6d888579a82e0a6d95f91baaf7ef490",
+    "layout/records/2026-12-30-worker-grid-from-def-asap7-n8/npu_top.gds.gz": "6a9aa3521177b64627bca9ed0f20214a63b794a6",
+    "layout/records/2027-01-01-deck-grid-asap7-n8/npu_top.gds.gz": "b127c51ff532febb3bf4c6462a62a3bd0f5aa401",
+    "layout/records/2027-01-01-finfet-grid-from-def-asap7-n8/npu_top.gds.gz": "6a9aa3521177b64627bca9ed0f20214a63b794a6",
+}
 
 
 class CustodyError(Exception):
@@ -333,37 +342,57 @@ def uncompressed_sha256(path, out=None):
     return digest.hexdigest(), size
 
 
+def tracked_blobs(root):
+    """Yield repo-relative paths and blob IDs from the index, even in a shallow checkout."""
+    index = subprocess.run(["git", "-C", root, "ls-files", "--stage", "-z"], capture_output=True, text=True,
+                           check=True).stdout
+    for line in index.split("\0"):
+        if line:
+            metadata, path = line.split("\t", 1)
+            _, blob, _ = metadata.split()
+            yield path, blob
+
+
 def check_tree(root="."):
     """Problems a hosted check can find without the store: a list of strings.
 
-    No over-limit layout is tracked (raw, compressed or through LFS), and each
-    stored one has its manifest entry, store verification and summary, none of
-    them made against the loopback stand-in.
+    No new over-limit layout is tracked (raw, compressed, split or through
+    LFS). Each stored one has its manifest entry, verification and summary.
+    Neither test store supplies custody evidence.
     """
-    tracked = subprocess.run(["git", "-C", root, "ls-files", "-z"], capture_output=True, text=True,
-                             check=True).stdout.split("\0")
     problems, stored = [], {}
     attributes = subprocess.run(["git", "-C", root, "grep", "-l", "filter=lfs", "--", "*.gitattributes"],
                                 capture_output=True, text=True).stdout.split()
     problems += [f"{path}: Git LFS is not used for large files" for path in attributes]
-    names = {}
-    for path in tracked:
-        names.setdefault(os.path.dirname(path), set()).add(os.path.basename(path))
+    names, historical, candidates = {}, set(), []
+    for path, blob in tracked_blobs(root):
+        if HISTORICAL_GDS.get(path) == blob:
+            historical.add(path)
+        else:
+            candidates.append(path)
+        record, name = os.path.split(path)
+        names.setdefault(record, set()).add(name)
+        if (record.startswith("layout/records/") and ".gds" in name.lower()
+                and name not in STORE_SIDECARS and name not in (GDS, GDS_GZ)):
+            problems.append(f"{path}: unexpected GDS file in a layout record. Do not split the stream.")
+
     for record, files in sorted(names.items()):
-        if not files & {GDS, GDS_GZ, MANIFEST}:
-            continue
         here = os.path.join(root, record)
-        run = read_json(os.path.join(here, "run.json")).get("layout_custody") or {}
-        if MANIFEST in files:
+        meta = read_json(os.path.join(here, "run.json")) if "run.json" in files else {}
+        run = meta.get("layout_custody") or {}
+        artifacts = meta.get("artifact_sha256") or {}
+        if files & STORE_SIDECARS or run.get("held") == "store" or GDS in artifacts:
             try:
-                entry = stored_entry(here)
+                if MANIFEST not in files:
+                    raise CustodyError(f"stored layout requires a tracked {MANIFEST}")
+                entry = manifest_entry(os.path.join(here, MANIFEST))
                 if entry["name"] != f"{record}/{GDS}":
                     raise CustodyError(f"the entry is named {entry['name']}, not {record}/{GDS}")
                 if entry["size"] <= LIMIT_BYTES:
                     raise CustodyError("a stream at or below the limit stays in Git")
-                if f"/{LOOPBACK_KEY_OWNER}/" in entry["uri"]:
-                    raise CustodyError("the entry was made against the loopback stand-in (local_store.py), "
-                                       "which is not the fleet store: it is no custody evidence")
+                for owner in TEST_STORE_OWNERS:
+                    if f"/{owner}/" in entry["uri"]:
+                        raise CustodyError(f"test store {owner} cannot establish custody")
                 missing = sorted({VERIFICATION, SUMMARY, "run.json"} - files)
                 if missing:
                     raise CustodyError(f"not tracked beside the manifest: {', '.join(missing)}")
@@ -385,16 +414,24 @@ def check_tree(root="."):
                 problems.append(f"{record}: the stored stream is tracked in Git as well")
         elif GDS in files:
             problems.append(f"{record}/{GDS}: a raw stream is tracked; records hold {GDS_GZ} or a manifest")
-        elif os.path.basename(record) not in GRANDFATHERED:
+        elif GDS_GZ in files:
+            path = f"{record}/{GDS_GZ}"
+            if path in historical:
+                continue
+            if path in HISTORICAL_GDS:
+                problems.append(f"{path}: the historical GDS blob has changed")
+                continue
             digest, size = uncompressed_sha256(os.path.join(here, GDS_GZ))
             if size > LIMIT_BYTES:
                 problems.append(f"{record}/{GDS_GZ}: {size} bytes as produced is over the {LIMIT_BYTES}-byte "
                                 "limit; compression does not make it committable")
             elif (run.get("held"), run.get("raw_bytes"), run.get("raw_sha256")) != ("git", size, digest):
                 problems.append(f"{record}: run.json does not record the tracked stream's size as produced")
-    # A stored stream's bytes under any tracked path, as they are or compressed.
+        elif run.get("held") == "git" or GDS_GZ in artifacts:
+            problems.append(f"{record}: Git custody requires a tracked {GDS_GZ}")
+    # Reject new copies of a stored stream, including copies under other names.
     sizes = {size for size, _ in stored.values()}
-    for path in tracked:
+    for path in candidates:
         full = os.path.join(root, path)
         if stored and os.path.isfile(full) and (path.endswith(".gz") or os.path.getsize(full) in sizes):
             digest, _ = uncompressed_sha256(full)
@@ -468,7 +505,7 @@ def main(argv):
             problems = check_tree()
             if problems:
                 sys.exit("layout_custody: " + "\nlayout_custody: ".join(problems))
-            print("no over-limit layout is tracked; each stored layout has its manifest, verification and summary")
+            print("No new over-limit layout is tracked. Each stored layout has its manifest, verification and summary.")
         elif command == "preflight" and not args:
             problem = preflight()
             if problem:

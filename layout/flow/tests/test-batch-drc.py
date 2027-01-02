@@ -142,6 +142,7 @@ stats)
     echo '{"total":{"flattened_polygon_count":7}}' ;;
 cells) : > cells-called; echo '{"cell_count":3}' ;;
 drc)
+    : > drc-started
     gds=$2
     shift 2
     while [[ $1 != --deck-file ]]; do shift; done
@@ -529,6 +530,8 @@ esac
             "source": logical, "attestation": {"checks": [{"content_hash": f"sha256:{digest}"}]}}))
         fetched = root / logical
         reserved = sorted(out.iterdir())
+        started = root / "drc-started"
+        started.unlink()
         # Missing from the store, corrupt in transit, or a local copy that is
         # not the stream: each stops before a sequence is reserved.
         for variables, message in (({"STUB_STORE_FAULT": "get_missing"}, "klt artifact get exited 1"),
@@ -536,10 +539,30 @@ esac
             for args in ((DATE,), (DATE, "5", logical, digest)):  # the default path and an explicit one
                 result = drc("--seq", "20", *args, **variables)
                 assert result.returncode != 0 and message in result.stderr, result
-                assert sorted(out.iterdir()) == reserved and not fetched.exists(), result
-        fetched.write_bytes(b"stored 8x8 strean")
-        result = drc("--seq", "20", DATE)
-        assert result.returncode != 0 and "8x8" in result.stderr and sorted(out.iterdir()) == reserved, result
+                assert not started.exists() and sorted(out.iterdir()) == reserved and not fetched.exists(), result
+        # Another valid 8x8 record has different bytes of the same length. Even
+        # its correct digest cannot authorize those bytes under the first path.
+        alternate = b"second 8x8 stream"
+        _, alternate_digest = store_record("alternate", alternate, {"def_record": "layout/records/route"})
+        fetched.write_bytes(alternate)
+
+        def reject_cache(*args):
+            result = drc("--seq", "20", DATE, *args)
+            assert result.returncode != 0 and "do not re-hash to the manifest entry" in result.stderr, result
+            assert not started.exists() and sorted(out.iterdir()) == reserved, result
+
+        reject_cache("5", logical, alternate_digest)
+        reject_cache("5", logical)
+        reject_cache()
+        # The attested digest is correct, but the size in the manifest is wrong.
+        fetched.write_bytes(b"stored 8x8 stream")
+        manifest = fetched.with_name("npu_top.gds.manifest.json")
+        original = manifest.read_bytes()
+        changed = json.loads(original)
+        changed["entries"][0]["size"] += 1
+        manifest.write_text(json.dumps(changed))
+        reject_cache()
+        manifest.write_bytes(original)
         fetched.unlink()
         # The wrong pin: the stream is the recorded one, the caller expected another.
         result = drc("--seq", "20", DATE, "5", logical, sha(first))
@@ -550,11 +573,15 @@ esac
         other, other_digest = store_record("stored-other", b"another design", {})
         result = drc("--seq", "20", DATE, "5", other, other_digest)
         assert result.returncode != 0 and "8x8" in result.stderr and sorted(out.iterdir()) == reserved, result
-        # Verified bytes run, by default and by name, and the record names the path in the tree.
-        for n, args in ((20, (DATE,)), (21, (DATE, "5", logical, digest))):
-            fetched.unlink(missing_ok=True)
-            result = drc("--seq", str(n), *args)
-            assert result.returncode == 0, result
+        # Verified bytes run by default and by name. A valid cached copy also
+        # runs when the store cannot answer a fresh request.
+        for n, args, cached in ((20, (DATE,), False), (21, (DATE, "5", logical, digest), False),
+                                (22, (DATE, "5", logical), True)):
+            if not cached:
+                fetched.unlink(missing_ok=True)
+            result = drc("--seq", str(n), *args, STUB_STORE_FAULT="get_missing" if cached else "")
+            assert result.returncode == 0 and started.exists(), result
+            started.unlink()
             stored_run = json.loads(path(n, "json").read_text())
             assert stored_run["outcome"] == "finished_clean" and stored_run["array_size"] == "8x8", stored_run
             assert stored_run["layout"] == {"path": logical, "sha256": digest, "shape_count": 7, "cell_count": 3}
