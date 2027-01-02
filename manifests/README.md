@@ -121,7 +121,12 @@ The freshness check no longer depends on which `klt` is on `PATH`: until #54
 (operator ruling of 2026-11-23; the dated note in decision 0004)
 `rtl/synth/check-fresh.sh` compared it with the record's `klt-version.txt` and
 a newer klt failed that check. It now compares inputs and netlist only. The
-synthesis-time build (`0.8.1.dev55+g879d39bad82b`) is provenance, reproduced by
+netlist attested since #214 is
+`rtl/synth/records/2027-01-01-asap7-n8/npu_top_synth.v`, synthesized without
+the ten library masters of decision 0008 with klt
+`0.10.19.dev237+gbf6b636815bd` (the record's `klt-version.txt`). The record
+before it, `2026-10-27-asap7-n8`, stays in place; its synthesis-time build
+(`0.8.1.dev55+g879d39bad82b`) is provenance, reproduced by
 `uvx --from "klayout-tools @
 git+https://github.com/2AMLogic/klayout-tools@879d39bad82b67abbcc02e482a2c05f17140d18e"`.
 
@@ -185,10 +190,13 @@ are append-only and still name the original commits, which the tag
 
 `attestations/item-2.json` is the `klt signoff --attest 2 --input` envelope
 for the 0.00025 µm GDS in
-[`2027-01-01-deck-grid-asap7-n8`](../layout/records/2027-01-01-deck-grid-asap7-n8/),
-a batch-fleet route with the M4-M7 tracks and the PDN straps on the adopted
-DRC deck's grid, router via-in-pin and the via-pad trim enabled (#190). The
-[layout records](../layout/README.md) retain the stream it replaced, the
+[`2027-01-01-cell-exclusion-asap7-n8`](../layout/records/2027-01-01-cell-exclusion-asap7-n8/),
+a batch-fleet route at klt `557ca43a` of the netlist synthesized without the
+ten `SDT.ACTIVE.AUX.2` library masters, with the same exclusion in
+place-and-route (#214). The [layout records](../layout/README.md) retain the
+streams it replaced: the January 1 route on the DRC deck's grid in
+[`2027-01-01-deck-grid-asap7-n8`](../layout/records/2027-01-01-deck-grid-asap7-n8/)
+(#190), the
 replay of the December 28 route in
 [`2027-01-01-finfet-grid-from-def-asap7-n8`](../layout/records/2027-01-01-finfet-grid-from-def-asap7-n8/),
 and the 0.001 µm stream before that, with their provenance. Records keep the GDS
@@ -224,15 +232,18 @@ klt signoff --attest 2 --input layout/records/<record>/npu_top.gds.gz \
 ## Item 3 evidence (DRC)
 
 The manifest cites the flat `klt drc` report
-`layout/tool-scaling/2027-01-01-drc-8x8-flat-2.report.json` itself, with
+`layout/tool-scaling/2027-01-02-drc-8x8-flat-2.report.json` itself, with
 `content_hash` the report's `provenance.input.content_hash` (the stream's
-sha256, as item 2). It has 9,679 violations, so item 3 grades `unmet` /
+sha256, as item 2). It has 1,321 violations, so item 3 grades `unmet` /
 `check_failed`. A new stream for item 2 needs a new DRC run and record here:
 the grader compares the two hashes, and grades item 2 `unmet` /
 `layout_stream_mismatch` while item 3 cites a report on another stream. The
-[scaling record](../layout/tool-scaling/2027-01-01-drc-8x8-flat-2.json)
+[scaling record](../layout/tool-scaling/2027-01-02-drc-8x8-flat-2.json)
 lists the deck's 67 unimplemented rule IDs and the run's zero skipped checks.
-The report it replaces here, on the replay of the December 28 route, is
+The report it replaces here, on the January 1 deck-grid route, is
+`layout/tool-scaling/2027-01-01-drc-8x8-flat-2.report.json` (9,679
+violations, [scaling record](../layout/tool-scaling/2027-01-01-drc-8x8-flat-2.json)).
+Before that, on the replay of the December 28 route, it was
 `layout/tool-scaling/2027-01-01-drc-8x8-flat-1.report.json` (429,201
 violations, [scaling record](../layout/tool-scaling/2027-01-01-drc-8x8-flat-1.json)).
 Before that, on the 0.001 µm stream, it was

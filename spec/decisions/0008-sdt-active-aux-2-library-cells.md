@@ -129,3 +129,21 @@ Each re-route is costly, so share one with any flow changes #179 has ready.
 - the pinned library or deck changes so that the hits disappear or the
   affected set differs (rerun the script either way);
 - a human ratifies a stock-cell exception into the spec.
+
+## Follow-up carried out (2027-01-02, #214)
+
+Added after the record was written; the status above is unchanged and the
+avoidance is still not ratified.
+
+Steps 1 to 5 were done. Synthesis
+([`rtl/synth/records/2027-01-01-asap7-n8`](../../rtl/synth/records/2027-01-01-asap7-n8/README.md))
+and place-and-route exclude the ten masters, the CTS buffer is
+`BUFx5_ASAP7_75t_R`, and both reports list the exclusion as applied. The count
+script gives `total: 0` and 0 DEF instances of the ten masters on the
+[new route](../../layout/records/2027-01-01-cell-exclusion-asap7-n8/README.md),
+which is attested for item 2, and flat DRC of it reports no
+`SDT.ACTIVE.AUX.2` marker. Items 1 and 2 were re-attested.
+
+Step 6 was not done: no post-route STA with extracted parasitics and no
+netlist or SDF simulation has run on the new netlist or route. The route's own
+predicted slacks, from estimated parasitics, are in its record.

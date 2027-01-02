@@ -1,0 +1,26 @@
+OpenROAD 26Q4-1310-g98c6045c72 
+Features included (+) or not (-): -GPU +GUI -Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 16 thread(s).
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 903582, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 903615, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 903648, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 903681, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 903714, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 903747, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 903780, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 905176, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 905209, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 905242, timing group from output port.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20270101T235000Z-5817b4b7-1956f9b496dfb1b1ca6d9a7804ad6b12-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20270101T235000Z-5817b4b7-1956f9b496dfb1b1ca6d9a7804ad6b12-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20270101T235000Z-5817b4b7-1956f9b496dfb1b1ca6d9a7804ad6b12-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+===KLT_MAX_TRANSITION_LIBRARY_VIOLATIONS_BEGIN===
+===KLT_MAX_TRANSITION_LIBRARY_VIOLATIONS_END===
+===KLT_MAX_CAPACITANCE_LIBRARY_VIOLATIONS_BEGIN===
+===KLT_MAX_CAPACITANCE_LIBRARY_VIOLATIONS_END===
+===KLT_MAX_TRANSITION_VIOLATIONS_BEGIN===
+===KLT_MAX_TRANSITION_VIOLATIONS_END===
+===KLT_MAX_CAPACITANCE_VIOLATIONS_BEGIN===
+===KLT_MAX_CAPACITANCE_VIOLATIONS_END===

@@ -1,0 +1,21 @@
+read_liberty -lib <klt-cache>/liberty-merged/merged-49e527505723cf0fe522ca0f.lib
+read_verilog -nowb rtl/common/npu_top.v
+read_verilog -nowb rtl/common/npu_host.v
+read_verilog -nowb rtl/common/npu_ctrl.v
+read_verilog -nowb rtl/common/npu_banks.v
+read_verilog -nowb rtl/common/npu_array.v
+read_verilog -nowb rtl/common/npu_pe.v
+read_verilog -nowb rtl/common/npu_requant.v
+read_verilog -nowb rtl/pdk/asap7/npu_sram_bank.v
+setattr -mod -unset whitebox =A:whitebox
+chparam -set ARRAY_N 8 npu_top
+hierarchy -check -top npu_top
+proc
+setattr -set keep 1 w:* a:keep %i %ci1:+[Q] c:* %i
+synth -top npu_top -encfile rtl/synth/.klt/synthesize/run-44df6ad8ca384b909376bc311e589fe2/npu_top_fsm.enc
+tee -q -o rtl/synth/.klt/synthesize/run-44df6ad8ca384b909376bc311e589fe2/npu_top_pre_map_stats.json stat -json -top npu_top
+dfflibmap -liberty <klt-cache>/liberty-merged/merged-49e527505723cf0fe522ca0f.lib -dont_use ICGx2p67DC_ASAP7_75t_R -dont_use ICGx4DC_ASAP7_75t_R -dont_use ICGx5p33DC_ASAP7_75t_R -dont_use ICGx6p67DC_ASAP7_75t_R
+abc -liberty <klt-cache>/liberty-merged/merged-49e527505723cf0fe522ca0f.lib -dont_use AO33x2_ASAP7_75t_R -dont_use BUFx2_ASAP7_75t_R -dont_use BUFx4_ASAP7_75t_R -dont_use BUFx4f_ASAP7_75t_R -dont_use CKINVDCx9p33_ASAP7_75t_R -dont_use ICGx2p67DC_ASAP7_75t_R -dont_use ICGx4DC_ASAP7_75t_R -dont_use ICGx5p33DC_ASAP7_75t_R -dont_use ICGx6p67DC_ASAP7_75t_R -dont_use OAI22xp33_ASAP7_75t_R
+clean
+tee -q -o rtl/synth/.klt/synthesize/run-44df6ad8ca384b909376bc311e589fe2/npu_top_stats.json stat -liberty <klt-cache>/liberty-merged/merged-49e527505723cf0fe522ca0f.lib -json -top npu_top
+write_verilog -noattr rtl/synth/.klt/synthesize/run-44df6ad8ca384b909376bc311e589fe2/npu_top_synth.v

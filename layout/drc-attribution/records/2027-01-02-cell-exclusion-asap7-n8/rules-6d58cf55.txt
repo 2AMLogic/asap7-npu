@@ -1,0 +1,36 @@
+== gate
+RULE GATE.S.1 count=0
+RULE GATE.S.3 count=0
+== sdt
+RULE SDT.ACTIVE.AUX.2 count=0
+== m1
+RULE M1.S.2 count=0
+RULE M1.S.4 count=0
+RULE M1.S.5 count=22
+  layer=19 drawn_by=top markers_touching=0
+  layer=19 drawn_by=via markers_touching=22
+  layer=19 drawn_by=stdcell markers_touching=22
+== m3
+RULE M3.S.2 count=5
+  layer=30 drawn_by=top markers_touching=5
+  layer=30 drawn_by=via markers_touching=5
+RULE M3.S.4 count=0
+RULE M3.S.5 count=0
+== m4
+RULE M4.AUX.1 count=32
+  on_power_straps=0
+  layer=40 drawn_by=top markers_touching=16
+  layer=40 drawn_by=via markers_touching=16
+RULE M4.AUX.2 count=40
+  on_power_straps=0
+  layer=40 drawn_by=top markers_touching=10
+  layer=40 drawn_by=via markers_touching=10
+== m5
+RULE M5.AUX.1 count=0
+RULE M5.AUX.2 count=0
+== m6
+RULE M6.AUX.1 count=0
+RULE M6.AUX.2 count=0
+== m7
+RULE M7.AUX.1 count=0
+RULE M7.AUX.2 count=0

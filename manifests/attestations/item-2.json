@@ -4,7 +4,7 @@
   "status": "pass",
   "t1_item": 2,
   "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
-  "source": "layout/records/2027-01-01-deck-grid-asap7-n8/npu_top.gds.gz",
+  "source": "layout/records/2027-01-01-cell-exclusion-asap7-n8/npu_top.gds.gz",
   "attestation": {
     "producer": "klt signoff --attest",
     "hash_algorithm": "sha256-raw-bytes",
@@ -15,7 +15,7 @@
         "check": "stream_readable",
         "role": "layout",
         "passed": true,
-        "content_hash": "sha256:1bfc7ce31ab0eddfdeec49eed57fa421287662e5f68438d0326d222fc9da47a1"
+        "content_hash": "sha256:fcfc8f6d3d38d4e0158aa473a0378ff26d1ced402237ac99352e776eae61304f"
       },
       {
         "check": "top_cell_non_empty",
@@ -42,10 +42,10 @@
     "deck": null,
     "input": {
       "path": {
-        "path": "layout/records/2027-01-01-deck-grid-asap7-n8/npu_top.gds.gz",
+        "path": "layout/records/2027-01-01-cell-exclusion-asap7-n8/npu_top.gds.gz",
         "scope": "repo"
       },
-      "content_hash": "sha256:1bfc7ce31ab0eddfdeec49eed57fa421287662e5f68438d0326d222fc9da47a1"
+      "content_hash": "sha256:fcfc8f6d3d38d4e0158aa473a0378ff26d1ced402237ac99352e776eae61304f"
     }
   }
 }

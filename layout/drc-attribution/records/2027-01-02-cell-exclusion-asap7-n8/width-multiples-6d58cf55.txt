@@ -1,0 +1,100 @@
+RULE M4.W.3 count=167
+  width=96 nm markers=1 inside_one_polygon=0 merged_polygons_touched=2
+    rectangle=true across=24.0 along=1660.0 centre_mod_48=12.0 polygons=1
+    rectangle=true across=24.0 along=84.0 centre_mod_48=36.0 polygons=1
+    first marker at (72.949, 133.368) um
+  width=144 nm markers=1 inside_one_polygon=0 merged_polygons_touched=2
+    rectangle=true across=24.0 along=1372.0 centre_mod_48=12.0 polygons=1
+    rectangle=true across=24.0 along=84.0 centre_mod_48=36.0 polygons=1
+    first marker at (72.949, 133.248) um
+  width=192 nm markers=57 inside_one_polygon=0 merged_polygons_touched=87
+    rectangle=true across=72.0 along=46.0 centre_mod_48=12.0 polygons=30
+    rectangle=true across=72.0 along=55.0 centre_mod_48=12.0 polygons=21
+    rectangle=true across=24.0 along=760.0 centre_mod_48=12.0 polygons=3
+    rectangle=true across=24.0 along=2308.0 centre_mod_48=12.0 polygons=2
+    rectangle=true across=24.0 along=1588.0 centre_mod_48=12.0 polygons=2
+    rectangle=true across=24.0 along=1624.0 centre_mod_48=12.0 polygons=2
+    first marker at (105.925, 104.712) um
+  width=240 nm markers=10 inside_one_polygon=0 merged_polygons_touched=28
+    rectangle=true across=72.0 along=46.0 centre_mod_48=12.0 polygons=7
+    rectangle=true across=24.0 along=760.0 centre_mod_48=12.0 polygons=2
+    rectangle=true across=72.0 along=55.0 centre_mod_48=12.0 polygons=2
+    rectangle=true across=24.0 along=84.0 centre_mod_48=36.0 polygons=1
+    rectangle=true across=24.0 along=40843.0 centre_mod_48=12.0 polygons=1
+    rectangle=true across=24.0 along=548.0 centre_mod_48=12.0 polygons=1
+    first marker at (105.925, 105.24) um
+  width=288 nm markers=8 inside_one_polygon=0 merged_polygons_touched=23
+    rectangle=true across=72.0 along=46.0 centre_mod_48=12.0 polygons=5
+    rectangle=true across=72.0 along=55.0 centre_mod_48=12.0 polygons=2
+    rectangle=true across=24.0 along=472.0 centre_mod_48=12.0 polygons=1
+    rectangle=true across=24.0 along=548.0 centre_mod_48=12.0 polygons=1
+    rectangle=true across=24.0 along=1243.0 centre_mod_48=12.0 polygons=1
+    rectangle=true across=24.0 along=7147.0 centre_mod_48=12.0 polygons=1
+    first marker at (105.925, 105.024) um
+  width=336 nm markers=8 inside_one_polygon=0 merged_polygons_touched=28
+    rectangle=true across=72.0 along=46.0 centre_mod_48=12.0 polygons=5
+    rectangle=true across=72.0 along=55.0 centre_mod_48=12.0 polygons=2
+    rectangle=true across=24.0 along=7147.0 centre_mod_48=12.0 polygons=1
+    rectangle=true across=24.0 along=15763.0 centre_mod_48=12.0 polygons=1
+    rectangle=true across=24.0 along=548.0 centre_mod_48=12.0 polygons=1
+    rectangle=true across=24.0 along=13195.0 centre_mod_48=12.0 polygons=1
+    first marker at (105.925, 104.448) um
+  width=384 nm markers=9 inside_one_polygon=0 merged_polygons_touched=38
+    rectangle=true across=72.0 along=46.0 centre_mod_48=12.0 polygons=5
+    rectangle=true across=72.0 along=55.0 centre_mod_48=12.0 polygons=2
+    rectangle=true across=24.0 along=548.0 centre_mod_48=12.0 polygons=1
+    rectangle=true across=24.0 along=361.0 centre_mod_48=12.0 polygons=1
+    rectangle=true across=24.0 along=1111.0 centre_mod_48=12.0 polygons=1
+    rectangle=true across=24.0 along=7147.0 centre_mod_48=12.0 polygons=1
+    first marker at (105.925, 104.928) um
+  width=432 nm markers=48 inside_one_polygon=0 merged_polygons_touched=107
+    rectangle=true across=72.0 along=46.0 centre_mod_48=12.0 polygons=27
+    rectangle=true across=72.0 along=55.0 centre_mod_48=12.0 polygons=19
+    rectangle=true across=24.0 along=760.0 centre_mod_48=12.0 polygons=3
+    rectangle=true across=24.0 along=2308.0 centre_mod_48=12.0 polygons=2
+    rectangle=true across=24.0 along=832.0 centre_mod_48=12.0 polygons=2
+    rectangle=true across=24.0 along=1552.0 centre_mod_48=12.0 polygons=2
+    first marker at (105.925, 102.192) um
+  width=480 nm markers=25 inside_one_polygon=0 merged_polygons_touched=87
+    rectangle=true across=72.0 along=46.0 centre_mod_48=12.0 polygons=18
+    rectangle=true across=72.0 along=55.0 centre_mod_48=12.0 polygons=14
+    rectangle=true across=24.0 along=760.0 centre_mod_48=12.0 polygons=3
+    rectangle=true across=24.0 along=832.0 centre_mod_48=12.0 polygons=3
+    rectangle=true across=24.0 along=1084.0 centre_mod_48=12.0 polygons=2
+    rectangle=true across=24.0 along=1588.0 centre_mod_48=12.0 polygons=2
+    first marker at (72.949, 132.912) um
+RULE M5.W.3 count=994
+  width=336 nm markers=436 inside_one_polygon=0 merged_polygons_touched=484
+    rectangle=true across=24.0 along=84.0 centre_mod_48=12.0 polygons=50
+    rectangle=true across=24.0 along=190.0 centre_mod_48=12.0 polygons=43
+    rectangle=true across=24.0 along=142.0 centre_mod_48=12.0 polygons=40
+    rectangle=true across=24.0 along=238.0 centre_mod_48=12.0 polygons=39
+    rectangle=true across=24.0 along=88.0 centre_mod_48=12.0 polygons=38
+    rectangle=true across=24.0 along=286.0 centre_mod_48=12.0 polygons=28
+    first marker at (142.872, 77.509) um
+  width=384 nm markers=172 inside_one_polygon=0 merged_polygons_touched=259
+    rectangle=true across=24.0 along=142.0 centre_mod_48=12.0 polygons=17
+    rectangle=true across=24.0 along=238.0 centre_mod_48=12.0 polygons=13
+    rectangle=true across=24.0 along=88.0 centre_mod_48=12.0 polygons=13
+    rectangle=true across=216.0 along=50304.0 centre_mod_48=36.0 polygons=10
+    rectangle=true across=24.0 along=84.0 centre_mod_48=12.0 polygons=9
+    rectangle=true across=24.0 along=190.0 centre_mod_48=12.0 polygons=9
+    first marker at (99.504, 105.804) um
+  width=432 nm markers=334 inside_one_polygon=0 merged_polygons_touched=483
+    rectangle=true across=24.0 along=142.0 centre_mod_48=12.0 polygons=40
+    rectangle=true across=24.0 along=238.0 centre_mod_48=12.0 polygons=39
+    rectangle=true across=24.0 along=190.0 centre_mod_48=12.0 polygons=38
+    rectangle=true across=24.0 along=286.0 centre_mod_48=12.0 polygons=31
+    rectangle=true across=24.0 along=84.0 centre_mod_48=12.0 polygons=30
+    rectangle=true across=24.0 along=88.0 centre_mod_48=12.0 polygons=26
+    first marker at (78.384, 4.357) um
+  width=480 nm markers=52 inside_one_polygon=0 merged_polygons_touched=125
+    rectangle=true across=216.0 along=49728.0 centre_mod_48=36.0 polygons=7
+    rectangle=true across=24.0 along=238.0 centre_mod_48=12.0 polygons=6
+    rectangle=true across=24.0 along=88.0 centre_mod_48=12.0 polygons=6
+    rectangle=true across=216.0 along=49200.0 centre_mod_48=36.0 polygons=6
+    rectangle=true across=24.0 along=142.0 centre_mod_48=12.0 polygons=5
+    rectangle=true across=24.0 along=84.0 centre_mod_48=12.0 polygons=5
+    first marker at (78.072, 1.044) um
+RULE M6.W.3 count=0
+RULE M7.W.3 count=0

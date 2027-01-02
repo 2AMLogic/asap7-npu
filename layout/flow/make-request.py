@@ -8,7 +8,10 @@ Options, each adding one key; with neither the request is the default one:
 
 The array size enters only through the synthesis record it is given: the netlist
 area (record's envelope.json `area_um2`, black boxes excluded) and the macro
-instances (RENAMES, from prep-netlist.py). Everything else is a fixed flow input.
+instances (RENAMES, from prep-netlist.py). The record also supplies the library
+masters to keep out of the block: its synth-request.json `constraints.dont_use`
+becomes `library.dont_use`, so place-and-route excludes what technology mapping
+excluded. Everything else is a fixed flow input.
 
 Floorplan rule: core area = std-cell area / STD_UTIL + the macro slots (macro
 footprint plus HALO on each side); the core is a square of whole rows, the die
@@ -65,6 +68,12 @@ MARGIN = 8 * ROW         # mean die margin: the die is the core side plus 2 * MA
 CORE_X = 42 * SITE       # um, 2.268
 CORE_Y = 4 * ROW         # um, 1.08
 CLOCK_PERIOD_NS = 2.0    # the 500 MHz fallback target; a flow input, not a claim
+# The clock_tree_synthesis buffer. Every route before 2027-01-02 used BUFx4,
+# which is one of the ten masters of the pinned library that carry the
+# SDT.ACTIVE.AUX.2 geometry (spec/decisions/0008); klt rejects an exclusion
+# list that covers the CTS buffer. BUFx5 is the next drive strength up and has
+# no such edge (layout/studies/sdt-aux2-cell-counts.py lists the ten).
+CTS_BUFFER = "BUFx5_ASAP7_75t_R"
 # The post-route corner sweep: every Liberty corner the PDK root has, by its
 # klt-pdk.json name -- RVT_TT from make-pdk-root.sh, RVT_SS and RVT_FF from
 # sta-add-corners.sh, which run.sh calls. FF is provisional (the SIMPLE_RVT_FF
@@ -115,6 +124,15 @@ MACRO_PHASE_X = phases[0] / 1000
 
 env = json.loads((record / "envelope.json").read_text())
 std_area = env["area_um2"]
+# Synthesis alone does not stop the resizer or CTS from inserting a master, and
+# an exclusion here does not remove one the netlist already has, so the list
+# has one home, the synthesis record's request, and both tools read it.
+dont_use = (json.loads((record / "synth-request.json").read_text()).get("constraints") or {}).get("dont_use") or []
+if (not isinstance(dont_use, list) or not all(isinstance(c, str) and c for c in dont_use)
+        or len(set(dont_use)) != len(dont_use)):
+    sys.exit(f"make-request: {record}/synth-request.json constraints.dont_use must be a list of distinct cell names")
+if CTS_BUFFER in dont_use:
+    sys.exit(f"make-request: the CTS buffer {CTS_BUFFER} is in the synthesis record's dont_use list")
 size = re.search(r"SIZE\s+([\d.]+)\s+BY\s+([\d.]+)", lef.read_text())
 mw, mh = float(size.group(1)), float(size.group(2))
 macros = json.loads(renames.read_text())
@@ -185,7 +203,7 @@ req = {
         "preset": "asap7sc7p5t",
     },
     "library": {
-        "cts_buffer": "BUFx4_ASAP7_75t_R",
+        "cts_buffer": CTS_BUFFER,
         "power_pins": [{"net_role": "power", "pattern": "VDD", "primary": True},
                        {"net_role": "ground", "pattern": "VSS", "primary": True}],
         # placeholders, not extracted values: the tech LEF carries no RC. Predicted-timing only.
@@ -201,6 +219,8 @@ req = {
     "target_stage": "route",
     "portable_paths": True,
 }
+if dont_use:
+    req["library"]["dont_use"] = dont_use
 if args.via_in_pin:
     bottom, top = args.via_in_pin
     req["route_pin_access"] = {"via_in_pin_bottom_layer": bottom, "via_in_pin_top_layer": top}

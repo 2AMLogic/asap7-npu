@@ -1,15 +1,14 @@
-# klt pin for the batch route (issue #105): the `main` merge commit of klt PR
-# #11821 (2026-12-29), the fix for klayout-tools#11779: the ASAP7 via-pad
-# passes behind the 100,000-placement cap are no longer quadratic, and the
-# request key `via_pad_max_placements` (read by the route and by `--from-def`)
-# raises that cap. It contains the earlier fixes this block needed: klt PR
-# #11660 (klayout-tools#11644, the M4 grid repair), PR #11208
-# (klayout-tools#11180, the power-stack repair) and PR #11135
-# (klayout-tools#11124, the macro pin gap probe). At the pin before
-# (bfd518a3), layout/records/2026-12-28-rerun-asap7-n8 finished, but klt
-# skipped `via_pad_trim`: 782,073 top-level via placements over the cap. This
-# is a `main` commit, not a tag.
+# klt pin for the batch route (issue #214): klayout-tools `main` at 557ca43a
+# (2027-01-01). Against the pin before it (6d58cf55, kept beside this file as
+# batch-route-6d58cf55-requirements.txt) it adds the DEF-to-GDS changes this
+# block's DRC record named as untried: the repair of a library pin edge that a
+# via landing cut to a tip (klayout-tools#12102, PR #12128) and the library
+# geometry written at the stream's own grid instead of the LEF's 1 nm
+# (klayout-tools#12174, PR #12188). The PDN preset the core origin is computed
+# for (make-request.py) is the same file at both pins. This is a `main`
+# commit, not a tag.
 # Submit with `repo-script-submit.py --requirements layout/flow/batch-requirements.txt`;
 # the job installs this into its venv and batch-route.sh refuses to run
-# against any other klt.
-klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@6d58cf55ed89ca5180fa3491c66f56496bca5339
+# against any other klt. A route on another pin names that pin's file in both
+# places: `--requirements <file>` and the shard option `KLT_REQUIREMENTS=<file>`.
+klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@557ca43addf55c15eb8f47adf80be140e7975fd9

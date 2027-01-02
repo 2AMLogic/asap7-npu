@@ -1,0 +1,21 @@
+sha256 library: f43d5b33df635cf9e66cbca66b6bdd05364f824d8040cd21528b9e12808b9263
+sha256 stream: fcfc8f6d3d38d4e0158aa473a0378ff26d1ced402237ac99352e776eae61304f
+sha256 def: 67437f4014706b07894ca3ddb400ed39055c2083a95bfaed717fba8239ac82cb
+klayout: 0.30.12
+
+library cells with edges: 10 of 212
+  AO33x2_ASAP7_75t_R: 6
+  BUFx2_ASAP7_75t_R: 2
+  BUFx4_ASAP7_75t_R: 2
+  BUFx4f_ASAP7_75t_R: 2
+  CKINVDCx9p33_ASAP7_75t_R: 2
+  ICGx2p67DC_ASAP7_75t_R: 1
+  ICGx4DC_ASAP7_75t_R: 1
+  ICGx5p33DC_ASAP7_75t_R: 1
+  ICGx6p67DC_ASAP7_75t_R: 1
+  OAI22xp33_ASAP7_75t_R: 5
+
+master placements(stream) placements(DEF) edges product polygons_equal
+total: 0
+DEF instances of affected library masters: 0
+SDT/ACTIVE shapes drawn in npu_top itself: 0

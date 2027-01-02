@@ -1,0 +1,4 @@
+case 1, pad and passing wire: M3.S.2=1 M3.S.6=0
+case 1, with the pin rectangle: M3.S.2=0 M3.S.6=0
+case 2, pad and wire end: M3.S.2=0 M3.S.6=2
+case 2, with the pin rectangle: M3.S.2=0 M3.S.6=0

@@ -12,7 +12,7 @@
 # (re-hashes the Liberty too) needs the ASAP7 root from make-pdk-root.sh.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REC="${1:-${HERE}/records/2026-10-27-asap7-n8}"
+REC="${1:-${HERE}/records/2027-01-01-asap7-n8}"
 stale=0
 (cd "${HERE}" && sha256sum --quiet -c "${REC}/inputs.sha256") || { echo "stale: an input changed" >&2; stale=1; }
 want="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["netlist_sha256"])' "${REC}/envelope.json")"
