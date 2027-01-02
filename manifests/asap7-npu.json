@@ -8,11 +8,11 @@
     },
     "2": {
       "file": "manifests/attestations/item-2.json",
-      "content_hash": "sha256:1bfc7ce31ab0eddfdeec49eed57fa421287662e5f68438d0326d222fc9da47a1"
+      "content_hash": "sha256:fcfc8f6d3d38d4e0158aa473a0378ff26d1ced402237ac99352e776eae61304f"
     },
     "3": {
-      "file": "layout/tool-scaling/2027-01-01-drc-8x8-flat-2.report.json",
-      "content_hash": "sha256:1bfc7ce31ab0eddfdeec49eed57fa421287662e5f68438d0326d222fc9da47a1"
+      "file": "layout/tool-scaling/2027-01-02-drc-8x8-flat-2.report.json",
+      "content_hash": "sha256:fcfc8f6d3d38d4e0158aa473a0378ff26d1ced402237ac99352e776eae61304f"
     },
     "5": [
       {

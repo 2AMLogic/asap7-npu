@@ -13,7 +13,9 @@ model, and timing is "predicted".
 Baseline as of 2026-12-26, `main` @ `31c2756`. Item 5 timing updated
 2026-12-29 against the mapped December 28 route from `a7f76fee`.
 Items 2 and 3 were re-graded on the FinFET-grid stream on 2027-01-01, and
-again the same day on a new route on the DRC deck's grid (#190).
+again the same day on a new route on the DRC deck's grid (#190). Items 1, 2
+and 3 were re-graded on 2027-01-02 on a netlist and route without the ten
+`SDT.ACTIVE.AUX.2` library masters (#214).
 
 The graded state of record is
 [`manifests/asap7-npu.signoff.json`](manifests/asap7-npu.signoff.json), which CI
@@ -34,11 +36,11 @@ v0.10.16): 4 met, 1 not applicable, 6 unmet of 11.
 
 | Item | State | Evidence or owner |
 |---|---|---|
-| 1 Design sources | met | `manifests/attestations/item-1.json`; stamped RTL in `rtl/common/` (pin in `reuse.lock.json`), netlist in `rtl/synth/records/2026-10-27-asap7-n8/`; re-attested in CI (#71) |
-| 2 Layout | met | `manifests/attestations/item-2.json`, bound to the [January 1 route on the DRC deck's grid](layout/records/2027-01-01-deck-grid-asap7-n8/): a batch-fleet route at 0.00025 µm with 0 router violations, the mapped layers and all 94 top-level pin names (#190). One job; no second job has reproduced its bytes |
-| 3 DRC clean | unmet (`check_failed`) | Flat DRC reported 9,679 violations on the attested stream, and 429,201 on the replay of the December 28 route before it (#190, #175). 8,465 are from five library cells and 1,108 from a deck rule that pairs two polygons. [Run, coverage and causes](layout/README.md#drc). Successor: #214 |
-| 4 LVS clean | unmet | #25; the [flat run](layout/lvs/2026-12-30-finfet-grid/), on the stream attested before #190, passed the grid guard and timed out during device extraction. No LVS has run on the January 1 route. The comparison and power-connectivity verdicts are pending |
-| 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The December 28 route, which the attested stream replaced in #190, fails predicted timing at both the [1.0 ns target](layout/records/2026-12-29-mapped-target-sta-postroute-asap7-n8/) and [2.0 ns fallback](layout/records/2026-12-29-mapped-fallback-sta-postroute-asap7-n8/). No extraction or post-route STA has run on the January 1 route. #81 remains open. |
+| 1 Design sources | met | `manifests/attestations/item-1.json`; stamped RTL in `rtl/common/` (pin in `reuse.lock.json`), netlist in `rtl/synth/records/2027-01-01-asap7-n8/`, synthesized without the ten masters of decision 0008 (#214); re-attested in CI (#71) |
+| 2 Layout | met | `manifests/attestations/item-2.json`, bound to the [January 1 route without the ten `SDT.ACTIVE.AUX.2` masters](layout/records/2027-01-01-cell-exclusion-asap7-n8/): a batch-fleet route at klt `557ca43a`, 0.00025 µm, with 0 router violations, the mapped layers and all 94 top-level pin names (#214). One job; no second job has reproduced its bytes |
+| 3 DRC clean | unmet (`check_failed`) | Flat DRC reported 1,321 violations on the attested stream, and 9,679 on the route before it (#214, #190). The 8,465 library-cell markers are gone; 1,219 are from a deck rule that pairs two polygons, and the rest are router via stacks and via landing pads with open upstream issues. [Run, coverage and causes](layout/README.md#drc). [Decision 0011](spec/decisions/0011-drc-deck-and-macro-pin-view-after-cell-exclusion.md) is proposed. Successor: #223 |
+| 4 LVS clean | unmet | #25; the [flat run](layout/lvs/2026-12-30-finfet-grid/), on the stream attested before #190, passed the grid guard and timed out during device extraction. No LVS has run on either January 1 route, the deck-grid one or the one attested since #214. The comparison and power-connectivity verdicts are pending |
+| 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The December 28 route, replaced as the attested stream in #190, fails predicted timing at both the [1.0 ns target](layout/records/2026-12-29-mapped-target-sta-postroute-asap7-n8/) and [2.0 ns fallback](layout/records/2026-12-29-mapped-fallback-sta-postroute-asap7-n8/). No extraction or post-route STA has run on the January 1 route. #81 remains open. |
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
 | 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the whole merged suite on the routed netlist; the record below is on the December 28 route's netlist. At the `klt` 0.10.16 pin klt accepts an annotated report on the simulation copy with `test_workload_mm_smoke` passing bit-exactly ([record](verification/records/20261230T105323Z-5c08ad68/)); the other ten tests have not run, and the full suite is estimated at about a day |
 | 8 Characterization report | unmet | #83, needs items 3, 4, 5 and 7 |
@@ -73,48 +75,59 @@ The [corrected record for the first flat DRC run](layout/tool-scaling/2026-12-30
 reports 1,379 s wall time and 10,000,944 KiB peak RSS on the 0.001 µm stream.
 The [flat DRC run on the 0.00025 µm replay of that route](layout/tool-scaling/2027-01-01-drc-8x8-flat-1.json)
 reports 1,129 s and 8,207,492 KiB, and the
-[flat DRC run on the January 1 route](layout/tool-scaling/2027-01-01-drc-8x8-flat-2.json)
-1,047 s and 8,216,124 KiB.
+[flat DRC run on the January 1 deck-grid route](layout/tool-scaling/2027-01-01-drc-8x8-flat-2.json)
+1,047 s and 8,216,124 KiB, and the
+[flat DRC run on the attested stream](layout/tool-scaling/2027-01-02-drc-8x8-flat-2.json)
+1,026 s and 8,102,876 KiB. With the upstream deck `8f7edc4d` the same stream
+took [1,685 s and 10,286,832 KiB](layout/tool-scaling/2027-01-02-drc-8x8-flat-3.json);
+on the deck-grid stream that deck took
+[1,563 s flat](layout/tool-scaling/2027-01-01-drc-8x8-flat-3.json) and
+[1,806 s hierarchical](layout/tool-scaling/2027-01-02-drc-8x8-hierarchical-1.json),
+the first runs of a newer deck to finish on this block.
 The first [flat LVS scaling record](layout/tool-scaling/2026-12-30-lvs-8x8-flat-03.json)
 records a 3,600 s timeout and 4,566,704 KiB peak RSS on the dispatch worker.
 The first ERC run is pending.
 
 **The limits of the committed stream.** The attested GDS is the
-[January 1 route](layout/records/2027-01-01-deck-grid-asap7-n8/README.md) at
-klt `6d58cf55`: 1,835.59 s and 9,625,852 KiB peak RSS on the batch fleet,
-written with the layer map (`layer_map.resolution: exact`), with the DEF's
-top-level pin names and with klt's `via_pad_trim` run (`trimmed`, 204 s). What
-the merge left is counted, not cleared: its `tip_check` reports 24 tip-rule
-hits, all on via landing geometry, `m4_grid_repair` reports `violations` with
-15 of 525 targets left, and `power_stack_repair` left 1 of 1,486 M3 stub
-spacings. The 0.00025 µm grid is applied at writeout, so the stream keeps the
-merge's 1 nm rounding of the library's gate shapes
-([klayout-tools#12174](https://github.com/2AMLogic/klayout-tools/issues/12174),
-fixed after the batch pin). The route changed four request settings and read
-the repaired input netlist of #172, so it is not a one-variable comparison
-with the December 28 route. Its predicted timing uses estimated parasitics
-only.
+[January 1 cell-exclusion route](layout/records/2027-01-01-cell-exclusion-asap7-n8/README.md)
+at klt `557ca43a`: 1,819.45 s and 9,501,068 KiB peak RSS on the batch fleet,
+written with the layer map (`layer_map.resolution: exact`,
+`gds_view_rounding` `exact`), with the DEF's top-level pin names and with
+klt's `via_pad_trim` run (`trimmed`, 213 s). What the merge left is counted,
+not cleared: its `tip_check` reports 26 tip-rule hits, all on via landing
+geometry, and `m4_grid_repair` reports `violations` with 11 of 521 targets
+left; `power_stack_repair` left none of 1,488 M3 stub spacings. The route
+differs from the one before it in the netlist (no instance of the ten
+masters), the CTS buffer and the klt pin, so it is not a one-variable
+comparison; the [same request at the pin before](layout/records/2027-01-01-cell-exclusion-6d58cf55-asap7-n8/README.md)
+is recorded beside it. Its predicted timing uses estimated parasitics only,
+and no gate-level simulation, extraction or LVS has run on it.
 
 ## Now
 
-1. **Item 3, the 9,679 markers left on the deck-grid route** (#214). Each
+1. **Item 3, the 1,321 markers left on the cell-exclusion route** (#223). Each
    rule has a cause in the
-   [attribution record](layout/drc-attribution/records/2027-01-01-deck-grid-asap7-n8/README.md):
-   five library cells (8,465, decision 0008 still proposed), a deck rule that
-   pairs two polygons (1,108, fixed in a later deck than the adopted one), 15
-   router via stacks off the M4 track (80,
-   [klayout-tools#12571](https://github.com/2AMLogic/klayout-tools/issues/12571))
-   and via landing pads (26). None is cleared by a request setting this flow
-   has; the first two need decisions.
+   [attribution record](layout/drc-attribution/records/2027-01-02-cell-exclusion-asap7-n8/README.md):
+   a deck rule that pairs two polygons (1,219, 0 with the upstream deck
+   `8f7edc4d`), 11 router via stacks off the M4 track (72,
+   [klayout-tools#12571](https://github.com/2AMLogic/klayout-tools/issues/12571)),
+   a V1 landing pad beside one master's pin (17,
+   [klayout-tools#12600](https://github.com/2AMLogic/klayout-tools/issues/12600))
+   and V3 landing pads on memory-bank pins the stream does not draw (13,
+   [klayout-tools#12594](https://github.com/2AMLogic/klayout-tools/issues/12594)).
+   The upstream deck adds `V3.M4.AUX.2`, 1,020 markers on the power grid's
+   M3-M5 stacks
+   ([klayout-tools#12601](https://github.com/2AMLogic/klayout-tools/issues/12601)).
+   [Decision 0011](spec/decisions/0011-drc-deck-and-macro-pin-view-after-cell-exclusion.md)
+   proposes the deck and a pin-only bank view; both wait on a human.
 
 ## Next
 
-- **Item 3, hierarchical DRC** (#214). Decide whether to adopt the upstream
-  hierarchy-capable deck and writer in a new decision record. After adoption,
-  record a flat and a hierarchical run on the same attested stream, including
-  the actual execution mode, coverage, wall time and peak RSS. For a run that
-  stops early, publish its diagnostic record with the filed gap issue.
-  [Upstream hierarchy support](https://github.com/2AMLogic/klayout-tools/pull/12149)
+- **Item 3, after decision 0011** (#223). If the pin-only bank view is
+  ratified, generate it, re-route and rerun full-chip DRC. When an upstream
+  issue above closes, re-route at the fixed pin and rerun both decks.
+  Hierarchical mode finished once and is not proposed: it was not faster than
+  flat, and its counts are not per placement.
 - **Item 4, LVS** (#25, `loom:important`) on the same stream. Done when
   `klt lvs` against the post-route netlist, with `power_connectivity`, is
   recorded the same way. Together with item 3 this answers the spec's open
