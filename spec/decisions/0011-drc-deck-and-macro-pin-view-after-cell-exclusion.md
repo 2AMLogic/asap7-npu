@@ -3,32 +3,67 @@
 - Status: proposed
 - Date: 2027-01-02
 - Issue: #214
-- Affects the DRC deck of [decision 0003](0003-adopt-asap7-riscv-core-bring-up.md),
-  the decline in [decision 0009](0009-decline-newer-asap7-deck-and-hierarchical-mode.md)
-  and the memory representation of [decision 0002](0002-memory-representation.md).
-  None of them changes until a human ratifies this record. The ratified spec
-  does not change.
+- Proposes two amendments to the [ratified spec](../npu.md), under
+  [DRC / LVS acceptance](../npu.md#drc--lvs-acceptance) and
+  [On-chip memory](../npu.md#on-chip-memory). Each needs a human decision
+  in #223. The current text governs until ratification.
 
 ASAP7 is a predictive PDK and this block is never fabricated. Every count here
 is a tool result.
 
 ## Decisions proposed
 
-1. **Adopt the upstream deck
-   `sha256:8f7edc4d0b4926d1234bd3d39d54a37a9fddd58779f620707a187453b8b6095d`**
-   (272 rule categories, klt `557ca43addf55c15eb8f47adf80be140e7975fd9`,
-   [`flow/asap7-drc-deck-8f7edc4d.json`](../../layout/flow/asap7-drc-deck-8f7edc4d.json))
-   for item 3, run flat, in place of `08dba3ee…` (263 categories). This
-   withdraws the decline proposed in decision 0009.
-2. **Give the memory bank a pin-only layout view**, so the stream draws the
-   bank's pin rectangles. Today the bank is an empty cell and a via pad on one
-   of its pins stands alone. The view would hold pin shapes only: no bitcell,
-   no internals, still the abstract macro of decision 0002.
-3. **Leave the other markers to the upstream issues below.** No waiver, no
-   disabled rule and no local deck edit is proposed.
+### 1. Adopt the upstream deck and writer for item 3
 
-Until 1 is ratified, item 3 stays cited on the adopted deck's report of the
-attested stream. Item 3 is `unmet` under either deck.
+In **DRC / LVS acceptance**, the first two bullets currently pin deck
+`08dba3ee…` (263 categories) and klt `0.7.1.dev1743+g7ee09483b748`. On
+ratification, replace the sentence attributing all values to the bring-up
+origin and those two bullets with the following text.
+
+> Changes to these ratified values require a decision record. The DRC pins
+> come from decision 0011. The LVS pin and options remain those adopted from
+> `2AMLogic/asap7-riscv-core@22aa180`.
+>
+> - DRC deck file hash
+>   `sha256:8f7edc4d0b4926d1234bd3d39d54a37a9fddd58779f620707a187453b8b6095d`
+>   (272 categories).
+> - For DRC, use klt `0.10.19.dev244+g557ca43addf5` at
+>   `557ca43addf55c15eb8f47adf80be140e7975fd9` for the deck and report
+>   writer. For LVS, retain klt `0.7.1.dev1743+g7ee09483b748`.
+
+This would replace the deck in [0003](0003-adopt-asap7-riscv-core-bring-up.md),
+supersede the proposed flat writer in [0007](0007-flat-drc-report-writer.md)
+and withdraw the decline in [0009](0009-decline-newer-asap7-deck-and-hierarchical-mode.md).
+The [candidate deck definition](../../layout/flow/asap7-drc-deck-8f7edc4d.json)
+pins the file, writer requirements and missing rules. The signoff grader
+has its own pin. The LVS options stay in force.
+
+Use the flat report for the item 3 citation. The full-chip target remains
+zero violations in **both flat and hierarchical** runs. The hierarchical-only
+fallback still requires a documented failure to finish flat. Until ratification
+the citation stays on the adopted deck. Item 3 is `unmet` under either deck.
+
+### 2. Give the memory bank a pin-only layout view
+
+In **On-chip memory**, replace the first bullet (three views and no internal
+layout) with the following text on ratification.
+
+> - Each macro has four views. A parameter table generates the LEF abstract,
+>   Liberty timing model and behavioural Verilog model. The fourth view is a
+>   GDS generated from the LEF. It contains only the `PIN` → `PORT` → `RECT`
+>   metal at the declared coordinates on the corresponding layers, including
+>   M3 signal pins and M5 VDD and VSS pins. Exclude obstructions (`OBS`),
+>   outlines, vias, internal wiring, devices and bitcells. The macro has no
+>   internal layout.
+
+This would extend the three views proposed in [0002](0002-memory-representation.md).
+DRC would see the pin metal and its interaction with the route. The **Macros**
+limitation under DRC / LVS acceptance still applies. The interior remains a
+black box for both checks. Banking, word geometry and timing models stay the same.
+
+### 3. Leave the other markers to the upstream issues below
+
+No waiver, disabled rule or local deck edit is proposed.
 
 ## What #214 changed
 
@@ -84,7 +119,7 @@ same deck; four counts are higher on the attested stream (`M5.W.3`,
 | `M4.W.3`, `M5.W.3` | the adopted deck pairs the edges of two polygons | 0 markers on both streams with the deck that checks inside one polygon | decision 1; [klayout-tools#7226](https://github.com/2AMLogic/klayout-tools/issues/7226), closed |
 | `M4.AUX.1`, `M4.AUX.2` | router V3/V4 stacks off the M4 track | the DEF: 11 points on the attested route, 15 on January 1 | [klayout-tools#12571](https://github.com/2AMLogic/klayout-tools/issues/12571), open |
 | `M1.S.5` | a V1 landing pad beside the foot of one master's pin | a single-cell reproducer | [klayout-tools#12600](https://github.com/2AMLogic/klayout-tools/issues/12600), open |
-| `M3.S.2`, `M3.S.6` | V3 landing pads on a bank pin the stream does not draw: all 13 markers on the attested stream, 7 of 8 on January 1 | synthetic shapes: drawing the pin clears both. Not tried on the block | decision 2; [klayout-tools#12594](https://github.com/2AMLogic/klayout-tools/issues/12594), open. A pad away from a bank (one on January 1) is not cleared by it |
+| `M3.S.2`, `M3.S.6` | V3 landing pads on omitted bank pins account for all 13 markers on the attested stream and 7 of 8 on January 1 | Adding the pin rectangles in memory clears the 13 markers in the [M3 check](#the-macro-pin-view) | Decision 2 and [klayout-tools#12594](https://github.com/2AMLogic/klayout-tools/issues/12594), open. One January 1 pad lies away from any bank |
 | `V3.M4.AUX.2` (`8f7edc4d` only) | the power grid's M3-M5 stack pads are taller than the V3 | the drawn shapes under each of the 510 V3 | [klayout-tools#12601](https://github.com/2AMLogic/klayout-tools/issues/12601), open |
 
 The evidence for each row is in the
@@ -96,15 +131,32 @@ The evidence for each row is in the
   finished on the 1 nm stream, and named a finished run on a 0.00025 um stream
   as the condition to revisit. Three runs of `8f7edc4d` have now finished on
   such streams.
-- **It removes a deck defect, not a layout defect.** None of the `W.3` markers
-  of the adopted deck is the width of one polygon
-  ([January 1 attribution](../../layout/drc-attribution/records/2027-01-01-deck-grid-asap7-n8/README.md));
-  upstream fixed the expression.
-- **It is the stricter deck on what remains.** It checks nine more
-  categories, and one of them, `V3.M4.AUX.2`, fails 1,020 times on every
-  stream here. Adopting it trades one set of markers for another; it does not
-  bring item 3 closer to `met` by count.
-- The attested route was made at the klt pin that ships this deck.
+- **It corrects the width check.** The adopted expression pairs edges of
+  separate polygons. None of the 1,219 `W.3` markers on the attested stream
+  measures the width of one polygon
+  ([width log](../../layout/drc-attribution/records/2027-01-02-cell-exclusion-asap7-n8/width-multiples.txt)).
+  The new expression checks width within each polygon. The layout is identical
+  in the two runs.
+- **It adds five previously missing checks.** Comparing `coverage.rule_categories`
+  in the [adopted](../../layout/tool-scaling/2027-01-02-drc-8x8-flat-2.report.json)
+  and [candidate](../../layout/tool-scaling/2027-01-02-drc-8x8-flat-3.report.json)
+  reports gives nine additions and no removals. Five come off the missing
+  list, reducing it from 67 to 62. They are `V0.M1.EN.1`, `V1.M1.EN.1`,
+  `V1.M2.EN.2`, `V2.M3.EN.2` and `V3.M4.AUX.2`. The last reports 1,020
+  violations on each stream checked with this deck.
+- **Four additions are assumptions.** The
+  [deck](https://github.com/2AMLogic/klayout-tools/blob/557ca43addf55c15eb8f47adf80be140e7975fd9/src/klayout_tools/decks/asap7.drc#L499-L523)
+  labels `THICKOX.ACTIVE.EN`, `THICKOX.S`, `THICKOX.GATE.L` and
+  `THICKOX.ACTIVE.W` as assumed. They add no design rule manual coverage.
+
+### Why this klt pin
+
+The [proposed decision 0026 in asap7-riscv-core](https://github.com/2AMLogic/asap7-riscv-core/blob/b91630101d2a58b548f363ca58be46812912930b/spec/decisions/0026-pin-klt-0-10-18-and-asap7-drc-deck.md)
+uses the same deck hash through release 0.10.18 (`1878a840`). Here the
+development build `557ca43a` produced the attested route and all three
+`8f7edc4d` reports. Pinning that build keeps the writer identical to the
+one used for these comparisons. We have no comparison of the two writers
+on this block.
 
 ## Cost of adopting
 
@@ -115,35 +167,49 @@ The evidence for each row is in the
 - The report writer changes with the deck: klt `557ca43a` in place of
   `1b91a1d1`, which [decision 0007](0007-flat-drc-report-writer.md) proposed.
   Adopting the deck means adopting its writer for item 3.
-- 62 rules stay declared unmodelled, against the adopted deck's 67; the five
-  that left the list are `V0.M1.EN.1`, `V1.M1.EN.1`, `V1.M2.EN.2`,
-  `V2.M3.EN.2` and `V3.M4.AUX.2`.
 
 ## Hierarchical mode
 
-Not proposed. On the January 1 stream the hierarchical run finished, in 1,806 s
-against the flat run's 1,563 s, at about the same memory (10.41 against 10.30
-million KiB). Its counts equal the flat
-run's for every rule but one: `SDT.ACTIVE.AUX.2` is 26 where flat is 8,465,
-so the mode does not count a marker inside a cell once per placement; how it
-does count was not traced. A hierarchical count is therefore not comparable
-with the flat records, and the run was not faster. One run; the mode is confirmed by the deck's
-own output (`asap7 execution_mode: hierarchical`).
+After adoption, run both modes on the same attested stream as called for
+in 0007. Publish both scaling records, including actual mode and any rules
+evaluated flat. The only completed hierarchical run here used the earlier
+January 1 deck-grid stream. Its [report](../../layout/tool-scaling/2027-01-02-drc-8x8-hierarchical-1.report.json)
+names 13 rules evaluated flat. It took 1,806 s against 1,563 s flat.
+
+Only `SDT.ACTIVE.AUX.2` differs from the [flat report](../../layout/tool-scaling/2027-01-01-drc-8x8-flat-3.report.json).
+The hierarchical report includes all 26 entries for this rule despite the
+overall serialization cap. They are cell-local edges in eight reported cells,
+including three `$VAR1` variants. Summing each entry's `placement_count`
+recovers the flat count.
+
+| Master | Edges per variant | Placements (base + variant where present) | Flat occurrences |
+|---|---:|---:|---:|
+| `AO33x2` | 6 | 1 | 6 |
+| `BUFx2` | 2 | 2 | 4 |
+| `BUFx4` | 2 | 505 + 463 | 1,936 |
+| `BUFx4f` | 2 | 30 + 47 | 154 |
+| `OAI22xp33` | 5 | 659 + 614 | 6,365 |
+| **Total** | | **2,321** | **8,465** |
+
+The [record test](../../layout/flow/tests/test-drc-record.py) checks this
+reconciliation. Keep each report's own counts. The smaller hierarchical
+total gives no evidence of fewer violations.
 
 ## The macro pin view
 
 Seven of the eight M3 markers on the January 1 stream, and all thirteen on the
-attested stream, are at a V3 pad on a bank pin stub that is not in the stream. With the 18 x 576 nm pin drawn, the pad is part of
-a long shape and neither rule fires on synthetic shapes of the measured sizes
-([`macro_pin_pad.py`](../../layout/drc-attribution/macro_pin_pad.py)). This has
-not been tried on the block. `klt place-and-route` accepts a layout view per
-macro (`macros[].gds`); generating one from the LEF's pin rectangles is the
-follow-up's work.
+attested stream, are at a V3 pad on a bank pin stub absent from the stream.
+Drawing the 18 × 576 nm pin makes the pad part of a long shape in the
+[synthetic example](../../layout/drc-attribution/macro_pin_pad.py).
 
-It changes what decision 0002 commits to the stream, so it needs its own
-ratification. It also changes what DRC sees inside the bank outline from
-nothing to pin metal; the bank's interior stays unchecked (decision 0002's
-black-box limitation is unchanged).
+The [block M3 check](../../layout/drc-attribution/records/2027-01-02-bank-m3-asap7-n8/README.md)
+reproduced all thirteen marker boxes on the attested stream. Merging 492
+placed LEF pin rectangles into M3 in memory took `M3.S.2` from 9 to 0 and
+`M3.S.6` from 4 to 0. `M3.S.5`, 18 nm spacing and 18 nm width stayed at 0.
+This geometry check leaves the stream unchanged. It says nothing about M5
+supply pins, connectivity or a full-deck result. If decision 2 is ratified,
+generate the fourth view, supply it through `macros[].gds`, re-route and
+check the resulting stream.
 
 ## Not established
 

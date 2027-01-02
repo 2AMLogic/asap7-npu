@@ -190,6 +190,27 @@ def check_shape_counts(records):
             f"{record['record_id']}: shape_count {layout['shape_count']} disagrees with {first}")
 
 
+def check_deck_grid_hierarchy():
+    """Decision 0011 compares cell-local SDT edges with their flat occurrences."""
+    directory = ROOT / "layout/tool-scaling"
+    flat = writer.read_json(directory / "2027-01-01-drc-8x8-flat-3.report.json")
+    deep = writer.read_json(directory / "2027-01-02-drc-8x8-hierarchical-1.report.json")
+    for field in ("input", "deck"):
+        assert flat["provenance"][field]["content_hash"] == deep["provenance"][field]["content_hash"], field
+    assert flat["provenance"]["klt_git_commit"] == deep["provenance"]["klt_git_commit"]
+    assert flat["deck_execution"]["mode"] == "flat"
+    assert deep["deck_execution"]["mode"] == "hierarchical"
+    rule = "SDT.ACTIVE.AUX.2"
+    assert rule not in deep["deck_execution"]["flat_rules"]
+    # Both reports are truncated. Only expand the rule with all its entries present.
+    edges = [v for v in deep["violations"] if v["rule"] == rule]
+    assert len(edges) == deep["rule_counts"][rule] == 26
+    assert len({v["cell"] for v in edges}) == 8
+    occurrences = sum(v["placement_count"] for v in edges)
+    assert occurrences == flat["rule_counts"][rule] == 8465
+    assert {**deep["rule_counts"], rule: occurrences} == flat["rule_counts"]
+
+
 def check_no_orphans(directory):
     """Every file of a run belongs to a published record."""
     for path in sorted(directory.glob("*-drc-*")):
@@ -469,6 +490,7 @@ def main():
     check_capture_timing()
     check_external_timing()
     check_mode_note()
+    check_deck_grid_hierarchy()
     check_client_capture()
     check_replay_root()
     external_count = check_external_batch_refusals()

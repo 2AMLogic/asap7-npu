@@ -40,7 +40,7 @@ v0.10.16): 4 met, 1 not applicable, 6 unmet of 11.
 | 2 Layout | met | `manifests/attestations/item-2.json`, bound to the [January 1 route without the ten `SDT.ACTIVE.AUX.2` masters](layout/records/2027-01-01-cell-exclusion-asap7-n8/): a batch-fleet route at klt `557ca43a`, 0.00025 µm, with 0 router violations, the mapped layers and all 94 top-level pin names (#214). One job; no second job has reproduced its bytes |
 | 3 DRC clean | unmet (`check_failed`) | Flat DRC reported 1,321 violations on the attested stream, and 9,679 on the route before it (#214, #190). The 8,465 library-cell markers are gone; 1,219 are from a deck rule that pairs two polygons, and the rest are router via stacks and via landing pads with open upstream issues. [Run, coverage and causes](layout/README.md#drc). [Decision 0011](spec/decisions/0011-drc-deck-and-macro-pin-view-after-cell-exclusion.md) is proposed. Successor: #223 |
 | 4 LVS clean | unmet | #25; the [flat run](layout/lvs/2026-12-30-finfet-grid/), on the stream attested before #190, passed the grid guard and timed out during device extraction. No LVS has run on either January 1 route, the deck-grid one or the one attested since #214. The comparison and power-connectivity verdicts are pending |
-| 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The December 28 route, replaced as the attested stream in #190, fails predicted timing at both the [1.0 ns target](layout/records/2026-12-29-mapped-target-sta-postroute-asap7-n8/) and [2.0 ns fallback](layout/records/2026-12-29-mapped-fallback-sta-postroute-asap7-n8/). No extraction or post-route STA has run on the January 1 route. #81 remains open. |
+| 5 Full corner verification | unmet (`partial_coverage`, passing STA citation missing) | [11 of 11 bit-exact tests](verification/records/20261226T130901Z-0730a2a6/fv.json) pass. The December 28 route, replaced as the attested stream in #190, fails predicted timing at both the [1.0 ns target](layout/records/2026-12-29-mapped-target-sta-postroute-asap7-n8/) and [2.0 ns fallback](layout/records/2026-12-29-mapped-fallback-sta-postroute-asap7-n8/). Neither the deck-grid route (#190) nor the attested cell-exclusion route (#214) has had extraction or post-route STA. #81 remains open. |
 | 6 Statistical claims | not applicable | `manifests/spec-rows.json`, `manifests/item6-na-statement.json` |
 | 7 Post-layout verification | unmet | #82, needs an SS SDF-annotated run of the whole merged suite on the routed netlist; the record below is on the December 28 route's netlist. At the `klt` 0.10.16 pin klt accepts an annotated report on the simulation copy with `test_workload_mm_smoke` passing bit-exactly ([record](verification/records/20261230T105323Z-5c08ad68/)); the other ten tests have not run, and the full suite is estimated at about a day |
 | 8 Characterization report | unmet | #83, needs items 3, 4, 5 and 7 |
@@ -126,8 +126,10 @@ and no gate-level simulation, extraction or LVS has run on it.
 - **Item 3, after decision 0011** (#223). If the pin-only bank view is
   ratified, generate it, re-route and rerun full-chip DRC. When an upstream
   issue above closes, re-route at the fixed pin and rerun both decks.
-  Hierarchical mode finished once and is not proposed: it was not faster than
-  flat, and its counts are not per placement.
+  If the deck and writer are ratified, run both flat and hierarchical DRC
+  on the same attested stream. The [hierarchical counts on the deck-grid
+  route](spec/decisions/0011-drc-deck-and-macro-pin-view-after-cell-exclusion.md#hierarchical-mode)
+  agree with flat after accounting for repeated cell placements.
 - **Item 4, LVS** (#25, `loom:important`) on the same stream. Done when
   `klt lvs` against the post-route netlist, with `power_connectivity`, is
   recorded the same way. Together with item 3 this answers the spec's open

@@ -52,7 +52,8 @@ merge-only `records/2026-12-25-from-def-asap7-n8`, which stopped in klt's
 `m4_grid_repair` pass; both are kept the same way. The P&R stage reports use
 estimated parasitics. The [post-route STA records](#post-route-sta) evaluate
 the predicted clock targets with the December 28 routed DEF and its OpenRCX
-extraction; none has run on the January 1 route.
+extraction. No post-route STA has run on the deck-grid route or the
+attested cell-exclusion route.
 **The stream is not DRC clean**: see [DRC](#drc).
 
 | Path | What |
@@ -335,7 +336,7 @@ places each rule:
 | `M5.W.3`, `M4.W.3` | 1,054, 165 | the adopted deck pairs the edges of two different polygons; none of the 1,219 markers is the width of one polygon, and the upstream deck below counts 0 | [decision 0011](../spec/decisions/0011-drc-deck-and-macro-pin-view-after-cell-exclusion.md) (proposed); [klayout-tools#7226](https://github.com/2AMLogic/klayout-tools/issues/7226), closed |
 | `M4.AUX.2`, `M4.AUX.1` | 44, 28 | 11 points where the router stacked a V3 and a V4 off the M4 track | [klayout-tools#12571](https://github.com/2AMLogic/klayout-tools/issues/12571) |
 | `M1.S.5` | 17 | a V1 landing pad beside the foot of one master's pin, `AO21x2_ASAP7_75t_R`; the cell alone is clean | [klayout-tools#12600](https://github.com/2AMLogic/klayout-tools/issues/12600) |
-| `M3.S.2`, `M3.S.6` | 9, 4 | V3 landing pads on memory-bank pin stubs, which the stream does not draw because the bank is an empty cell | decision 0011 (proposed: a pin-only bank view); [klayout-tools#12594](https://github.com/2AMLogic/klayout-tools/issues/12594) |
+| `M3.S.2`, `M3.S.6` | 9, 4 | V3 landing pads on memory-bank pin stubs absent from the stream. All 13 clear in the [M3-only check](drc-attribution/records/2027-01-02-bank-m3-asap7-n8/README.md) | Decision 0011 proposes a pin-only bank view. See [klayout-tools#12594](https://github.com/2AMLogic/klayout-tools/issues/12594) |
 
 **The same stream with the upstream deck.** Deck
 `sha256:8f7edc4d0b4926d1234bd3d39d54a37a9fddd58779f620707a187453b8b6095d`
@@ -365,7 +366,7 @@ the netlist. No rule fails now that did not fail then; `M5.W.3`, `M4.AUX.1`,
 each. The two routes differ in the netlist, the CTS buffer and the klt pin
 together, so no row is the effect of one setting; the
 [same request at the pin before](tool-scaling/2027-01-02-drc-8x8-flat-1.json)
-counted 1,262. That stream with the upstream deck counted
+counted 1,262. On the January 1 deck-grid stream the upstream deck counted
 [9,591 flat](tool-scaling/2027-01-01-drc-8x8-flat-3.json) and
 [1,152 hierarchical](tool-scaling/2027-01-02-drc-8x8-hierarchical-1.json).
 
@@ -476,9 +477,10 @@ with 1,152 violations, and its
 shows it ran hierarchically. The
 [flat run](tool-scaling/2027-01-01-drc-8x8-flat-3.json) of the same deck and
 stream took 1,563 s at 10,303,484 KiB and counted 9,591. The two differ in one
-rule, `SDT.ACTIVE.AUX.2` (26 against 8,465): the hierarchical count is not per
-placement. Hierarchical mode was not faster and is not proposed
-([decision 0011](../spec/decisions/0011-drc-deck-and-macro-pin-view-after-cell-exclusion.md)).
+rule, `SDT.ACTIVE.AUX.2`. The 26 hierarchical entries account for all 8,465
+flat occurrences when weighted by `placement_count`.
+[Decision 0011](../spec/decisions/0011-drc-deck-and-macro-pin-view-after-cell-exclusion.md#hierarchical-mode)
+retains the target of clean full-chip runs in both modes.
 
 The earlier runs below are all on the 0.001 µm stream. Upstream closed the hierarchy gap with a
 newer deck (`978720e3…`) that accepts `--deck-var execution_mode=hierarchical`.

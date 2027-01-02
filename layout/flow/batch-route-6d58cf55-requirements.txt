@@ -9,7 +9,7 @@
 # (bfd518a3), layout/records/2026-12-28-rerun-asap7-n8 finished, but klt
 # skipped `via_pad_trim`: 782,073 top-level via placements over the cap. This
 # is a `main` commit, not a tag.
-# Submit with `repo-script-submit.py --requirements layout/flow/batch-requirements.txt`;
-# the job installs this into its venv and batch-route.sh refuses to run
-# against any other klt.
+# Submit with `--requirements layout/flow/batch-route-6d58cf55-requirements.txt`
+# and include `KLT_REQUIREMENTS=layout/flow/batch-route-6d58cf55-requirements.txt`
+# in the shard so batch-route.sh verifies the same pin the job installs.
 klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@6d58cf55ed89ca5180fa3491c66f56496bca5339

@@ -1,0 +1,7 @@
+KLayout 0.30.12 stream_sha256=fcfc8f6d3d38d4e0158aa473a0378ff26d1ced402237ac99352e776eae61304f
+dbu_um=0.00025 placed_M3_pin_rectangles=492
+M3.S.2 before=9 with_pins=0
+M3.S.5 before=0 with_pins=0
+M3.S.6 before=4 with_pins=0
+space_18nm before=0 with_pins=0
+M3.W.1 before=0 with_pins=0
