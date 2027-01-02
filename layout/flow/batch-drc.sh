@@ -63,11 +63,9 @@ read -r DECK_COMMIT DECK_SHA256 RULE_CATEGORIES REQUIREMENTS <<<"${DECK_FIELDS}"
 OUT=layout/tool-scaling
 
 source layout/flow/batch-klt.sh "${REQUIREMENTS}"
-# Check even cached bytes against this record. A different 8x8 stream
-# could pass the design check below. The reader fetches only a missing copy.
-if [[ -f "$(dirname -- "${GDS}")/npu_top.gds.manifest.json" ]]; then
-    KLT_ARTIFACT="${KLT}" python3 -I layout/flow/layout_custody.py fetch "${GDS}" >/dev/null
-fi
+# A different 8x8 stream could pass the design check below. Require the
+# selected raw record's manifest even for a cached copy.
+GDS="$(KLT_ARTIFACT="${KLT}" python3 -I layout/flow/layout_custody.py fetch "${GDS}")"
 # Verify the 8x8 design identity before reserving a sequence or running the engine.
 GDS_SHA256="$(python3 -I layout/flow/write-drc-record.py verify-layout -- "${GDS}" "${EXPECTED[@]}")"
 # Probe the same engine klt will run: it honors KLT_KLAYOUT_BINARY over PATH.

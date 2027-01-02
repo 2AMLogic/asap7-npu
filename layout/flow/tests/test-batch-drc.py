@@ -207,7 +207,7 @@ esac
                                   cwd=root, text=True, capture_output=True, timeout=10)
 
         first = root / "first stream.gds"
-        second = Path(tmp) / "private input.gds"
+        second = Path(tmp) / "npu_top.gds"  # external even with a record's basename
         first.write_bytes(b"one")
         # The historical design record binds the 8x8 size to this one digest.
         # Model that binding for the fixture without trusting the job's digest.
@@ -546,18 +546,44 @@ esac
         _, alternate_digest = store_record("alternate", alternate, {"def_record": "layout/records/route"})
         fetched.write_bytes(alternate)
 
-        def reject_cache(*args):
+        def reject_cache(*args, message="do not re-hash to the manifest entry"):
             result = drc("--seq", "20", DATE, *args)
-            assert result.returncode != 0 and "do not re-hash to the manifest entry" in result.stderr, result
+            assert result.returncode != 0 and message in result.stderr, result
             assert not started.exists() and sorted(out.iterdir()) == reserved, result
 
         reject_cache("5", logical, alternate_digest)
         reject_cache("5", logical)
         reject_cache()
-        # The attested digest is correct, but the size in the manifest is wrong.
-        fetched.write_bytes(b"stored 8x8 stream")
+
+        # Attribution must stop before probing KLayout or opening any logs.
+        attribution = root / "layout/drc-attribution"
+        shutil.copytree(FLOW.parent / "drc-attribution", attribution, ignore=shutil.ignore_patterns("records"))
+        engine = bin_dir / "attribution-klayout"
+        executable(engine, ': > attribution-started\n')
+        logs = root / "attribution-logs"
+
+        def attribute(stream):
+            return subprocess.run([attribution / "run-stream.sh", stream, logs], cwd=root,
+                                  env={**env, "KLAYOUT": str(engine), "KLT_ARTIFACT": "/bin/false"},
+                                  text=True, capture_output=True, timeout=20, check=False)
+
+        # Removing the manifest must not turn the cache into an external
+        # input, even when another valid record recognizes its digest.
         manifest = fetched.with_name("npu_top.gds.manifest.json")
         original = manifest.read_bytes()
+        manifest.unlink()
+        reject_cache("5", logical, alternate_digest, message=manifest.name)
+        reject_cache("5", fetched, message=manifest.name)
+        alias = root / "cached.gds"
+        alias.symlink_to(fetched)
+        reject_cache("5", alias, message=manifest.name)
+        result = attribute(logical)
+        assert result.returncode == 2 and manifest.name in result.stderr, result
+        assert not (root / "attribution-started").exists() and not logs.exists(), result
+        fetched.write_bytes(b"stored 8x8 stream")
+        reject_cache(message=manifest.name)  # correct attested digest alone is insufficient
+
+        # The attested digest is correct, but the size in the manifest is wrong.
         changed = json.loads(original)
         changed["entries"][0]["size"] += 1
         manifest.write_text(json.dumps(changed))
@@ -587,6 +613,9 @@ esac
             assert stored_run["layout"] == {"path": logical, "sha256": digest, "shape_count": 7, "cell_count": 3}
             assert fetched.read_bytes() == b"stored 8x8 stream"
             check_record(root, path(n, "json"), stored_run)
+        result = attribute(fetched)
+        assert result.returncode == 0 and (root / "attribution-started").exists(), result
+        assert digest in (logs / "inputs.txt").read_text()
         fetched.unlink()
 
         # Inspect all new artifacts, including diagnostics and GNU time's

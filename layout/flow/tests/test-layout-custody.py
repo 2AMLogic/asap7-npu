@@ -170,6 +170,21 @@ def main():
         assert fetched.returncode == 0 and fetched.stdout.strip() == "layout/records/over-limit/npu_top.gds", fetched
         assert local.read_bytes() == over
         assert cli("fetch", "layout/records/over-limit").returncode == 0  # a present copy is re-hashed, not re-fetched
+        # The final two path components alone do not identify the record.
+        manifest = first / custody.MANIFEST
+        saved = manifest.read_bytes()
+        wrong = json.loads(saved)
+        wrong["entries"][0]["name"] = "other/" + logical
+        manifest.write_text(json.dumps(wrong))
+        refused = cli("fetch", logical)
+        assert refused.returncode == 1 and "does not name" in refused.stderr, refused
+        manifest.write_bytes(saved)
+        # A raw input cannot fall back to a sibling gzip file.
+        raw = root / "layout/records/at-limit" / custody.GDS
+        raw.write_bytes(at)
+        refused = cli("fetch", str(raw))
+        assert refused.returncode == 1 and custody.MANIFEST in refused.stderr, refused
+        raw.unlink()
         local.write_bytes(over[:-1] + b"\1")  # a local copy that is not the stream
         stale = cli("fetch", logical)
         assert stale.returncode == 1 and "do not re-hash to the manifest entry" in stale.stderr, stale
@@ -238,6 +253,27 @@ def main():
         example_store(second)
         (root / "scratch.gds").unlink()
         git("init", "-q")
+        # With only the publication directory in the index there are no
+        # recorded digests. The size and split rules still apply.
+        publish = root / "layout/publish"
+        publish.mkdir()
+        (publish / "small.gds.gz").write_bytes(gzip.compress(at))
+        git("add", "layout/publish")
+        assert custody.check_tree(root) == []
+        for filename, data in (("asap7-npu.gds.gz", gzip.compress(over)),
+                               ("npu_top_from_def.gds", over),
+                               ("copy.GDS.GZ", gzip.compress(over)),
+                               ("npu_top.gds.part-0", over[:LIMIT]),
+                               ("npu_top.gds.part-1", over[LIMIT:]),
+                               ("copy.part-0.gds.gz", gzip.compress(over[:LIMIT])),
+                               ("copy.gds.gz.001", b"fragment")):
+            (publish / filename).write_bytes(data)
+        git("add", "layout/publish")
+        problems = custody.check_tree(root)
+        for path in publish.iterdir():
+            assert any(str(path.relative_to(root)) in p for p in problems) == (path.name != "small.gds.gz"), problems
+        shutil.rmtree(publish)
+
         # An unfinished run that claims no stream needs no custody files.
         assert tree() == [], tree()
         assert cli("check-tree").returncode == 0
@@ -275,11 +311,23 @@ def main():
                 part.unlink()
 
         # a stored record needs all of its evidence, and a store-mode ok row
+        row = json.loads((first / custody.VERIFICATION).read_text())["entries"][0]
         for name, change, message in (
                 (custody.MANIFEST, None, custody.MANIFEST),
                 (custody.VERIFICATION, None, "not tracked beside the manifest"),
                 (custody.SUMMARY, None, "not tracked beside the manifest"),
                 (custody.VERIFICATION, {"mode": "local"}, 'not `mode: "store"`'),
+                (custody.VERIFICATION, {"status": "failed", "failed_count": 1}, "status"),
+                (custody.VERIFICATION, {"schema_version": True}, "schema_version"),
+                (custody.VERIFICATION, {"failed_count": False}, "failed_count"),
+                (custody.VERIFICATION, {"entry_count": 2}, "entry_count"),
+                (custody.VERIFICATION, {"root": "local"}, "root"),
+                (custody.VERIFICATION, {"error": None}, "error"),
+                (custody.VERIFICATION, {"entries": 1}, "entries"),
+                (custody.VERIFICATION, {"entries": [None]}, "entries"),
+                (custody.VERIFICATION, {"entries": [row, row]}, "entries"),
+                (custody.VERIFICATION, {"entries": [{**row, "size": float(row["size"])}]}, "size differs"),
+                (custody.VERIFICATION, {"entries": [{**row, "path": logical}]}, "unexpected fields"),
                 (custody.SUMMARY, {"sha256": sha(revised)}, "describes another stream"),
                 (custody.SUMMARY, {"command": None}, "is incomplete")):
             saved = (first / name).read_bytes()

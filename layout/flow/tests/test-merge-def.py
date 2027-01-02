@@ -267,7 +267,9 @@ def main():
         # A refused upload and a failed store verification: diagnostics, and no finished record.
         for date, fault, reason in (("2027-02-04", "put_refused", "klt artifact put exited 1"),
                                     ("2027-02-05", "verify_missing", "klt artifact verify exited 3"),
-                                    ("2027-02-06", "verify_old", "not `mode: \"store\"`")):
+                                    ("2027-02-06", "verify_old", "not `mode: \"store\"`"),
+                                    ("2027-02-07", "verify_failed", "status"),
+                                    ("2027-02-08", "verify_malformed", "entries")):
             result = run(DEF_REC, sha, RECORD_DATE=date, STUB_GDS_BYTES="5000001", STUB_STORE_FAULT=fault)
             assert result.returncode == 0 and "the GDS is not held" in result.stderr, result
             out, meta = record(date)

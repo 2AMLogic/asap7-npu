@@ -141,8 +141,9 @@ For a stored stream the writer runs `klt artifact put` with `--name` set to
 the path the stream would have had in the tree
 (`layout/records/<record>/npu_top.gds`) and then a store-backed
 `klt artifact verify` of that entry. The record is `finished` only when that
-report is `mode: store` with an `ok` row matching the entry's name, URI, size
-and sha256. The manifest entry carries the name, the raw `sha256` and the
+report has `mode: store`, `status: ok`, one entry and zero failures. Its only
+row must report `ok` for the entry's exact name, URI, size and sha256.
+The manifest entry carries the name, the raw `sha256` and the
 `media_type`; the summary carries the design revision, the tool and PDK pins,
 the producing command and the checks. A record directory is one revision, so
 every revision has its own manifest and none is rewritten. `layout_custody`
@@ -191,8 +192,9 @@ layout/records/<record>/npu_top.gds` runs `klt artifact get` to that path
 (ignored by Git) and re-hashes the result against the manifest entry;
 `batch-drc.sh`, `flow/tests/test-record-pin-text.py`,
 `flow/tests/test-record-grid.py` and `drc-attribution/run-stream.sh` go
-through it. Bytes that are missing, do not re-hash, or belong to another
-stream stop the reader before the engine runs.
+through it. A cached `npu_top.gds` under a record still requires that record's
+manifest. A matching cache works offline. A missing manifest, missing bytes
+or a size or hash mismatch stops the reader before the engine runs.
 
 **Reproducing a stream.** `python3 -I layout/flow/layout_custody.py
 check-regenerated layout/records/<record> <regenerated raw GDS>` compares a
@@ -204,8 +206,9 @@ changed byte fails either. No committed record carries a rerun claim today.
 **In hosted CI.** `flow-tests.yml` runs `layout_custody.py check-tree`. The
 12 historical gzip files are exempt only at their original paths with their
 original Git blob IDs, even if a stored rerun reproduces their bytes. The
-check rejects new oversized streams, GDS fragments in records and Git LFS.
-It checks the size as produced for new gzip files and requires the manifest,
+check rejects new oversized streams, GDS fragments and Git LFS across the
+repository. It checks the size as produced for raw and gzip-compressed GDS
+files, including copies outside `layout/records/`, and requires the manifest,
 store-mode `ok` verification and summary for each stored stream. Both the
 loopback broker and the directory-backed test client use reserved keys that
 the check rejects. `signoff.yml` grades item 2 from committed evidence without

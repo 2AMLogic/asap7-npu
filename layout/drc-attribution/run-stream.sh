@@ -24,10 +24,7 @@ OUT="${2:?usage: run-stream.sh STREAM OUT_DIR [LOG_SUFFIX]}"
 SUFFIX="${3:-}"
 KLAYOUT="${KLAYOUT:-klayout}"
 cd "${REPO}"
-if [[ -f "$(dirname -- "${STREAM}")/npu_top.gds.manifest.json" ]]; then
-    python3 -I layout/flow/layout_custody.py fetch "${STREAM}" >/dev/null || exit 2
-fi
-[[ -f ${STREAM} ]] || { echo "no stream ${STREAM}" >&2; exit 2; }
+STREAM="$(python3 -I layout/flow/layout_custody.py fetch "${STREAM}")" || exit 2
 mkdir -p "${OUT}"
 OUT="$(realpath "${OUT}")"
 LOGS=(inputs rules track-offsets m4-residues width-multiples)

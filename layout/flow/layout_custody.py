@@ -103,7 +103,7 @@ class CustodyError(Exception):
 def read_json(path):
     try:
         value = json.loads(Path(path).read_text())
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         return {}
     return value if isinstance(value, dict) else {}
 
@@ -118,7 +118,9 @@ def run_klt(klt, steps, *args, hide=()):
     """Run one artifact verb, appending its portable outcome to STEPS."""
     limit = float(os.environ.get("LAYOUT_CUSTODY_TIMEOUT_S", "3600"))
     try:
-        done = subprocess.run([*klt, *args], capture_output=True, text=True, timeout=limit)
+        done = subprocess.run([*klt, *args], capture_output=True, text=True, timeout=limit, check=False)
+    except UnicodeDecodeError:
+        raise CustodyError(f"klt {args[0]} {args[1]} returned undecodable output") from None
     except subprocess.TimeoutExpired:
         raise CustodyError(f"klt {args[0]} {args[1]} did not finish within {limit:g} s") from None
     except OSError as exc:
@@ -145,18 +147,16 @@ def record_path(out):
 
 def manifest_entry(manifest, name=None):
     """The entry of MANIFEST for the stream NAME (default: its only entry)."""
-    try:
-        entries = [e for e in json.loads(Path(manifest).read_text())["entries"]
-                   if name is None or e.get("name") == name]
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-        raise CustodyError(f"unreadable artifact manifest {manifest}: {exc}") from None
-    if len(entries) != 1:
-        raise CustodyError(f"{manifest} has {len(entries)} entries for {name or 'the stream'}, not one")
+    entries = read_json(manifest).get("entries")
+    if not isinstance(entries, list) or len(entries) != 1 or not isinstance(entries[0], dict):
+        raise CustodyError(f"{manifest} must contain one artifact entry")
     entry = entries[0]
+    if name is not None and entry.get("name") != name:
+        raise CustodyError(f"{manifest} does not name {name}")
     digest, uri = entry.get("sha256"), entry.get("uri")
     if not (isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest)
-            and type(entry.get("size")) is int and isinstance(entry.get("name"), str)
-            and isinstance(uri, str) and uri.startswith("artifact:") and uri.endswith("/" + digest)
+            and type(entry.get("size")) is int and entry["size"] > 0 and isinstance(entry.get("name"), str)
+            and isinstance(uri, str) and re.fullmatch(r"artifact:[^/\s]\S*/" + digest, uri)
             and entry.get("media_type") == MEDIA_TYPE):
         raise CustodyError(f"{manifest}: the entry needs a name, sha256, size, an artifact: URI "
                            f"ending in that sha256, and media_type {MEDIA_TYPE}")
@@ -164,21 +164,31 @@ def manifest_entry(manifest, name=None):
 
 
 def store_verified(report, manifest, entry):
-    """Hold a `klt artifact verify` report to what offline grading requires:
-    `mode: store` and an `ok` row matching the entry's name, URI, size and sha256."""
+    """Check the pinned grader's store report contract for our single-entry selector."""
     if not isinstance(report, dict) or report.get("mode") != "store":
         raise CustodyError('the verification report is not `mode: "store"`: a --local run, or a klt '
                            "before ea83103c, does not show that the store supplied the bytes")
     if report.get("manifest") != manifest:
         raise CustodyError(f"the verification report is for {report.get('manifest')!r}, not {manifest}")
-    rows = [r for r in report.get("entries") or [] if isinstance(r, dict) and r.get("name") == entry["name"]]
-    if len(rows) != 1:
-        raise CustodyError(f"the verification report has {len(rows)} rows for {entry['name']}, not one")
-    for key in ("uri", "size", "sha256"):
-        if rows[0].get(key) != entry[key]:
+    if "error" in report or "root" in report:
+        raise CustodyError("a store verification report cannot contain error or root")
+    if report.get("status") != "ok":
+        raise CustodyError(f"the verification report has status {report.get('status')!r}, expected 'ok'")
+    for key, expected in (("schema_version", 1), ("entry_count", 1), ("failed_count", 0)):
+        if type(report.get(key)) is not int or report[key] != expected:
+            raise CustodyError(f"the verification report requires integer {key} = {expected}")
+    rows = report.get("entries")
+    if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
+        raise CustodyError("the verification report's entries must contain exactly one row")
+    row = rows[0]
+    if row.get("status") != "ok":
+        raise CustodyError(f"the store verification reported {row.get('status')!r}, not ok")
+    identity = ("name", "uri", "size", "sha256")
+    for key in identity:
+        if row.get(key) != entry[key] or type(row.get(key)) is not type(entry[key]):
             raise CustodyError(f"the verification row's {key} differs from the manifest entry")
-    if rows[0].get("status") != "ok":
-        raise CustodyError(f"the store verification reported {rows[0].get('status')!r}, not ok")
+    if row.keys() - {"status", *identity}:
+        raise CustodyError("the verification row has unexpected fields")
 
 
 def store(src, out, size, digest, describe):
@@ -202,7 +212,7 @@ def store(src, out, size, digest, describe):
             raise CustodyError(f"klt artifact verify exited {verify.returncode}")
         try:
             result = json.loads(verify.stdout)
-        except ValueError:
+        except (ValueError, RecursionError):
             raise CustodyError("klt artifact verify printed no JSON report") from None
         store_verified(result, manifest, entry)
     except CustodyError as exc:
@@ -270,14 +280,11 @@ def stored_entry(record):
     manifest = os.path.join(record, MANIFEST)
     if not os.path.isfile(manifest):
         return None
-    entry = manifest_entry(manifest)
-    expected = f"{os.path.basename(os.path.normpath(record))}/{GDS}"
-    if not ("/" + entry["name"]).endswith("/" + expected):
-        raise CustodyError(f"{manifest} names {entry['name']}, not this record's {GDS}")
-    return entry
+    directory = Path(os.path.abspath(record))
+    return manifest_entry(manifest, f"layout/records/{directory.name}/{GDS}")
 
 
-def local_layout(record, gds=None, fetch=True):
+def local_layout(record, gds=None, fetch=True, require_manifest=False):
     """(path of the record's GDS bytes, its manifest entry or None).
 
     A Git record's stream is its tracked npu_top.gds.gz. A stored stream is
@@ -288,6 +295,8 @@ def local_layout(record, gds=None, fetch=True):
     """
     entry = stored_entry(record)
     if entry is None:
+        if require_manifest or gds is not None:
+            raise CustodyError(f"{record}/{GDS} requires {MANIFEST}")
         path = os.path.join(record, GDS_GZ)
         if not os.path.isfile(path):
             raise CustodyError(f"no GDS in {record}: neither {GDS_GZ} nor {MANIFEST}")
@@ -310,6 +319,29 @@ def local_layout(record, gds=None, fetch=True):
         raise CustodyError(f"{path} is not the stored layout {entry['name']}: its bytes do not "
                            "re-hash to the manifest entry")
     return path, entry
+
+
+def fetch_input(path):
+    """Resolve a record directory or an explicit stream from the repository root.
+
+    A raw record path always names a stored stream, even if the cache is
+    present and the manifest has gone missing. External files and tracked
+    gzip inputs pass through to the caller's own checks.
+    """
+    if os.path.isdir(path):
+        return local_layout(path)[0]
+    # The DRC record writer publishes the resolved path. An alias to a
+    # cache must pass the same check as the path it will publish.
+    for candidate in (path, os.path.realpath(path)):
+        record, name = os.path.split(candidate)
+        raw_record = Path(os.path.abspath(candidate)).match(f"layout/records/*/{GDS}")
+        if raw_record or os.path.isfile(os.path.join(record, MANIFEST)):
+            if name != GDS:
+                raise CustodyError(f"{path}: the stored stream in this record is {GDS}")
+            return local_layout(record, require_manifest=True)[0]
+    if not os.path.isfile(path):
+        raise CustodyError(f"no stream {path}")
+    return path
 
 
 def check_regenerated(record, regenerated):
@@ -364,17 +396,21 @@ def check_tree(root="."):
     attributes = subprocess.run(["git", "-C", root, "grep", "-l", "filter=lfs", "--", "*.gitattributes"],
                                 capture_output=True, text=True).stdout.split()
     problems += [f"{path}: Git LFS is not used for large files" for path in attributes]
-    names, historical, candidates = {}, set(), []
+    names, git_streams, candidates = {}, {}, []
     for path, blob in tracked_blobs(root):
-        if HISTORICAL_GDS.get(path) == blob:
-            historical.add(path)
-        else:
-            candidates.append(path)
         record, name = os.path.split(path)
         names.setdefault(record, set()).add(name)
-        if (record.startswith("layout/records/") and ".gds" in name.lower()
-                and name not in STORE_SIDECARS and name not in (GDS, GDS_GZ)):
-            problems.append(f"{path}: unexpected GDS file in a layout record. Do not split the stream.")
+        if HISTORICAL_GDS.get(path) == blob:
+            continue  # Only these exact files are exempt from the size and duplicate checks.
+        if path in HISTORICAL_GDS:
+            problems.append(f"{path}: the historical GDS blob has changed")
+        lower = name.lower()
+        stream = lower.endswith((".gds", ".gds.gz"))
+        unexpected = record.startswith("layout/records/") and name not in (GDS, GDS_GZ)
+        part = re.search(r"(?:^|[._-])part[._-]?\d+\.gds(?:\.gz)?$", lower)
+        if ".gds" in lower and name not in STORE_SIDECARS and (not stream or unexpected or part):
+            problems.append(f"{path}: unexpected GDS filename. Do not split the stream.")
+        candidates.append((path, stream))
 
     for record, files in sorted(names.items()):
         here = os.path.join(root, record)
@@ -385,9 +421,7 @@ def check_tree(root="."):
             try:
                 if MANIFEST not in files:
                     raise CustodyError(f"stored layout requires a tracked {MANIFEST}")
-                entry = manifest_entry(os.path.join(here, MANIFEST))
-                if entry["name"] != f"{record}/{GDS}":
-                    raise CustodyError(f"the entry is named {entry['name']}, not {record}/{GDS}")
+                entry = manifest_entry(os.path.join(here, MANIFEST), f"{record}/{GDS}")
                 if entry["size"] <= LIMIT_BYTES:
                     raise CustodyError("a stream at or below the limit stays in Git")
                 for owner in TEST_STORE_OWNERS:
@@ -415,28 +449,28 @@ def check_tree(root="."):
         elif GDS in files:
             problems.append(f"{record}/{GDS}: a raw stream is tracked; records hold {GDS_GZ} or a manifest")
         elif GDS_GZ in files:
-            path = f"{record}/{GDS_GZ}"
-            if path in historical:
-                continue
-            if path in HISTORICAL_GDS:
-                problems.append(f"{path}: the historical GDS blob has changed")
-                continue
-            digest, size = uncompressed_sha256(os.path.join(here, GDS_GZ))
-            if size > LIMIT_BYTES:
-                problems.append(f"{record}/{GDS_GZ}: {size} bytes as produced is over the {LIMIT_BYTES}-byte "
-                                "limit; compression does not make it committable")
-            elif (run.get("held"), run.get("raw_bytes"), run.get("raw_sha256")) != ("git", size, digest):
-                problems.append(f"{record}: run.json does not record the tracked stream's size as produced")
+            git_streams[os.path.join(record, GDS_GZ)] = run
         elif run.get("held") == "git" or GDS_GZ in artifacts:
             problems.append(f"{record}: Git custody requires a tracked {GDS_GZ}")
-    # Reject new copies of a stored stream, including copies under other names.
+    # Measure every GDS as produced, even before the first stored record.
+    # Also look for copies of stored bytes under unrelated filenames.
     sizes = {size for size, _ in stored.values()}
-    for path in candidates:
+    for path, stream in candidates:
         full = os.path.join(root, path)
-        if stored and os.path.isfile(full) and (path.endswith(".gz") or os.path.getsize(full) in sizes):
-            digest, _ = uncompressed_sha256(full)
-            if digest in stored:
-                problems.append(f"{path}: tracked bytes of the stored stream of {stored[digest][1]}")
+        possible_copy = (stored and os.path.isfile(full)
+                         and (path.lower().endswith(".gz") or os.path.getsize(full) in sizes))
+        if not (stream or possible_copy):
+            continue
+        digest, size = uncompressed_sha256(full)
+        if stream and size > LIMIT_BYTES:
+            problems.append(f"{path}: {size} bytes as produced is over the {LIMIT_BYTES}-byte "
+                            "limit; compression does not make it committable")
+        elif path in git_streams:
+            run = git_streams[path]
+            if (run.get("held"), run.get("raw_bytes"), run.get("raw_sha256")) != ("git", size, digest):
+                problems.append(f"{path}: run.json does not record the tracked stream's size as produced")
+        if digest in stored:
+            problems.append(f"{path}: tracked bytes of the stored stream of {stored[digest][1]}")
     return problems
 
 
@@ -469,7 +503,7 @@ def preflight():
             entry = manifest_entry(manifest, "probe/" + GDS)
             verify = run_klt(klt, [], "artifact", "verify", f"{manifest}#probe/{GDS}", *common)
             store_verified(json.loads(verify.stdout or "null"), manifest, entry)
-        except (CustodyError, ValueError) as exc:
+        except (CustodyError, ValueError, RecursionError) as exc:
             detail = (put.stderr if "put" in locals() and put.returncode else "").strip()[-300:]
             return (f"the artifact client ({' '.join(klt)}) cannot produce store verification evidence: "
                     f"{exc}{'; ' + detail if detail else ''} (set KLT_ARTIFACT to a klt at or after ea83103c)")
@@ -480,8 +514,7 @@ def main(argv):
     command, args = (argv[0] if argv else None), argv[1:]
     try:
         if command == "fetch" and len(args) == 1:
-            record = os.path.dirname(args[0]) if os.path.basename(args[0]) == GDS else args[0]
-            print(local_layout(record)[0])
+            print(fetch_input(args[0]))
         elif command == "check-regenerated" and len(args) == 2:
             what, recorded, again = check_regenerated(*args)
             if recorded != again:

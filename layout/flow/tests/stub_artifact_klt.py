@@ -9,8 +9,9 @@ local_store.py. Each call is appended to $STUB_STORE/calls.jsonl.
 STUB_STORE_FAULT names one departure: `put_refused`, `verify_missing`,
 `verify_local` (the report of a --local run), `verify_old` (the report of a
 klt before ea83103c: no mode, no URI), `verify_other` (an `ok` row for other
-bytes), `get_missing`, `get_corrupt` (bytes that do not re-hash, written
-anyway, as no client should).
+bytes), `verify_failed` (failed report with an ok row), `verify_malformed`
+(non-list entries), `get_missing`, `get_corrupt` (bytes that do not re-hash,
+written anyway, as no client should).
 """
 import hashlib
 import json
@@ -67,6 +68,11 @@ def main(argv):
                   "entry_count": len(rows), "failed_count": failed, "entries": rows}
         if fault == "verify_old":
             del report["mode"]
+        # A zero exit code cannot turn a failed or malformed report into evidence.
+        if fault == "verify_failed":
+            report.update(status="failed", failed_count=1)
+        if fault == "verify_malformed":
+            report["entries"] = 1
         print(json.dumps(report, indent=2))
         sys.exit(3 if failed else 0)
     elif verb == "get":

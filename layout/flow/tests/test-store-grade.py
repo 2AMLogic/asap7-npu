@@ -232,6 +232,8 @@ def main():
 
         gone = ("artifact_unavailable",)
         unmet("a --local report", gone, rows(lambda data, row: data.update(mode="local")))
+        unmet("a failed report with an ok row", gone, rows(lambda data, row: data.update(status="failed", failed_count=1)))
+        unmet("non-list verification entries", gone, rows(lambda data, row: data.update(entries=1)))
         unmet("a report without mode and URI", gone, rows(lambda data, row: (data.pop("mode"), row.pop("uri"))))
         unmet("a missing row", gone, rows(lambda data, row: (data.update(status="failed", failed_count=1),
                                                             row.update(status="missing"))))

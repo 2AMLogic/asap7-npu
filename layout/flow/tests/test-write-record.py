@@ -467,6 +467,7 @@ check("two revisions keep two manifests",
       revisions[0][3]["npu_top.gds.manifest.json"] != revisions[1][3]["npu_top.gds.manifest.json"])
 
 for fault, reason in (("put_refused", "klt artifact put exited 1"), ("verify_missing", "klt artifact verify exited 3"),
+                      ("verify_failed", "status"), ("verify_malformed", "entries"),
                       ("verify_local", 'not `mode: "store"`')):
     gds, [(rec, saved, names, files, stderr)], _ = held(LIMIT + 1, fault=fault)
     check(f"{fault}: the record is did_not_finish and claims no GDS",
