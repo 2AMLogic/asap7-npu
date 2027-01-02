@@ -119,6 +119,9 @@ for f in "${PNR}"/*.commit.json "${PNR}"/*_metrics.json; do
 done
 # A batch-fleet job carries its image's identity (tool pins, pin digest).
 if [[ -f /etc/eda-batch-image.json ]]; then cp /etc/eda-batch-image.json "${OUT}/batch-image.json"; fi
+# A GDS over the Git limit is held in the fleet artifact store instead
+# (layout_custody.py); the artifact verbs use KLT_ARTIFACT, by default this klt.
+KLT_ARTIFACT="${KLT_ARTIFACT:-${KLT[*]}}" \
 python3 -I "${HERE}/write-record.py" "${WORK}/report.json" "${OUT}" "${RC}" "${START}" "${END}" \
   "${LOAD_BEFORE}" "${LOAD_AFTER}" "${REC_IN}" "${KLT_VERSION}" "${OPENROAD_THREADS}"
 ( cd "${OUT}" && sha256sum request.json npu_top_pnr_in.v renames.json ../../macros/npu_sram_bank.lef \

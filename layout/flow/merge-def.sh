@@ -150,6 +150,9 @@ cp "${WORK}/klt.stderr" "${OUT}/klt.stderr.txt"
 # A klt newer than the current pin writes per-pass progress; keep it if present.
 while IFS= read -r f; do cp "${f}" "${OUT}/"; done < <(find "${WORK}" -name '*_post_route_progress.json')
 if [[ -f /etc/eda-batch-image.json ]]; then cp /etc/eda-batch-image.json "${OUT}/batch-image.json"; fi
+# A GDS over the Git limit is held in the fleet artifact store instead
+# (layout_custody.py); the artifact verbs use KLT_ARTIFACT, by default this klt.
+KLT_ARTIFACT="${KLT_ARTIFACT:-${KLT[*]}}" \
 python3 -I "${HERE}/write-merge-record.py" "${WORK}" "${OUT}" "${RC}" "${START}" "${END}" \
   "${LOAD_BEFORE}" "${LOAD_AFTER}" "${DEF_REC}" "${WANT_SHA}" "${NETLIST_SHA}" "${KLT_VERSION}" "${TIMEOUT_S}"
 (

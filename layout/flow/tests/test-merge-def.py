@@ -14,6 +14,13 @@ The record names its routed input (the DEF, the post-route netlist beside it and
 the source record's request, by sha256). The staged request uses the FinFET output
 grid and an optional via bound. run.json records changed fields and preserves the source request hash.
 
+The merged GDS is held by its size as klt wrote it (layout_custody.py): at
+5,000,000 bytes it is the record's gzip file, and one byte more goes to the
+artifact store (tests/stub_artifact_klt.py stands in for it) with a manifest,
+a verification report and a summary in the record, one manifest per revision.
+A store verification that fails leaves diagnostics and a `did_not_finish`
+record with no manifest.
+
 The record's klt version is one `--version` probe of the same klt, counted
 apart from the stage call: tool-versions.txt and run.json agree although the
 stub answers each version call with its number, in the finished record and in
@@ -33,7 +40,7 @@ import tempfile
 from pathlib import Path
 
 FLOW = Path(__file__).resolve().parents[1]
-REAL = ("merge-def.sh", "runner-setup.sh", "write-merge-record.py", "record_common.py",
+REAL = ("merge-def.sh", "runner-setup.sh", "write-merge-record.py", "record_common.py", "layout_custody.py",
         "sample-peak-rss.py", "proc_scan.py", "stack-sampler/sitecustomize.py")
 SYNTH = "rtl/synth/records/2026-10-27-asap7-n8"
 DEF_REC = "layout/records/2026-12-08-asap7-n8"
@@ -50,6 +57,11 @@ import json, os, sys, time
 def long_native_pass():
     sum(range(2 * 10 ** 7))  # one C call: holds the interpreter lock throughout
 
+if sys.argv[1] == "artifact":  # the store verbs, over $STUB_STORE
+    import runpy
+    sys.argv = [{artifact!r}, *sys.argv[1:]]
+    runpy.run_path({artifact!r}, run_name="__main__")
+    sys.exit(0)
 if sys.argv[1] == "--version":
     count = 1
     if os.path.exists(os.environ["STUB_VERSIONS"]):
@@ -71,7 +83,7 @@ long_native_pass()
 work = os.path.dirname(sys.argv[2])
 os.makedirs(os.path.join(work, "stage"))
 with open(os.path.join(work, "stage", "npu_top_from_def.gds"), "wb") as fh:
-    fh.write(b"gds bytes")
+    fh.write(bytes(int(os.environ["STUB_GDS_BYTES"])) if "STUB_GDS_BYTES" in os.environ else b"gds bytes")
 print(json.dumps({{"status": "ok", "gds_path": {{"path": None, "scope": "external"}},
                   "def_path": "npu_top.def", "via_pad_trim": {{"status": "stub"}}}}))
 sys.exit(3 if mode == "fail" else 0)
@@ -106,7 +118,8 @@ def main():
         (pdk / "asap7" / "klayout" / "tech" / "asap7.map").touch()
         klt = root / "site-packages" / "klayout_tools" / "stub.py"
         klt.parent.mkdir(parents=True)
-        klt.write_text(STUB_KLT.format(python=sys.executable))
+        klt.write_text(STUB_KLT.format(python=sys.executable,
+                                       artifact=str(FLOW / "tests/stub_artifact_klt.py")))
         klt.chmod(0o755)
         argv_file = root / "argv.json"
         versions_file = root / "versions.txt"
@@ -116,7 +129,7 @@ def main():
             versions_file.unlink(missing_ok=True)
             env = {"PATH": os.environ["PATH"], "TMPDIR": str(root), "PDK_ROOT": str(pdk),
                    "KLT": str(klt), "STUB_ARGV": str(argv_file), "STUB_VERSIONS": str(versions_file),
-                   "KLT_STACK_INTERVAL_S": "0.05", **variables}
+                   "KLT_STACK_INTERVAL_S": "0.05", "STUB_STORE": str(root / "store"), **variables}
             return subprocess.run([flow / "merge-def.sh", *args], env=env,
                                   capture_output=True, text=True, timeout=120)
 
@@ -201,6 +214,71 @@ def main():
         assert gzip.decompress(archive) == b"gds bytes"
         report = json.loads((out / "report.json").read_text())
         assert report["gds_path"] == "npu_top.gds.gz" and report["via_pad_trim"] == {"status": "stub"}
+        assert meta["layout_custody"] == {"held": "git", "file": "npu_top.gds.gz", "limit_bytes": 5_000_000,
+                                          "raw_bytes": len(b"gds bytes"),
+                                          "raw_sha256": hashlib.sha256(b"gds bytes").hexdigest()}, meta
+        assert not (root / "store").exists(), "a stream under the limit reached the store"
+
+        # The limit is the size as produced: 5,000,000 zero bytes stay in Git.
+        result = run(DEF_REC, sha, RECORD_DATE="2027-02-01", STUB_GDS_BYTES="5000000")
+        assert result.returncode == 0, result.stderr
+        out, meta = record("2027-02-01")
+        assert meta["outcome"] == "finished" and meta["layout_custody"]["held"] == "git", meta
+        assert gzip.decompress((out / "npu_top.gds.gz").read_bytes()) == b"\0" * 5_000_000
+        assert not (root / "store").exists()
+
+        # One byte more goes to the store whole, twice: each revision has its own manifest.
+        over = b"\0" * 5_000_001
+        stored = {}
+        for date in ("2027-02-02", "2027-02-03"):
+            result = run(DEF_REC, sha, RECORD_DATE=date, STUB_GDS_BYTES="5000001",
+                         RS_SYNTHETIC_HEAD="1", RS_COMMIT="0123abcd", RS_SRC_SHA256="f" * 64)
+            assert result.returncode == 0, result.stderr
+            out, meta = record(date)
+            name = f"layout/records/{date}-from-def-asap7-n8/npu_top.gds"
+            digest = hashlib.sha256(over).hexdigest()
+            assert meta["outcome"] == "finished" and meta["gds_raw_bytes"] == len(over), meta
+            assert meta["artifact_sha256"] == {"npu_top.gds": digest}, meta
+            assert meta["layout_custody"]["held"] == "store" and meta["layout_custody"]["name"] == name, meta
+            assert json.loads((out / "report.json").read_text())["gds_path"] == "npu_top.gds"
+            assert not (out / "npu_top.gds.gz").exists() and not (out / "npu_top.gds").exists()
+            (entry,) = json.loads((out / "npu_top.gds.manifest.json").read_text())["entries"]
+            assert (entry["name"], entry["sha256"], entry["size"], entry["media_type"]) == (
+                name, digest, len(over), "application/x-gdsii"), entry
+            verified = json.loads((out / "npu_top.gds.verify.json").read_text())
+            assert verified["mode"] == "store" and verified["entries"][0]["status"] == "ok", verified
+            summary = json.loads((out / "npu_top.gds.summary.json").read_text())
+            assert summary["design_revision"] == {
+                "def_record": DEF_REC, "def_gz_sha256": sha, "commit": "0123abcd", "tarball_sha256": "f" * 64,
+                "post_route_netlist_sha256": hashlib.sha256(NETLIST).hexdigest()}, summary
+            assert summary["pins"]["tools"]["klt"] == "stub-klt 0.0.1" and summary["pins"]["pdk"]["name"] == "asap7"
+            assert summary["pins"]["pdk"]["files"] == {
+                "klayout/tech/asap7.map": hashlib.sha256(b"").hexdigest()}, summary["pins"]
+            assert summary["command"]["runner"] == f"layout/flow/merge-def.sh {DEF_REC} {sha}", summary
+            assert {c["check"]: c["status"] for c in summary["checks"]} == {
+                "artifact_store_verification": "ok", "drc": "not_run", "lvs": "not_run", "sta": "not_run"}
+            assert (root / "store" / digest).read_bytes() == over
+            stored[date] = (out / "npu_top.gds.manifest.json").read_bytes()
+            check_version(out, meta, "stub-klt 0.0.1")
+        assert stored["2027-02-02"] != stored["2027-02-03"]
+        assert (repo / "layout/records/2027-02-02-from-def-asap7-n8/npu_top.gds.manifest.json").read_bytes() \
+            == stored["2027-02-02"], "the second revision rewrote the first manifest"
+
+        # A refused upload and a failed store verification: diagnostics, and no finished record.
+        for date, fault, reason in (("2027-02-04", "put_refused", "klt artifact put exited 1"),
+                                    ("2027-02-05", "verify_missing", "klt artifact verify exited 3"),
+                                    ("2027-02-06", "verify_old", "not `mode: \"store\"`")):
+            result = run(DEF_REC, sha, RECORD_DATE=date, STUB_GDS_BYTES="5000001", STUB_STORE_FAULT=fault)
+            assert result.returncode == 0 and "the GDS is not held" in result.stderr, result
+            out, meta = record(date)
+            assert meta["outcome"] == "did_not_finish" and meta["artifact_sha256"] == {}, meta
+            assert meta["layout_custody"]["held"] == "none" and reason in meta["layout_custody"]["reason"], meta
+            assert meta["gds_raw_bytes"] == len(over), meta
+            assert json.loads((out / "report.json").read_text())["gds_path"] is None
+            assert not list(out.glob("npu_top.gds*")), list(out.glob("npu_top.gds*"))
+            failure = json.loads((out / "custody-failure.json").read_text())
+            assert failure["error"] == meta["layout_custody"]["reason"] and failure["steps"], failure
+            assert str(root) not in json.dumps(failure), failure
 
         # Stage both changes on a historical request, as a batch fleet job.
         result = run(DEF_REC, sha, RECORD_DATE="2027-01-07", VIA_PAD_MAX_PLACEMENTS="1000000",

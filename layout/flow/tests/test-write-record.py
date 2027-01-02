@@ -36,6 +36,16 @@ Also pinned, because a record must not claim more than it holds:
    must reproduce the committed file byte for byte, which is what the
    attestation's regeneration claim compares.
 
+7. Where the GDS is held depends on its size as klt wrote it (issue #212, the
+   fleet rule on large generated files): a highly compressible stream of
+   exactly 5,000,000 bytes is the record's gzip file, and one byte more goes
+   to the artifact store whole, leaving a manifest entry (`name` is the path
+   the stream would have had in the tree, raw `sha256`, `media_type`), the
+   store verification and a summary, one manifest per revision. A refused
+   upload or a failed verification leaves custody-failure.json and a
+   `did_not_finish` record; the stream of a run that failed is not uploaded.
+   tests/stub_artifact_klt.py stands in for the `klt artifact` verbs.
+
 The step-5 `cp` block is extracted from run.sh itself and executed, so this test
 cannot pass against a run.sh that reintroduces the unguarded copy. The block
 also holds run.sh's one klt version probe (runner-setup.sh's klt_version,
@@ -367,6 +377,111 @@ with tempfile.TemporaryDirectory() as d:
           rec["host"]["note"])
     check("a batch job records its source commit and tarball hash",
           rec["source"] == {"commit": "0123abcd", "tarball_sha256": "f" * 64}, rec.get("source"))
+
+# --- the GDS is held by its size as produced (layout_custody.py) ---
+LIMIT = 5_000_000
+STUB_ARTIFACT = os.path.join(HERE, "stub_artifact_klt.py")
+
+
+def held(size, dates=("2026-11-14",), rc="0", fault=None):
+    """Records written from a repository root for a route whose GDS has SIZE
+    bytes: [(run.json, saved report, record directory listing, files)], and
+    the bytes the stand-in store received by sha256."""
+    gds = b"\x00\x06\x00\x02" + bytes(size - 4)
+    with tempfile.TemporaryDirectory() as d:
+        work = make_work(d, with_time_v=True)
+        make_artifacts(work)
+        with open(os.path.join(work, "routed.gds"), "wb") as fh:
+            fh.write(gds)
+        with open(os.path.join(work, "report.json"), "w", encoding="utf-8") as fh:
+            json.dump(ok_report(work, portable=True), fh)
+        env = {**os.environ, "KLT_ARTIFACT": STUB_ARTIFACT, "STUB_STORE": os.path.join(d, "store"),
+               "RS_SYNTHETIC_HEAD": "1", "RS_COMMIT": "0123abcd", "RS_SRC_SHA256": "f" * 64}
+        env.pop("STUB_STORE_FAULT", None)
+        if fault:
+            env["STUB_STORE_FAULT"] = fault
+        records = []
+        for date in dates:
+            out = os.path.join("layout", "records", f"{date}-asap7-n8")  # relative, as run.sh names it
+            os.makedirs(os.path.join(d, out))
+            p = subprocess.run(
+                [sys.executable, "-I", WRITE_RECORD, os.path.join(work, "report.json"), out, rc,
+                 "2026-11-14T00:00:00Z", "2026-11-14T00:30:00Z", "1.00 2.00 3.00", "4.00 5.00 6.00",
+                 "rtl/synth/records/2026-10-27-asap7-n8", KLT_VERSION, "2"],
+                cwd=d, env=env, capture_output=True, text=True, timeout=120)
+            check(f"write-record.py exits 0 for a {size}-byte GDS ({fault or 'store answers'}, klt exit {rc})",
+                  p.returncode == 0, f"rc={p.returncode} {p.stderr.strip()}")
+            full = Path(d, out)
+            records.append((json.loads((full / "run.json").read_text()), json.loads((full / "report.json").read_text()),
+                            sorted(f.name for f in full.iterdir()),
+                            {f.name: f.read_bytes() for f in full.iterdir() if f.is_file()}, p.stderr))
+        store = Path(d, "store")
+        stored = {f.name: f.read_bytes() for f in store.iterdir() if f.name != "calls.jsonl"} if store.is_dir() else None
+        return gds, records, stored
+
+
+gds, [(rec, saved, names, files, _)], stored = held(LIMIT)
+check("a 5,000,000-byte GDS stays in Git, compressed",
+      rec["outcome"] == "finished" and list(rec["artifact_sha256"]) == [name for _, name, _ in COPIES]
+      and gunzip(files["npu_top.gds.gz"]) == gds and saved["gds_path"] == "npu_top.gds.gz", rec)
+check("its run.json records the size and sha256 as produced",
+      rec["layout_custody"] == {"held": "git", "file": "npu_top.gds.gz", "limit_bytes": LIMIT,
+                                "raw_bytes": LIMIT, "raw_sha256": sha(gds)}, rec["layout_custody"])
+check("the store is not called at the limit", stored is None, repr(stored and list(stored)))
+
+gds, revisions, stored = held(LIMIT + 1, dates=("2026-11-14", "2026-11-15"))
+check("the over-limit fixture is one compression would hide", len(__import__("gzip").compress(gds)) < 10_000)
+check("the store received the original bytes, once per stream", stored == {sha(gds): gds},
+      repr(stored and {k: len(v) for k, v in stored.items()}))
+for date, (rec, saved, names, files, _) in zip(("2026-11-14", "2026-11-15"), revisions):
+    logical = f"layout/records/{date}-asap7-n8/npu_top.gds"
+    check(f"a 5,000,001-byte GDS finishes with the stream in the store ({date})",
+          rec["outcome"] == "finished" and rec["artifact_sha256"]["npu_top.gds"] == sha(gds)
+          and list(rec["artifact_sha256"]) == ["npu_top.gds", "npu_top.def.gz", "npu_top_postroute.v"],
+          rec["artifact_sha256"])
+    check(f"no copy of the over-limit stream enters the record, compressed or not ({date})",
+          "npu_top.gds.gz" not in names and "npu_top.gds" not in names
+          and not any(gds in data or sha(data) == sha(gds) for data in files.values()), names)
+    check(f"the saved report names the stream its manifest resolves ({date})", saved["gds_path"] == "npu_top.gds",
+          repr(saved["gds_path"]))
+    (entry,) = json.loads(files["npu_top.gds.manifest.json"])["entries"]
+    check(f"the manifest entry has the logical path, the raw sha256 and a media type ({date})",
+          (entry["name"], entry["sha256"], entry["size"], entry["media_type"])
+          == (logical, sha(gds), LIMIT + 1, "application/x-gdsii"), entry)
+    report = json.loads(files["npu_top.gds.verify.json"])
+    check(f"the store verification is a store-mode ok row for that entry ({date})",
+          report["mode"] == "store" and report["entries"] == [
+              {"sha256": sha(gds), "name": logical, "size": LIMIT + 1, "uri": entry["uri"], "status": "ok"}], report)
+    summary = json.loads(files["npu_top.gds.summary.json"])
+    check(f"the summary has the design revision, the pins, the command and the checks ({date})",
+          summary["design_revision"] == {"synth_record": "rtl/synth/records/2026-10-27-asap7-n8",
+                                         "commit": "0123abcd", "tarball_sha256": "f" * 64}
+          and summary["pins"]["tools"]["klt"] == KLT_VERSION and summary["pins"]["pdk"]["name"] == "asap7"
+          and summary["command"]["runner"] == "layout/flow/run.sh rtl/synth/records/2026-10-27-asap7-n8"
+          and [c["check"] for c in summary["checks"]] == ["artifact_store_verification", "drc", "lvs", "sta"]
+          and (summary["name"], summary["sha256"]) == (logical, sha(gds)), summary)
+    check(f"run.json says the stream is held in the store ({date})",
+          rec["layout_custody"]["held"] == "store" and rec["layout_custody"]["name"] == logical
+          and rec["layout_custody"]["raw_bytes"] == LIMIT + 1, rec["layout_custody"])
+check("two revisions keep two manifests",
+      revisions[0][3]["npu_top.gds.manifest.json"] != revisions[1][3]["npu_top.gds.manifest.json"])
+
+for fault, reason in (("put_refused", "klt artifact put exited 1"), ("verify_missing", "klt artifact verify exited 3"),
+                      ("verify_local", 'not `mode: "store"`')):
+    gds, [(rec, saved, names, files, stderr)], _ = held(LIMIT + 1, fault=fault)
+    check(f"{fault}: the record is did_not_finish and claims no GDS",
+          rec["outcome"] == "did_not_finish" and list(rec["artifact_sha256"]) == ["npu_top.def.gz", "npu_top_postroute.v"]
+          and saved["gds_path"] is None and not [n for n in names if n.startswith("npu_top.gds")], (rec, names))
+    failure = json.loads(files["custody-failure.json"])
+    check(f"{fault}: diagnostics are left, and run.json and stderr say why",
+          rec["layout_custody"]["held"] == "none" and reason in rec["layout_custody"]["reason"]
+          and failure["error"] == rec["layout_custody"]["reason"] and failure["steps"]
+          and "the GDS is not held" in stderr, (rec["layout_custody"], stderr))
+
+gds, [(rec, saved, names, files, _)], stored = held(LIMIT + 1, rc="1")
+check("the over-limit stream of a failed run is not uploaded",
+      stored is None and rec["outcome"] == "did_not_finish" and rec["layout_custody"]["held"] == "none"
+      and "npu_top.gds" not in rec["artifact_sha256"] and "custody-failure.json" not in names, (rec, names, stored))
 
 # --- the klt version is the runner's captured probe output, not a second probe ---
 

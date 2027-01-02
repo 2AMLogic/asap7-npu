@@ -29,6 +29,10 @@ layout/flow/merge-work/
 # evidence records keep the logs their READMEs cite (OpenROAD transcripts,
 # the batch harness log); `*.log` above otherwise drops them at `git add`
 !layout/records/**/*.log
+# a stream its record holds in the fleet artifact store, fetched to its path
+# in the tree by `klt artifact get` (layout/flow/layout_custody.py): the record
+# tracks the manifest, never these bytes
+layout/records/*/npu_top.gds
 # local klt install; never committed
 .venv/
 # >>> loom-managed (do not edit) >>>
