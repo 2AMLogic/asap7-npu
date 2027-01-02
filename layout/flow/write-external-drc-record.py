@@ -67,6 +67,7 @@ def derive(writer, prefix, worker):
     report = writer.read_json(prefix.with_suffix(".report.json"))
     rc = facts.get("exit_code")
     launched = facts.get("step") in ("drc", "done") and bool(facts.get("command"))
+    timing = writer.read_timing(prefix.with_suffix(".time-v.txt")) if launched else None
     logs = "\n".join([str(report.get("error", ""))] + [
         text_of(prefix.with_suffix(s))
         for s in (".stdout.txt", ".stderr.txt", ".deck-stderr.txt", ".oom.txt")])
@@ -76,10 +77,9 @@ def derive(writer, prefix, worker):
         outcome, error = "did_not_finish_other", None  # the job ended around the run
     else:
         outcome, error = writer.classify(
-            worker["mode"], rc, report, logs, facts.get("klayout_version"),
-            writer.read_timing(prefix.with_suffix(".time-v.txt")), ASSET_SHA256)
+            worker["mode"], rc, report, logs, facts.get("klayout_version"), timing, ASSET_SHA256)
     finished = outcome.startswith("finished_")
-    wall, rss = writer.measurements(prefix, finished) if launched else (None, None)
+    wall, rss = writer.measurements(prefix, timing, finished) if launched else (None, None)
     ran = (report.get("deck_execution") or {}).get("mode")
     if ran is None:
         line = re.search(r"^asap7 execution_mode: (flat|hierarchical)\b",
