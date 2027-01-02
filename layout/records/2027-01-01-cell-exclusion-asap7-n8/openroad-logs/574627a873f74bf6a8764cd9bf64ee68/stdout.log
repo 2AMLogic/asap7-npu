@@ -1,0 +1,181 @@
+OpenROAD 26Q4-1310-g98c6045c72 
+Features included (+) or not (-): -GPU +GUI -Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 16 thread(s).
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 903582, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 903615, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 903648, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 903681, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 903714, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 903747, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 903780, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 905176, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 905209, timing group from output port.
+[WARNING STA-1212] /tmp/asap7-npu-klt-cache/liberty-merged/merged-49e527505723cf0fe522ca0f.lib line 905242, timing group from output port.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20270101T235000Z-5817b4b7-1956f9b496dfb1b1ca6d9a7804ad6b12-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20270101T235000Z-5817b4b7-1956f9b496dfb1b1ca6d9a7804ad6b12-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[WARNING STA-1140] /var/tmp/eda-job-rs-20270101T235000Z-5817b4b7-1956f9b496dfb1b1ca6d9a7804ad6b12-s00/src/layout/macros/npu_sram_bank_tt.lib line 14, library npu_sram_bank_tt already exists.
+[WARNING CTS-0128] -obstruction_aware is obsolete.
+[INFO CTS-0050] Root buffer is BUFx5_ASAP7_75t_R.
+[INFO CTS-0051] Sink buffer is BUFx5_ASAP7_75t_R.
+[INFO CTS-0052] The following clock buffers will be used for CTS:
+                    BUFx5_ASAP7_75t_R
+[INFO CTS-0049] Characterization buffer is BUFx5_ASAP7_75t_R.
+[INFO CTS-0007] Net "clk" found for clock "clk".
+[INFO CTS-0011]  Clock net "clk" for macros has 4 sinks.
+[INFO CTS-0011]  Clock net "clk_regs" for registers has 4585 sinks.
+[INFO CTS-0008] TritonCTS found 2 clock nets.
+[INFO CTS-0097] Characterization used 1 buffer(s) types.
+[INFO CTS-0201] 4 blockages from hard placement blockages and placed macros will be used.
+[INFO CTS-0027] Generating H-Tree topology for net clk.
+[INFO CTS-0028]  Total number of sinks: 4.
+[INFO CTS-0029]  Macro  sinks will be clustered in groups of up to 4 and with maximum cluster diameter of 99.9 um.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 1350  dbu (1 um).
+[INFO CTS-0023]  Original sink region: [(5580, 53208), (109260, 53208)].
+[INFO CTS-0024]  Normalized sink region: [(4.13333, 39.4133), (80.9333, 39.4133)].
+[INFO CTS-0025]     Width:  76.8000.
+[INFO CTS-0026]     Height: 0.0000.
+ Level 1
+    Direction: Horizontal
+    Sinks per sub-region: 2
+    Sub-region size: 38.4000 X 0.0000
+[INFO CTS-0034]     Segment length (rounded): 19.
+[INFO CTS-0038]  Stop criterion found. Sink region hpwl is smaller than max wirelength (167.770 um) and max number of sinks is 15.
+[INFO CTS-0035]  Number of sinks covered: 4.
+[INFO CTS-0201] 4 blockages from hard placement blockages and placed macros will be used.
+[INFO CTS-0027] Generating H-Tree topology for net clk_regs.
+[INFO CTS-0028]  Total number of sinks: 4585.
+[INFO CTS-0090]  Sinks will be clustered based on buffer max cap.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 1350  dbu (1 um).
+[INFO CTS-0206] Best clustering solution was found from max clustering size of 9 and max clustering diameter of 26.
+[INFO CTS-0019]  Total number of sinks after clustering: 757.
+[INFO CTS-0024]  Normalized sink region: [(3.59185, 1.1), (115.472, 114.667)].
+[INFO CTS-0025]     Width:  111.8800.
+[INFO CTS-0026]     Height: 113.5667.
+ Level 1
+    Direction: Vertical
+    Sinks per sub-region: 379
+    Sub-region size: 111.8800 X 56.7833
+[INFO CTS-0034]     Segment length (rounded): 28.
+ Level 2
+    Direction: Horizontal
+    Sinks per sub-region: 190
+    Sub-region size: 55.9400 X 56.7833
+[INFO CTS-0034]     Segment length (rounded): 28.
+ Level 3
+    Direction: Vertical
+    Sinks per sub-region: 95
+    Sub-region size: 55.9400 X 28.3917
+[INFO CTS-0034]     Segment length (rounded): 14.
+ Level 4
+    Direction: Horizontal
+    Sinks per sub-region: 48
+    Sub-region size: 27.9700 X 28.3917
+[INFO CTS-0034]     Segment length (rounded): 14.
+ Level 5
+    Direction: Vertical
+    Sinks per sub-region: 24
+    Sub-region size: 27.9700 X 14.1958
+[INFO CTS-0034]     Segment length (rounded): 8.
+ Level 6
+    Direction: Horizontal
+    Sinks per sub-region: 12
+    Sub-region size: 13.9850 X 14.1958
+[INFO CTS-0034]     Segment length (rounded): 6.
+[INFO CTS-0038]  Stop criterion found. Sink region hpwl is smaller than max wirelength (167.770 um) and max number of sinks is 15.
+[INFO CTS-0035]  Number of sinks covered: 757.
+[INFO CTS-0018]     Created 3 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 2.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 2.
+[INFO CTS-0015]     Created 3 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 2:2..
+[INFO CTS-0017]     Max level of the clock tree: 1.
+[INFO CTS-0018]     Created 844 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 6.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 6.
+[INFO CTS-0015]     Created 844 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 2:1, 3:13, 4:70, 5:173, 6:221, 7:179, 8:100, 9:14, 10:7, 11:7, 12:12, 13:8, 14:2, 15:7, 16:3, 18:2, 19:1, 20:1..
+[INFO CTS-0017]     Max level of the clock tree: 6.
+[INFO CTS-0098] Clock net "clk"
+[INFO CTS-0099]  Sinks 4
+[INFO CTS-0100]  Leaf buffers 0
+[INFO CTS-0101]  Average sink wire length 130.39 um
+[INFO CTS-0102]  Path depth 2 - 2
+[INFO CTS-0207]  Dummy loads inserted 0
+[INFO CTS-0098] Clock net "clk_regs"
+[INFO CTS-0099]  Sinks 5247
+[INFO CTS-0100]  Leaf buffers 757
+[INFO CTS-0101]  Average sink wire length 129.56 um
+[INFO CTS-0102]  Path depth 5 - 6
+[INFO CTS-0207]  Dummy loads inserted 662
+[INFO CTS-0033] Balancing latency for clock clk
+[INFO CTS-0036]  inserted 7 delay buffers
+[INFO CTS-0037] Total number of delay buffers: 7
+[INFO CTS-0500] Runtime: 1.54s
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
+[INFO RSZ-0094] Found 16 endpoints with setup violations.
+[INFO RSZ-0099] Repairing 16 out of 16 (100.00%) violating endpoints...
+   Iter   | Removed | Resized | Inserted | Cloned |  Pin  |   Area   |    WNS   |    TNS     |  Viol  |  Worst
+          | Buffers |  Gates  | Buffers  |  Gates | Swaps |          |          |            | Endpts | Endpoint
+------------------------------------------------------------------------------------------------------------------------------
+       0* |       0 |       0 |        0 |      0 |     0 |    +0.0% |   -0.021 |       -0.2 |     16 | u_rq/_28958_/D
+      20* |       0 |       4 |        0 |      0 |     0 |    +0.0% |    0.005 |        0.0 |     16 | u_rq/_28958_/D
+    final |       0 |       4 |        0 |      0 |     0 |    +0.0% |    0.005 |        0.0 |      0 | u_rq/_28958_/D
+------------------------------------------------------------------------------------------------------------------------------
+[INFO RSZ-0051] Resized 4 instances: 4 up, 0 up match, 0 down, 0 VT
+[INFO RSZ-0505] Runtime: 1.83s
+[INFO RSZ-0046] Found 719 endpoints with hold violations.
+Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | Endpoint
+--------------------------------------------------------------------------------------
+        0 |       0 |       0 |            0 |    +0.0% |  -0.237 | -120.159 | u_host/_3804_/D
+    final |      72 |     416 |            0 |    +0.3% |   0.001 |   0.000 | u_host/_3770_/D
+--------------------------------------------------------------------------------------
+[INFO RSZ-0132] Resized 72 instances.
+[INFO RSZ-0032] Inserted 416 hold buffers.
+[INFO RSZ-0506] Runtime: 2.24s
+[INFO RSZ-0033] No hold violations found.
+[INFO RSZ-0506] Runtime: 0.08s
+[INFO DPL-0006] Core area: 23935.18 um^2
+[INFO DPL-0007] Movable instances area: 8107.30 um^2
+[INFO DPL-0008] Fixed instances area within core: 6089.48 um^2
+[INFO DPL-0009] Utilization: 59.3%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-500 sites, +/-100 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (2 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 84220 cells
+[INFO DPL-0393]   height 185 row(s): 4 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |       2627 |       595 |      2026
+        1 |         46 |        10 |        36
+        2 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 2.
+[INFO DPL-0500] Runtime: 1.00s
+Detailed Placement Analysis
+---------------------------------
+legalizer            negotiation
+total moves               37694
+total displacement       1013.5 u
+average displacement        0.0 u
+max displacement           27.2 u
+original HPWL          263028.5 u
+legalized HPWL         263353.2 u
+delta HPWL                    0 %
+
+[WARNING STA-2402] power activity propagation through registers did not converge after 50 passes.
+===KLT_SETUP_VIOLATIONS_BEGIN===
+No paths found.
+
+===KLT_SETUP_VIOLATIONS_END===
+===KLT_HOLD_VIOLATIONS_BEGIN===
+No paths found.
+
+===KLT_HOLD_VIOLATIONS_END===

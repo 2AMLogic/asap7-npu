@@ -1,0 +1,23 @@
+	Command being timed: "timeout --kill-after=60 6600 /var/tmp/eda-job-rs-20270101T235000Z-5817b4b7-1956f9b496dfb1b1ca6d9a7804ad6b12-s00/venv/bin/klt place-and-route /var/tmp/eda-job-rs-20270101T235000Z-5817b4b7-1956f9b496dfb1b1ca6d9a7804ad6b12-s00/src/layout/flow/work/request.json --pdk asap7 --pdk-root /opt/pdk --format json"
+	User time (seconds): 16189.17
+	System time (seconds): 50.50
+	Percent of CPU this job got: 892%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 30:19.45
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 9500152
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 785
+	Minor (reclaiming a frame) page faults: 11482198
+	Voluntary context switches: 4403935
+	Involuntary context switches: 80522
+	Swaps: 0
+	File system inputs: 142768
+	File system outputs: 1977928
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
