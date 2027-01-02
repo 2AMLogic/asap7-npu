@@ -166,13 +166,34 @@ request and what did not close.
 
 ### Flat LVS on the FinFET grid (#25)
 
-This run is on the stream attested before #190, not on the January 1
-deck-grid route; no LVS has run on that one. The KLayout engine ran the
-packaged `asap7` deck of klt 0.10.15 (`1b91a1d1`)
+**January 1 deck-grid route.** The [LVS request](lvs/2027-01-01-deck-grid/request.json)
+pairs the item 2 GDS (`1bfc7ce3…`) with the same route's post-route
+Verilog (`ab1b39f9…`). The engine is KLayout 0.30.14 with klt 0.10.16
+(`377a3719`) and its packaged `asap7` deck. The `gate-level-verilog`
+reference expands standard cells using the pinned RVT CDL. The request
+enables `normalize_stacks`, `flatten_layout` and `flatten_reference`.
+It assumes `finfet_bulk` ties of NMOS to `VSS` and PMOS to `VDD` and
+requests `power_connectivity` for both supplies. The four SRAM banks
+have empty reference bodies which flattening discards. Macro interiors
+and macro pin connections remain unverified
+([klayout-tools#12082](https://github.com/2AMLogic/klayout-tools/issues/12082)).
+
+The [trace](lvs/2027-01-01-deck-grid/flat/stderr.txt) reached
+`netlist.purge()` during extraction and the 9,000 s timeout ended the run
+before comparison. [Wall time and peak RSS](tool-scaling/2027-01-01-lvs-8x8-flat-1.json)
+were 9,001.95 s and 4,449,000 KiB on a shared worker with swap activity.
+klt emitted no report, warning list, `power_connectivity.status` or
+`reason`. Item 4 remains uncited. The hierarchical comparison needs the
+same unfinished extraction.
+[Run and repeat instructions](lvs/2027-01-01-deck-grid/) ·
+[Cleanup timing reported upstream](https://github.com/2AMLogic/klayout-tools/issues/12536#issuecomment-8296239675)
+
+**Earlier stream, before #190.** The KLayout engine ran the packaged
+`asap7` deck of klt 0.10.15 (`1b91a1d1`)
 on the FinFET-grid stream (sha256 `5c59c0e7…`, read from the December 30
 worker record; the January 1 replay record holds the same bytes) against the
-matching December 28 post-route netlist. The run was on the dispatch worker. Both sides were
-flattened with stack normalization enabled. The assumed FinFET bulk ties
+matching December 28 post-route netlist on a dispatch worker. The request
+enabled flattening on both sides and stack normalization. The assumed FinFET bulk ties
 were NMOS to `VSS` and PMOS to `VDD`. Power connectivity was requested for
 both supplies. The SRAM banks have empty reference bodies, so macro pin
 connections and interiors remain unverified.

@@ -1,0 +1,6 @@
+1bfc7ce31ab0eddfdeec49eed57fa421287662e5f68438d0326d222fc9da47a1  ../../records/2027-01-01-deck-grid-asap7-n8/npu_top.gds.gz
+ab1b39f96559fefc128c7c42618e18fc4eaa470d4cff4149ab8a522ac5f56c5b  ../../records/2027-01-01-deck-grid-asap7-n8/npu_top_postroute.v
+cf4823cd81da4b92c655de21366cf23b604db1a36216f4d48ea5f0347229a743  request.json
+702c67cd5717675e1ccbb2185d21f1d1015a6ce31bb674cb308b410bc310e5dd  ../2026-12-30-finfet-grid/npu_sram_bank.cdl
+444a08c16f5a44b4ec6f64e5ad4112d0dd8ca5a3fe5da7a7644e63f538bf681e  asap7sc7p5t_28_R.cdl
+e976057143f5c2c20b5b4f7d4262e42b2e1d057d2be9b420cd0432b1f36384cc  ../../macros/npu_sram_bank.lef

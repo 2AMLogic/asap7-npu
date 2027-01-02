@@ -246,6 +246,17 @@ of either report, supply the adopted file from outside the checkout with
 `--deck-file`; that applies to all three reports. The 0.001 µm report's original in-checkout path was
 `.drc-deck/asap7.drc`.
 
+## Item 4 evidence (LVS)
+
+Item 4 has no citation. The [January 1 run](../layout/tool-scaling/2027-01-01-lvs-8x8-flat-1.json)
+timed out in netlist cleanup before comparison, leaving only diagnostics.
+The [January 1 LVS recipe](../layout/lvs/2027-01-01-deck-grid/README.md#repeat)
+verifies the item 2 GDS, its route's gate-level Verilog and the CDL inputs
+before running the comparison. Keep each run and its external time and
+memory record, including a timeout. Cite a report only after checking its
+layout and reference digests, `status: match` and a `power_connectivity.status`
+other than `mismatch`. Item 11 requires a power connectivity match.
+
 ## Item 6 evidence (`not_applicable`)
 
 The ratified spec has no statistical row, so item 6 is discharged by a recorded
