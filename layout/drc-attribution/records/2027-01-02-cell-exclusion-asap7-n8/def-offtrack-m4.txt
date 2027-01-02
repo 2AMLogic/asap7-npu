@@ -1,0 +1,77 @@
+M4 tracks: y = 12 + 48 k nm
+M4 patch off track by 12 nm: 4
+M4 patch off track by 24 nm: 4
+M4 patch off track by 36 nm: 3
+M4 patch on track: 6332
+M4 via   off track by 12 nm: 4
+M4 via   off track by 24 nm: 4
+M4 via   off track by 36 nm: 3
+M4 via   on track: 7762
+M4 wire  on track: 41450
+off-track M4 points: 11
+  (53820, 12420) nm, y is 24 nm past a track, net u_rq/net2925
+    via   NEW M4 ( 53820 12420 ) VIA45
+    patch NEW M4 ( 53820 12420 ) RECT ( -61 -12 0 12 )
+    other layers at this point: NEW M3 ( 53820 11412 ) ( * 12420 )
+    other layers at this point: NEW M3 ( 53820 12420 ) VIA34
+    other layers at this point: NEW M5 ( 53820 12420 ) ( * 15948 )
+  (33948, 31320) nm, y is 12 nm past a track, net u_host/_1373_
+    via   NEW M4 ( 33948 31320 ) VIA45
+    patch NEW M4 ( 33948 31320 ) RECT ( -61 -12 0 12 )  ;
+    other layers at this point: NEW M3 ( 33948 30348 ) ( * 31320 )
+    other layers at this point: NEW M3 ( 33948 31320 ) VIA34
+    other layers at this point: NEW M5 ( 33948 31320 ) ( * 33036 )
+  (71820, 38880) nm, y is 36 nm past a track, net clknet_leaf_686_clk_regs
+    via   NEW M4 ( 71820 38880 ) VIA45
+    patch NEW M4 ( 71820 38880 ) RECT ( -61 -12 0 12 )  ;
+    other layers at this point: NEW M3 ( 71820 38016 ) ( * 38880 )
+    other layers at this point: NEW M3 ( 71820 38880 ) VIA34
+    other layers at this point: NEW M5 ( 71820 38880 ) ( * 39084 )
+  (91836, 38880) nm, y is 36 nm past a track, net u_rq/_00012_
+    via   NEW M4 ( 91836 38880 ) VIA45
+    patch NEW M4 ( 91836 38880 ) RECT ( 0 -12 61 12 )  ;
+    other layers at this point: NEW M3 ( 91836 38604 ) ( * 38880 )
+    other layers at this point: NEW M3 ( 91836 38880 ) VIA34
+    other layers at this point: NEW M5 ( 91836 38880 ) ( * 39132 )
+  (101484, 42660) nm, y is 24 nm past a track, net u_array/g_row\[1\].g_col\[2\].u_pe/net2552
+    via   NEW M4 ( 101484 42660 ) VIA45
+    patch NEW M4 ( 101484 42660 ) RECT ( -61 -12 0 12 )
+    other layers at this point: NEW M3 ( 101484 42660 ) ( * 43056 )
+    other layers at this point: NEW M3 ( 101484 42660 ) VIA34
+    other layers at this point: NEW M5 ( 101484 42396 ) ( * 42660 )
+  (140652, 55620) nm, y is 24 nm past a track, net u_array/b_w\[30\][3]
+    via   NEW M4 ( 140652 55620 ) VIA45
+    patch NEW M4 ( 140652 55620 ) RECT ( -61 -12 0 12 )
+    other layers at this point: NEW M3 ( 140652 49980 ) ( * 55620 )
+    other layers at this point: NEW M3 ( 140652 55620 ) VIA34
+    other layers at this point: NEW M5 ( 140652 55620 ) ( * 55788 )
+  (69228, 103140) nm, y is 24 nm past a track, net u_host/net2366
+    via   NEW M4 ( 69228 103140 ) VIA45
+    patch NEW M4 ( 69228 103140 ) RECT ( -61 -12 0 12 )  ;
+    other layers at this point: NEW M3 ( 69228 103140 ) ( * 103212 )
+    other layers at this point: NEW M3 ( 69228 103140 ) VIA34
+    other layers at this point: NEW M5 ( 69228 102588 ) ( * 103140 )
+  (38700, 114480) nm, y is 36 nm past a track, net net2457
+    via   NEW M4 ( 38700 114480 ) VIA45
+    patch NEW M4 ( 38700 114480 ) RECT ( -61 -12 0 12 )  ;
+    other layers at this point: + ROUTED M3 ( 38700 114480 ) ( * 115056 )
+    other layers at this point: NEW M3 ( 38700 114480 ) VIA34
+    other layers at this point: NEW M5 ( 38700 114396 ) ( * 114480 )
+  (120780, 122040) nm, y is 12 nm past a track, net u_array/net2329
+    via   NEW M4 ( 120780 122040 ) VIA45
+    patch NEW M4 ( 120780 122040 ) RECT ( -61 -12 0 12 )
+    other layers at this point: NEW M3 ( 120780 120996 ) ( * 122040 )
+    other layers at this point: NEW M3 ( 120780 122040 ) VIA34
+    other layers at this point: NEW M5 ( 120780 122040 ) ( * 122268 )
+  (120924, 122040) nm, y is 12 nm past a track, net u_array/g_row\[3\].g_col\[4\].u_pe/_0042_
+    via   NEW M4 ( 120924 122040 ) VIA45
+    patch NEW M4 ( 120924 122040 ) RECT ( -61 -12 0 12 )  ;
+    other layers at this point: NEW M3 ( 120924 120744 ) ( * 122040 )
+    other layers at this point: NEW M3 ( 120924 122040 ) VIA34
+    other layers at this point: NEW M5 ( 120924 122040 ) ( * 122220 )
+  (67068, 137160) nm, y is 12 nm past a track, net u_array/g_skew_a\[2\].g_delay.dly\[1\]\[7\]
+    via   NEW M4 ( 67068 137160 ) VIA45
+    patch NEW M4 ( 67068 137160 ) RECT ( -61 -12 0 12 )
+    other layers at this point: NEW M3 ( 67068 136956 ) ( * 137160 )
+    other layers at this point: NEW M3 ( 67068 137160 ) VIA34
+    other layers at this point: NEW M5 ( 67068 137160 ) ( * 137244 )

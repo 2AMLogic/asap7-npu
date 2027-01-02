@@ -1,0 +1,13 @@
+M4 top   min_width shapes=59340 want_centre=12 mod 48 | w=24 c=12: 59329, w=24 c=24: 4, w=24 c=36: 4, w=24 c=0: 3
+M4 top   wider     shapes=1530 want_centre=12 mod 48 | w=46 c=12: 510, w=13 c=41.5: 510, w=13 c=30.5: 510
+M4 via   min_width shapes=107758 want_centre=12 mod 48 | w=24 c=12: 107736, w=24 c=24: 8, w=24 c=36: 8, w=24 c=0: 6
+M5 top   min_width shapes=6340 want_centre=12 mod 48 | w=24 c=12: 6340
+M5 top   wider     shapes=298 want_centre=12 mod 48 | w=216 c=36: 153, w=216 c=12: 145
+M5 via   min_width shapes=10880 want_centre=12 mod 48 | w=24 c=12: 10880
+M5 via   wider     shapes=14554 want_centre=12 mod 48 | w=216 c=36: 6620, w=216 c=12: 6098, w=120 c=12: 1836
+M6 top   min_width shapes=1699 want_centre=16 mod 64 | w=32 c=16: 1699
+M6 top   wider     shapes=116 want_centre=16 mod 64 | w=288 c=16: 116
+M6 via   min_width shapes=3160 want_centre=16 mod 64 | w=32 c=16: 3160
+M6 via   wider     shapes=3058 want_centre=16 mod 64 | w=288 c=16: 3058
+M7 top   min_width shapes=310 want_centre=16 mod 64 | w=32 c=16: 310
+M7 via   min_width shapes=613 want_centre=16 mod 64 | w=32 c=16: 613

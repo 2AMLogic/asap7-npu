@@ -7,8 +7,8 @@ rule: the horizontal edges of a V3 that overlaps M4, less the horizontal edges
 of the merged M4. The adopted deck 08dba3ee does not implement the rule. For
 every V3 with such an edge, prints the V3's size, the size of the merged M4
 polygon under it, how far each horizontal V3 edge is from the M4 edge beyond
-it, and whether the M4 is drawn in a `VIA_*` cell (a via's own landing pad) or
-at the top level.
+it, whether the M4 is drawn in a `VIA_*` cell (a via's own landing pad) or at
+the top level, and each drawn M4 shape under the V3 with its size and offset.
 
 A diagnostic for attribution on two layers, not a DRC verdict. ASAP7 is a
 predictive PDK; nothing here is a measurement.
@@ -60,3 +60,18 @@ for via in flagged.each():
     drawn[tuple(sorted(cells))] += 1
 for cells, n in drawn.most_common(8):
     print(f"  m4_drawn_in={list(cells)}: {n} V3")
+
+# The drawn M4 shapes under a flagged V3, each by the cell that draws it, its
+# size and where its lower edge is from the V3's: the via's own pad against
+# the metal added around it.
+parts = collections.Counter()
+for via in flagged.each():
+    box = via.bbox()
+    it = top.begin_shapes_rec_touching(index, box)
+    while not it.at_end():
+        shape = it.shape().bbox().transformed(it.trans())
+        where = "top level" if it.cell().cell_index() == top.cell_index() else it.cell().name.split("$")[0]
+        parts[(where, nm(shape.width()), nm(shape.height()), nm(shape.bottom - box.bottom))] += 1
+        it.next()
+for (where, w, h, dy), n in sorted(parts.items(), key=lambda item: (-item[1], item[0])):
+    print(f"  m4_shape in={where} {w:g}x{h:g} nm lower_edge_from_v3_lower_edge={dy:g} nm: {n}")

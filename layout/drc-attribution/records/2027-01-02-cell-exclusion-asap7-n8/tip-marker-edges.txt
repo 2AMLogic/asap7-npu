@@ -1,0 +1,212 @@
+dbu_um=0.00025 markers=30 window_nm=400 macro_pin_rectangles=696
+RULE M1.S.5 markers_in_report=17
+  marker (18384, 48121)-(18405, 48129) nm reproduced=yes shapes_in_window=104
+    distance 21 nm
+    edge 1: (18384, 48129)-(18384, 48098) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (18320, 48098)
+    edge 2: (18405, 48121)-(18405, 48129) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (18405, 48121)
+  marker (21570, 36241)-(21591, 36249) nm reproduced=yes shapes_in_window=97
+    distance 21 nm
+    edge 1: (21570, 36249)-(21570, 36218) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (21506, 36218)
+    edge 2: (21591, 36241)-(21591, 36249) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (21591, 36241)
+  marker (30048, 106981)-(30069, 106989) nm reproduced=yes shapes_in_window=98
+    distance 21 nm
+    edge 1: (30048, 106989)-(30048, 106958) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (29984, 106958)
+    edge 2: (30069, 106981)-(30069, 106989) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (30069, 106981)
+  marker (35880, 123591)-(35901, 123599) nm reproduced=yes shapes_in_window=107
+    distance 21 nm
+    edge 1: (35880, 123622)-(35880, 123591) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (35816, 123417)
+    edge 2: (35901, 123591)-(35901, 123599) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (35901, 123577)
+  marker (41658, 136141)-(41679, 136149) nm reproduced=yes shapes_in_window=95
+    distance 21 nm
+    edge 1: (41658, 136149)-(41658, 136118) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (41594, 136118)
+    edge 2: (41679, 136141)-(41679, 136149) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (41679, 136141)
+  marker (47976, 119941)-(47997, 119949) nm reproduced=yes shapes_in_window=91
+    distance 21 nm
+    edge 1: (47976, 119949)-(47976, 119918) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (47912, 119918)
+    edge 2: (47997, 119941)-(47997, 119949) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (47997, 119941)
+  marker (48732, 119941)-(48753, 119949) nm reproduced=yes shapes_in_window=84
+    distance 21 nm
+    edge 1: (48732, 119949)-(48732, 119918) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (48668, 119918)
+    edge 2: (48753, 119941)-(48753, 119949) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (48753, 119941)
+  marker (68766, 119941)-(68787, 119949) nm reproduced=yes shapes_in_window=109
+    distance 21 nm
+    edge 1: (68766, 119949)-(68766, 119918) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (68702, 119918)
+    edge 2: (68787, 119941)-(68787, 119949) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (68787, 119941)
+  marker (70008, 38941)-(70029, 38949) nm reproduced=yes shapes_in_window=92
+    distance 21 nm
+    edge 1: (70008, 38949)-(70008, 38918) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (69944, 38918)
+    edge 2: (70029, 38941)-(70029, 38949) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (70029, 38941)
+  marker (74274, 125211)-(74295, 125219) nm reproduced=yes shapes_in_window=101
+    distance 21 nm
+    edge 1: (74274, 125242)-(74274, 125211) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (74210, 125037)
+    edge 2: (74295, 125211)-(74295, 125219) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (74295, 125197)
+  marker (88638, 108471)-(88659, 108479) nm reproduced=yes shapes_in_window=101
+    distance 21 nm
+    edge 1: (88638, 108502)-(88638, 108471) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (88574, 108297)
+    edge 2: (88659, 108471)-(88659, 108479) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (88659, 108457)
+  marker (137130, 36241)-(137151, 36249) nm reproduced=yes shapes_in_window=82
+    distance 21 nm
+    edge 1: (137130, 36249)-(137130, 36218) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (137066, 36218)
+    edge 2: (137151, 36241)-(137151, 36249) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (137151, 36241)
+  marker (141072, 58381)-(141093, 58389) nm reproduced=yes shapes_in_window=84
+    distance 21 nm
+    edge 1: (141072, 58389)-(141072, 58358) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (141008, 58358)
+    edge 2: (141093, 58381)-(141093, 58389) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (141093, 58381)
+  marker (145068, 56221)-(145089, 56229) nm reproduced=yes shapes_in_window=101
+    distance 21 nm
+    edge 1: (145068, 56229)-(145068, 56198) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (145004, 56198)
+    edge 2: (145089, 56221)-(145089, 56229) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (145089, 56221)
+  marker (145230, 114001)-(145251, 114009) nm reproduced=yes shapes_in_window=88
+    distance 21 nm
+    edge 1: (145230, 114009)-(145230, 113978) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (145166, 113978)
+    edge 2: (145251, 114001)-(145251, 114009) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (145251, 114001)
+  marker (146310, 103611)-(146331, 103619) nm reproduced=yes shapes_in_window=98
+    distance 21 nm
+    edge 1: (146310, 103642)-(146310, 103611) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (146246, 103437)
+    edge 2: (146331, 103611)-(146331, 103619) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (146331, 103597)
+  marker (146418, 75121)-(146439, 75129) nm reproduced=yes shapes_in_window=101
+    distance 21 nm
+    edge 1: (146418, 75129)-(146418, 75098) nm length 31 nm, facing over 8 nm
+      on: AO21x2_ASAP7_75t_R polygon 103x205 nm at (146354, 75098)
+    edge 2: (146439, 75121)-(146439, 75129) nm length 8 nm, facing over 8 nm
+      on: VIA_VIA12 box 18x22 nm at (146439, 75121)
+RULE M3.S.2 markers_in_report=9
+  marker (40149, 53035)-(40167, 53069) nm reproduced=yes shapes_in_window=23
+    distance 18 nm
+    edge 1: (40149, 53069)-(40149, 53035) nm length 34 nm, facing over 34 nm
+      on: VIA_VIA34 box 18x34 nm at (40131, 53035); over macro pin u_banks/g_bank_1_u_bank clk 18x576 nm at (40131, 52920), not drawn in the stream
+    edge 2: (40167, 53014)-(40167, 53258) nm length 244 nm, facing over 34 nm
+      on: VIA_VIA23 box 18x28 nm at (40167, 53014)
+      on: npu_top path 18x234 nm at (40167, 53019)
+  marker (44433, 52939)-(44451, 52973) nm reproduced=yes shapes_in_window=14
+    distance 18 nm
+    edge 1: (44451, 52939)-(44451, 52973) nm length 34 nm, facing over 34 nm
+      on: VIA_VIA34 box 18x34 nm at (44451, 52939); over macro pin u_banks/g_bank_1_u_bank rw_addr[9] 18x576 nm at (44451, 52920), not drawn in the stream
+    edge 2: (44433, 53078)-(44433, 50103) nm length 2975 nm, facing over 34 nm
+      on: npu_top path 18x2970 nm at (44415, 50103)
+  marker (48213, 52939)-(48231, 52970) nm reproduced=yes shapes_in_window=13
+    distance 18 nm
+    edge 1: (48213, 52973)-(48213, 52939) nm length 34 nm, facing over 31 nm
+      on: VIA_VIA34 box 18x34 nm at (48195, 52939); over macro pin u_banks/g_bank_1_u_bank rw_wdata[12] 18x576 nm at (48195, 52920), not drawn in the stream
+    edge 2: (48231, 50031)-(48231, 52970) nm length 2939 nm, facing over 31 nm
+      on: VIA_VIA23 box 18x28 nm at (48231, 52942)
+      on: npu_top path 18x2934 nm at (48231, 50031)
+  marker (48501, 52939)-(48519, 52970) nm reproduced=yes shapes_in_window=13
+    distance 18 nm
+    edge 1: (48501, 52973)-(48501, 52939) nm length 34 nm, facing over 31 nm
+      on: VIA_VIA34 box 18x34 nm at (48483, 52939); over macro pin u_banks/g_bank_1_u_bank rw_wdata[13] 18x576 nm at (48483, 52920), not drawn in the stream
+    edge 2: (48519, 50139)-(48519, 52970) nm length 2831 nm, facing over 31 nm
+      on: VIA_VIA23 box 18x28 nm at (48519, 52942)
+      on: npu_top path 18x2826 nm at (48519, 50139)
+  marker (52821, 52939)-(52839, 52970) nm reproduced=yes shapes_in_window=12
+    distance 18 nm
+    edge 1: (52821, 52973)-(52821, 52939) nm length 34 nm, facing over 31 nm
+      on: VIA_VIA34 box 18x34 nm at (52803, 52939); over macro pin u_banks/g_bank_1_u_bank rw_wdata[28] 18x576 nm at (52803, 52920), not drawn in the stream
+    edge 2: (52839, 49563)-(52839, 52970) nm length 3407 nm, facing over 31 nm
+      on: VIA_VIA23 box 18x28 nm at (52839, 52942)
+      on: npu_top path 18x3402 nm at (52839, 49563)
+  marker (53685, 52939)-(53703, 52970) nm reproduced=yes shapes_in_window=8
+    distance 18 nm
+    edge 1: (53685, 52973)-(53685, 52939) nm length 34 nm, facing over 31 nm
+      on: VIA_VIA34 box 18x34 nm at (53667, 52939); over macro pin u_banks/g_bank_1_u_bank rw_wdata[31] 18x576 nm at (53667, 52920), not drawn in the stream
+    edge 2: (53703, 50211)-(53703, 52970) nm length 2759 nm, facing over 31 nm
+      on: VIA_VIA23 box 18x28 nm at (53703, 52942)
+      on: npu_top path 18x2754 nm at (53703, 50211)
+  marker (82485, 53323)-(82503, 53357) nm reproduced=yes shapes_in_window=14
+    distance 18 nm
+    edge 1: (82485, 53357)-(82485, 53323) nm length 34 nm, facing over 34 nm
+      on: VIA_VIA34 box 18x34 nm at (82467, 53323); over macro pin u_banks/g_bank_2_u_bank rw_wdata[11] 18x576 nm at (82467, 52920), not drawn in the stream
+    edge 2: (82503, 53266)-(82503, 53366) nm length 100 nm, facing over 34 nm
+      on: VIA_VIA23 box 18x28 nm at (82503, 53338)
+      on: npu_top path 18x90 nm at (82503, 53271)
+  marker (110997, 53275)-(111015, 53294) nm reproduced=yes shapes_in_window=18
+    distance 18 nm
+    edge 1: (110997, 53309)-(110997, 53275) nm length 34 nm, facing over 19 nm
+      on: VIA_VIA34 box 18x34 nm at (110979, 53275); over macro pin u_banks/g_bank_3_u_bank rw_addr[0] 18x576 nm at (110979, 52920), not drawn in the stream
+    edge 2: (111015, 53194)-(111015, 53294) nm length 100 nm, facing over 19 nm
+      on: VIA_VIA23 box 18x28 nm at (111015, 53266)
+      on: npu_top path 18x90 nm at (111015, 53199)
+  marker (120501, 53179)-(120519, 53213) nm reproduced=yes shapes_in_window=12
+    distance 18 nm
+    edge 1: (120501, 53213)-(120501, 53179) nm length 34 nm, facing over 34 nm
+      on: VIA_VIA34 box 18x34 nm at (120483, 53179); over macro pin u_banks/g_bank_3_u_bank rw_wdata[23] 18x576 nm at (120483, 52920), not drawn in the stream
+    edge 2: (120519, 53086)-(120519, 53222) nm length 136 nm, facing over 34 nm
+      on: VIA_VIA23 box 18x28 nm at (120519, 53194)
+      on: npu_top path 18x126 nm at (120519, 53091)
+RULE M3.S.6 markers_in_report=4
+  marker (80143.8, 52934)-(80164.2, 52939) nm reproduced=yes shapes_in_window=13
+    distance 18.75 nm
+    edge 1: (80163, 52939)-(80163, 52973) nm length 34 nm, facing over 3.75 nm
+      on: VIA_VIA34 box 18x34 nm at (80163, 52939); over macro pin u_banks/g_bank_2_u_bank rw_wdata[3] 18x576 nm at (80163, 52920), not drawn in the stream
+    edge 2: (80145, 52934)-(80145, 50139) nm length 2795 nm, facing over 3.75 nm
+      on: VIA_VIA23 box 18x28 nm at (80127, 52906)
+    distance 18.75 nm
+    edge 1: (80181, 52939)-(80163, 52939) nm length 18 nm, facing over 1.25 nm
+      on: VIA_VIA34 box 18x34 nm at (80163, 52939); over macro pin u_banks/g_bank_2_u_bank rw_wdata[3] 18x576 nm at (80163, 52920), not drawn in the stream
+    edge 2: (80127, 52934)-(80145, 52934) nm length 18 nm, facing over 1.25 nm
+      on: VIA_VIA23 box 18x28 nm at (80127, 52906)
+  marker (80145, 52930.2)-(80163, 52942.8) nm reproduced=yes shapes_in_window=13
+    distance 18.75 nm
+    edge 1: (80163, 52939)-(80163, 52973) nm length 34 nm, facing over 3.75 nm
+      on: VIA_VIA34 box 18x34 nm at (80163, 52939); over macro pin u_banks/g_bank_2_u_bank rw_wdata[3] 18x576 nm at (80163, 52920), not drawn in the stream
+    edge 2: (80145, 52934)-(80145, 50139) nm length 2795 nm, facing over 3.75 nm
+      on: VIA_VIA23 box 18x28 nm at (80127, 52906)
+    distance 18.75 nm
+    edge 1: (80181, 52939)-(80163, 52939) nm length 18 nm, facing over 1.25 nm
+      on: VIA_VIA34 box 18x34 nm at (80163, 52939); over macro pin u_banks/g_bank_2_u_bank rw_wdata[3] 18x576 nm at (80163, 52920), not drawn in the stream
+    edge 2: (80127, 52934)-(80145, 52934) nm length 18 nm, facing over 1.25 nm
+      on: VIA_VIA23 box 18x28 nm at (80127, 52906)
+  marker (111285, 53069)-(111303, 53077) nm reproduced=yes shapes_in_window=21
+    distance 19.75 nm
+    edge 1: (111303, 53077)-(111303, 53165) nm length 88 nm, facing over 0.75 nm
+      on: npu_top box 18x9 nm at (111303, 53077)
+    edge 2: (111285, 53069)-(111285, 53035) nm length 34 nm, facing over 0.75 nm
+      on: VIA_VIA34 box 18x34 nm at (111267, 53035); over macro pin u_banks/g_bank_3_u_bank rw_addr[1] 18x576 nm at (111267, 52920), not drawn in the stream
+    distance 19.75 nm
+    edge 1: (111321, 53077)-(111303, 53077) nm length 18 nm, facing over 0.25 nm
+      on: npu_top box 18x9 nm at (111303, 53077)
+    edge 2: (111267, 53069)-(111285, 53069) nm length 18 nm, facing over 0.25 nm
+      on: VIA_VIA34 box 18x34 nm at (111267, 53035); over macro pin u_banks/g_bank_3_u_bank rw_addr[1] 18x576 nm at (111267, 52920), not drawn in the stream
+  marker (111285, 53068.2)-(111303, 53077.8) nm reproduced=yes shapes_in_window=21
+    distance 19.75 nm
+    edge 1: (111303, 53077)-(111303, 53165) nm length 88 nm, facing over 0.75 nm
+      on: npu_top box 18x9 nm at (111303, 53077)
+    edge 2: (111285, 53069)-(111285, 53035) nm length 34 nm, facing over 0.75 nm
+      on: VIA_VIA34 box 18x34 nm at (111267, 53035); over macro pin u_banks/g_bank_3_u_bank rw_addr[1] 18x576 nm at (111267, 52920), not drawn in the stream
+    distance 19.75 nm
+    edge 1: (111321, 53077)-(111303, 53077) nm length 18 nm, facing over 0.25 nm
+      on: npu_top box 18x9 nm at (111303, 53077)
+    edge 2: (111267, 53069)-(111285, 53069) nm length 18 nm, facing over 0.25 nm
+      on: VIA_VIA34 box 18x34 nm at (111267, 53035); over macro pin u_banks/g_bank_3_u_bank rw_addr[1] 18x576 nm at (111267, 52920), not drawn in the stream
